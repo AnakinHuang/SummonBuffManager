@@ -51,7 +51,7 @@ internal static class HudTooltipText
             // Reserve the footer before shortening the body. On extremely small
             // viewports prioritize ownership, keeping at least one body line
             // when space permits. Never split an existing chat tag.
-            string tail = string.IsNullOrEmpty(footer) ? "" : Wrap(footer, font, width, MaxLines);
+            string tail = string.IsNullOrEmpty(footer) ? "" : Wrap(footer, font, width, lines);
             int tailLines = tail.Length == 0 ? 0 : tail.Split('\n').Length;
             int bodyLines = Math.Max(0, lines - tailLines);
             string body = bodyLines == 0 ? "" : Wrap(text, font, width, bodyLines);
