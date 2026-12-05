@@ -167,6 +167,8 @@ require("new Color(185, 72, 72)" in read("Common/Hud/RuleBadge.cs") and "SummonB
 require(re.search(r"\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*public bool GroupPlaceables;", hud_config) is not None, "Station grouping defaults off")
 require(re.search(r"reviewed\s*\[[^\n]+\]\s*=\s*BuffKind\.Unknown\b", snapshot) is None, "No artificial unknown reviewed identity")
 require("Main.GetBuffTooltip(player, id)" in read("Common/Hud/BuffHudPreviewState.cs") and "HudTooltipText.Show" in read("Common/Hud/BuffHudPreviewState.cs"), "Native tooltip and owner presentation")
+hud_state = read("Common/Hud/BuffHudPreviewState.cs")
+require("private static string OwnerTitle(string owner)" in hud_state and "string title = OwnerTitle(owner);" in hud_state and "ShowMarked(OwnerTitle(owner), group.Mark, OwnerLine(owner));" in hud_state and "source.DisplayName" in hud_state and "rgb[^6..]" in hud_state, "Shared native rich mod title in group tooltip and ownership footer")
 require("LegacyGameInterfaceLayer" in hud_preview and "layers.Insert" in hud_preview and "layer.Active =" not in hud_preview and "layers.Remove" not in hud_preview, "Additive preview only")
 require((root / "docs/test_buff_grouping.py").is_file() and (root / "docs/buff_grouping_tests.cs.txt").is_file(), "Independent grouping fixtures")
 native_probe = read("Common/Hud/NativeBuffProbe.cs")
