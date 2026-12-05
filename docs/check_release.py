@@ -89,7 +89,7 @@ def keys(data):
 require(root.name == "SummonBuffManager", "Source folder must be SummonBuffManager")
 require((root / "SummonBuffManager.csproj").is_file() and "class SummonBuffManager : Mod" in mod, "Canonical internal identity")
 require(not (root / "BuffSummonManager.csproj").exists() and not (root / "BuffSummonManager.cs").exists(), "No obsolete internal identity")
-require({p.name for p in (root / "Localization").rglob("*.hjson")} == {"en-US_Mods.SummonBuffManager.hjson", "zh-Hans_Mods.SummonBuffManager.hjson"}, "Exact native localization file names; back up obsolete duplicates")
+require({p.relative_to(root).as_posix() for p in (root / "Localization").rglob("*.hjson")} == {"Localization/Config/en-US_Mods.SummonBuffManager.hjson", "Localization/Config/zh-Hans_Mods.SummonBuffManager.hjson"}, "Exact native localization paths; review and back up obsolete duplicates")
 localized = []
 for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自负")):
     p = root / "Localization/Config" / f"{lang}_Mods.SummonBuffManager.hjson"
