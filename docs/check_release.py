@@ -174,7 +174,7 @@ require(native_probe.count("orig(drawBuffText, slot, x, y)") == 1 and "return re
 require("timer.Elapsed.TotalSeconds >= 45" in native_probe and "probe.Finished" in hud_preview and "StopProbe();" in hud_preview, "Bounded diagnostic lifetime")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "9bdbf0fdb019bf61d1a7fd6aa01eb1e9aaa3ae85"
+expected_hash = "7259506b78f43885c58e9c9d5d1c44670d4fc23d"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
