@@ -115,9 +115,11 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         try
         {
             var config = ModContent.GetInstance<BuffHudConfig>();
+            bool improveGame = ModLoader.HasMod("ImproveGame");
+            bool calamity = ModLoader.HasMod("CalamityMod");
+            bool starsAbove = ModLoader.HasMod("StarsAbove");
             Mod.Logger.Info($"[SBM][HUD][BEGIN] session={session} options={config.Options} " +
-                $"improveGame={ModLoader.HasMod(\"ImproveGame\")} calamity={ModLoader.HasMod(\"CalamityMod\")} " +
-                $"starsAbove={ModLoader.HasMod(\"StarsAbove\")}");
+                $"improveGame={improveGame} calamity={calamity} starsAbove={starsAbove}");
             var groups = BuffSnapshot.Capture(Main.LocalPlayer, config,
                 line => Mod.Logger.Info($"[SBM][HUD][CLASSIFY] session={session} " + line));
             Mod.Logger.Info($"[SBM][HUD][END] session={session} result=ok groups={groups.Length}");
