@@ -364,6 +364,7 @@ Hud: {
 	Accessory: Accessories
 	Placeable: Buff Stations
 	Owner: Source mod:
+	ContentIdentity: Content ID:
 	Companions: Companions
 	EquipmentRuleWarning: Manual rules not applied ({0}). Check conflicting rules and equipment sources ({1}).
 	EquipmentRuleTooltip: Equipment rule not applied. Choose the verified Armor or Accessory source and resolve conflicting rules.
