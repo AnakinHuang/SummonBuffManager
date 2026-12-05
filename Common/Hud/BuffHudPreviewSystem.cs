@@ -89,7 +89,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         {
             auditRequested = false;
             layerNames = string.Join(" | ", layers.ConvertAll(layer => layer.Name));
-            Mod.Logger.Info("[SBM HUD audit] " + layerNames);
+            Mod.Logger.Info("[SBM][HUD][AUDIT] " + layerNames);
         }
         if (ui.CurrentState == null || !CanPresent())
             return;
@@ -142,11 +142,11 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             string signature = method?.ToString() ?? "missing";
             string digest = bytes == null ? "unavailable" :
                 Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
-            Mod.Logger.Info("[SBM HUD audit] DrawBuffIcon: " + signature + "; IL SHA256: " + digest);
+            Mod.Logger.Info("[SBM][HUD][AUDIT] DrawBuffIcon: " + signature + "; IL SHA256: " + digest);
         }
         catch (Exception ex)
         {
-            Mod.Logger.Warn("[SBM HUD audit] signature unavailable: " + ex.GetType().Name);
+            Mod.Logger.Warn("[SBM][HUD][AUDIT] signature unavailable: " + ex.GetType().Name);
         }
     }
 
@@ -162,7 +162,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         }
         catch (Exception ex)
         {
-            Mod.Logger.Warn("[SBM HUD probe] unavailable: " + ex.GetType().Name);
+            Mod.Logger.Warn("[SBM][HUD][PROBE] unavailable: " + ex.GetType().Name);
             return false;
         }
     }
@@ -177,7 +177,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             probe.Dispose();
             probe = null;
         }
-        Mod.Logger.Info("[SBM HUD probe] stopped");
+        Mod.Logger.Info("[SBM][HUD][PROBE] stopped");
     }
 
     public override void OnWorldUnload()

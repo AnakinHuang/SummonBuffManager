@@ -26,3 +26,5 @@ icons, native hover/cancel behavior and controller fallback before the final HUD
 - [ ] Manual positive display override, category conflict and exclusion behavior; native cancel unchanged.
 - [ ] DebugMode defaults off, preview-open snapshot only when enabled, explicit /sbmhud dump even when disabled; no repeated logs while idle.
 - [ ] Capture Stars Above, Calamity and ImproveGame actual native identities and flags; test with ImproveGame hide-infinite-buffs both on and off.
+
+- [ ] ImproveGame activation getter available or safely reports unknown; debug output identifies any provider-only effects without inserting them into the preview.

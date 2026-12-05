@@ -118,10 +118,52 @@ internal static class BuffSnapshot
     private static string Safe(string value) =>
         (value ?? "").Replace("\\", "\\\\").Replace("\r", "\\r").Replace("\n", "\\n").Replace("\t", "\\t").Replace("\"", "\\\"");
 
+    // Source-reviewed, optional public getter. Only queried during a
+    // requested dump; never used to mutate provider state or infer debuffs.
+    private static bool[] ReadImproveGameFlags(Player player, Action<string> diagnostic)
+    {
+        if (!ModLoader.TryGetMod("ImproveGame", out Mod improveGame))
+            return null;
+        try
+        {
+            ModPlayer template = ModContent.GetContent<ModPlayer>().FirstOrDefault(p =>
+                p.Mod == improveGame &&
+                p.GetType().FullName == "ImproveGame.Modules.InfiniteBuff.InfiniteBuffModPlayer");
+            if (template == null || !player.TryGetModPlayer(template, out ModPlayer instance))
+            {
+                diagnostic("provider=ImproveGame activation=unavailable reason=missing-player-type");
+                return null;
+            }
+            var property = instance.GetType().GetProperty("ActivationFlags",
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+            if (property?.PropertyType != typeof(bool[]) || property.GetIndexParameters().Length != 0 ||
+                property.GetMethod?.IsPublic != true)
+            {
+                diagnostic("provider=ImproveGame activation=unavailable reason=signature-mismatch");
+                return null;
+            }
+            var flags = property.GetValue(instance) as bool[];
+            if (flags == null)
+            {
+                diagnostic("provider=ImproveGame activation=unavailable reason=null-result");
+                return null;
+            }
+            diagnostic($"provider=ImproveGame version={improveGame.Version} activation=available " +
+                $"flagLength={flags.Length} activeFlags={flags.Count(flag => flag)}");
+            return flags;
+        }
+        catch (Exception ex)
+        {
+            diagnostic("provider=ImproveGame activation=unavailable reason=" + ex.GetType().Name);
+            return null;
+        }
+    }
+
     internal static BuffGroup[] Capture(Player player, BuffHudConfig config, Action<string> diagnostic = null)
     {
         EnsureContentIndex();
         var entries = new List<BuffEntry>();
+        bool[] improveFlags = diagnostic == null ? null : ReadImproveGameFlags(player, diagnostic);
         var excluded = Resolve(config.ExcludedBuffs);
         var summon = Resolve(config.SummonBuffs);
         var equipment = Resolve(config.EquipmentBuffs);
@@ -171,11 +213,22 @@ internal static class BuffSnapshot
                     $"debuff={nativeDebuff} noTime={noTime} noSave={noSave} pet={pet} lightPet={light} " +
                     $"mountRegistry={registryMount} vanillaSummon={vanillaSummon} calamityBase={calamitySummon} " +
                     $"itemLink={linked} ownedLink={ownedLink} equipment={isEquipment} ordinaryItem={ordinarySource} " +
+                    $"ownerVersion={modBuff?.Mod.Version} clr={modBuff?.GetType().FullName} " +
+                    $"improveInfinite={(improveFlags == null ? "unknown" : Has(improveFlags, id).ToString())} " +
                     $"manualCount={manualCount} excluded={excluded.Contains(id)} " +
                     $"kind={decision.Kind} reason={decision.Reason} ticks={player.buffTime[slot]}");
             }
         }
 
+        if (diagnostic != null && improveFlags != null)
+        {
+            var active = entries.Select(entry => entry.Type).ToHashSet();
+            // Do not create synthetic entries for provider-only states.
+            int limit = Math.Min(improveFlags.Length, BuffLoader.BuffCount);
+            for (int id = 1; id < limit; id++)
+                if (improveFlags[id] && !active.Contains(id))
+                    diagnostic($"provider=ImproveGame key={StableKey(id)} nativeSlot=absent");
+        }
         var groups = BuffGrouping.Build(entries, config.Options);
         if (diagnostic != null)
             foreach (var group in groups)

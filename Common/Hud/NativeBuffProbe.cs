@@ -69,13 +69,13 @@ internal sealed class NativeBuffProbe : IDisposable
         if (!regularDone && regular.Count > 0)
         {
             regularDone = true;
-            log("[SBM HUD probe] regular: " + string.Join(" ", regular));
+            log("[SBM][HUD][PROBE] regular: " + string.Join(" ", regular));
             regular.Clear();
         }
         if (!equipmentDone && equipment.Count > 0)
         {
             equipmentDone = true;
-            log("[SBM HUD probe] equipment: " + string.Join(" ", equipment));
+            log("[SBM][HUD][PROBE] equipment: " + string.Join(" ", equipment));
             equipment.Clear();
         }
     }
