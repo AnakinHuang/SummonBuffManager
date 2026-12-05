@@ -22,11 +22,11 @@ internal static class HudTooltipText
         @"\r\n|\r|\n|[^\S\r\n]+|[" + EastAsian + @"]|[^\s" + EastAsian + @"]+",
         RegexOptions.Compiled);
 
-    private static string lastText, lastWarning, lastResult;
+    private static string lastText, lastWarning, lastResult, lastWarningColor;
     private static DynamicSpriteFont lastFont;
     private static int lastWidth, lastLines;
 
-    internal static void Show(string text, string warning = null)
+    internal static void Show(string text, string warning = null, string warningColor = "FF6E6E")
     {
         if (string.IsNullOrEmpty(text) && string.IsNullOrEmpty(warning))
             return;
@@ -40,16 +40,17 @@ internal static class HudTooltipText
         if (!string.IsNullOrEmpty(warning))
             lines = Math.Max(1, lines - 1);
 
-        if (text != lastText || warning != lastWarning || font != lastFont ||
+        if (text != lastText || warning != lastWarning || warningColor != lastWarningColor || font != lastFont ||
             width != lastWidth || lines != lastLines)
         {
             string body = Wrap(text, font, width, lines);
             // The vanilla tag parser treats ASCII ']' as the closing
             // delimiter. Fullwidth brackets keep the entire heading red.
             lastResult = string.IsNullOrEmpty(warning) ? body :
-                "[c/FF6E6E:［" + warning + "］]\n" + body;
+                "[c/" + warningColor + ":［" + warning + "］]\n" + body;
             lastText = text;
             lastWarning = warning;
+            lastWarningColor = warningColor;
             lastFont = font;
             lastWidth = width;
             lastLines = lines;
@@ -164,7 +165,7 @@ internal static class HudTooltipText
 
     internal static void Clear()
     {
-        lastText = lastWarning = lastResult = null;
+        lastText = lastWarning = lastResult = lastWarningColor = null;
         lastFont = null;
         lastWidth = lastLines = 0;
     }

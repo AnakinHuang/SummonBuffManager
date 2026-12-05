@@ -136,7 +136,7 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
     priority_paths = {priority_header + "." + name for name in ("Policy", "Priority", "Compatibility")}
     require(set(dotted_headers) == single_headers and len(dotted_headers) == len(single_headers),
             f"{lang}: native single-child dotted Headers")
-    require("Configs.BuffHudConfig.Headers" in paths and all("Configs.BuffHudConfig.Headers." + name in paths for name in ("Grouping", "Rules", "Diagnostics")), f"{lang}: HUD native sections")
+    require("Configs.BuffHudConfig.Headers" in paths and all("Configs.BuffHudConfig.Headers." + name in paths for name in ("Grouping", "Rules", "Custom", "Diagnostics")), f"{lang}: HUD native sections")
     require(priority_header in paths and priority_paths.issubset(paths),
             f"{lang}: native nested summon priority Headers")
     localized.append(paths)
@@ -155,8 +155,11 @@ require("ordinaryItems" not in snapshot and "native-positive-owner" in read("Com
 require("public bool SplitEquipment;" in hud_config and "public bool GroupPlaceables;" in hud_config, "Optional equipment split and stations")
 grouping = read("Common/Hud/BuffGrouping.cs")
 require("BuffKind.Equipment => individual" in grouping and "manual-equipment-resolved" in grouping and "equipment-rule-needs-subtype" in grouping, "Equipment merge is presentation only; no generic third category")
-require("EquipmentRuleIssues(config)" in hud_preview and "RuleReviewPending" in hud_config and "InvalidEquipmentRule" in read("Common/Hud/BuffHudPreviewState.cs"), "Invalid equipment rule feedback")
+require("ManualRuleIssues(config)" in hud_preview and "RuleReviewPending" in hud_config and "ShowMarked" in read("Common/Hud/BuffHudPreviewState.cs"), "Invalid equipment rule feedback")
 require("BannerNativeTooltip" in read("Common/Hud/BuffHudPreviewState.cs"), "Native banner detail fallback")
+require("Classify(e with { ManualCount = 0 })" in grouping and "RuleMark.Rejected" in grouping and "RuleMark.Corrected" in grouping, "Rejected rule automatic fallback and correction state")
+require("List<BuffDefinition> CustomBuffs" in hud_config and "BuffDefinition CustomGroupIcon" in hud_config and "GroupKind.Custom" in grouping, "Explicit custom presentation group")
+require("new Color(185, 72, 72)" in read("Common/Hud/RuleBadge.cs") and "SummonBuffManager.Accent" in read("Common/Hud/RuleBadge.cs"), "Collection rule badge palette")
 require(re.search(r"\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*public bool GroupPlaceables;", hud_config) is not None, "Station grouping defaults off")
 require(re.search(r"reviewed\s*\[[^\n]+\]\s*=\s*BuffKind\.Unknown\b", snapshot) is None, "No artificial unknown reviewed identity")
 require("Main.GetBuffTooltip(player, id)" in read("Common/Hud/BuffHudPreviewState.cs") and "HudTooltipText.Show" in read("Common/Hud/BuffHudPreviewState.cs"), "Native tooltip and owner presentation")
@@ -167,7 +170,7 @@ require(native_probe.count("orig(drawBuffText, slot, x, y)") == 1 and "return re
 require("timer.Elapsed.TotalSeconds >= 45" in native_probe and "probe.Finished" in hud_preview and "StopProbe();" in hud_preview, "Bounded diagnostic lifetime")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "bc1ce7724157475f7b6e915fc21865e881fe21a6"
+expected_hash = "64bca9303d48edfe87d539756eb87db18abda086"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():

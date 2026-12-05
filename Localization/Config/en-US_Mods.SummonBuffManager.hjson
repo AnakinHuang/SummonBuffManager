@@ -126,6 +126,7 @@ Configs: {
 		Headers: {
 			Grouping: "[i:289] Grouping"
 			Rules: "[i:753] Manual Rules"
+			Custom: "[i:289] Custom Group"
 			Diagnostics: "[i:3099] Diagnostics"
 		}
 
@@ -201,7 +202,7 @@ Configs: {
 
 		EquipmentBuffs: {
 			Label: Equipment buff rules
-			Tooltip: Resolve verified equipment rules to Armor or Accessories. If the subtype is unknown, use the matching explicit rule instead. Unresolved rules remain individual.
+			Tooltip: Resolve verified equipment rules to Armor or Accessories. If the subtype is unknown, use the matching explicit rule instead. Rejected rules revert to automatic classification.
 		}
 
 		ArmorBuffs: {
@@ -230,8 +231,23 @@ Configs: {
 				'''
 				Use only for effects verified to be positive.
 				Display classification only; native debuff flag, cancellation and effects are unchanged.
-				Conflicting manual categories remain individual.
+				Conflicting manual categories revert to automatic classification.
 				'''
+		}
+
+		CustomGroupName: {
+			Label: Custom group name
+			Tooltip: Leave empty to use the localized Custom Group name.
+		}
+
+		CustomGroupIcon: {
+			Label: Custom group icon
+			Tooltip: Choose any registered buff icon. Regeneration is the default and fallback.
+		}
+
+		CustomBuffs: {
+			Label: Custom group members
+			Tooltip: Any registered buff or debuff, including banners. Overrides automatic grouping; exclusions and the master switch still take precedence.
 		}
 
 		DebugMode: {
@@ -279,7 +295,13 @@ Hud: {
 	Placeable: Buff Stations
 	Owner: Source mod:
 	Companions: Companions
-	EquipmentRuleWarning: Equipment rules not applied ({0}). Check Armor or Accessory rules and conflicts ({1}).
+	EquipmentRuleWarning: Manual rules not applied ({0}). Check conflicting rules and equipment sources ({1}).
 	EquipmentRuleTooltip: Equipment rule not applied. Choose the verified Armor or Accessory source and resolve conflicting rules.
+	Custom: Custom Group
+	CustomHint: Explicit display grouping only. Inspect each member for its native status and details.
+	RuleRejected: Rule Rejected
+	RuleRejectedBody: The rule did not apply. Automatic classification is restored; review conflicting or unsupported rules.
+	RuleCorrected: Rule Resolved
+	RuleCorrectedBody: The equipment rule resolved to an explicit armor or accessory category.
 	BannerNativeTooltip: Hover over the original banner icon to view all active monster banner details.
 }

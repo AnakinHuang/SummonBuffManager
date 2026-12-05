@@ -77,7 +77,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
                 config.RuleReviewPending = false;
                 try
                 {
-                    var issues = BuffSnapshot.EquipmentRuleIssues(config);
+                    var issues = BuffSnapshot.ManualRuleIssues(config);
                     if (issues.Length > 0)
                     {
                         string sample = string.Join(", ", issues, 0, Math.Min(issues.Length, 5));

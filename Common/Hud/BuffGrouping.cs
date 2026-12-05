@@ -6,18 +6,19 @@ namespace SummonBuffManager.Common.Hud;
 
 // No Terraria dependency. Slots are snapshot identities, not cancellation targets.
 internal enum BuffKind { Ordinary, Debuff, Summon, Equipment, Pet, LightPet, Mount, Banner, Unknown, Armor, Accessory, Placeable }
-internal enum GroupKind { Debuff, Terraria, Mod, Summon, Equipment, Companions, Individual, Armor, Accessory, Placeable }
-internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false, bool InvalidEquipmentRule = false);
+internal enum GroupKind { Debuff, Terraria, Mod, Summon, Equipment, Companions, Individual, Armor, Accessory, Placeable, Custom }
+internal enum RuleMark { None, Corrected, Rejected }
+internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false, bool InvalidEquipmentRule = false, RuleMark Mark = RuleMark.None, bool Custom = false);
 internal readonly record struct GroupOptions(bool Enabled, bool Terraria, bool Mods, bool Summon,
     bool Equipment, bool Pet, bool LightPet, bool Mount, bool Debuff, bool NativeOrder, bool SplitEquipment = false, bool Placeables = false);
 internal readonly record struct GroupKey(GroupKind Kind, string Owner, int Type, int Slot);
-internal sealed record BuffGroup(GroupKey Key, BuffEntry[] Children, int Anchor, bool IsDebuff);
+internal sealed record BuffGroup(GroupKey Key, BuffEntry[] Children, int Anchor, bool IsDebuff, RuleMark Mark = RuleMark.None, string CustomName = "", int CustomIcon = 0);
 
 // Evidence and policy are kept separate from Terraria metadata and drawing.
 internal readonly record struct BuffEvidence(bool Known, bool Banner, bool NativeDebuff,
     bool Summon, bool Pet,
     bool LightPet, bool Mount, int ManualCount, BuffKind ManualKind, BuffKind? ReviewedDisplay = null);
-internal readonly record struct BuffDecision(BuffKind Kind, string Reason);
+internal readonly record struct BuffDecision(BuffKind Kind, string Reason, RuleMark Mark = RuleMark.None);
 
 internal static class BuffClassification
 {
@@ -37,7 +38,22 @@ internal static class BuffClassification
     internal static bool IsEquipmentRuleIssue(BuffDecision d) =>
         d.Reason == "equipment-rule-needs-subtype" || d.Reason == "equipment-rule-mismatch";
 
-    internal static BuffDecision Decide(BuffEvidence e)
+    internal static BuffDecision Decide(BuffEvidence e, bool genericAndTyped = false)
+    {
+        var candidate = Classify(e);
+        if (e.ManualCount > 0 && (!e.Known || e.Banner))
+            return candidate with { Reason = e.Banner ? "native-banner-rule-rejected" : "unknown-identity", Mark = RuleMark.Rejected };
+        bool rejected = candidate.Reason is "manual-conflict" or "equipment-rule-needs-subtype" or "equipment-rule-mismatch";
+        if (rejected)
+            return Classify(e with { ManualCount = 0 }) with { Reason = candidate.Reason, Mark = RuleMark.Rejected };
+        if ((candidate.Kind is BuffKind.Armor or BuffKind.Accessory) &&
+            (genericAndTyped || candidate.Reason == "manual-equipment-resolved" ||
+            (e.ManualCount == 1 && Classify(e with { ManualCount = 0 }).Kind != candidate.Kind)))
+            return candidate with { Mark = RuleMark.Corrected };
+        return candidate;
+    }
+
+    private static BuffDecision Classify(BuffEvidence e)
     {
         if (!e.Known) return new(BuffKind.Unknown, "unknown-identity");
         if (e.Banner) return new(BuffKind.Banner, "native-banner");
@@ -105,7 +121,9 @@ internal static class BuffGrouping
         }
 
         var result = groups.Select(pair => new BuffGroup(pair.Key, pair.Value.ToArray(),
-            pair.Value[0].Slot, pair.Value[0].Kind == BuffKind.Debuff)).ToArray();
+            pair.Value[0].Slot, pair.Value.Any(e => e.Kind == BuffKind.Debuff),
+            pair.Value.Any(e => e.Mark == RuleMark.Rejected) ? RuleMark.Rejected :
+            pair.Value.Any(e => e.Mark == RuleMark.Corrected) ? RuleMark.Corrected : RuleMark.None)).ToArray();
         Array.Sort(result, (a, b) => Compare(a, b, options));
         return result;
     }
@@ -113,7 +131,11 @@ internal static class BuffGrouping
     private static GroupKey Key(BuffEntry entry, GroupOptions o, bool duplicate)
     {
         var individual = new GroupKey(GroupKind.Individual, entry.Owner, entry.Type, duplicate ? entry.Slot : -1);
-        if (!o.Enabled || entry.Excluded || entry.Kind == BuffKind.Unknown)
+        if (!o.Enabled || entry.Excluded)
+            return individual;
+        if (entry.Custom)
+            return new GroupKey(GroupKind.Custom, "", 0, -1);
+        if (entry.Kind == BuffKind.Unknown)
             return individual;
 
         GroupKey Group(GroupKind kind, string owner = "") => new(kind, owner, 0, -1);
@@ -142,7 +164,7 @@ internal static class BuffGrouping
     {
         GroupKind.Terraria => 1, GroupKind.Mod => 2, GroupKind.Summon => 3,
         GroupKind.Equipment => 4, GroupKind.Armor => 5, GroupKind.Accessory => 6,
-        GroupKind.Placeable => 7, GroupKind.Companions => 8, _ => 9
+        GroupKind.Placeable => 7, GroupKind.Companions => 8, GroupKind.Custom => 9, _ => 10
     };
 
     private static int Compare(BuffGroup a, BuffGroup b, GroupOptions o)

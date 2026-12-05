@@ -56,3 +56,9 @@ Historical 20/24 supported (19 maintainer checks plus independently verified Imp
 - [ ] Zenith explicit Armor remains valid; ordinary owner, summon, placeable and native debuff classification unchanged.
 - [ ] Banner stays individual; preview directs to original tooltip; native hover lists actual active monsters, not just title. Full native banner detail remains a Phase III-B gate.
 - [ ] Native audit/probe captures regular and equipment layouts or documents unsupported context; bounded counters, original detour disposal and native input. No regression in near-100-mod environment.
+
+### Custom group and rule feedback validation
+
+- [ ] 81/81 grouping planner, 12/12 minion planner, all four checker / standard checks and bilingual Build + Reload.
+- [ ] Rejected generic and conflicting rules restore automatic display, red badge on group and member, localized first-line red heading and body; resolved armor/accessory uses orange badge and heading.
+- [ ] Custom name and icon, mixed buff/debuff/banner, exclusion and master-switch priority, no duplication, no empty groups, no changed native behavior. Native banner full detail remains final HUD gate.

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using Terraria.ModLoader.Config;
+using Terraria.ID;
 
 namespace SummonBuffManager.Common.Hud;
 
@@ -82,6 +83,17 @@ public sealed class BuffHudConfig : ModConfig
 
     [BackgroundColor(101, 70, 50, 224)]
     public List<BuffDefinition> PositiveBuffs = new();
+
+    [Header("Custom")]
+    [BackgroundColor(101, 70, 50, 224)]
+    [DefaultValue("")]
+    public string CustomGroupName = "";
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public BuffDefinition CustomGroupIcon = new(BuffID.Regeneration);
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public List<BuffDefinition> CustomBuffs = new();
 
     [Header("Diagnostics")]
     [DefaultValue(false)]

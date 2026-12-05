@@ -123,10 +123,12 @@ internal sealed class BuffHudPreviewState : UIState
         GroupKind.Mod => ModLoader.TryGetMod(group.Key.Owner, out Mod mod) ?
             Plain(mod.DisplayName).Replace('\r', ' ').Replace('\n', ' ') : group.Key.Owner,
         GroupKind.Individual => Name(group.Children[0].Type),
+        GroupKind.Custom => string.IsNullOrWhiteSpace(group.CustomName) ? L("Custom") :
+            group.CustomName.Replace('\r', ' ').Replace('\n', ' ').Replace('[', '［').Replace(']', '］').Trim(),
         _ => L(group.Key.Kind.ToString())
     };
 
-    private UIAutoScaleTextTextPanel<string> Row(string label, int id)
+    private UIAutoScaleTextTextPanel<string> Row(string label, int id, RuleMark mark = RuleMark.None)
     {
         var row = new UIAutoScaleTextTextPanel<string>(label, 0.78f)
         {
@@ -150,11 +152,28 @@ internal sealed class BuffHudPreviewState : UIState
             row.Append(icon);
             icon.Left.Set(-25, 0);
         }
+        if (mark != RuleMark.None)
+        {
+            var badge = new RuleBadge(mark) { IgnoresMouseInteraction = true, HAlign = 1f, VAlign = 0.5f };
+            row.PaddingLeft = row.PaddingRight = 28;
+            badge.Left.Set(23, 0);
+            row.Append(badge);
+        }
         return row;
     }
 
+    private static void ShowMarked(string body, RuleMark mark)
+    {
+        if (mark == RuleMark.Rejected)
+            HudTooltipText.Show(L("RuleRejectedBody") + "\n" + body, L("RuleRejected"));
+        else if (mark == RuleMark.Corrected)
+            HudTooltipText.Show(L("RuleCorrectedBody") + "\n" + body, L("RuleCorrected"), "F0A66E");
+        else
+            HudTooltipText.Show(body);
+    }
+
     private static bool Same(BuffGroup[] a, BuffGroup[] b) =>
-        a.Length == b.Length && a.Zip(b, (x, y) => x.Key == y.Key &&
+        a.Length == b.Length && a.Zip(b, (x, y) => x.Key == y.Key && x.CustomName == y.CustomName && x.CustomIcon == y.CustomIcon &&
             x.Children.SequenceEqual(y.Children)).All(equal => equal);
 
     private void Refresh(bool force = false)
@@ -173,7 +192,7 @@ internal sealed class BuffHudPreviewState : UIState
         foreach (BuffGroup group in snapshot)
         {
             GroupKey key = group.Key;
-            var row = Row(GroupName(group) + " (" + group.Children.Length + ")", group.Children[0].Type);
+            var row = Row(GroupName(group) + " (" + group.Children.Length + ")", group.Key.Kind == GroupKind.Custom ? group.CustomIcon : group.Children[0].Type, group.Mark);
             if (group.IsDebuff)
                 row.TextColor = new Color(255, 150, 150);
             row.OnLeftClick += (_, _) =>
@@ -197,7 +216,9 @@ internal sealed class BuffHudPreviewState : UIState
             return;
         foreach (BuffEntry entry in group.Children)
         {
-            var row = Row(Name(entry.Type), entry.Type);
+            var row = Row(Name(entry.Type), entry.Type, entry.Mark);
+            if (entry.Kind == BuffKind.Debuff)
+                row.TextColor = new Color(255, 150, 150);
             details.Add(row);
             childRows.Add((entry, row));
         }
@@ -242,9 +263,7 @@ internal sealed class BuffHudPreviewState : UIState
         // Keep that native path authoritative; the preview must not invent a list.
         string description = id == Terraria.ID.BuffID.MonsterBanner ?
             L("BannerNativeTooltip") : Main.GetBuffTooltip(player, id);
-        if (entry.InvalidEquipmentRule)
-            description += "\n[c/FF9696:" + L("EquipmentRuleTooltip") + "]";
-        HudTooltipText.Show(name + "\n" + OwnerLine(entry.Owner) + "\n" + description);
+        ShowMarked(name + "\n" + OwnerLine(entry.Owner) + "\n" + description, entry.Mark);
         return true;
     }
 
@@ -266,8 +285,10 @@ internal sealed class BuffHudPreviewState : UIState
             if (group.Key.Kind == GroupKind.Individual)
                 ShowBuffTooltip(player, group.Children[0]);
             else if (group.Key.Kind == GroupKind.Mod || group.Key.Kind == GroupKind.Terraria)
-                HudTooltipText.Show(GroupName(group) + "\n" +
-                    OwnerLine(group.Key.Kind == GroupKind.Terraria ? "Terraria" : group.Key.Owner));
+                ShowMarked(GroupName(group) + "\n" +
+                    OwnerLine(group.Key.Kind == GroupKind.Terraria ? "Terraria" : group.Key.Owner), group.Mark);
+            else
+                ShowMarked(GroupName(group) + (group.Key.Kind == GroupKind.Custom ? "\n" + L("CustomHint") : ""), group.Mark);
             return;
         }
     }

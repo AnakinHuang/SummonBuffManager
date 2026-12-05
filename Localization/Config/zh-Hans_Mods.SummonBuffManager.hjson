@@ -126,6 +126,7 @@ Configs: {
 		Headers: {
 			Grouping: "[i:289] 分组设置"
 			Rules: "[i:753] 手动规则"
+			Custom: "[i:289] 自定义合集"
 			Diagnostics: "[i:3099] 诊断"
 		}
 
@@ -201,7 +202,7 @@ Configs: {
 
 		EquipmentBuffs: {
 			Label: 装备 Buff 规则
-			Tooltip: 将已验证的装备规则解析为盔甲或饰品。无法确认子类时请使用对应的手动规则，未解析的效果独立显示。
+			Tooltip: 将已验证的装备规则解析为盔甲或饰品。无法确认子类时请使用对应的手动规则，未通过的规则回归自动分类。
 		}
 
 		ArmorBuffs: {
@@ -230,8 +231,23 @@ Configs: {
 				'''
 				仅对已确认属于正面效果的 Buff 使用。
 				仅改变显示分类，不修改原生 Debuff 标记、取消权限或效果。
-				有冲突的手动分类保持独立。
+				有冲突的手动分类回归自动分类。
 				'''
+		}
+
+		CustomGroupName: {
+			Label: 自定义合集名称
+			Tooltip: 留空时使用本地化的自定义合集名称。
+		}
+
+		CustomGroupIcon: {
+			Label: 自定义合集图标
+			Tooltip: 选择任意已注册的 Buff 图标。默认及回退图标为再生。
+		}
+
+		CustomBuffs: {
+			Label: 自定义合集成员
+			Tooltip: 任意已注册的 Buff 或 Debuff，包含旗帜。优先于自动分组，但排除规则和总开关仍优先。
 		}
 
 		DebugMode: {
@@ -279,7 +295,13 @@ Hud: {
 	Placeable: 放置物
 	Owner: 所属模组：
 	Companions: 随从
-	EquipmentRuleWarning: 未生效的装备规则共 {0} 项，请核对盔甲或饰品规则及分类冲突（{1}）。
+	EquipmentRuleWarning: 未生效的手动规则共 {0} 项，请核对分类冲突及装备来源（{1}）。
 	EquipmentRuleTooltip: 装备规则未生效。请指定已确认的盔甲或饰品来源，并解决冲突规则。
+	Custom: 自定义合集
+	CustomHint: 仅改变显示分组。请查看各成员的原生状态及详情。
+	RuleRejected: 规则未生效
+	RuleRejectedBody: 已恢复自动分类，请核对冲突或无法解析的规则。
+	RuleCorrected: 规则已解析
+	RuleCorrectedBody: 装备规则已解析为明确的盔甲或饰品分类。
 	BannerNativeTooltip: 将鼠标悬停于原生旗帜图标，查看所有当前生效的怪物旗帜详情。
 }

@@ -189,10 +189,11 @@ internal static class BuffSnapshot
     private sealed class ManualRules
     {
         private readonly HashSet<int> positive, summon, equipment, mounts, armor, accessories, placeables;
-        internal readonly HashSet<int> Excluded;
+        internal readonly HashSet<int> Excluded, Custom;
         internal ManualRules(BuffHudConfig config)
         {
             Excluded = Resolve(config.ExcludedBuffs);
+            Custom = Resolve(config.CustomBuffs);
             positive = Resolve(config.PositiveBuffs);
             summon = Resolve(config.SummonBuffs);
             equipment = Resolve(config.EquipmentBuffs);
@@ -201,7 +202,9 @@ internal static class BuffSnapshot
             accessories = Resolve(config.AccessoryBuffs);
             placeables = Resolve(config.PlaceableBuffs);
         }
-        internal IEnumerable<int> EquipmentIds => equipment.Concat(armor).Concat(accessories).Distinct().OrderBy(id => id);
+        internal IEnumerable<int> ManualIds => positive.Concat(summon).Concat(equipment).Concat(mounts)
+            .Concat(armor).Concat(accessories).Concat(placeables).Distinct().OrderBy(id => id);
+        internal bool GenericAndTyped(int id) => equipment.Contains(id) && (armor.Contains(id) || accessories.Contains(id));
         internal bool HasEquipment(int id) => equipment.Contains(id) || armor.Contains(id) || accessories.Contains(id);
         internal (int Count, BuffKind Kind) Category(int id) =>
             BuffClassification.ManualCategory(positive.Contains(id), summon.Contains(id),
@@ -218,25 +221,24 @@ internal static class BuffSnapshot
 
     // Validate even inactive registered rules, without player-state mutation.
     // Missing mod definitions are retained and resolved after their return.
-    internal static string[] EquipmentRuleIssues(BuffHudConfig config)
+    internal static string[] ManualRuleIssues(BuffHudConfig config)
     {
-        // Avoid building the content index during ordinary gameplay when
-        // no equipment rules require validation.
-        if ((config.EquipmentBuffs?.Count ?? 0) == 0 &&
-            (config.ArmorBuffs?.Count ?? 0) == 0 &&
-            (config.AccessoryBuffs?.Count ?? 0) == 0)
+        // Avoid building the content index when no loaded manual rule needs validation.
+        var rules = new ManualRules(config);
+        int[] ids = rules.ManualIds.ToArray();
+        if (ids.Length == 0)
             return Array.Empty<string>();
         EnsureContentIndex();
-        var rules = new ManualRules(config);
         var result = new List<string>();
-        foreach (int id in rules.EquipmentIds)
+        foreach (int id in ids)
         {
             var (count, kind) = rules.Category(id);
             var decision = BuffClassification.Decide(new BuffEvidence(
                 RegisteredOwner(id) != null && NativeClass(id) != "Unknown", id == BuffID.MonsterBanner,
                 Has(Main.debuff, id), false, Has(Main.vanityPet, id), Has(Main.lightPet, id),
                 RegistryMount(id), count, kind, Reviewed(id)));
-            if (decision.Kind is not (BuffKind.Armor or BuffKind.Accessory))
+            if (decision.Mark == RuleMark.Rejected ||
+                (rules.HasEquipment(id) && decision.Kind is not (BuffKind.Armor or BuffKind.Accessory)))
                 result.Add(StableKey(id));
         }
         return result.ToArray();
@@ -376,10 +378,12 @@ internal static class BuffSnapshot
             BuffKind? reviewed = Reviewed(id);
             var decision = BuffClassification.Decide(new BuffEvidence(known, id == BuffID.MonsterBanner,
                 nativeDebuff, vanillaSummon || calamitySummon || ownedLink,
-                pet, light, registryMount, manualCount, manualKind, reviewed));
+                pet, light, registryMount, manualCount, manualKind, reviewed), rules.GenericAndTyped(id));
             bool invalidEquipment = rules.HasEquipment(id) &&
-                decision.Kind is not (BuffKind.Armor or BuffKind.Accessory);
-            entries.Add(new BuffEntry(slot, id, owner ?? "", decision.Kind, rules.Excluded.Contains(id), invalidEquipment));
+                (decision.Mark == RuleMark.Rejected || decision.Kind is not (BuffKind.Armor or BuffKind.Accessory));
+            var mark = invalidEquipment ? RuleMark.Rejected : decision.Mark;
+            entries.Add(new BuffEntry(slot, id, owner ?? "", decision.Kind, rules.Excluded.Contains(id),
+                invalidEquipment, mark, known && rules.Custom.Contains(id)));
 
             if (diagnostic != null)
             {
@@ -390,7 +394,7 @@ internal static class BuffSnapshot
                     $"itemLink={linked} ownedLink={ownedLink} " +
                     $"ownerVersion={modBuff?.Mod.Version} clr={modBuff?.GetType().FullName} " +
                     $"improveInfinite={(improveFlags == null ? "unknown" : Has(improveFlags, id).ToString())} " +
-                    $"reviewedDisplay={reviewed} manualCount={manualCount} excluded={rules.Excluded.Contains(id)} invalidEquipmentRule={invalidEquipment} " +
+                    $"reviewedDisplay={reviewed} manualCount={manualCount} excluded={rules.Excluded.Contains(id)} invalidEquipmentRule={invalidEquipment} ruleMark={mark} custom={rules.Custom.Contains(id)} " +
                     $"kind={decision.Kind} reason={decision.Reason} ticks={player.buffTime[slot]}");
             }
         }
@@ -405,6 +409,11 @@ internal static class BuffSnapshot
                     diagnostic($"provider=ImproveGame key={StableKey(id)} nativeSlot=absent");
         }
         var groups = BuffGrouping.Build(entries, config.Options);
+        int icon = config.CustomGroupIcon?.Type ?? 0;
+        if (!Valid(icon)) icon = BuffID.Regeneration;
+        for (int i = 0; i < groups.Length; i++)
+            if (groups[i].Key.Kind == GroupKind.Custom)
+                groups[i] = groups[i] with { CustomName = config.CustomGroupName ?? "", CustomIcon = icon };
         if (diagnostic != null)
             foreach (var group in groups)
                 diagnostic($"group={group.Key.Kind} owner={group.Key.Owner} anchor={group.Anchor} " +
