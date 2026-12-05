@@ -67,6 +67,7 @@ for path in root.rglob("*.cs"):
 
 def keys(data):
     paths = []
+    dotted_headers = []
     groups = []
     multiline = False
     for line in data.splitlines():
@@ -80,10 +81,13 @@ def keys(data):
         match = re.match(r"\s*([A-Za-z][A-Za-z0-9_.]*):\s*(.*)$", line)
         if match:
             key, value = match.groups()
-            paths.append(".".join(groups + [key]))
+            path = ".".join(groups + [key])
+            paths.append(path)
+            if key.startswith("Headers."):
+                dotted_headers.append(path)
             if value == "{":
                 groups.append(key)
-    return paths
+    return paths, dotted_headers
 
 
 require(root.name == "SummonBuffManager", "Source folder must be SummonBuffManager")
@@ -101,13 +105,22 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
     require(data.splitlines()[0] == f'DisplayName: "{expected_title}"', f"{lang}: bilingual title")
     require('[i:289]' in data and f'[c/FF6E6E:［{warning}］]' in data, f"{lang}: native section/risk tooltip")
     require("[c/FF9696:" in data, f"{lang}: risk label")
-    require(not re.search(r"^\s*Headers\.[A-Za-z0-9_]+:", data, re.M), f"{lang}: native nested Headers required")
-    require("Configs.MinionPriorityConfig.Headers" in keys(data) and all("Configs.MinionPriorityConfig.Headers." + name in keys(data) for name in ("Policy", "Priority", "Compatibility")), f"{lang}: summon priority native section paths")
-    localized.append(keys(data))
+    paths, dotted_headers = keys(data)
+    require(len(paths) == len(set(paths)), f"{lang}: unique localization paths")
+    # The native serializer preserves dotted single-child sections.
+    single_headers = {"Configs.BuffCapacityConfig.Headers.Capacity",
+                      "Configs.MinionAuthorityConfig.Headers.Policy"}
+    priority_header = "Configs.MinionPriorityConfig.Headers"
+    priority_paths = {priority_header + "." + name for name in ("Policy", "Priority", "Compatibility")}
+    require(set(dotted_headers) == single_headers and len(dotted_headers) == len(single_headers),
+            f"{lang}: native single-child dotted Headers")
+    require(priority_header in paths and priority_paths.issubset(paths),
+            f"{lang}: native nested summon priority Headers")
+    localized.append(paths)
 require(localized[0] == localized[1], "HJSON key order parity (actual serializer still required)")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "945865efbdb446292d1a7f3208497e374594eced"
+expected_hash = "eb5fd25a391c899d8e96149e66a1f82eabf6aaa0"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
