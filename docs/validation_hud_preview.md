@@ -68,3 +68,17 @@ Historical 20/24 supported (19 maintainer checks plus independently verified Imp
 - [ ] 94/94 planner, 12/12 minion planner, four static checkers, Build + Reload, bilingual native HJSON serialization.
 - [ ] Custom off by default, Confused default/fallback, localized default name, all active registered identities including excluded/typed members when enabled, dump identifies unresolved or inactive entries.
 - [ ] All manual category rules receive correct red/orange feedback, automatic fallback on conflict, simultaneous group badges and tooltip headings, no regression in native UI.
+
+### Phase III-A frozen acceptance — 7943073
+
+Maintainer-reported Final Tooltip Validation: 7/7 PASS; explicit approval to freeze Phase III-A and begin Phase III-B.
+
+- [x] SBM HEAD, clean tree, canonical standard and checker.
+- [x] Minion planner 12/12 and grouping planner 94/94.
+- [x] SBM Build + Reload and HJSON integrity.
+- [x] Mod group hover title preserves native rich text.
+- [x] Gold ownership label and native mod name color.
+- [x] HUD list and red/orange badge regression.
+- [x] Bilingual wrapping, long text truncation and ownership footer.
+
+Previous 9/10 Tooltip Refinement and 7/9 reachability are historical results; the final acceptance closes the remaining wrapping and SolarShield identity checks through the subsequent observed tests. This freezes the additive grouping preview, not native HUD replacement or public release. No retroactive checking of unrelated historical items.
