@@ -1,0 +1,42 @@
+using System;
+using System.Linq;
+using SummonBuffManager.Common.Hud;
+
+var options = new GroupOptions(true, true, true, true, true, true, true, true, true, false);
+var entries = new[] { new BuffEntry(0, 11, "A", BuffKind.Ordinary),
+    new BuffEntry(2, 12, "A", BuffKind.Ordinary), new BuffEntry(3, 13, "Terraria", BuffKind.Debuff) };
+var groups = BuffGrouping.Build(entries, options);
+var samples = new[] { new NativeHudSample(0, 11, 32, 76), new NativeHudSample(2, 12, 70, 76),
+    new NativeHudSample(3, 13, 108, 76) };
+int passed = 0;
+void Check(string name, bool condition)
+{
+    if (!condition) throw new Exception("FAIL: " + name);
+    Console.WriteLine("PASS: " + name);
+    passed++;
+}
+bool Fail(NativeHudSample[] s, BuffGroup[] g, string expected, bool enabled = true) =>
+    !NativeHudLayoutPlanner.TryPlan(enabled, s, g, out var p, out var reason) &&
+    p.Length == 0 && reason == expected;
+Check("semantic groups compact to observed positions", NativeHudLayoutPlanner.TryPlan(true, samples, groups,
+    out var plan, out var why) && why == "shadow-ready" && plan.Length == 2 &&
+    plan[0] == new NativeHudPosition(groups[0].Key, 32, 76) && plan[1].X == 70 &&
+    groups[0].Key.Kind == GroupKind.Debuff);
+Check("native order retained when requested", NativeHudLayoutPlanner.TryPlan(true, samples,
+    BuffGrouping.Build(entries, options with { NativeOrder = true }), out var native, out _) &&
+    native[0].Key.Kind == GroupKind.Mod);
+Check("equipment coordinate ordering retained", NativeHudLayoutPlanner.TryPlan(true,
+    samples.Select((s,i) => s with { X = 900, Y = 200 + 46*i }).ToArray(), groups,
+    out var equipment, out _) && equipment[1].Y == 246);
+Check("master disabled", Fail(samples, groups, "master-disabled", false));
+Check("empty sample", Fail(Array.Empty<NativeHudSample>(), groups, "no-sample"));
+Check("invalid type", Fail(new[] { samples[0] with { Type = 0 } }, groups, "invalid-sample"));
+Check("invalid coordinate", Fail(new[] { samples[0] with { X = -1 } }, groups, "invalid-sample"));
+Check("duplicate slot", Fail(new[] { samples[0], samples[0] with { X = 70 } }, groups, "duplicate-native-slot"));
+Check("duplicate coordinates", Fail(new[] { samples[0], samples[1] with { X = 32 } }, groups, "ambiguous-native-coordinate"));
+Check("stale type", Fail(samples.Select(s => s.Slot == 0 ? s with { Type = 99 } : s).ToArray(), groups, "membership-mismatch"));
+Check("missing slot", Fail(samples.Take(2).ToArray(), groups, "membership-mismatch"));
+Check("extra native slot", Fail(samples.Append(new NativeHudSample(4, 14, 146, 76)).ToArray(), groups, "membership-mismatch"));
+Check("duplicate group", Fail(samples, groups.Append(groups[0]).ToArray(), "invalid-group"));
+Check("empty group", Fail(samples, new[] { groups[0] with { Children = Array.Empty<BuffEntry>() } }, "invalid-group"));
+Console.WriteLine($"Native HUD shadow layout: {passed}/14 PASS");

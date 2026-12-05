@@ -31,7 +31,7 @@ require(build.get("side") == "Both", "Both-side capacity")
 require("docs/*" in build.get("buildIgnore", ""), "Exclude docs")
 require(".gitattributes" in build.get("buildIgnore", "").split(", "), "Exclude Git attributes")
 require((root / ".gitattributes").is_file() and "* text=auto eol=lf" in read(".gitattributes"), "LF checkout policy")
-require(build.get("version") in ("1.0.0", "2.0.0", "3.0.1"), "Known development/release version")
+require(build.get("version") in ("1.0.0", "2.0.0", "3.0.1", "4.0.1"), "Known development/release version")
 config = read("Common/BuffCapacityConfig.cs")
 require("ConfigScope.ServerSide" in config and config.count("[ReloadRequired]") == 2, "Server-side reload settings")
 require("[Range(44, 200)]" in config and "TotalBuffSlots = 200" in config, "Total capacity")
@@ -175,6 +175,11 @@ native_probe = read("Common/Hud/NativeBuffProbe.cs")
 require(native_probe.count("orig(drawBuffText, slot, x, y)") == 1 and "return result;" in native_probe and "hook?.Dispose();" in native_probe, "Native probe forwards exactly once and disposes")
 require("timer.Elapsed.TotalSeconds >= 45" in native_probe and "probe.Finished" in hud_preview and "StopProbe();" in hud_preview, "Bounded diagnostic lifetime")
 
+shadow = read("Common/Hud/NativeHudLayoutPlanner.cs")
+require("ambiguous-native-coordinate" in shadow and "membership-mismatch" in shadow and "NativeHudLayoutPlanner.TryPlan" in native_probe and "ReportShadow" in native_probe, "Fail-closed native HUD shadow planning")
+require((root / "docs/test_native_hud_layout.py").is_file() and (root / "docs/native_hud_layout_tests.cs.txt").is_file(), "Independent native HUD layout fixtures")
+require(all(name in hud_preview for name in ("DrawInterface_Resources_Buffs", "DrawInventory", "MouseText_DrawBuffTooltip", "TryRemovingBuff", "ModuleVersionId")), "Native HUD entry-point fingerprints")
+
 standard = root / "docs/development_standard.md"
 expected_hash = "7259506b78f43885c58e9c9d5d1c44670d4fc23d"
 if not args.source_only or args.final:
@@ -188,7 +193,7 @@ else:
 workshop = read("description_workshop.txt").replace("\n", "\r\n").encode("utf-8")
 require(len(workshop) + 3 < 8000, "Workshop description length with CRLF/BOM")
 if args.final:
-    require(build.get("version") == "3.0.1", "Final build version must be 3.0.1")
+    require(build.get("version") == "4.0.1", "Final build version must be 4.0.1")
     # Explicit hard gate: remove/replace only after implemented and validated.
     require(False, "2.x candidate: grouped HUD and final review are not implemented")
     for name, dims in (("icon.png", (80, 80)), ("icon_small.png", (30, 30)), ("icon_workshop.png", (512, 512))):

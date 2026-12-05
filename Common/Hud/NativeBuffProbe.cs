@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Reflection;
 using MonoMod.RuntimeDetour;
 using Terraria;
+using Terraria.ModLoader;
 
 namespace SummonBuffManager.Common.Hud;
 
@@ -14,6 +15,8 @@ internal sealed class NativeBuffProbe : IDisposable
     private delegate int DrawOrig(int drawBuffText, int slot, int x, int y);
     private delegate int DrawDetour(DrawOrig orig, int drawBuffText, int slot, int x, int y);
     private readonly List<string> regular = new(), equipment = new();
+    private readonly List<NativeHudSample> regularSamples = new(), equipmentSamples = new();
+    private bool regularOverflow, equipmentOverflow;
     private readonly Stopwatch timer = Stopwatch.StartNew();
     private readonly Action<string> log;
     private Hook hook;
@@ -63,9 +66,22 @@ internal sealed class NativeBuffProbe : IDisposable
         }
         int result = orig(drawBuffText, slot, x, y);
         // Diagnostics cannot affect the return value or native input path.
-        if (target != null && target.Count < 256)
+        if (target != null)
         {
-            try { target.Add($"{slot}:{buff}@{x},{y}({drawBuffText}->{result})"); }
+            try
+            {
+                bool isRegular = ReferenceEquals(target, regular);
+                if (target.Count >= 256)
+                {
+                    if (isRegular) regularOverflow = true;
+                    else equipmentOverflow = true;
+                }
+                else
+                {
+                    target.Add($"{slot}:{buff}@{x},{y}({drawBuffText}->{result})");
+                    (isRegular ? regularSamples : equipmentSamples).Add(new(slot, buff, x, y));
+                }
+            }
             catch (Exception) { }
         }
         return result;
@@ -88,13 +104,41 @@ internal sealed class NativeBuffProbe : IDisposable
         {
             regularDone = true;
             log("[SBM][HUD][PROBE] regular: " + string.Join(" ", regular));
+            ReportShadow("regular", regularSamples, regularOverflow);
             regular.Clear();
+            regularSamples.Clear();
         }
         if (!equipmentDone && equipment.Count > 0)
         {
             equipmentDone = true;
             log("[SBM][HUD][PROBE] equipment: " + string.Join(" ", equipment));
+            ReportShadow("equipment", equipmentSamples, equipmentOverflow);
             equipment.Clear();
+            equipmentSamples.Clear();
+        }
+    }
+
+    private void ReportShadow(string context, List<NativeHudSample> samples, bool overflow)
+    {
+        try
+        {
+            if (overflow)
+            {
+                log($"[SBM][HUD][SHADOW] context={context} reason=sample-overflow");
+                return;
+            }
+            var config = ModContent.GetInstance<BuffHudConfig>();
+            var groups = BuffSnapshot.Capture(Main.LocalPlayer, config);
+            bool ready = NativeHudLayoutPlanner.TryPlan(config.Enabled, samples, groups,
+                out var positions, out string reason);
+            log($"[SBM][HUD][SHADOW] context={context} ready={ready} reason={reason} calls={samples.Count} groups={groups.Length}");
+            if (ready)
+                foreach (var position in positions)
+                    log($"[SBM][HUD][SHADOW] context={context} group={position.Key.Kind} owner={position.Key.Owner} type={position.Key.Type} slot={position.Key.Slot} at={position.X},{position.Y}");
+        }
+        catch (Exception ex)
+        {
+            log($"[SBM][HUD][SHADOW] context={context} reason=unavailable type={ex.GetType().Name}");
         }
     }
 

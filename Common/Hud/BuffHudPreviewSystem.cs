@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.GameInput;
@@ -194,18 +195,34 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         auditRequested = true;
         try
         {
-            var method = typeof(Main).GetMethod("DrawBuffIcon",
-                new[] { typeof(int), typeof(int), typeof(int), typeof(int) });
-            var bytes = method?.GetMethodBody()?.GetILAsByteArray();
-            string signature = method?.ToString() ?? "missing";
-            string digest = bytes == null ? "unavailable" :
-                Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
-            Mod.Logger.Info("[SBM][HUD][AUDIT] DrawBuffIcon: " + signature + "; IL SHA256: " + digest);
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic |
+                BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly;
+            Mod.Logger.Info("[SBM][HUD][AUDIT] assembly=" + typeof(Main).Assembly.GetName().Version +
+                "; MVID=" + typeof(Main).Module.ModuleVersionId);
+            foreach (string name in new[] { "DrawBuffIcon", "DrawInterface_Resources_Buffs",
+                "DrawInventory", "MouseText_DrawBuffTooltip", "GetBuffTooltip", "TryRemovingBuff" })
+                AuditMethods(typeof(Main), name, flags);
+            AuditMethods(typeof(BuffLoader), "RightClick", flags);
         }
         catch (Exception ex)
         {
             Mod.Logger.Warn("[SBM][HUD][AUDIT] signature unavailable: " + ex.GetType().Name);
         }
+    }
+
+    private void AuditMethods(Type owner, string name, BindingFlags flags)
+    {
+        bool found = false;
+        foreach (var method in owner.GetMethods(flags))
+        {
+            if (method.Name != name) continue;
+            found = true;
+            var bytes = method.GetMethodBody()?.GetILAsByteArray();
+            string digest = bytes == null ? "unavailable" :
+                Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
+            Mod.Logger.Info($"[SBM][HUD][AUDIT] {owner.Name}.{name}: {method}; IL SHA256: {digest}");
+        }
+        if (!found) Mod.Logger.Info($"[SBM][HUD][AUDIT] {owner.Name}.{name}: missing");
     }
 
     internal bool StartProbe()
