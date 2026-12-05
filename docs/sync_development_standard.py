@@ -5,8 +5,8 @@ import subprocess
 
 root = Path(__file__).resolve().parents[1]
 source = root.parent / "MovementSpeedLimiter"
-commit = "b6031852f001d40bcd70c4400a08768342122437"
-expected = "9f91c8415442dac36c55320907145205f8819e01"
+commit = "0b42cdacf166a3f042f09c4d7de8ea1f239734e0"
+expected = "3b26d93ea19a46e9b6358f883cfe0f2269261349"
 try:
     data = subprocess.check_output(["git", "-C", str(source), "show", f"{commit}:docs/development_standard.md"])
 except (subprocess.CalledProcessError, FileNotFoundError) as exc:
