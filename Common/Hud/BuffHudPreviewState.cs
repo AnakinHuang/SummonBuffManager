@@ -252,7 +252,7 @@ internal sealed class BuffHudPreviewState : UIState
     }
 
     // Mirror LMC's bounded native-color and bilingual-title policy.
-    private static string OwnerLine(string owner)
+    private static string OwnerTitle(string owner)
     {
         string title = owner == "Terraria" ? L("Terraria") :
             ModLoader.TryGetMod(owner, out Mod source) ? source.DisplayName : owner;
@@ -265,6 +265,14 @@ internal sealed class BuffHudPreviewState : UIState
             return "[c/" + rgb[^6..] + ":" + color.Groups[1].Value + "]";
         }).Trim();
 
+        if (string.IsNullOrWhiteSpace(title))
+            return owner;
+        return title;
+    }
+
+    private static string OwnerLine(string owner)
+    {
+        string title = OwnerTitle(owner);
         foreach (Match boundary in Regex.Matches(title, @"(?<=\]) +(?=\[c/[0-9a-fA-F]{6}:[\u3400-\u9FFF])"))
         {
             string first = title[..boundary.Index];
@@ -318,8 +326,10 @@ internal sealed class BuffHudPreviewState : UIState
             if (group.Key.Kind == GroupKind.Individual)
                 ShowBuffTooltip(player, group.Children[0]);
             else if (group.Key.Kind == GroupKind.Mod || group.Key.Kind == GroupKind.Terraria)
-                ShowMarked(GroupName(group), group.Mark,
-                    OwnerLine(group.Key.Kind == GroupKind.Terraria ? "Terraria" : group.Key.Owner));
+            {
+                string owner = group.Key.Kind == GroupKind.Terraria ? "Terraria" : group.Key.Owner;
+                ShowMarked(OwnerTitle(owner), group.Mark, OwnerLine(owner));
+            }
             else
                 ShowMarked(GroupName(group) + (group.Key.Kind == GroupKind.Custom ? "\n" + L("CustomHint") : ""), group.Mark);
             return;
