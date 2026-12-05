@@ -136,10 +136,17 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
     priority_paths = {priority_header + "." + name for name in ("Policy", "Priority", "Compatibility")}
     require(set(dotted_headers) == single_headers and len(dotted_headers) == len(single_headers),
             f"{lang}: native single-child dotted Headers")
+    require("Configs.BuffHudConfig.Headers" in paths and all("Configs.BuffHudConfig.Headers." + name in paths for name in ("Grouping", "Rules")), f"{lang}: HUD native sections")
     require(priority_header in paths and priority_paths.issubset(paths),
             f"{lang}: native nested summon priority Headers")
     localized.append(paths)
 require(localized[0] == localized[1], "HJSON key order parity (actual serializer still required)")
+hud_config = read("Common/Hud/BuffHudConfig.cs")
+hud_preview = read("Common/Hud/BuffHudPreviewSystem.cs")
+require("ConfigScope.ClientSide" in hud_config and "public bool Enabled = true" in hud_config and "public bool GroupTerraria = true" in hud_config and "public bool GroupMods = true" in hud_config, "Client HUD grouping defaults")
+require(all(f"List<BuffDefinition> {name}" in hud_config for name in ("ExcludedBuffs", "SummonBuffs", "EquipmentBuffs", "MountBuffs", "BannerBuffs")), "Stable Buff definitions")
+require("LegacyGameInterfaceLayer" in hud_preview and "layers.Insert" in hud_preview and "layer.Active =" not in hud_preview and "layers.Remove" not in hud_preview, "Additive preview only")
+require((root / "docs/test_buff_grouping.py").is_file() and (root / "docs/buff_grouping_tests.cs.txt").is_file(), "Independent grouping fixtures")
 
 standard = root / "docs/development_standard.md"
 expected_hash = "3b26d93ea19a46e9b6358f883cfe0f2269261349"

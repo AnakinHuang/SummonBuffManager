@@ -1,0 +1,19 @@
+# Phase III-A — grouping preview acceptance
+
+Phase I 20/20 and Phase II 27/27 are maintainer-reported historical acceptance.
+This candidate is an additive preview, not the final compact HUD.
+
+- [ ] Static checker and shared hash pass; final checker continues to block.
+- [ ] Pure C# grouping tests 19/19, minion planner 12/12.
+- [ ] Build + Reload in both languages; review native HJSON diff.
+- [ ] Client-side preview config defaults and stable BuffDefinition pickers.
+- [ ] /sbmhud opens and closes; X closes, no native HUD suppression.
+- [ ] Ordinary owner groups, individual disabled functional categories, exclusion precedence.
+- [ ] Debuffs, banner rules, native order and semantic order.
+- [ ] Hover, pin/unpin, scroll, active membership and timer changes.
+- [ ] Ordinary HUD and inventory/equipment page remain native; native cancel continues.
+- [ ] Dedicated server loads, world switch clears preview, no new modpack errors.
+- [ ] /sbmhud audit writes DrawBuffIcon signature/IL hash and layers to client.log.
+
+Next: verify the installed native draw call contexts, compact layout, exact group
+icons, native hover/cancel behavior and controller fallback before the final HUD.

@@ -119,6 +119,94 @@ Configs: {
 				'''
 		}
 	}
+	BuffHudConfig: {
+		DisplayName: Buff HUD 分组（预览）
+
+		Headers: {
+			Grouping: "[i:289] 分组设置"
+			Rules: "[i:753] 手动规则"
+		}
+
+		Enabled: {
+			Label: 启用分组预览
+			Tooltip: 启用只读预览中的分组。此候选版本不替换原生 Buff 栏。
+		}
+
+		GroupTerraria: {
+			Label: 泰拉瑞亚 Buff 分组
+			Tooltip: 将识别出的普通原版正面 Buff 分组。
+		}
+
+		GroupMods: {
+			Label: 模组 Buff 分组
+			Tooltip: 将普通正面 Buff 按所属模组分组。
+		}
+
+		GroupSummons: {
+			Label: 召唤物分组
+			Tooltip: 将识别出的召唤物 Buff 跨模组分组。
+		}
+
+		GroupEquipment: {
+			Label: 装备分组
+			Tooltip: 将识别出的装备或套装 Buff 跨模组分组。
+		}
+
+		GroupPets: {
+			Label: 包含宠物
+			Tooltip: 将识别出的宠物归入随从分组。
+		}
+
+		GroupLightPets: {
+			Label: 包含光照宠物
+			Tooltip: 将识别出的光照宠物归入随从分组。
+		}
+
+		GroupMounts: {
+			Label: 包含坐骑
+			Tooltip: 将识别出的坐骑归入随从分组。
+		}
+
+		GroupDebuffs: {
+			Label: Debuff 分组
+			Tooltip: 将 Debuff 分组；关闭时仍单独显示。
+		}
+
+		IncludeBanners: {
+			Label: 包含旗帜
+			Tooltip: 在所属分组启用时，将识别出的旗帜归入所属分组。
+		}
+
+		NativeOrder: {
+			Label: 原生顺序
+			Tooltip: 按最早占用的原生槽位排序，而非固定类别顺序。
+		}
+
+		ExcludedBuffs: {
+			Label: 排除 Buff
+			Tooltip: 始终单独显示这些效果。排除规则优先。
+		}
+
+		SummonBuffs: {
+			Label: 召唤物 Buff 规则
+			Tooltip: 手动指定已验证的召唤物 Buff。保留未加载的定义。
+		}
+
+		EquipmentBuffs: {
+			Label: 装备 Buff 规则
+			Tooltip: 手动指定已验证的装备或套装 Buff。
+		}
+
+		MountBuffs: {
+			Label: 坐骑 Buff 规则
+			Tooltip: 手动指定已验证的坐骑 Buff。
+		}
+
+		BannerBuffs: {
+			Label: 旗帜 Buff 规则
+			Tooltip: 手动指定已验证的旗帜 Buff。
+		}
+	}
 }
 
 Diagnostics: {
@@ -132,4 +220,16 @@ Diagnostics: {
 	Native: 原生最大请求容量
 	LargerProvider: 其他模组请求了更大的原生容量。
 	PruningConflict: 已加载 Lan's Unlimited Buff Slots，其独立 Buff 删除逻辑仍可能生效。
+}
+
+Hud: {
+	Title: Buff HUD 分组预览
+	Hint: 悬浮查看 · 左键固定/取消固定 · 原生 Buff 栏不变
+	Command: 打开或关闭只读 Buff 分组预览；audit 记录原生接口信息。
+	Audit: 已请求原生 HUD 审核，请查看 client.log。
+	Debuff: 负面效果
+	Terraria: 泰拉瑞亚
+	Summon: 召唤物
+	Equipment: 装备
+	Companions: 随从
 }

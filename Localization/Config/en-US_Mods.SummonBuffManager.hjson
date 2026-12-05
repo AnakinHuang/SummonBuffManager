@@ -119,6 +119,94 @@ Configs: {
 				'''
 		}
 	}
+	BuffHudConfig: {
+		DisplayName: Buff HUD Grouping (Preview)
+
+		Headers: {
+			Grouping: "[i:289] Grouping"
+			Rules: "[i:753] Manual Rules"
+		}
+
+		Enabled: {
+			Label: Enable grouping preview
+			Tooltip: Enable grouping in the read-only preview. Native Buff HUD is unchanged.
+		}
+
+		GroupTerraria: {
+			Label: Group Terraria buffs
+			Tooltip: Group ordinary recognized vanilla positive buffs.
+		}
+
+		GroupMods: {
+			Label: Group mod buffs
+			Tooltip: Group ordinary positive buffs by their owning mod.
+		}
+
+		GroupSummons: {
+			Label: Group summons
+			Tooltip: Group recognized summon buffs across mods.
+		}
+
+		GroupEquipment: {
+			Label: Group equipment
+			Tooltip: Group recognized equipment or set-bonus buffs across mods.
+		}
+
+		GroupPets: {
+			Label: Include pets
+			Tooltip: Include recognized pets in Companions.
+		}
+
+		GroupLightPets: {
+			Label: Include light pets
+			Tooltip: Include recognized light pets in Companions.
+		}
+
+		GroupMounts: {
+			Label: Include mounts
+			Tooltip: Include recognized mounts in Companions.
+		}
+
+		GroupDebuffs: {
+			Label: Group debuffs
+			Tooltip: Group debuffs; otherwise keep them individually visible.
+		}
+
+		IncludeBanners: {
+			Label: Include banners
+			Tooltip: Include recognized banners in their owner group, if enabled.
+		}
+
+		NativeOrder: {
+			Label: Native order
+			Tooltip: Use earliest occupied native slot instead of semantic group order.
+		}
+
+		ExcludedBuffs: {
+			Label: Excluded buffs
+			Tooltip: Always display these effects individually. Exclusion takes precedence.
+		}
+
+		SummonBuffs: {
+			Label: Summon buff rules
+			Tooltip: Explicitly classify verified summon buffs. Unloaded definitions are retained.
+		}
+
+		EquipmentBuffs: {
+			Label: Equipment buff rules
+			Tooltip: Explicitly classify verified equipment or set-bonus buffs.
+		}
+
+		MountBuffs: {
+			Label: Mount buff rules
+			Tooltip: Explicitly classify verified mount buffs.
+		}
+
+		BannerBuffs: {
+			Label: Banner buff rules
+			Tooltip: Explicitly classify verified banner buffs.
+		}
+	}
 }
 
 Diagnostics: {
@@ -132,4 +220,16 @@ Diagnostics: {
 	Native: Native maximum-request capacity
 	LargerProvider: Another mod requested a larger native capacity.
 	PruningConflict: Lan's Unlimited Buff Slots is loaded; independent buff pruning may still occur.
+}
+
+Hud: {
+	Title: Buff HUD Grouping Preview
+	Hint: Hover to inspect / click to pin / native buff bar unchanged
+	Command: Toggle the read-only buff grouping preview; audit logs native interfaces.
+	Audit: Native HUD audit requested; see client.log.
+	Debuff: Debuffs
+	Terraria: Terraria
+	Summon: Summons
+	Equipment: Equipment
+	Companions: Companions
 }

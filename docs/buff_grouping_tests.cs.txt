@@ -1,0 +1,37 @@
+using System;
+using System.Linq;
+using SummonBuffManager.Common.Hud;
+
+var defaults = new GroupOptions(true, true, true, false, false, false, false, false, false, false, false);
+var all = new GroupOptions(true, true, true, true, true, true, true, true, true, true, false);
+int passed = 0;
+void Check(string name, bool condition)
+{
+    if (!condition) throw new Exception("FAIL: " + name);
+    Console.WriteLine("PASS: " + name);
+    passed++;
+}
+BuffEntry E(int slot, BuffKind kind = BuffKind.Ordinary, string owner = "Terraria", bool excluded = false) =>
+    new(slot, slot + 1, owner, kind, excluded);
+BuffGroup[] B(GroupOptions o, params BuffEntry[] entries) => BuffGrouping.Build(entries, o);
+Check("default vanilla group", B(defaults, E(0), E(2)).Single().Children.Length == 2);
+Check("owner groups independent", B(defaults, E(0, owner: "A"), E(1, owner: "B")).Length == 2);
+Check("disabled owner leaves individual", B(defaults with { Mods = false }, E(0, owner: "A"), E(1, owner: "A")).All(g => g.Key.Kind == GroupKind.Individual));
+Check("disabled summon never falls through", B(defaults, E(0, BuffKind.Summon), E(1)).Any(g => g.Key.Kind == GroupKind.Individual));
+Check("enabled summon cross owner", B(all, E(0, BuffKind.Summon), E(1, BuffKind.Summon, "A")).Single().Key.Kind == GroupKind.Summon);
+Check("equipment independent", B(all with { Equipment = false }, E(0, BuffKind.Equipment)).Single().Key.Kind == GroupKind.Individual);
+Check("companions shared", B(all, E(0, BuffKind.Pet), E(1, BuffKind.LightPet, "A"), E(2, BuffKind.Mount)).Single().Children.Length == 3);
+Check("companion switches independent", B(all with { LightPet = false }, E(0, BuffKind.Pet), E(1, BuffKind.LightPet)).Length == 2);
+Check("debuff grouping opt-in", B(defaults, E(0, BuffKind.Debuff), E(1, BuffKind.Debuff)).Length == 2 && B(all, E(0, BuffKind.Debuff), E(1, BuffKind.Debuff)).Single().Key.Kind == GroupKind.Debuff);
+Check("exclusion wins", B(all, E(0, BuffKind.Debuff, excluded: true)).Single().Key.Kind == GroupKind.Individual);
+Check("unknown stays individual", B(all, E(0, BuffKind.Unknown)).Single().Key.Kind == GroupKind.Individual);
+Check("banner default individual and owner inclusion", B(defaults, E(0, BuffKind.Banner)).Single().Key.Kind == GroupKind.Individual && B(all, E(0, BuffKind.Banner)).Single().Key.Kind == GroupKind.Terraria);
+Check("banner respects disabled owner", B(all with { Terraria = false }, E(0, BuffKind.Banner)).Single().Key.Kind == GroupKind.Individual);
+var mix = new[] { E(0, BuffKind.Unknown), E(1, owner: "z"), E(2, BuffKind.Summon), E(3, BuffKind.Debuff), E(4), E(5, owner: "A"), E(6, BuffKind.Equipment), E(7, BuffKind.Pet) };
+Check("semantic order", B(all, mix).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Debuff, GroupKind.Terraria, GroupKind.Mod, GroupKind.Mod, GroupKind.Summon, GroupKind.Equipment, GroupKind.Companions, GroupKind.Individual }));
+Check("stable mod order", B(all, mix).Where(g => g.Key.Kind == GroupKind.Mod).Select(g => g.Key.Owner).SequenceEqual(new[] { "A", "z" }));
+Check("native anchor order", B(all with { NativeOrder = true }, mix).Select(g => g.Anchor).SequenceEqual(Enumerable.Range(0, 8)));
+Check("master disabled native order", B(all with { Enabled = false }, mix).All(g => g.Key.Kind == GroupKind.Individual) && B(all with { Enabled = false }, mix).Select(g => g.Anchor).SequenceEqual(Enumerable.Range(0, 8)));
+Check("children native order and no empty groups", B(all, E(8), E(2), E(3)).Single().Children.Select(e => e.Slot).SequenceEqual(new[] { 2, 3, 8 }) && B(all).Length == 0);
+Check("every valid slot exactly once", B(all, mix.Concat(new[] { E(0), new BuffEntry(-1, 8, "A", BuffKind.Ordinary) }).ToArray()).SelectMany(g => g.Children).Select(e => e.Slot).OrderBy(x => x).SequenceEqual(Enumerable.Range(0, 8)));
+Console.WriteLine($"Buff grouping: {passed}/19 PASS");

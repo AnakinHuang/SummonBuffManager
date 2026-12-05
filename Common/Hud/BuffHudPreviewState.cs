@@ -1,0 +1,239 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.Xna.Framework;
+using Terraria;
+using Terraria.GameContent;
+using Terraria.GameContent.UI.Elements;
+using Terraria.GameInput;
+using Terraria.Localization;
+using Terraria.ModLoader;
+using Terraria.ModLoader.UI;
+using Terraria.UI;
+
+namespace SummonBuffManager.Common.Hud;
+
+// Read-only side-by-side group browser. Actual HUD replacement and native
+// cancel/hover hooks remain behind the next runtime verification gate.
+internal sealed class BuffHudPreviewState : UIState
+{
+    private readonly Action close;
+    private readonly Func<Vector2> pointer;
+    private UIPanel panel;
+    private UIList groups, details;
+    private UIScrollbar groupScroll, detailScroll;
+    private readonly List<(GroupKey Key, UIElement Row)> groupRows = new();
+    private readonly List<(BuffEntry Entry, UIAutoScaleTextTextPanel<string> Row)> childRows = new();
+    private BuffGroup[] snapshot = Array.Empty<BuffGroup>();
+    private GroupKey? selected, pinned;
+    private int refresh;
+    private float viewportWidth, viewportHeight;
+    private static string L(string key) => Language.GetTextValue("Mods.SummonBuffManager.Hud." + key);
+
+    internal BuffHudPreviewState(Action close, Func<Vector2> pointer)
+    {
+        this.close = close;
+        this.pointer = pointer;
+    }
+
+    public override void OnInitialize()
+    {
+        panel = new UIPanel { BackgroundColor = new Color(73, 53, 42) * 0.9f,
+            BorderColor = new Color(227, 201, 137) };
+        panel.SetPadding(8);
+        Append(panel);
+        var title = new UIAutoScaleTextTextPanel<string>(L("Title"), 1f)
+        {
+            TextColor = SummonBuffManager.Accent,
+            IgnoresMouseInteraction = true
+        };
+        title.Width.Set(-38, 1);
+        title.Height.Set(32, 0);
+        panel.Append(title);
+        var dismiss = new UIAutoScaleTextTextPanel<string>("X", 1f);
+        dismiss.Left.Set(-34, 1);
+        dismiss.Width.Set(34, 0);
+        dismiss.Height.Set(32, 0);
+        dismiss.OnLeftClick += (_, _) => close();
+        panel.Append(dismiss);
+        var hint = new UIAutoScaleTextTextPanel<string>(L("Hint"), 0.78f)
+        {
+            DrawPanel = false, IgnoresMouseInteraction = true
+        };
+        hint.Top.Set(35, 0);
+        hint.Width.Set(0, 1);
+        hint.Height.Set(28, 0);
+        panel.Append(hint);
+
+        groups = MakeList(out groupScroll, 0, 0.42f);
+        details = MakeList(out detailScroll, 0.42f, 0.58f);
+        ApplyBounds();
+        Refresh(true);
+    }
+
+    private UIList MakeList(out UIScrollbar scrollbar, float left, float width)
+    {
+        var list = new UIList { ListPadding = 4, ManualSortMethod = _ => { } };
+        list.Top.Set(68, 0);
+        list.Left.Set(0, left);
+        list.Width.Set(-24, width);
+        list.Height.Set(-68, 1);
+        panel.Append(list);
+        scrollbar = new UIScrollbar();
+        scrollbar.Top.Set(68, 0);
+        scrollbar.Left.Set(-20, left + width);
+        scrollbar.Height.Set(-68, 1);
+        panel.Append(scrollbar);
+        list.SetScrollbar(scrollbar);
+        return list;
+    }
+
+    private void ApplyBounds()
+    {
+        float scale = Math.Max(0.1f, Main.UIScale);
+        viewportWidth = Main.screenWidth / scale;
+        viewportHeight = Main.screenHeight / scale;
+        float width = Math.Min(760, Math.Max(200, viewportWidth - 32));
+        float height = Math.Min(460, Math.Max(160, viewportHeight - 32));
+        panel.Width.Set(width, 0);
+        panel.Height.Set(height, 0);
+        panel.HAlign = 0.5f;
+        panel.VAlign = 0.5f;
+        Recalculate();
+    }
+
+    private static string Name(int id) => id > 0 && id < BuffLoader.BuffCount ?
+        Lang.GetBuffName(id) : id.ToString();
+
+    private static string GroupName(BuffGroup group) => group.Key.Kind switch
+    {
+        GroupKind.Mod => ModLoader.TryGetMod(group.Key.Owner, out Mod mod) ? mod.Name : group.Key.Owner,
+        GroupKind.Individual => Name(group.Children[0].Type),
+        _ => L(group.Key.Kind.ToString())
+    };
+
+    private UIAutoScaleTextTextPanel<string> Row(string label, int id)
+    {
+        var row = new UIAutoScaleTextTextPanel<string>(label, 0.78f)
+        {
+            BackgroundColor = new Color(101, 70, 50, 224)
+        };
+        row.SetPadding(5);
+        row.Width.Set(0, 1);
+        row.Height.Set(38, 0);
+        // Native asset only, representative icon in this preview.
+        if (id > 0 && id < TextureAssets.Buff.Length && TextureAssets.Buff[id] != null)
+        {
+            var icon = new UIImage(TextureAssets.Buff[id])
+            {
+                IgnoresMouseInteraction = true, ScaleToFit = true, VAlign = 0.5f
+            };
+            icon.Width.Set(22, 0);
+            icon.Height.Set(22, 0);
+            // Reserve the icon gutter via symmetric padding so centered
+            // text cannot overlap the image in narrow rows.
+            row.PaddingLeft = row.PaddingRight = 28;
+            row.Append(icon);
+            icon.Left.Set(-25, 0);
+        }
+        return row;
+    }
+
+    private static bool Same(BuffGroup[] a, BuffGroup[] b) =>
+        a.Length == b.Length && a.Zip(b, (x, y) => x.Key == y.Key &&
+            x.Children.SequenceEqual(y.Children)).All(equal => equal);
+
+    private void Refresh(bool force = false)
+    {
+        var next = BuffSnapshot.Capture(Main.LocalPlayer, ModContent.GetInstance<BuffHudConfig>());
+        if (!force && Same(snapshot, next))
+            return;
+        snapshot = next;
+        if (pinned.HasValue && !snapshot.Any(g => g.Key == pinned.Value))
+            pinned = null;
+        if (selected.HasValue && !snapshot.Any(g => g.Key == selected.Value))
+            selected = null;
+        selected ??= snapshot.Length > 0 ? snapshot[0].Key : null;
+        groups.Clear();
+        groupRows.Clear();
+        foreach (BuffGroup group in snapshot)
+        {
+            GroupKey key = group.Key;
+            var row = Row(GroupName(group) + " (" + group.Children.Length + ")", group.Children[0].Type);
+            if (group.IsDebuff)
+                row.TextColor = new Color(255, 150, 150);
+            row.OnLeftClick += (_, _) =>
+            {
+                pinned = pinned == key ? null : key;
+                selected = key;
+                ShowChildren();
+            };
+            groups.Add(row);
+            groupRows.Add((key, row));
+        }
+        ShowChildren();
+    }
+
+    private void ShowChildren()
+    {
+        details.Clear();
+        childRows.Clear();
+        BuffGroup group = snapshot.FirstOrDefault(g => g.Key == (pinned ?? selected));
+        if (group == null)
+            return;
+        foreach (BuffEntry entry in group.Children)
+        {
+            var row = Row(Name(entry.Type), entry.Type);
+            row.IgnoresMouseInteraction = true;
+            details.Add(row);
+            childRows.Add((entry, row));
+        }
+        RefreshTimes();
+    }
+
+    private void RefreshTimes()
+    {
+        Player player = Main.LocalPlayer;
+        foreach (var child in childRows)
+        {
+            int slot = child.Entry.Slot;
+            string text = Name(child.Entry.Type);
+            if (slot >= 0 && slot < player.buffType.Length && slot < player.buffTime.Length &&
+                player.buffType[slot] == child.Entry.Type && Main.TryGetBuffTime(slot, out int ticks) && ticks > 2)
+                text += " / " + Lang.LocalizedDuration(TimeSpan.FromSeconds(ticks / 60), true, false);
+            child.Row.SetText(text);
+        }
+    }
+
+    public override void Update(GameTime gameTime)
+    {
+        if (panel == null)
+            return;
+        float scale = Math.Max(0.1f, Main.UIScale);
+        if (viewportWidth != Main.screenWidth / scale || viewportHeight != Main.screenHeight / scale)
+            ApplyBounds();
+        base.Update(gameTime);
+        if (panel.ContainsPoint(pointer()))
+        {
+            Main.LocalPlayer.mouseInterface = true;
+            PlayerInput.LockVanillaMouseScroll("SummonBuffManager/HudPreview");
+        }
+        if (++refresh >= 15)
+        {
+            refresh = 0;
+            Refresh();
+            RefreshTimes();
+        }
+        foreach (var pair in groupRows)
+        {
+            if (pair.Row is UIAutoScaleTextTextPanel<string> row)
+                row.BackgroundColor = pair.Key == pinned ? new Color(145, 91, 56) :
+                    pair.Key == selected ? new Color(121, 79, 53) : new Color(101, 70, 50, 224);
+            if (!pinned.HasValue && pair.Row.IsMouseHovering && selected != pair.Key)
+            {
+                selected = pair.Key;
+                ShowChildren();
+            }
+        }
+    }
+}

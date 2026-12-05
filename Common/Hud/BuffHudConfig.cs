@@ -1,0 +1,75 @@
+using System.Collections.Generic;
+using System.ComponentModel;
+using Terraria.ModLoader.Config;
+
+namespace SummonBuffManager.Common.Hud;
+
+[BackgroundColor(73, 53, 42, 216)]
+public sealed class BuffHudConfig : ModConfig
+{
+    public override ConfigScope Mode => ConfigScope.ClientSide;
+
+    [Header("Grouping")]
+    [DefaultValue(true)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool Enabled = true;
+
+    [DefaultValue(true)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool GroupTerraria = true;
+
+    [DefaultValue(true)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool GroupMods = true;
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool GroupSummons;
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool GroupEquipment;
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool GroupPets;
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool GroupLightPets;
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool GroupMounts;
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool GroupDebuffs;
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool IncludeBanners;
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool NativeOrder;
+
+    [Header("Rules")]
+    [BackgroundColor(101, 70, 50, 224)]
+    public List<BuffDefinition> ExcludedBuffs = new();
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public List<BuffDefinition> SummonBuffs = new();
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public List<BuffDefinition> EquipmentBuffs = new();
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public List<BuffDefinition> MountBuffs = new();
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public List<BuffDefinition> BannerBuffs = new();
+
+    internal GroupOptions Options => new(Enabled, GroupTerraria, GroupMods, GroupSummons,
+        GroupEquipment, GroupPets, GroupLightPets, GroupMounts, GroupDebuffs, IncludeBanners, NativeOrder);
+}
