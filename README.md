@@ -1,8 +1,8 @@
-# Buff & Summon Manager 状态与召唤管理器
+# Buff & Summon Manager Buff 与召唤管理器
 
 **Your buffs. Your summons. Your control.**
 
-Development milestone **1.0.0** — not a validated release. Final four-mod publication target: **v3.0.1 Stable** for tModLoader 1.4.4.
+Development milestone **1.0.0** — capacity acceptance **20/20 PASS** reported by the user for initial commit `7868d9e`; not a public release. Final four-mod publication target: **v3.0.1 Stable** for tModLoader 1.4.4.
 
 ## Capacity prototype / 容量原型
 
@@ -16,10 +16,16 @@ Development milestone **1.0.0** — not a validated release. Final four-mod publ
 - `/bsmstatus` 查询请求容量、实际容量、已使用数及原生数组长度；不在游戏运行中修改容量、不额外发送数据包、不删除状态、不修改伤害和 AI。
 - 联机双方均需安装；无需额外依赖。LMC 不允许实时编辑需要重载的配置是预期行为。
 
+## Planned HUD grouping / 计划中的 Buff HUD 分组
+
+Grouping is client-side and off by default. Once enabled, ordinary vanilla buffs default to one Terraria group and ordinary mod buffs to their respective mod groups; each may be disabled. Recognized summon, equipment/set bonus, pet, light pet, mount, banner and debuff categories have separate cross-mod grouping options, all off by default. Disabled special categories remain individual rather than falling into mod groups. Unknown/special/unsupported effects and user exclusions remain individual. Hover and pin, native cancellation and descriptions, and stable exclusions are planned for 3.x; not implemented in 1.0.0.
+
+HUD 总开关默认关闭。启用后，原版普通 Buff 默认归入 Terraria 合集，普通 Mod Buff 默认按所属模组分组，均可独立关闭。召唤、装备及套装、宠物、照明宠物、坐骑、旗帜和 Debuff 分别提供跨模组分组选项，默认单独显示。关闭分类分组时不回落到模组合集；特殊、未知、不兼容及排除项单独显示。以上为 3.x 开发计划，当前 1.0.0 尚未实现。
+
 ## Development / 开发
 
 Place this folder directly under tModLoader `ModSources`. The three existing repos remain frozen at v3.0.0; their new `dev/v3.0.1` branches hold the canonical four-mod standard. The exact shared standard is included and verified against the existing Git repositories. If it needs to be restored, run `python docs/sync_development_standard.py` after fetching that branch in the adjacent MovementSpeedLimiter checkout.
 
-Run `python docs/check_release.py` after the standard sync, then Build + Reload. `--final` intentionally fails until the remaining milestones and publication assets have been implemented and validated. No official icons yet. The package is not compiled in the authoring environment; the exact-mode hook is a source-level candidate only.
+Run `python docs/check_release.py` after the standard sync, then Build + Reload. `--final` intentionally fails until the remaining milestones and publication assets have been implemented and validated. No official icons yet. The initial capacity milestone passed the user's local build and runtime acceptance, including exact mode and multiplayer. Subsequent changes require local regression; the authoring environment does not compile tML.
 
 [Development plan / 开发计划](docs/development_plan.md) · [Phase 1 validation / 第一阶段验收](docs/validation_capacity.md) · [Reference sources / 参考来源](docs/references.md)

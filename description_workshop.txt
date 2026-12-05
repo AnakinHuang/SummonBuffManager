@@ -1,4 +1,4 @@
-[h1]Buff & Summon Manager 状态与召唤管理器[/h1]
+[h1]Buff & Summon Manager Buff 与召唤管理器[/h1]
 [b]Development draft — not ready for Workshop publication.[/b]
 Development milestone 1.0.0: native total buff capacity (44–200), optional experimental exact load-time capacity, and read-only /bsmstatus diagnostics. Summon ordering and grouped HUD are planned, not yet available. Final series target: v3.0.1 Stable. Both-side, no additional dependencies.
 

@@ -1,15 +1,15 @@
-DisplayName: "[c/F0A66E:Buff & Summon] [c/E3C989:Manager] [c/F0A66E:状态与召唤][c/E3C989:管理器]"
+DisplayName: "[c/F0A66E:Buff & Summon] [c/E3C989:Manager] [c/F0A66E:Buff 与召唤][c/E3C989:管理器]"
 
 Configs: {
 	BuffCapacityConfig: {
-		DisplayName: 状态栏容量
-		Headers.Capacity: "[i:289] 状态栏容量"
+		DisplayName: Buff 栏容量
+		Headers.Capacity: "[i:289] Buff 栏容量"
 
 		TotalBuffSlots: {
-			Label: 状态栏总容量
+			Label: Buff 栏总容量
 			Tooltip:
 				'''
-				玩家增益与减益状态的总槽位数（44–200）。
+				玩家 Buff 与 Debuff 的总槽位数（44–200）。
 				默认 200，需要重新加载模组。
 				原生模式保留其他模组请求的更大容量。
 				不会改变饰品栏或召唤栏数量。
@@ -23,16 +23,16 @@ Configs: {
 				[c/FF6E6E:［后果自负］]
 				在模组加载时覆盖原生汇总容量。
 				需要重载，且客户端与服务端容量必须一致。
-				可能与需要更多槽位或主动删除状态的模组冲突。
+				可能与需要更多槽位或主动删除 Buff的模组冲突。
 				不受支持的加载器签名将明确导致加载失败。
-				默认关闭，不在运行中调整数组或删除状态。
+				默认关闭，不在运行中调整数组或删除 Buff。
 				'''
 		}
 	}
 }
 
 Diagnostics: {
-	Description: 查看当前状态栏容量及原生数组长度。
+	Description: 查看当前Buff 栏容量及原生数组长度。
 	Capacity: 请求：{0} / 实际：{1} / 已使用：{2}
 	Arrays: buffType：{0} / buffTime：{1} / {2}
 	Match: 一致
@@ -40,5 +40,5 @@ Diagnostics: {
 	Exact: 实验性加载阶段强制容量
 	Native: 原生最大请求容量
 	LargerProvider: 其他模组请求了更大的原生容量。
-	PruningConflict: 已加载 Lan's Unlimited Buff Slots，其独立状态删除逻辑仍可能生效。
+	PruningConflict: 已加载 Lan's Unlimited Buff Slots，其独立 Buff 删除逻辑仍可能生效。
 }
