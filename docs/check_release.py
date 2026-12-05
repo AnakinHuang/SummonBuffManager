@@ -58,10 +58,32 @@ require("MinionCannotBeFreed" in system and "NativeSpecial" in system and "nativ
 require("MinionPlanner.Select" in system and "if (count == 0)" in system and "StillMatches" in system and "collect: false" in system, "Preflight and revalidation")
 require("Epsilon" in planner and "a.Sequence.CompareTo(b.Sequence)" in planner and "ranks.TryAdd" in planner, "Deterministic FIFO planner")
 require((root / "docs/test_minion_policy.py").is_file() and (root / "docs/minion_policy_tests.cs.txt").is_file(), "Independent C# planner tests")
+# Lexical regression guard, not a substitute for semantic C# review.
+# Python raw regex strings use a single backslash for regex escapes.
+member = r"\.(?:maxMinions|slotsMinions|numMinions|active|owner|identity|type|ai|localAI)\b\s*(?:\[[^\]\r\n]*\])?"
+mutation = r"\s*(?:=(?!=|>)|(?:\+|-|\*|/|%|&|\||\^|<<|>>|>>>|\?\?)=|\+\+|--)"
+state_write = re.compile(member + mutation + r"|(?:\+\+|--)\s*[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*" + member)
+write_fixtures = (
+    "p.active = false;", "p.ai[0] = 1;", "p.localAI[1] += 2;",
+    "player.maxMinions -= 1;", "p.numMinions++;", "--player.maxMinions;",
+    "++Main.LocalPlayer.maxMinions;", "p.ai [ 0 ] ??= x;", "p.type >>= 1;",
+)
+read_fixtures = (
+    "p.owner == 2", "p.active != false", "p.type >= 0",
+    "p.ai[0] <= 3", "p.Kill();", "var x = p.maxMinions;",
+    "p.activeCount = 0;", "p.type => 1", "p.owner is 2",
+)
+for sample in write_fixtures:
+    require(state_write.search(sample) is not None, f"State guard missed write fixture: {sample}")
+for sample in read_fixtures:
+    require(state_write.search(sample) is None, f"State guard rejected read fixture: {sample}")
+ignored_source_dirs = {".git", ".vs", ".idea", ".vscode", "bin", "obj"}
 for path in root.rglob("*.cs"):
+    if any(part.lower() in ignored_source_dirs for part in path.relative_to(root).parts[:-1]):
+        continue
     s = path.read_text(encoding="utf-8")
     require("Array.Resize" not in s and not re.search(r"\.buff(?:Type|Time)\s*(?:\[.*?\])?\s*=(?!=)", s), f"No live array writes: {path.name}")
-    require(not re.search(r"\\.(?:maxMinions|slotsMinions|numMinions|active|owner|identity|type|ai|localAI)\\s*(?:\\[.*?\\])?\\s*=(?!=)", s), f"No direct minion/projectile state writes: {path.name}")
+    require(state_write.search(s) is None, f"No direct minion/projectile state writes: {path.name}")
     require(".DelBuff(" not in s and ".ClearBuff(" not in s and ".AddBuff(" not in s, f"No state mutation: {path.name}")
 
 
@@ -120,7 +142,7 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
 require(localized[0] == localized[1], "HJSON key order parity (actual serializer still required)")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "35ea672d72929eb9f1d79a214a773f2088c5b03e"
+expected_hash = "9f91c8415442dac36c55320907145205f8819e01"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
