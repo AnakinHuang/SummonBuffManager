@@ -16,6 +16,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     private GameTime lastUpdate = new();
     private string layerNames = "";
     private NativeBuffProbe probe;
+    private int dumpSequence;
 
     public override void Load()
     {
@@ -31,7 +32,12 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             Close();
         else
         {
-            try { ui.SetState(new BuffHudPreviewState(Close, () => ui.MousePosition)); }
+            try
+            {
+                if (ModContent.GetInstance<BuffHudConfig>().DebugMode)
+                    Dump();
+                ui.SetState(new BuffHudPreviewState(Close, () => ui.MousePosition));
+            }
             catch (Exception ex) { FailPreview(ex); }
         }
     }
@@ -45,7 +51,9 @@ internal sealed class BuffHudPreviewSystem : ModSystem
 
     private void FailPreview(Exception ex)
     {
-        Mod.Logger.Warn("[SBM HUD preview] closed: " + ex.GetType().Name);
+        Mod.Logger.Warn("[SBM][HUD][FALLBACK] reason=preview-exception type=" + ex.GetType().Name);
+        if (ModContent.GetInstance<BuffHudConfig>().DebugMode)
+            Mod.Logger.Error("[SBM][HUD][EXCEPTION] " + ex);
         Close();
     }
 
@@ -97,6 +105,29 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             catch (Exception ex) { FailPreview(ex); }
             return true;
         }, InterfaceScaleType.UI));
+    }
+
+    internal bool Dump()
+    {
+        if (Main.dedServ || Main.gameMenu)
+            return false;
+        int session = ++dumpSequence;
+        try
+        {
+            var config = ModContent.GetInstance<BuffHudConfig>();
+            Mod.Logger.Info($"[SBM][HUD][BEGIN] session={session} options={config.Options} " +
+                $"improveGame={ModLoader.HasMod(\"ImproveGame\")} calamity={ModLoader.HasMod(\"CalamityMod\")} " +
+                $"starsAbove={ModLoader.HasMod(\"StarsAbove\")}");
+            var groups = BuffSnapshot.Capture(Main.LocalPlayer, config,
+                line => Mod.Logger.Info($"[SBM][HUD][CLASSIFY] session={session} " + line));
+            Mod.Logger.Info($"[SBM][HUD][END] session={session} result=ok groups={groups.Length}");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Mod.Logger.Error($"[SBM][HUD][END] session={session} result=failed " + ex);
+            return false;
+        }
     }
 
     private bool auditRequested;
@@ -161,5 +192,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     {
         OnWorldUnload();
         ui = null;
+        BuffSnapshot.ClearContentIndex();
+        dumpSequence = 0;
     }
 }

@@ -4,12 +4,12 @@ Phase I 20/20 and Phase II 27/27 are maintainer-reported historical acceptance.
 This candidate is an additive preview, not the final compact HUD.
 
 - [ ] Static checker and shared hash pass; final checker continues to block.
-- [ ] Pure C# grouping tests 21/21, minion planner 12/12.
+- [ ] Pure C# grouping tests 31/31, minion planner 12/12.
 - [ ] Build + Reload in both languages; review native HJSON diff.
 - [ ] Client-side preview config defaults and stable BuffDefinition pickers.
 - [ ] /sbmhud opens and closes; X closes, no native HUD suppression.
 - [ ] Ordinary owner groups, individual disabled functional categories, exclusion precedence.
-- [ ] Debuffs, banner rules, native order and semantic order.
+- [ ] Debuffs, native MonsterBanner remains individual, native order and semantic order.
 - [ ] Hover, pin/unpin, scroll, active membership and timer changes; base localized child descriptions.
 - [ ] Preview hides during chat, focused text editing, gamepad and native menus, without taking input outside its panel.
 - [ ] Ordinary HUD and inventory/equipment page remain native; native cancel continues.
@@ -19,3 +19,10 @@ This candidate is an additive preview, not the final compact HUD.
 
 Next: verify the installed native draw call contexts, compact layout, exact group
 icons, native hover/cancel behavior and controller fallback before the final HUD.
+
+### Classification diagnostic delta
+
+- [ ] Native and Calamity mount registry, source-backed summon recognition, ordinary no-save effects.
+- [ ] Manual positive display override, category conflict and exclusion behavior; native cancel unchanged.
+- [ ] DebugMode defaults off, preview-open snapshot only when enabled, explicit /sbmhud dump even when disabled; no repeated logs while idle.
+- [ ] Capture Stars Above, Calamity and ImproveGame actual native identities and flags; test with ImproveGame hide-infinite-buffs both on and off.

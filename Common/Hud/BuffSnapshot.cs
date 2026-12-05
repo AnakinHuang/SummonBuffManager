@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -9,91 +10,177 @@ namespace SummonBuffManager.Common.Hud;
 
 internal static class BuffSnapshot
 {
-    // Conservative named native identities. No localized-name guessing or
-    // projectile/item static-default heuristics for arbitrary third-party buffs.
-    private static readonly HashSet<string> VanillaSummons = new(StringComparer.Ordinal)
+    // Content identity, never localized name. Registry maps are built lazily
+    // after content setup, once per load, and cleared on unload.
+    private static readonly HashSet<int> VanillaSummons = new()
     {
-        "Pygmies", "Ravens", "HornetMinion", "ImpMinion", "PirateMinion", "DeadlySphere",
-        "FlinxMinion", "AbigailMinion", "EmpressBlade", "BabySlime", "SpiderMinion",
-        "TwinEyesMinion", "UFOMinion", "StardustMinion", "StardustDragonMinion",
-        "StormTiger", "Smolstar", "VampireFrog", "BabyBird", "SharknadoMinion"
+        BuffID.Pygmies, BuffID.Ravens, BuffID.HornetMinion, BuffID.ImpMinion,
+        BuffID.PirateMinion, BuffID.DeadlySphere, BuffID.FlinxMinion,
+        BuffID.AbigailMinion, BuffID.EmpressBlade, BuffID.BabySlime,
+        BuffID.SpiderMinion, BuffID.TwinEyesMinion, BuffID.UFOMinion,
+        BuffID.StardustMinion, BuffID.StardustDragonMinion, BuffID.StormTiger,
+        BuffID.Smolstar, BuffID.VampireFrog, BuffID.BabyBird, BuffID.SharknadoMinion
     };
-    private static readonly HashSet<string> VanillaEquipment = new(StringComparer.Ordinal)
+    private static readonly HashSet<int> VanillaEquipment = new()
     {
-        "BeetleEndurance1", "BeetleEndurance2", "BeetleEndurance3",
-        "BeetleMight1", "BeetleMight2", "BeetleMight3",
-        "LeafCrystal", "ShadowDodge", "BrainOfConfusionBuff", "TitaniumStorm",
-        "SolarShield1", "SolarShield2", "SolarShield3",
-        "NebulaUpDmg1", "NebulaUpDmg2", "NebulaUpDmg3",
-        "NebulaUpLife1", "NebulaUpLife2", "NebulaUpLife3",
-        "NebulaUpMana1", "NebulaUpMana2", "NebulaUpMana3"
+        BuffID.BeetleEndurance1, BuffID.BeetleEndurance2, BuffID.BeetleEndurance3,
+        BuffID.BeetleMight1, BuffID.BeetleMight2, BuffID.BeetleMight3,
+        BuffID.LeafCrystal, BuffID.ShadowDodge, BuffID.BrainOfConfusionBuff,
+        BuffID.TitaniumStorm, BuffID.SolarShield1, BuffID.SolarShield2, BuffID.SolarShield3,
+        BuffID.NebulaUpDmg1, BuffID.NebulaUpDmg2, BuffID.NebulaUpDmg3,
+        BuffID.NebulaUpLife1, BuffID.NebulaUpLife2, BuffID.NebulaUpLife3,
+        BuffID.NebulaUpMana1, BuffID.NebulaUpMana2, BuffID.NebulaUpMana3
     };
+    private static HashSet<int> registeredMounts, ordinaryItems, calamitySummons;
+    private static Dictionary<int, HashSet<int>> summonItems;
 
+    private static bool Valid(int id) => id > 0 && id < BuffLoader.BuffCount;
     private static bool Has(bool[] flags, int id) => flags != null && id >= 0 && id < flags.Length && flags[id];
+
+    internal static void ClearContentIndex()
+    {
+        registeredMounts = ordinaryItems = calamitySummons = null;
+        summonItems = null;
+    }
+
+    private static void EnsureContentIndex()
+    {
+        if (registeredMounts != null)
+            return;
+        var mounts = new HashSet<int>();
+        var ordinary = new HashSet<int>();
+        var summons = new Dictionary<int, HashSet<int>>();
+        var calamity = new HashSet<int>();
+
+        if (Mount.mounts != null)
+            foreach (var data in Mount.mounts)
+            {
+                if (data == null) continue;
+                if (Valid(data.buff)) mounts.Add(data.buff);
+                if (Valid(data.extraBuff)) mounts.Add(data.extraBuff);
+            }
+
+        foreach (Item item in ContentSamples.ItemsByType.Values)
+        {
+            if (item == null || !Valid(item.buffType))
+                continue;
+            int id = item.buffType;
+            if (item.shoot > 0 && !item.sentry &&
+                ContentSamples.ProjectilesByType.TryGetValue(item.shoot, out Projectile sample) &&
+                sample.minion && !sample.sentry && sample.minionSlots > 0f)
+            {
+                if (!summons.TryGetValue(id, out var set))
+                    summons.Add(id, set = new HashSet<int>());
+                set.Add(item.shoot);
+            }
+            // A potion-like item association is positive display evidence
+            // only, and never overrides the native debuff flag.
+            else if (item.consumable && item.buffTime > 0 && item.shoot <= 0)
+                ordinary.Add(id);
+        }
+
+        foreach (ModBuff buff in ModContent.GetContent<ModBuff>())
+        {
+            if (buff.Mod.Name != "CalamityMod") continue;
+            // Source-reviewed exact base class. Inspect CLR type metadata
+            // only; no invocation of protected properties or mod methods.
+            for (Type t = buff.GetType(); t != null; t = t.BaseType)
+                if (t.FullName == "CalamityMod.Buffs.Summon.BaseSummonBuff")
+                {
+                    calamity.Add(buff.Type);
+                    break;
+                }
+        }
+
+        summonItems = summons;
+        ordinaryItems = ordinary;
+        calamitySummons = calamity;
+        registeredMounts = mounts;
+    }
 
     private static HashSet<int> Resolve(List<BuffDefinition> list)
     {
         var result = new HashSet<int>();
         if (list != null)
             foreach (BuffDefinition definition in list)
-                if (definition != null && definition.Type > 0 && definition.Type < BuffLoader.BuffCount)
+                if (definition != null && Valid(definition.Type))
                     result.Add(definition.Type);
         return result;
     }
 
-    internal static BuffGroup[] Capture(Player player, BuffHudConfig config)
+    private static string StableKey(int id)
     {
+        if (!Valid(id)) return "Unknown/" + id;
+        return id < BuffID.Count ? "Terraria/" + BuffID.Search.GetName(id) :
+            BuffLoader.GetBuff(id)?.FullName ?? "Unknown/" + id;
+    }
+
+    private static string Safe(string value) =>
+        (value ?? "").Replace("\\", "\\\\").Replace("\r", "\\r").Replace("\n", "\\n").Replace("\t", "\\t").Replace("\"", "\\\"");
+
+    internal static BuffGroup[] Capture(Player player, BuffHudConfig config, Action<string> diagnostic = null)
+    {
+        EnsureContentIndex();
         var entries = new List<BuffEntry>();
         var excluded = Resolve(config.ExcludedBuffs);
         var summon = Resolve(config.SummonBuffs);
         var equipment = Resolve(config.EquipmentBuffs);
         var mounts = Resolve(config.MountBuffs);
-        var banners = Resolve(config.BannerBuffs);
+        var positive = Resolve(config.PositiveBuffs);
         int length = Math.Min(player.buffType.Length, player.buffTime.Length);
         for (int slot = 0; slot < length; slot++)
         {
             int id = player.buffType[slot];
             if (id <= 0 || player.buffTime[slot] <= 0)
                 continue;
-            string owner = id < BuffID.Count ? "Terraria" : BuffLoader.GetBuff(id)?.Mod.Name;
-            BuffKind kind = BuffKind.Unknown;
-            if (id < BuffLoader.BuffCount && owner != null)
+
+            ModBuff modBuff = Valid(id) && id >= BuffID.Count ? BuffLoader.GetBuff(id) : null;
+            string owner = id < BuffID.Count ? "Terraria" : modBuff?.Mod.Name;
+            bool known = Valid(id) && owner != null;
+            bool nativeDebuff = Has(Main.debuff, id);
+            bool noTime = Has(Main.buffNoTimeDisplay, id);
+            bool noSave = Has(Main.buffNoSave, id);
+            bool pet = Has(Main.vanityPet, id);
+            bool light = Has(Main.lightPet, id);
+            bool registryMount = registeredMounts.Contains(id) || (BuffID.Sets.BasicMountData != null &&
+                id < BuffID.Sets.BasicMountData.Length && BuffID.Sets.BasicMountData[id] != null);
+            bool vanillaSummon = VanillaSummons.Contains(id) && !pet && !light;
+            bool calamitySummon = calamitySummons.Contains(id);
+            bool linked = summonItems.TryGetValue(id, out var candidates);
+            // Declared buff/item/projectile relation plus a current owned
+            // count. A static minion template alone is not sufficient.
+            bool ownedLink = linked && candidates.Any(p => p >= 0 &&
+                p < player.ownedProjectileCounts.Length && player.ownedProjectileCounts[p] > 0);
+            bool isEquipment = VanillaEquipment.Contains(id);
+            bool ordinarySource = ordinaryItems.Contains(id);
+            bool manualPositive = positive.Contains(id), manualSummon = summon.Contains(id),
+                manualEquipment = equipment.Contains(id), manualMount = mounts.Contains(id);
+            int manualCount = (manualPositive ? 1 : 0) + (manualSummon ? 1 : 0) +
+                (manualEquipment ? 1 : 0) + (manualMount ? 1 : 0);
+            BuffKind manualKind = manualPositive ? BuffKind.Ordinary : manualSummon ? BuffKind.Summon :
+                manualEquipment ? BuffKind.Equipment : BuffKind.Mount;
+            var decision = BuffClassification.Decide(new BuffEvidence(known, id == BuffID.MonsterBanner,
+                nativeDebuff, noTime, ordinarySource, vanillaSummon || calamitySummon || ownedLink,
+                isEquipment, pet, light, registryMount, manualCount, manualKind));
+            entries.Add(new BuffEntry(slot, id, owner ?? "", decision.Kind, excluded.Contains(id)));
+
+            if (diagnostic != null)
             {
-                string name = id < BuffID.Count ? BuffID.Search.GetName(id) : "";
-                bool banner = id == BuffID.MonsterBanner || banners.Contains(id);
-                bool isSummon = summon.Contains(id) || VanillaSummons.Contains(name);
-                bool isEquipment = equipment.Contains(id) || VanillaEquipment.Contains(name);
-                bool pet = Has(Main.vanityPet, id);
-                bool light = Has(Main.lightPet, id);
-                bool mount = mounts.Contains(id) || (BuffID.Sets.BasicMountData != null &&
-                    id < BuffID.Sets.BasicMountData.Length && BuffID.Sets.BasicMountData[id] != null);
-                int matches = (banner ? 1 : 0) + (isSummon ? 1 : 0) + (isEquipment ? 1 : 0) +
-                    (pet ? 1 : 0) + (light ? 1 : 0) + (mount ? 1 : 0);
-                // MonsterBanner is a special native effect even if a native
-                // metadata table also marks it as a debuff.
-                if (id == BuffID.MonsterBanner)
-                    kind = matches == 1 ? BuffKind.Banner : BuffKind.Unknown;
-                else if (Has(Main.debuff, id))
-                    kind = BuffKind.Debuff;
-                else if (matches > 1)
-                    kind = BuffKind.Unknown;
-                else if (banner)
-                    kind = BuffKind.Banner;
-                else if (isSummon)
-                    kind = BuffKind.Summon;
-                else if (isEquipment)
-                    kind = BuffKind.Equipment;
-                else if (pet)
-                    kind = BuffKind.Pet;
-                else if (light)
-                    kind = BuffKind.LightPet;
-                else if (mount)
-                    kind = BuffKind.Mount;
-                else if (!Has(Main.buffNoTimeDisplay, id) && !Has(Main.buffNoSave, id))
-                    kind = BuffKind.Ordinary;
+                string name = known ? Lang.GetBuffName(id) : "";
+                diagnostic($"slot={slot} id={id} key={StableKey(id)} name=\"{Safe(name)}\" " +
+                    $"debuff={nativeDebuff} noTime={noTime} noSave={noSave} pet={pet} lightPet={light} " +
+                    $"mountRegistry={registryMount} vanillaSummon={vanillaSummon} calamityBase={calamitySummon} " +
+                    $"itemLink={linked} ownedLink={ownedLink} equipment={isEquipment} ordinaryItem={ordinarySource} " +
+                    $"manualCount={manualCount} excluded={excluded.Contains(id)} " +
+                    $"kind={decision.Kind} reason={decision.Reason} ticks={player.buffTime[slot]}");
             }
-            entries.Add(new BuffEntry(slot, id, owner ?? "", kind, excluded.Contains(id)));
         }
-        return BuffGrouping.Build(entries, config.Options);
+
+        var groups = BuffGrouping.Build(entries, config.Options);
+        if (diagnostic != null)
+            foreach (var group in groups)
+                diagnostic($"group={group.Key.Kind} owner={group.Key.Owner} anchor={group.Anchor} " +
+                    $"count={group.Children.Length} members={string.Join(",", group.Children.Select(e => StableKey(e.Type)))}");
+        return groups;
     }
 }

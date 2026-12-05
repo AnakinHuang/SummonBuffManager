@@ -48,10 +48,6 @@ public sealed class BuffHudConfig : ModConfig
 
     [DefaultValue(false)]
     [BackgroundColor(101, 70, 50, 224)]
-    public bool IncludeBanners;
-
-    [DefaultValue(false)]
-    [BackgroundColor(101, 70, 50, 224)]
     public bool NativeOrder;
 
     [Header("Rules")]
@@ -68,8 +64,13 @@ public sealed class BuffHudConfig : ModConfig
     public List<BuffDefinition> MountBuffs = new();
 
     [BackgroundColor(101, 70, 50, 224)]
-    public List<BuffDefinition> BannerBuffs = new();
+    public List<BuffDefinition> PositiveBuffs = new();
+
+    [Header("Diagnostics")]
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool DebugMode;
 
     internal GroupOptions Options => new(Enabled, GroupTerraria, GroupMods, GroupSummons,
-        GroupEquipment, GroupPets, GroupLightPets, GroupMounts, GroupDebuffs, IncludeBanners, NativeOrder);
+        GroupEquipment, GroupPets, GroupLightPets, GroupMounts, GroupDebuffs, NativeOrder);
 }

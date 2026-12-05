@@ -136,7 +136,7 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
     priority_paths = {priority_header + "." + name for name in ("Policy", "Priority", "Compatibility")}
     require(set(dotted_headers) == single_headers and len(dotted_headers) == len(single_headers),
             f"{lang}: native single-child dotted Headers")
-    require("Configs.BuffHudConfig.Headers" in paths and all("Configs.BuffHudConfig.Headers." + name in paths for name in ("Grouping", "Rules")), f"{lang}: HUD native sections")
+    require("Configs.BuffHudConfig.Headers" in paths and all("Configs.BuffHudConfig.Headers." + name in paths for name in ("Grouping", "Rules", "Diagnostics")), f"{lang}: HUD native sections")
     require(priority_header in paths and priority_paths.issubset(paths),
             f"{lang}: native nested summon priority Headers")
     localized.append(paths)
@@ -144,7 +144,11 @@ require(localized[0] == localized[1], "HJSON key order parity (actual serializer
 hud_config = read("Common/Hud/BuffHudConfig.cs")
 hud_preview = read("Common/Hud/BuffHudPreviewSystem.cs")
 require("ConfigScope.ClientSide" in hud_config and "public bool Enabled = true" in hud_config and "public bool GroupTerraria = true" in hud_config and "public bool GroupMods = true" in hud_config, "Client HUD grouping defaults")
-require(all(f"List<BuffDefinition> {name}" in hud_config for name in ("ExcludedBuffs", "SummonBuffs", "EquipmentBuffs", "MountBuffs", "BannerBuffs")), "Stable Buff definitions")
+require(all(f"List<BuffDefinition> {name}" in hud_config for name in ("ExcludedBuffs", "SummonBuffs", "EquipmentBuffs", "MountBuffs", "PositiveBuffs")), "Stable Buff definitions")
+require("public bool DebugMode;" in hud_config and "IncludeBanners" not in hud_config and "BannerBuffs" not in hud_config, "HUD debug and native banner policy")
+snapshot = read("Common/Hud/BuffSnapshot.cs")
+require(all(token in snapshot for token in ("Mount.mounts", "data.extraBuff", "CalamityMod.Buffs.Summon.BaseSummonBuff", "ContentSamples.ItemsByType", "player.ownedProjectileCounts", "BuffClassification.Decide")), "Source-backed classification evidence")
+require("[SBM][HUD][BEGIN]" in hud_preview and "[SBM][HUD][CLASSIFY]" in hud_preview and "[SBM][HUD][END]" in hud_preview, "Bounded structured diagnostics")
 require("LegacyGameInterfaceLayer" in hud_preview and "layers.Insert" in hud_preview and "layer.Active =" not in hud_preview and "layers.Remove" not in hud_preview, "Additive preview only")
 require((root / "docs/test_buff_grouping.py").is_file() and (root / "docs/buff_grouping_tests.cs.txt").is_file(), "Independent grouping fixtures")
 native_probe = read("Common/Hud/NativeBuffProbe.cs")
@@ -152,7 +156,7 @@ require(native_probe.count("orig(drawBuffText, slot, x, y)") == 1 and "return re
 require("timer.Elapsed.TotalSeconds >= 45" in native_probe and "probe.Finished" in hud_preview and "StopProbe();" in hud_preview, "Bounded diagnostic lifetime")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "3b26d93ea19a46e9b6358f883cfe0f2269261349"
+expected_hash = "096ea702c0b57c48f0b40014d75627e5939fcad1"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():

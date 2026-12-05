@@ -9,9 +9,41 @@ internal enum BuffKind { Ordinary, Debuff, Summon, Equipment, Pet, LightPet, Mou
 internal enum GroupKind { Debuff, Terraria, Mod, Summon, Equipment, Companions, Individual }
 internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false);
 internal readonly record struct GroupOptions(bool Enabled, bool Terraria, bool Mods, bool Summon,
-    bool Equipment, bool Pet, bool LightPet, bool Mount, bool Debuff, bool Banner, bool NativeOrder);
+    bool Equipment, bool Pet, bool LightPet, bool Mount, bool Debuff, bool NativeOrder);
 internal readonly record struct GroupKey(GroupKind Kind, string Owner, int Type, int Slot);
 internal sealed record BuffGroup(GroupKey Key, BuffEntry[] Children, int Anchor, bool IsDebuff);
+
+// Evidence and policy are kept separate from Terraria metadata and drawing.
+internal readonly record struct BuffEvidence(bool Known, bool Banner, bool NativeDebuff,
+    bool NoTime, bool OrdinarySource, bool Summon, bool Equipment, bool Pet,
+    bool LightPet, bool Mount, int ManualCount, BuffKind ManualKind);
+internal readonly record struct BuffDecision(BuffKind Kind, string Reason);
+
+internal static class BuffClassification
+{
+    internal static BuffDecision Decide(BuffEvidence e)
+    {
+        if (!e.Known) return new(BuffKind.Unknown, "unknown-identity");
+        if (e.Banner) return new(BuffKind.Banner, "native-banner");
+        if (e.ManualCount > 1) return new(BuffKind.Unknown, "manual-conflict");
+        // Only explicit positive-display override can bypass the native
+        // debuff flag for classification; the flag itself is never changed.
+        if (e.ManualCount == 1 && e.ManualKind == BuffKind.Ordinary)
+            return new(BuffKind.Ordinary, "manual-positive-display");
+        if (e.NativeDebuff) return new(BuffKind.Debuff, "native-debuff");
+        if (e.ManualCount == 1) return new(e.ManualKind, "manual-category");
+        int count = (e.Summon ? 1 : 0) + (e.Equipment ? 1 : 0) +
+            (e.Pet ? 1 : 0) + (e.LightPet ? 1 : 0) + (e.Mount ? 1 : 0);
+        if (count > 1) return new(BuffKind.Unknown, "ambiguous-category");
+        if (e.Summon) return new(BuffKind.Summon, "summon-evidence");
+        if (e.Equipment) return new(BuffKind.Equipment, "equipment-evidence");
+        if (e.Pet) return new(BuffKind.Pet, "native-pet");
+        if (e.LightPet) return new(BuffKind.LightPet, "native-light-pet");
+        if (e.Mount) return new(BuffKind.Mount, "mount-registry");
+        if (!e.NoTime || e.OrdinarySource) return new(BuffKind.Ordinary, "ordinary-positive");
+        return new(BuffKind.Unknown, "unverified-hidden-timer");
+    }
+}
 
 internal static class BuffGrouping
 {
@@ -58,7 +90,7 @@ internal static class BuffGrouping
             BuffKind.Pet => o.Pet ? Group(GroupKind.Companions) : individual,
             BuffKind.LightPet => o.LightPet ? Group(GroupKind.Companions) : individual,
             BuffKind.Mount => o.Mount ? Group(GroupKind.Companions) : individual,
-            BuffKind.Banner => o.Banner ? Owner() : individual,
+            BuffKind.Banner => individual,
             BuffKind.Ordinary => Owner(),
             _ => individual
         };

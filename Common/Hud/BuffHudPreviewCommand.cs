@@ -27,6 +27,12 @@ public sealed class BuffHudPreviewCommand : ModCommand
             caller.Reply(Language.GetTextValue("Mods.SummonBuffManager.Hud." +
                 (system.StartProbe() ? "ProbeStarted" : "ProbeUnavailable")), SummonBuffManager.Accent);
         }
+        else if (args.Length == 1 && args[0].Equals("dump", System.StringComparison.OrdinalIgnoreCase))
+        {
+            bool ok = system.Dump();
+            caller.Reply(Language.GetTextValue("Mods.SummonBuffManager.Hud." +
+                (ok ? "DumpComplete" : "DumpFailed")), SummonBuffManager.Accent);
+        }
         else if (args.Length == 1 && args[0].Equals("stop", System.StringComparison.OrdinalIgnoreCase))
             system.StopProbe();
         else
