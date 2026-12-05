@@ -345,6 +345,15 @@ Diagnostics: {
 }
 
 Hud: {
+	StatisticsTitle: 召唤与Buff统计
+	StatisticsBuffs: Buff
+	StatisticsCapacity: 生效 Buff 槽位
+	StatisticsCapacityTip: 实际占用的原生 Buff 槽位 / 原生容量。
+	StatisticsSummons: 召唤物
+	StatisticsSlots: 召唤栏占用
+	StatisticsSlotsTip: 原生已占用召唤栏 / 当前容量，不等于弹幕数量。
+	StatisticsCount: 召唤物数量
+	StatisticsCountTip: 原生当前召唤物数量，单种召唤物的上限可能未知。
 	Title: Buff HUD 分组预览
 	Hint: 悬浮查看 · 左键固定/取消固定 · 原生 Buff 栏不变
 	Command: 打开或关闭只读 Buff 分组预览；audit 记录原生接口信息。

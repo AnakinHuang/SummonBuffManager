@@ -180,6 +180,11 @@ require("ambiguous-native-coordinate" in shadow and "membership-mismatch" in sha
 require((root / "docs/test_native_hud_layout.py").is_file() and (root / "docs/native_hud_layout_tests.cs.txt").is_file(), "Independent native HUD layout fixtures")
 require(all(name in hud_preview for name in ("DrawInterface_Resources_Buffs", "DrawInventory", "MouseText_DrawBuffTooltip", "TryRemovingBuff", "ModuleVersionId")), "Native HUD entry-point fingerprints")
 
+compat = read("Common/LiveConfigCompatibility.cs")
+stats = read("Common/Hud/BuffStatistics.cs")
+require("GetReadOnlyPanelApiVersion" in compat and "RegisterReadOnlyPanel" in compat and "Main.dedServ" in compat and "GetBuffStatisticsRowsV1" in compat and "GetBuffStatisticsApiVersion" in mod and "GetBuffStatisticsRowsV1" in mod, "Optional versioned LMC statistics panel")
+require(all(token in stats for token in ("player.slotsMinions", "player.maxMinions", "player.numMinions", "Player.MaxBuffs", "Array.Empty<string[]>()")), "Native read-only statistics counters")
+
 standard = root / "docs/development_standard.md"
 expected_hash = "7259506b78f43885c58e9c9d5d1c44670d4fc23d"
 if not args.source_only or args.final:

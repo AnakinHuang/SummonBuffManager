@@ -346,6 +346,15 @@ Diagnostics: {
 }
 
 Hud: {
+	StatisticsTitle: Summon & Buff Statistics
+	StatisticsBuffs: Buffs
+	StatisticsCapacity: Active buff slots
+	StatisticsCapacityTip: Actual occupied native buff slots / native capacity.
+	StatisticsSummons: Summons
+	StatisticsSlots: Minion slots
+	StatisticsSlotsTip: Native occupied minion slots / current capacity; not the number of projectiles.
+	StatisticsCount: Minion count
+	StatisticsCountTip: Native current minion count; individual summon maximums may be unknown.
 	Title: Buff HUD Grouping Preview
 	Hint: Hover to inspect / click to pin / native buff bar unchanged
 	Command: Toggle the read-only buff grouping preview; audit logs native interfaces.

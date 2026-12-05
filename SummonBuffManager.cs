@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
 using SummonBuffManager.Common;
+using SummonBuffManager.Common.Hud;
 
 namespace SummonBuffManager;
 
@@ -37,6 +38,13 @@ public sealed class SummonBuffManager : Mod
             Logger.Warn("[SBM] A different mod requested more buff slots; native maximum mode preserves the larger capacity.");
         if (ModLoader.HasMod("LansUnlimitedBuffSlots"))
             Logger.Warn("[SBM] Lan's Unlimited Buff Slots is loaded. Its independent buff-pruning behavior may still remove buffs; SBM does not suppress it.");
+    }
+
+    public override object Call(params object[] args)
+    {
+        if (args is { Length: 1 } && args[0] is "GetBuffStatisticsApiVersion") return 1;
+        if (args is { Length: 1 } && args[0] is "GetBuffStatisticsRowsV1") return BuffStatistics.GetRows();
+        return null;
     }
 
     public override void Unload()
