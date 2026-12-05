@@ -1,0 +1,303 @@
+using System;
+using System.Collections.Generic;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+using Terraria.ModLoader.Config;
+
+namespace BuffSummonManager.Common.Minions;
+
+// All decisions run on the local projectile owner. Native Kill handles sync.
+// Never edit slotsMinions, maxMinions, buffs, AI, or projectile active flags.
+public sealed class MinionPrioritySystem : ModSystem
+{
+    private readonly record struct SpawnRecord(int Identity, int Type, long Sequence);
+
+    private readonly Dictionary<int, SpawnRecord> spawns = new();
+    private readonly Dictionary<int, int> ranks = new();
+    private readonly HashSet<int> nativeOnly = new();
+    private readonly List<int> first = new();
+    private readonly List<int> last = new();
+    private readonly List<MinionCandidate> candidates = new(32);
+    private long sequence;
+    private int previousLimit = -1;
+    private int resolvedRevision = -1;
+    private MinionPriorityConfig resolvedConfig;
+    private bool dirty = true;
+    private bool previousEnabled;
+    private bool fifoConflict;
+    private bool staffHook;
+    private bool applying;
+
+    private static MinionPriorityConfig Settings => ModContent.GetInstance<MinionPriorityConfig>();
+    private static bool Enabled => ModContent.GetInstance<MinionAuthorityConfig>().AllowPriority && Settings.Enabled;
+
+    public override void Load()
+    {
+        if (Main.dedServ)
+            return;
+        On_Player.FreeUpPetsAndMinions += BeforeStaffSummon;
+        staffHook = true;
+    }
+
+    public override void PostSetupContent()
+    {
+        fifoConflict = ModLoader.HasMod("FIFO_Minions");
+        if (fifoConflict)
+            Mod.Logger.Warn("[SBM] FIFO Minions is loaded: SBM staff replacement yields to it; capacity-drop policy remains available.");
+    }
+
+    public override void OnWorldLoad() => ResetTracking();
+    public override void OnWorldUnload() => ResetTracking();
+
+    public override void Unload()
+    {
+        if (staffHook)
+            On_Player.FreeUpPetsAndMinions -= BeforeStaffSummon;
+        staffHook = false;
+        ResetTracking();
+        ranks.Clear();
+        nativeOnly.Clear();
+        first.Clear();
+        last.Clear();
+        resolvedConfig = null;
+        resolvedRevision = -1;
+    }
+
+    private void ResetTracking()
+    {
+        spawns.Clear();
+        candidates.Clear();
+        sequence = 0;
+        previousLimit = -1;
+        previousEnabled = false;
+        dirty = true;
+        applying = false;
+    }
+
+    internal void RecordSpawn(Projectile projectile)
+    {
+        // Invalidate a reused slot even for an unrelated new projectile.
+        spawns.Remove(projectile.whoAmI);
+        if (!projectile.minion || projectile.sentry)
+            return;
+
+        spawns[projectile.whoAmI] = new SpawnRecord(projectile.identity, projectile.type, ++sequence);
+        dirty = true;
+    }
+
+    internal void RecordDeath(Projectile projectile)
+    {
+        if (spawns.TryGetValue(projectile.whoAmI, out var record) &&
+            record.Identity == projectile.identity && record.Type == projectile.type)
+        {
+            spawns.Remove(projectile.whoAmI);
+            dirty = true;
+        }
+    }
+
+    private static bool Owns(Player player) =>
+        !Main.dedServ && Main.netMode != NetmodeID.Server && !Main.gameMenu &&
+        player != null && player.active && !player.dead &&
+        player.whoAmI == Main.myPlayer && Main.myPlayer >= 0 && Main.myPlayer < Main.maxPlayers;
+
+    private static bool NativeSpecial(int type) =>
+        // Native dragon link surgery, paired optics, guardian and stacking minions.
+        // Vanilla 831/963 are the tiger/Abigail slot counter paths; keep their
+        // associated bodies native as well. NeedsUUID covers declared linked types.
+        type is 387 or 388 or 623 or 625 or 626 or 627 or 628 or 831 or 963 or 964 ||
+        ProjectileID.Sets.StormTiger[type] || ProjectileID.Sets.NeedsUUID[type] ||
+        ProjectileID.Sets.MinionCannotBeFreed[type];
+
+    private static bool StandardType(int type) =>
+        type > 0 && type < ProjectileLoader.ProjectileCount &&
+        ProjectileID.Sets.MinionSacrificable[type] && !NativeSpecial(type) &&
+        !ProjectileID.Sets.LightPet[type] && !ProjectileID.Sets.MinionShot[type];
+
+    private static bool Counts(Projectile p, int owner, bool staff) =>
+        p.active && p.owner == owner && p.minion && !p.sentry &&
+        (staff || p.type is not (625 or 628));
+
+    private static bool WeightValid(float slots) => float.IsFinite(slots) && slots >= 0f;
+
+    private void ResolveRules()
+    {
+        var config = Settings;
+        int revision = MinionPriorityConfig.Revision;
+        if (ReferenceEquals(config, resolvedConfig) && revision == resolvedRevision)
+            return;
+
+        first.Clear();
+        last.Clear();
+        nativeOnly.Clear();
+        Resolve(config.DropFirst, first);
+        Resolve(config.DropLast, last);
+        if (config.NativeOnly != null)
+            foreach (var definition in config.NativeOnly)
+                if (definition != null && definition.Type > 0 &&
+                    definition.Type < ProjectileLoader.ProjectileCount)
+                    nativeOnly.Add(definition.Type);
+
+        MinionPlanner.BuildRanks(first, last, ranks);
+        resolvedConfig = config;
+        resolvedRevision = revision;
+    }
+
+    private static void Resolve(List<ProjectileDefinition> definitions, List<int> destination)
+    {
+        if (definitions == null)
+            return;
+        foreach (var definition in definitions)
+            if (definition != null && definition.Type > 0 && definition.Type < ProjectileLoader.ProjectileCount)
+                destination.Add(definition.Type);
+    }
+
+    // Only invoked at a relevant capacity transition or staff use.
+    // Include native-only and unknown minions in the measured slot total.
+    private double Measure(int owner, bool staff, bool collect)
+    {
+        double total = 0;
+        if (collect)
+            candidates.Clear();
+
+        for (int i = 0; i < Main.maxProjectiles; i++)
+        {
+            Projectile p = Main.projectile[i];
+            if (!Counts(p, owner, staff))
+                continue;
+            if (!WeightValid(p.minionSlots))
+                return double.NaN;
+
+            total += p.minionSlots;
+            if (!collect || p.minionSlots <= 0 || !StandardType(p.type) || nativeOnly.Contains(p.type) ||
+                !spawns.TryGetValue(i, out var record) ||
+                record.Identity != p.identity || record.Type != p.type)
+                continue;
+
+            ranks.TryGetValue(p.type, out int rank);
+            candidates.Add(new MinionCandidate(i, p.identity, p.type, record.Sequence, p.minionSlots, rank));
+        }
+
+        return total;
+    }
+
+    private bool StillMatches(MinionCandidate candidate, int owner, bool staff)
+    {
+        Projectile p = Main.projectile[candidate.Slot];
+        return Counts(p, owner, staff) && p.identity == candidate.Identity && p.type == candidate.Type &&
+            Math.Abs(p.minionSlots - candidate.Slots) <= MinionPlanner.Epsilon &&
+            StandardType(p.type) && !nativeOnly.Contains(p.type) &&
+            spawns.TryGetValue(candidate.Slot, out var record) && record.Sequence == candidate.Sequence &&
+            record.Identity == candidate.Identity && record.Type == candidate.Type;
+    }
+
+    private void Debug(string reason, double deficit, int count)
+    {
+        if (Settings.DebugMode)
+            Mod.Logger.Info($"[SBM] Minion priority: {reason}, deficit={deficit:F4}, planned/removed={count}.");
+    }
+
+    private void Apply(Player player, double target, bool staff)
+    {
+        if (applying || target < 0 || !Owns(player) || !Enabled)
+            return;
+
+        applying = true;
+        try
+        {
+            ResolveRules();
+            double total = Measure(player.whoAmI, staff, collect: true);
+            if (!double.IsFinite(total))
+            {
+                Debug("invalid slot weight; native fallback", 0, 0);
+                return;
+            }
+
+            double deficit = total - target;
+            if (deficit <= MinionPlanner.Epsilon)
+                return;
+
+            int count = MinionPlanner.Select(candidates, deficit);
+            if (count == 0)
+            {
+                Debug("insufficient eligible slots; native fallback", deficit, 0);
+                return;
+            }
+
+            // Validate the whole plan before the first irreversible native Kill.
+            for (int i = 0; i < count; i++)
+                if (!StillMatches(candidates[i], player.whoAmI, staff))
+                {
+                    Debug("stale plan; native fallback", deficit, 0);
+                    return;
+                }
+
+            int removed = 0;
+            for (int i = 0; i < count; i++)
+            {
+                // OnKill callbacks may alter other projectiles. Re-measure rather
+                // than assuming the previous plan is still needed.
+                if (!Owns(player) || !Enabled)
+                    break;
+                double current = Measure(player.whoAmI, staff, collect: false);
+                if (!double.IsFinite(current) || current - target <= MinionPlanner.Epsilon)
+                    break;
+
+                var candidate = candidates[i];
+                if (!StillMatches(candidate, player.whoAmI, staff))
+                    break;
+
+                Projectile p = Main.projectile[candidate.Slot];
+                p.Kill();
+                if (p.active && p.identity == candidate.Identity && p.type == candidate.Type)
+                    break; // Native/mod veto or nonstandard kill: never force deactivate.
+                removed++;
+            }
+            Debug(staff ? "staff replacement" : "capacity reduction", deficit, removed);
+        }
+        finally
+        {
+            applying = false;
+            candidates.Clear();
+        }
+    }
+
+    private void BeforeStaffSummon(On_Player.orig_FreeUpPetsAndMinions orig, Player player, Item item)
+    {
+        if (!fifoConflict && Owns(player) && Enabled && Settings.HandleNewSummons &&
+            player.altFunctionUse != 2 && item != null && item.type > 0 &&
+            item.type < ItemLoader.ItemCount && StandardType(item.shoot))
+        {
+            float required = ItemID.Sets.StaffMinionSlotsRequired[item.type];
+            if (float.IsFinite(required) && required > 0 && required <= player.maxMinions)
+                Apply(player, player.maxMinions - (double)required, staff: true);
+        }
+
+        // Keep native pet handling, special cases, slot validation and hooks.
+        orig(player, item);
+    }
+
+    public override void PreUpdateProjectiles()
+    {
+        if (Main.dedServ || Main.myPlayer < 0 || Main.myPlayer >= Main.maxPlayers)
+            return;
+        Player player = Main.LocalPlayer;
+        if (!Owns(player))
+        {
+            if (previousLimit != -1 || spawns.Count != 0)
+                ResetTracking();
+            return;
+        }
+
+        bool active = Enabled && Settings.HandleCapacityDrop;
+        int limit = Math.Max(0, player.maxMinions);
+        bool shouldCheck = active && (!previousEnabled || dirty || limit < previousLimit ||
+            resolvedRevision != MinionPriorityConfig.Revision);
+        previousLimit = limit;
+        previousEnabled = active;
+        dirty = false;
+
+        if (shouldCheck)
+            Apply(player, limit, staff: false);
+    }
+}
