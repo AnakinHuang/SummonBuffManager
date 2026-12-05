@@ -120,7 +120,7 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
 require(localized[0] == localized[1], "HJSON key order parity (actual serializer still required)")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "eb5fd25a391c899d8e96149e66a1f82eabf6aaa0"
+expected_hash = "35ea672d72929eb9f1d79a214a773f2088c5b03e"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
