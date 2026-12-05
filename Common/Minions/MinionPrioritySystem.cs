@@ -23,7 +23,6 @@ public sealed class MinionPrioritySystem : ModSystem
     private int previousLimit = -1;
     private int resolvedRevision = -1;
     private MinionPriorityConfig resolvedConfig;
-    private bool dirty = true;
     private bool previousEnabled;
     private bool fifoConflict;
     private bool staffHook;
@@ -78,7 +77,6 @@ public sealed class MinionPrioritySystem : ModSystem
         sequence = 0;
         previousLimit = -1;
         previousEnabled = false;
-        dirty = true;
         applying = false;
     }
 
@@ -90,7 +88,6 @@ public sealed class MinionPrioritySystem : ModSystem
             return;
 
         spawns[projectile.whoAmI] = new SpawnRecord(projectile.identity, projectile.type, ++sequence);
-        dirty = true;
     }
 
     internal void RecordDeath(Projectile projectile)
@@ -99,7 +96,6 @@ public sealed class MinionPrioritySystem : ModSystem
             record.Identity == projectile.identity && record.Type == projectile.type)
         {
             spawns.Remove(projectile.whoAmI);
-            dirty = true;
         }
     }
 
@@ -112,8 +108,9 @@ public sealed class MinionPrioritySystem : ModSystem
         // Native dragon link surgery, paired optics, guardian and stacking minions.
         // Vanilla tiger gem and Abigail counter reserve slots; keep their
         // associated bodies native as well. NeedsUUID covers declared linked types.
-        type is 387 or 388 or 623 or 625 or 626 or 627 or 628 or 831 or 963 or 970 ||
-        ProjectileID.Sets.StormTiger[type] || ProjectileID.Sets.NeedsUUID[type] ||
+        type is ProjectileID.Retanimini or ProjectileID.Spazmamini or ProjectileID.StardustGuardian or
+            ProjectileID.StormTigerGem or ProjectileID.AbigailMinion or ProjectileID.AbigailCounter ||
+        ProjectileID.Sets.StardustDragon[type] || ProjectileID.Sets.StormTiger[type] || ProjectileID.Sets.NeedsUUID[type] ||
         ProjectileID.Sets.MinionCannotBeFreed[type];
 
     private static bool StandardType(int type) =>
@@ -123,7 +120,7 @@ public sealed class MinionPrioritySystem : ModSystem
 
     private static bool Counts(Projectile p, int owner, bool staff) =>
         p.active && p.owner == owner && p.minion && !p.sentry &&
-        (staff || p.type is not (625 or 628));
+        (staff || p.type is not (ProjectileID.StardustDragon1 or ProjectileID.StardustDragon4));
 
     private static bool WeightValid(float slots) => float.IsFinite(slots) && slots >= 0f;
 
@@ -259,6 +256,8 @@ public sealed class MinionPrioritySystem : ModSystem
                 if (p.active && p.identity == candidate.Identity && p.type == candidate.Type)
                     break; // Native/mod veto or nonstandard kill: never force deactivate.
                 removed++;
+                if (Settings.DebugMode)
+                    Mod.Logger.Info($"[SBM] Removed {ProjectileID.Search.GetName(candidate.Type)} (slots={candidate.Slots:F4}, sequence={candidate.Sequence}, rank={candidate.Rank}).");
             }
             Debug(staff ? "staff replacement" : "capacity reduction", deficit, removed);
         }
@@ -298,11 +297,10 @@ public sealed class MinionPrioritySystem : ModSystem
 
         bool active = Enabled && Settings.HandleCapacityDrop;
         int limit = Math.Max(0, player.maxMinions);
-        bool shouldCheck = active && (!previousEnabled || dirty || limit < previousLimit ||
+        bool shouldCheck = active && (!previousEnabled || limit < previousLimit ||
             resolvedRevision != MinionPriorityConfig.Revision);
         previousLimit = limit;
         previousEnabled = active;
-        dirty = false;
 
         if (shouldCheck)
             Apply(player, limit, staff: false);

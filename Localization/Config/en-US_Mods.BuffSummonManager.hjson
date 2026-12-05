@@ -75,7 +75,7 @@ Configs: {
 			Tooltip:
 				'''
 				Apply priority before projectile updates when slots decrease.
-				Also checks relevant spawn and setting changes. Default on.
+				Also checks initial enable and setting changes. Default on.
 				Unknown or unsupported cases retain native handling.
 				'''
 		}

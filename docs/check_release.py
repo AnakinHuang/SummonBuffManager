@@ -52,7 +52,7 @@ require("ConfigScope.ServerSide" in authority and "countsAsHostForGameplay" in a
 require("ConfigScope.ClientSide" in priority and all(f"public bool {name} = true" in priority for name in ("Enabled", "HandleNewSummons", "HandleCapacityDrop")), "Local policy defaults")
 require(all(f"List<ProjectileDefinition> {name}" in priority for name in ("DropFirst", "DropLast", "NativeOnly")), "Stable native priority definitions")
 require("On_Player.FreeUpPetsAndMinions += BeforeStaffSummon" in system and "On_Player.FreeUpPetsAndMinions -= BeforeStaffSummon" in system and system.count("orig(player, item);") == 1, "Balanced staff hook")
-require("PreUpdateProjectiles()" in system and "limit < previousLimit" in system and "dirty" in system and "Main.myPlayer" in system, "Owner-scoped capacity transition")
+require("PreUpdateProjectiles()" in system and "limit < previousLimit" in system and "resolvedRevision != MinionPriorityConfig.Revision" in system and "Main.myPlayer" in system, "Owner-scoped capacity transition")
 require("OnSpawn(" in tracker and "OnKill(" in tracker and "record.Sequence == candidate.Sequence" in system, "Spawn identity and lifecycle")
 require("MinionCannotBeFreed" in system and "NativeSpecial" in system and "nativeOnly.Contains" in system and "p.Kill();" in system and 'ModLoader.HasMod("FIFO_Minions")' in system, "Native compatibility and kill path")
 require("MinionPlanner.Select" in system and "if (count == 0)" in system and "StillMatches" in system and "collect: false" in system, "Preflight and revalidation")
@@ -77,7 +77,7 @@ def keys(data):
         if line.strip() == "}":
             groups.pop()
             continue
-        match = re.match(r"\s*([A-Za-z][A-Za-z0-9_]*):\s*(.*)$", line)
+        match = re.match(r"\s*([A-Za-z][A-Za-z0-9_.]*):\s*(.*)$", line)
         if match:
             key, value = match.groups()
             paths.append(".".join(groups + [key]))
