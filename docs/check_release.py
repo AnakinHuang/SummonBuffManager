@@ -86,7 +86,10 @@ def keys(data):
     return paths
 
 
-require(not list((root / "Localization").rglob("en_US*.hjson")) and not list((root / "Localization").rglob("zh_Hans*.hjson")), "Invalid culture filenames; preserve en-US / zh-Hans")
+require(root.name == "SummonBuffManager", "Source folder must be SummonBuffManager")
+require((root / "SummonBuffManager.csproj").is_file() and "class SummonBuffManager : Mod" in mod, "Canonical internal identity")
+require(not (root / "BuffSummonManager.csproj").exists() and not (root / "BuffSummonManager.cs").exists(), "No obsolete internal identity")
+require({p.name for p in (root / "Localization").rglob("*.hjson")} == {"en-US_Mods.SummonBuffManager.hjson", "zh-Hans_Mods.SummonBuffManager.hjson"}, "Exact native localization file names; back up obsolete duplicates")
 localized = []
 for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自负")):
     p = root / "Localization/Config" / f"{lang}_Mods.SummonBuffManager.hjson"
@@ -102,7 +105,7 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
 require(localized[0] == localized[1], "HJSON key order parity (actual serializer still required)")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "4fe131587d87e98245f8ecb760f5e92d0c3a5ea7"
+expected_hash = "5a2a41d26092d5ce31eb79520d2de456ce9835b0"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():

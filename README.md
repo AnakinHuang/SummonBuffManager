@@ -6,7 +6,7 @@ Development milestone **2.0.0** — previous capacity acceptance **20/20 PASS** 
 
 ## Capacity prototype / 容量原型
 
-The public abbreviation is SBM; the internal name `SummonBuffManager` and existing `/bsmstatus` diagnostic command are retained for compatibility.
+The public abbreviation is SBM; the final internal name is `SummonBuffManager`. The original `/bsmstatus` diagnostic command is retained for compatibility.
 
 - Server-side, reload-required total buff/debuff slots: 44–200, default 200. The public `ExtraPlayerBuffSlots` API requests 156 extra slots at the default. Other larger requests win in native mode.
 - Experimental exact mode (off by default) narrowly detours the loader's capacity selection before downstream setup. This does **not** intercept independent per-tick pruning. Test in a backup/disposable world; do not enable on a production save before verification.
@@ -42,9 +42,9 @@ Default semantic layout: debuffs first (one group if enabled, otherwise native r
 
 ## Internal-name migration / 内部名称迁移
 
-SBM is unpublished; the development identity is now `SummonBuffManager`. Back up old `BuffSummonManager_*` config JSON files and copy them to the matching `SummonBuffManager_*` names only when the destination is absent. Do not overwrite a new config. Disable the stale old-name .tmod; host and guest must load the same new identity. `/bsmstatus` remains unchanged. LMC favorites using the old identity may need to be recreated. Previous 20/20 acceptance refers to the old-name baseline; revalidate the renamed build.
+SBM has not been published. Its internal name changed from `BuffSummonManager` to `SummonBuffManager`. Back up old configuration JSONs and copy them under the new name only if no destination exists. Disable the old local package; never enable both identities. Rebuild host and guest with the same new name. LMC favorites using the former identity may need to be recreated. The previous 20/20 capacity acceptance refers to the original baseline; revalidate the renamed build.
 
-SBM 尚未发行，新内部名称为 `SummonBuffManager`。备份旧配置；仅当新名称配置不存在时复制对应 JSON，禁止覆盖。停用旧名称 .tmod，联机双方使用相同新名称；原有 `/bsmstatus` 不变。LMC 旧收藏可能需重新选择。重命名后需回归验收。
+SBM 尚未正式发行，内部名称已统一为 `SummonBuffManager`。备份旧配置，仅当对应新配置不存在时复制；禁用旧名称编译包，联机双方使用相同新身份。LMC 旧收藏可能需要重新选择。原有 20/20 验收记录属于旧基线，重命名后需回归。
 
 ## Development / 开发
 
