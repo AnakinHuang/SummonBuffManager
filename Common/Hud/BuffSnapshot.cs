@@ -25,34 +25,75 @@ internal static class BuffSnapshot
     {
         BuffID.BeetleEndurance1, BuffID.BeetleEndurance2, BuffID.BeetleEndurance3,
         BuffID.BeetleMight1, BuffID.BeetleMight2, BuffID.BeetleMight3,
-        BuffID.LeafCrystal, BuffID.ShadowDodge, BuffID.BrainOfConfusionBuff,
+        BuffID.LeafCrystal, BuffID.ShadowDodge, BuffID.StardustGuardianMinion,
         BuffID.TitaniumStorm, BuffID.SolarShield1, BuffID.SolarShield2, BuffID.SolarShield3,
         BuffID.NebulaUpDmg1, BuffID.NebulaUpDmg2, BuffID.NebulaUpDmg3,
         BuffID.NebulaUpLife1, BuffID.NebulaUpLife2, BuffID.NebulaUpLife3,
         BuffID.NebulaUpMana1, BuffID.NebulaUpMana2, BuffID.NebulaUpMana3
     };
+    private static readonly HashSet<int> VanillaAccessories = new()
+    {
+        BuffID.Merfolk, BuffID.Werewolf, BuffID.BrainOfConfusionBuff, BuffID.PaladinsShield
+    };
+    private static readonly HashSet<int> VanillaPlaceables = new()
+    {
+        BuffID.Campfire, BuffID.HeartLamp, BuffID.StarInBottle, BuffID.CatBast,
+        BuffID.Sunflower, BuffID.PeaceCandle, BuffID.Sharpened, BuffID.AmmoBox,
+        BuffID.Clairvoyance, BuffID.Bewitched, BuffID.WarTable
+    };
     // Exact source-reviewed CLR identities; no blanket owner/namespace rule.
     // Buffs such as BossEffects remain governed by native debuff metadata.
     private static readonly HashSet<string> CalamityEquipment = new(StringComparer.Ordinal)
     {
-        "CalamityMod.Buffs.StatBuffs.AbyssalDivingSuitBuff",
         "CalamityMod.Buffs.StatBuffs.TarragonCloak",
         "CalamityMod.Buffs.StatBuffs.TarragonImmunity",
+        "CalamityMod.Buffs.StatBuffs.ReaverRage",
+        "CalamityMod.Buffs.StatBuffs.SilvaRevival",
+        "CalamityMod.Buffs.StatBuffs.BloodflareBloodFrenzy"
+    };
+    private static readonly HashSet<string> CalamityAccessories = new(StringComparer.Ordinal)
+    {
+        "CalamityMod.Buffs.StatBuffs.AbyssalDivingSuitBuff",
         "CalamityMod.Buffs.StatBuffs.ProfanedCrystalBuff",
         "CalamityMod.Buffs.StatBuffs.PhantomicShield",
         "CalamityMod.Buffs.StatBuffs.PhantomicEmpowerment",
         "CalamityMod.Buffs.StatBuffs.PhantomicRegen",
-        "CalamityMod.Buffs.StatBuffs.ReaverRage",
-        "CalamityMod.Buffs.StatBuffs.SilvaRevival",
-        "CalamityMod.Buffs.StatBuffs.BloodflareBloodFrenzy",
-        "CalamityMod.Buffs.StatBuffs.AbsorberRegen"
+        "CalamityMod.Buffs.StatBuffs.AbsorberRegen",
+        "CalamityMod.Buffs.StatBuffs.AquaticHeartBuff",
+        "CalamityMod.Buffs.StatBuffs.AquaticHeartWaterSpeed",
+        "CalamityMod.Buffs.StatBuffs.IceShieldBuff",
+        "CalamityMod.Buffs.StatBuffs.DivineBless",
+        "CalamityMod.Buffs.Summon.ProfanedSoulGuardians"
+    };
+    private static readonly HashSet<string> CalamityPlaceables = new(StringComparer.Ordinal)
+    {
+        "CalamityMod.Buffs.Placeables.BlueCandleBuff",
+        "CalamityMod.Buffs.Placeables.ChaosCandleBuff",
+        "CalamityMod.Buffs.Placeables.CorruptionEffigyBuff",
+        "CalamityMod.Buffs.Placeables.CrimsonEffigyBuff",
+        "CalamityMod.Buffs.Placeables.EffigyOfDecayBuff",
+        "CalamityMod.Buffs.Placeables.PinkCandleBuff",
+        "CalamityMod.Buffs.Placeables.PurpleCandleBuff",
+        "CalamityMod.Buffs.Placeables.TranquilityCandleBuff",
+        "CalamityMod.Buffs.Placeables.YellowCandleBuff"
+    };
+    private static readonly HashSet<string> StarsSummons = new(StringComparer.Ordinal)
+    {
+        "StarsAbove.Buffs.Summon.Kifrosse.KifrosseBuff9",
+        "StarsAbove.Buffs.Summon.Kifrosse.AmaterasuGrace",
+        "StarsAbove.Buffs.Summon.Kifrosse.StalwartSnow"
+    };
+    private static readonly HashSet<string> StarsIdentity = new(StringComparer.Ordinal)
+    {
+        "StarsAbove.Buffs.AsphodeneBlessing",
+        "StarsAbove.Buffs.EridaniBlessing"
     };
     private static readonly HashSet<string> CalamityPositive = new(StringComparer.Ordinal)
     {
         "CalamityMod.Buffs.StatBuffs.RageMode",
         "CalamityMod.Buffs.StatBuffs.AdrenalineMode"
     };
-    private static HashSet<int> registeredMounts, ordinaryItems, calamitySummons;
+    private static HashSet<int> registeredMounts, calamitySummons;
     private static Dictionary<int, BuffKind> reviewedDisplay;
     private static Dictionary<int, HashSet<int>> summonItems;
 
@@ -61,7 +102,7 @@ internal static class BuffSnapshot
 
     internal static void ClearContentIndex()
     {
-        registeredMounts = ordinaryItems = calamitySummons = null;
+        registeredMounts = calamitySummons = null;
         summonItems = null;
         reviewedDisplay = null;
     }
@@ -71,7 +112,6 @@ internal static class BuffSnapshot
         if (registeredMounts != null)
             return;
         var mounts = new HashSet<int>();
-        var ordinary = new HashSet<int>();
         var summons = new Dictionary<int, HashSet<int>>();
         var calamity = new HashSet<int>();
         var reviewed = new Dictionary<int, BuffKind>();
@@ -97,17 +137,21 @@ internal static class BuffSnapshot
                     summons.Add(id, set = new HashSet<int>());
                 set.Add(item.shoot);
             }
-            // A potion-like item association is positive display evidence
-            // only, and never overrides the native debuff flag.
-            else if (item.consumable && item.buffTime > 0 && item.shoot <= 0)
-                ordinary.Add(id);
         }
 
         foreach (ModBuff buff in ModContent.GetContent<ModBuff>())
         {
-            if (buff.Mod.Name != "CalamityMod") continue;
             string identity = buff.GetType().FullName;
-            if (CalamityEquipment.Contains(identity)) reviewed[buff.Type] = BuffKind.Equipment;
+            if (buff.Mod.Name == "StarsAbove")
+            {
+                if (StarsSummons.Contains(identity)) reviewed[buff.Type] = BuffKind.Summon;
+                else if (StarsIdentity.Contains(identity)) reviewed[buff.Type] = BuffKind.Unknown;
+                continue;
+            }
+            if (buff.Mod.Name != "CalamityMod") continue;
+            if (CalamityEquipment.Contains(identity)) reviewed[buff.Type] = BuffKind.Armor;
+            else if (CalamityAccessories.Contains(identity)) reviewed[buff.Type] = BuffKind.Accessory;
+            else if (CalamityPlaceables.Contains(identity)) reviewed[buff.Type] = BuffKind.Placeable;
             else if (CalamityPositive.Contains(identity)) reviewed[buff.Type] = BuffKind.Ordinary;
             // Source-reviewed exact base class. Inspect CLR type metadata
             // only; no invocation of protected properties or mod methods.
@@ -119,9 +163,11 @@ internal static class BuffSnapshot
                 }
         }
 
+        foreach (int id in VanillaEquipment) reviewed[id] = BuffKind.Armor;
+        foreach (int id in VanillaAccessories) reviewed[id] = BuffKind.Accessory;
+        foreach (int id in VanillaPlaceables) reviewed[id] = BuffKind.Placeable;
         reviewedDisplay = reviewed;
         summonItems = summons;
-        ordinaryItems = ordinary;
         calamitySummons = calamity;
         registeredMounts = mounts;
     }
@@ -221,6 +267,8 @@ internal static class BuffSnapshot
         }
         int pages = (ids.Count + PageSize - 1) / PageSize;
         diagnostic($"owner={Safe(owner)} registered={ids.Count} nativeBuffs={buffs} nativeDebuffs={debuffs} nativeUnknown={unknown} page={page} pages={pages}");
+        if (ids.Count == 0 && page == 1)
+            return true;
         if (page < 1 || page > pages)
             return false;
         foreach (int id in ids.Skip((page - 1) * PageSize).Take(PageSize))
@@ -245,6 +293,9 @@ internal static class BuffSnapshot
         var equipment = Resolve(config.EquipmentBuffs);
         var mounts = Resolve(config.MountBuffs);
         var positive = Resolve(config.PositiveBuffs);
+        var armor = Resolve(config.ArmorBuffs);
+        var accessories = Resolve(config.AccessoryBuffs);
+        var placeables = Resolve(config.PlaceableBuffs);
         int length = Math.Min(player.buffType.Length, player.buffTime.Length);
         for (int slot = 0; slot < length; slot++)
         {
@@ -253,7 +304,7 @@ internal static class BuffSnapshot
                 continue;
 
             ModBuff modBuff = RegisteredModBuff(id);
-            string owner = RegisteredOwner(id);
+            string owner = !Valid(id) ? null : id < BuffID.Count ? "Terraria" : modBuff?.Mod.Name;
             bool known = Valid(id) && owner != null;
             bool nativeDebuff = Has(Main.debuff, id);
             bool noTime = Has(Main.buffNoTimeDisplay, id);
@@ -270,16 +321,19 @@ internal static class BuffSnapshot
             bool ownedLink = linked && candidates.Any(p => p >= 0 &&
                 p < player.ownedProjectileCounts.Length && player.ownedProjectileCounts[p] > 0);
             bool isEquipment = VanillaEquipment.Contains(id);
-            bool ordinarySource = ordinaryItems.Contains(id);
             bool manualPositive = positive.Contains(id), manualSummon = summon.Contains(id),
-                manualEquipment = equipment.Contains(id), manualMount = mounts.Contains(id);
+                manualEquipment = equipment.Contains(id), manualMount = mounts.Contains(id),
+                manualArmor = armor.Contains(id), manualAccessory = accessories.Contains(id),
+                manualPlaceable = placeables.Contains(id);
             int manualCount = (manualPositive ? 1 : 0) + (manualSummon ? 1 : 0) +
-                (manualEquipment ? 1 : 0) + (manualMount ? 1 : 0);
+                (manualEquipment ? 1 : 0) + (manualMount ? 1 : 0) + (manualArmor ? 1 : 0) +
+                (manualAccessory ? 1 : 0) + (manualPlaceable ? 1 : 0);
             BuffKind manualKind = manualPositive ? BuffKind.Ordinary : manualSummon ? BuffKind.Summon :
-                manualEquipment ? BuffKind.Equipment : BuffKind.Mount;
+                manualEquipment ? BuffKind.Equipment : manualMount ? BuffKind.Mount :
+                manualArmor ? BuffKind.Armor : manualAccessory ? BuffKind.Accessory : BuffKind.Placeable;
             BuffKind? reviewed = reviewedDisplay.TryGetValue(id, out var displayKind) ? displayKind : null;
             var decision = BuffClassification.Decide(new BuffEvidence(known, id == BuffID.MonsterBanner,
-                nativeDebuff, noTime, ordinarySource, vanillaSummon || calamitySummon || ownedLink,
+                nativeDebuff, vanillaSummon || calamitySummon || ownedLink,
                 isEquipment, pet, light, registryMount, manualCount, manualKind, reviewed));
             entries.Add(new BuffEntry(slot, id, owner ?? "", decision.Kind, excluded.Contains(id)));
 
@@ -289,7 +343,7 @@ internal static class BuffSnapshot
                 diagnostic($"slot={slot} id={id} key={StableKey(id)} name=\"{Safe(name)}\" " +
                     $"owner={Safe(owner)} nativeClass={NativeClass(id)} debuff={nativeDebuff} noTime={noTime} noSave={noSave} pet={pet} lightPet={light} " +
                     $"mountRegistry={registryMount} vanillaSummon={vanillaSummon} calamityBase={calamitySummon} " +
-                    $"itemLink={linked} ownedLink={ownedLink} equipment={isEquipment} ordinaryItem={ordinarySource} " +
+                    $"itemLink={linked} ownedLink={ownedLink} equipment={isEquipment} " +
                     $"ownerVersion={modBuff?.Mod.Version} clr={modBuff?.GetType().FullName} " +
                     $"improveInfinite={(improveFlags == null ? "unknown" : Has(improveFlags, id).ToString())} " +
                     $"reviewedDisplay={reviewed} manualCount={manualCount} excluded={excluded.Contains(id)} " +

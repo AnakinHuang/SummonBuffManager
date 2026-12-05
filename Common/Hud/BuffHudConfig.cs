@@ -32,6 +32,14 @@ public sealed class BuffHudConfig : ModConfig
 
     [DefaultValue(false)]
     [BackgroundColor(101, 70, 50, 224)]
+    public bool SplitEquipment;
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool GroupPlaceables;
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
     public bool GroupPets;
 
     [DefaultValue(false)]
@@ -61,6 +69,15 @@ public sealed class BuffHudConfig : ModConfig
     public List<BuffDefinition> EquipmentBuffs = new();
 
     [BackgroundColor(101, 70, 50, 224)]
+    public List<BuffDefinition> ArmorBuffs = new();
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public List<BuffDefinition> AccessoryBuffs = new();
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public List<BuffDefinition> PlaceableBuffs = new();
+
+    [BackgroundColor(101, 70, 50, 224)]
     public List<BuffDefinition> MountBuffs = new();
 
     [BackgroundColor(101, 70, 50, 224)]
@@ -72,5 +89,5 @@ public sealed class BuffHudConfig : ModConfig
     public bool DebugMode;
 
     internal GroupOptions Options => new(Enabled, GroupTerraria, GroupMods, GroupSummons,
-        GroupEquipment, GroupPets, GroupLightPets, GroupMounts, GroupDebuffs, NativeOrder);
+        GroupEquipment, GroupPets, GroupLightPets, GroupMounts, GroupDebuffs, NativeOrder, SplitEquipment, GroupPlaceables);
 }

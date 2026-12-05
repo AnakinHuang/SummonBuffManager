@@ -144,7 +144,7 @@ require(localized[0] == localized[1], "HJSON key order parity (actual serializer
 hud_config = read("Common/Hud/BuffHudConfig.cs")
 hud_preview = read("Common/Hud/BuffHudPreviewSystem.cs")
 require("ConfigScope.ClientSide" in hud_config and "public bool Enabled = true" in hud_config and "public bool GroupTerraria = true" in hud_config and "public bool GroupMods = true" in hud_config, "Client HUD grouping defaults")
-require(all(f"List<BuffDefinition> {name}" in hud_config for name in ("ExcludedBuffs", "SummonBuffs", "EquipmentBuffs", "MountBuffs", "PositiveBuffs")), "Stable Buff definitions")
+require(all(f"List<BuffDefinition> {name}" in hud_config for name in ("ExcludedBuffs", "SummonBuffs", "EquipmentBuffs", "ArmorBuffs", "AccessoryBuffs", "PlaceableBuffs", "MountBuffs", "PositiveBuffs")), "Stable Buff definitions")
 require("public bool DebugMode;" in hud_config and "IncludeBanners" not in hud_config and "BannerBuffs" not in hud_config, "HUD debug and native banner policy")
 snapshot = read("Common/Hud/BuffSnapshot.cs")
 require(all(token in snapshot for token in ("Mount.mounts", "data.extraBuff", "CalamityMod.Buffs.Summon.BaseSummonBuff", "ContentSamples.ItemsByType", "player.ownedProjectileCounts", "BuffClassification.Decide")), "Source-backed classification evidence")

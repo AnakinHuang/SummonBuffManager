@@ -5,17 +5,17 @@ using System.Linq;
 namespace SummonBuffManager.Common.Hud;
 
 // No Terraria dependency. Slots are snapshot identities, not cancellation targets.
-internal enum BuffKind { Ordinary, Debuff, Summon, Equipment, Pet, LightPet, Mount, Banner, Unknown }
-internal enum GroupKind { Debuff, Terraria, Mod, Summon, Equipment, Companions, Individual }
+internal enum BuffKind { Ordinary, Debuff, Summon, Equipment, Pet, LightPet, Mount, Banner, Unknown, Armor, Accessory, Placeable }
+internal enum GroupKind { Debuff, Terraria, Mod, Summon, Equipment, Companions, Individual, Armor, Accessory, Placeable }
 internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false);
 internal readonly record struct GroupOptions(bool Enabled, bool Terraria, bool Mods, bool Summon,
-    bool Equipment, bool Pet, bool LightPet, bool Mount, bool Debuff, bool NativeOrder);
+    bool Equipment, bool Pet, bool LightPet, bool Mount, bool Debuff, bool NativeOrder, bool SplitEquipment = false, bool Placeables = false);
 internal readonly record struct GroupKey(GroupKind Kind, string Owner, int Type, int Slot);
 internal sealed record BuffGroup(GroupKey Key, BuffEntry[] Children, int Anchor, bool IsDebuff);
 
 // Evidence and policy are kept separate from Terraria metadata and drawing.
 internal readonly record struct BuffEvidence(bool Known, bool Banner, bool NativeDebuff,
-    bool NoTime, bool OrdinarySource, bool Summon, bool Equipment, bool Pet,
+    bool Summon, bool Equipment, bool Pet,
     bool LightPet, bool Mount, int ManualCount, BuffKind ManualKind, BuffKind? ReviewedDisplay = null);
 internal readonly record struct BuffDecision(BuffKind Kind, string Reason);
 
@@ -28,11 +28,9 @@ internal static class BuffClassification
         if (e.ManualCount > 1) return new(BuffKind.Unknown, "manual-conflict");
         // An explicit positive-display rule or source-reviewed exact content
         // identity may bypass the flag for display only, never cancellation.
-        if (e.ManualCount == 1 && e.ManualKind == BuffKind.Ordinary)
-            return new(BuffKind.Ordinary, "manual-positive-display");
+        if (e.ManualCount == 1) return new(e.ManualKind, "manual-category");
         if (e.NativeDebuff && !e.ReviewedDisplay.HasValue)
             return new(BuffKind.Debuff, "native-debuff");
-        if (e.ManualCount == 1) return new(e.ManualKind, "manual-category");
         if (e.ReviewedDisplay.HasValue) return new(e.ReviewedDisplay.Value, "reviewed-display-identity");
         int count = (e.Summon ? 1 : 0) + (e.Equipment ? 1 : 0) +
             (e.Pet ? 1 : 0) + (e.LightPet ? 1 : 0) + (e.Mount ? 1 : 0);
@@ -42,8 +40,9 @@ internal static class BuffClassification
         if (e.Pet) return new(BuffKind.Pet, "native-pet");
         if (e.LightPet) return new(BuffKind.LightPet, "native-light-pet");
         if (e.Mount) return new(BuffKind.Mount, "mount-registry");
-        if (!e.NoTime || e.OrdinarySource) return new(BuffKind.Ordinary, "ordinary-positive");
-        return new(BuffKind.Unknown, "unverified-hidden-timer");
+        // A hidden timer is presentation metadata, not evidence of an
+        // unknown category. Use the native positive owner fallback.
+        return new(BuffKind.Ordinary, "native-positive-owner");
     }
 }
 
@@ -89,6 +88,9 @@ internal static class BuffGrouping
             BuffKind.Debuff => o.Debuff ? Group(GroupKind.Debuff) : individual,
             BuffKind.Summon => o.Summon ? Group(GroupKind.Summon) : individual,
             BuffKind.Equipment => o.Equipment ? Group(GroupKind.Equipment) : individual,
+            BuffKind.Armor => o.Equipment ? Group(o.SplitEquipment ? GroupKind.Armor : GroupKind.Equipment) : individual,
+            BuffKind.Accessory => o.Equipment ? Group(o.SplitEquipment ? GroupKind.Accessory : GroupKind.Equipment) : individual,
+            BuffKind.Placeable => o.Placeables ? Group(GroupKind.Placeable) : individual,
             BuffKind.Pet => o.Pet ? Group(GroupKind.Companions) : individual,
             BuffKind.LightPet => o.LightPet ? Group(GroupKind.Companions) : individual,
             BuffKind.Mount => o.Mount ? Group(GroupKind.Companions) : individual,
@@ -101,7 +103,8 @@ internal static class BuffGrouping
     private static int Rank(BuffGroup group) => group.IsDebuff ? 0 : group.Key.Kind switch
     {
         GroupKind.Terraria => 1, GroupKind.Mod => 2, GroupKind.Summon => 3,
-        GroupKind.Equipment => 4, GroupKind.Companions => 5, _ => 6
+        GroupKind.Equipment => 4, GroupKind.Armor => 5, GroupKind.Accessory => 6,
+        GroupKind.Placeable => 7, GroupKind.Companions => 8, _ => 9
     };
 
     private static int Compare(BuffGroup a, BuffGroup b, GroupOptions o)

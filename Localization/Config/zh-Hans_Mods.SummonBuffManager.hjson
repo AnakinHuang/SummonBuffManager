@@ -119,6 +119,7 @@ Configs: {
 				'''
 		}
 	}
+
 	BuffHudConfig: {
 		DisplayName: Buff HUD 分组（预览）
 
@@ -151,6 +152,16 @@ Configs: {
 		GroupEquipment: {
 			Label: 装备分组
 			Tooltip: 将识别出的装备或套装 Buff 跨模组分组。
+		}
+
+		SplitEquipment: {
+			Label: 拆分盔甲与饰品
+			Tooltip: 装备分组开启时，将已识别的盔甲及饰品分别分组。来源不明确的装备保留通用装备组。
+		}
+
+		GroupPlaceables: {
+			Label: 放置物增益分组
+			Tooltip: 跨模组归类已确认的正面放置物增益。旗帜及有害放置物效果不受影响。
 		}
 
 		GroupPets: {
@@ -191,6 +202,21 @@ Configs: {
 		EquipmentBuffs: {
 			Label: 装备 Buff 规则
 			Tooltip: 手动指定已验证的装备或套装 Buff。
+		}
+
+		ArmorBuffs: {
+			Label: 盔甲 Buff 规则
+			Tooltip: 手动指定已确认的盔甲效果。仅改变显示分类。
+		}
+
+		AccessoryBuffs: {
+			Label: 饰品 Buff 规则
+			Tooltip: 手动指定已确认的饰品效果。仅改变显示分类。
+		}
+
+		PlaceableBuffs: {
+			Label: 放置物 Buff 规则
+			Tooltip: 手动指定已确认的正面放置物效果。仅改变显示分类。
 		}
 
 		MountBuffs: {
@@ -242,11 +268,15 @@ Hud: {
 	ProbeUnavailable: 无法启用原生观察。原生 HUD 保持正常。
 	DumpComplete: 已记录当前 Buff 分类快照，请查看 client.log。
 	DumpFailed: 无法记录分类快照，请查看 client.log。
-	CatalogUsage: "用法：/sbmhud catalog 模组内部名称 [页码]"
+	CatalogUsage: 用法：/sbmhud catalog 模组内部名称 [页码]
 	CatalogUnavailable: 所属模组或页码不可用，请查看 client.log 中的注册数量。
 	Debuff: 负面效果
 	Terraria: 泰拉瑞亚
 	Summon: 召唤物
 	Equipment: 装备
+	Armor: 盔甲
+	Accessory: 饰品
+	Placeable: 放置物
+	Owner: 所属模组：
 	Companions: 随从
 }

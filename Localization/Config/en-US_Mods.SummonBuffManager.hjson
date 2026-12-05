@@ -119,6 +119,7 @@ Configs: {
 				'''
 		}
 	}
+
 	BuffHudConfig: {
 		DisplayName: Buff HUD Grouping (Preview)
 
@@ -151,6 +152,16 @@ Configs: {
 		GroupEquipment: {
 			Label: Group equipment
 			Tooltip: Group recognized equipment or set-bonus buffs across mods.
+		}
+
+		SplitEquipment: {
+			Label: Separate armor and accessories
+			Tooltip: When equipment grouping is enabled, split known armor and accessory effects. Unspecified equipment remains in Equipment.
+		}
+
+		GroupPlaceables: {
+			Label: Group buff stations
+			Tooltip: Group verified beneficial station effects across mods. Banners and harmful station effects are unaffected.
 		}
 
 		GroupPets: {
@@ -191,6 +202,21 @@ Configs: {
 		EquipmentBuffs: {
 			Label: Equipment buff rules
 			Tooltip: Explicitly classify verified equipment or set-bonus buffs.
+		}
+
+		ArmorBuffs: {
+			Label: Armor buff rules
+			Tooltip: Explicitly classify verified armor effects. Display only.
+		}
+
+		AccessoryBuffs: {
+			Label: Accessory buff rules
+			Tooltip: Explicitly classify verified accessory effects. Display only.
+		}
+
+		PlaceableBuffs: {
+			Label: Buff station rules
+			Tooltip: Explicitly classify verified beneficial station effects. Display only.
 		}
 
 		MountBuffs: {
@@ -242,11 +268,15 @@ Hud: {
 	ProbeUnavailable: Native observation unavailable. Original HUD remains active.
 	DumpComplete: Buff classification snapshot written to client.log.
 	DumpFailed: Classification snapshot failed; see client.log.
-	CatalogUsage: "Usage: /sbmhud catalog ModInternalName [page]"
+	CatalogUsage: Usage: /sbmhud catalog ModInternalName [page]
 	CatalogUnavailable: Owner or page unavailable; see client.log for any registered totals.
 	Debuff: Debuffs
 	Terraria: Terraria
 	Summon: Summons
 	Equipment: Equipment
+	Armor: Armor
+	Accessory: Accessories
+	Placeable: Buff Stations
+	Owner: Source mod:
 	Companions: Companions
 }

@@ -4,7 +4,7 @@ Phase I 20/20 and Phase II 27/27 are maintainer-reported historical acceptance.
 This candidate is an additive preview, not the final compact HUD.
 
 - [ ] Static checker and shared hash pass; final checker continues to block.
-- [ ] Pure C# grouping tests 34/34, minion planner 12/12.
+- [ ] Pure C# grouping tests 41/41, minion planner 12/12.
 - [ ] Build + Reload in both languages; review native HJSON diff.
 - [ ] Client-side preview config defaults and stable BuffDefinition pickers.
 - [ ] /sbmhud opens and closes; X closes, no native HUD suppression.
@@ -33,3 +33,8 @@ icons, native hover/cancel behavior and controller fallback before the final HUD
 
 - [ ] NativeClass and owner in /sbmhud dump agree with DragonLens Buff/Debuff and Mod filters; any display-category difference has a reason.
 - [ ] /sbmhud catalog CalamityMod, ImproveGame, StarsAbove (or actual registered internal name) and Terraria returns native totals and a maximum of 100 definitions per page; invalid owner/page is handled without adding effects.
+
+- [ ] Native positive hidden-time fallback; raw native debuff exceptions remain display-only, true debuffs unchanged.
+- [ ] Kifrosse and associated buffs, Hope's Brilliance, starfarer identity; armor/accessory split and merge; cross-owner station group, native banner independent.
+- [ ] Native dynamic child tooltip with owner and bounded rich wrapping, bilingual HJSON normalized to committed blobs.
+- [ ] Empty ImproveGame catalog succeeds; provider-only effects remain diagnostics only. Both probe samples and disposal must be separately verified.

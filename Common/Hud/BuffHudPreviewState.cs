@@ -229,9 +229,11 @@ internal sealed class BuffHudPreviewState : UIState
             if (child.Row.IsMouseHovering && slot >= 0 && slot < player.buffType.Length &&
                 player.buffType[slot] == id && id > 0 && id < BuffLoader.BuffCount)
             {
-                // Base localized description only in this preview. The final
-                // adapter will delegate modified text and cancellation to native.
-                UICommon.TooltipMouseText(Name(id) + "\n" + Plain(Lang.GetBuffDescription(id)));
+                string owner = child.Entry.Owner == "Terraria" ? L("Terraria") :
+                    ModLoader.TryGetMod(child.Entry.Owner, out Mod source) ? Plain(source.DisplayName) : child.Entry.Owner;
+                owner = owner.Replace('[', '［').Replace(']', '］').Replace('\r', ' ').Replace('\n', ' ');
+                string body = Main.GetBuffTooltip(player, id);
+                HudTooltipText.Show(Name(id) + "\n[c/E3C989:" + L("Owner") + " " + owner + "]\n" + body);
                 break;
             }
         }
