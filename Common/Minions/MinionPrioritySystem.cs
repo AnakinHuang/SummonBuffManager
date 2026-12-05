@@ -36,8 +36,15 @@ public sealed class MinionPrioritySystem : ModSystem
     {
         if (Main.dedServ)
             return;
-        On_Player.FreeUpPetsAndMinions += BeforeStaffSummon;
-        staffHook = true;
+        try
+        {
+            On_Player.FreeUpPetsAndMinions += BeforeStaffSummon;
+            staffHook = true;
+        }
+        catch (Exception ex)
+        {
+            Mod.Logger.Warn("[SBM] Native staff hook unavailable: " + ex.GetType().Name);
+        }
     }
 
     public override void PostSetupContent()
@@ -103,9 +110,9 @@ public sealed class MinionPrioritySystem : ModSystem
 
     private static bool NativeSpecial(int type) =>
         // Native dragon link surgery, paired optics, guardian and stacking minions.
-        // Vanilla 831/963 are the tiger/Abigail slot counter paths; keep their
+        // Vanilla tiger gem and Abigail counter reserve slots; keep their
         // associated bodies native as well. NeedsUUID covers declared linked types.
-        type is 387 or 388 or 623 or 625 or 626 or 627 or 628 or 831 or 963 or 964 ||
+        type is 387 or 388 or 623 or 625 or 626 or 627 or 628 or 831 or 963 or 970 ||
         ProjectileID.Sets.StormTiger[type] || ProjectileID.Sets.NeedsUUID[type] ||
         ProjectileID.Sets.MinionCannotBeFreed[type];
 
