@@ -47,9 +47,12 @@ Configs: {
 
 	MinionPriorityConfig: {
 		DisplayName: Summon Priority (Local)
-		Headers.Policy: "[i:1309] Summon Policy"
-		Headers.Priority: "[i:753] Removal Priority"
-		Headers.Compatibility: "[i:3099] Compatibility"
+
+		Headers: {
+			Policy: "[i:1309] Summon Policy"
+			Priority: "[i:753] Removal Priority"
+			Compatibility: "[i:3099] Compatibility"
+		}
 
 		Enabled: {
 			Label: Enable minion priority

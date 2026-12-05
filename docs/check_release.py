@@ -101,11 +101,13 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
     require(data.splitlines()[0] == f'DisplayName: "{expected_title}"', f"{lang}: bilingual title")
     require('[i:289]' in data and f'[c/FF6E6E:［{warning}］]' in data, f"{lang}: native section/risk tooltip")
     require("[c/FF9696:" in data, f"{lang}: risk label")
+    require(not re.search(r"^\s*Headers\.[A-Za-z0-9_]+:", data, re.M), f"{lang}: native nested Headers required")
+    require("Configs.MinionPriorityConfig.Headers" in keys(data) and all("Configs.MinionPriorityConfig.Headers." + name in keys(data) for name in ("Policy", "Priority", "Compatibility")), f"{lang}: summon priority native section paths")
     localized.append(keys(data))
 require(localized[0] == localized[1], "HJSON key order parity (actual serializer still required)")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "5a2a41d26092d5ce31eb79520d2de456ce9835b0"
+expected_hash = "945865efbdb446292d1a7f3208497e374594eced"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():

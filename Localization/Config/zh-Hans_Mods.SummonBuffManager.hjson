@@ -47,9 +47,12 @@ Configs: {
 
 	MinionPriorityConfig: {
 		DisplayName: 召唤物优先级（本地）
-		Headers.Policy: "[i:1309] 召唤物策略"
-		Headers.Priority: "[i:753] 移除优先级"
-		Headers.Compatibility: "[i:3099] 兼容性"
+
+		Headers: {
+			Policy: "[i:1309] 召唤物策略"
+			Priority: "[i:753] 移除优先级"
+			Compatibility: "[i:3099] 兼容性"
+		}
 
 		Enabled: {
 			Label: 启用召唤物优先级
