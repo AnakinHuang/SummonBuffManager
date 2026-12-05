@@ -8,12 +8,13 @@ using Terraria.UI;
 namespace SummonBuffManager.Common.Hud;
 
 // An additive, opt-in preview. The native buff bar and its input remain intact.
-// No detour, no layer suppression, no effect mutation.
+// No rendering detour in the preview. Optional diagnostics forward native calls unchanged.
 internal sealed class BuffHudPreviewSystem : ModSystem
 {
     private UserInterface ui;
     private GameTime lastUpdate = new();
     private string layerNames = "";
+    private NativeBuffProbe probe;
 
     public override void Load()
     {
@@ -36,6 +37,12 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     public override void UpdateUI(GameTime gameTime)
     {
         lastUpdate = gameTime;
+        if (probe != null)
+        {
+            probe.Flush();
+            if (probe.Finished)
+                StopProbe();
+        }
         if (ui?.CurrentState == null)
             return;
         if (Main.gameMenu || Main.inFancyUI || Main.mapFullscreen)
@@ -86,8 +93,39 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         Mod.Logger.Info("[SBM HUD audit] DrawBuffIcon: " + signature + "; IL SHA256: " + digest);
     }
 
+    internal bool StartProbe()
+    {
+        StopProbe();
+        if (ui == null || Main.gameMenu)
+            return false;
+        try
+        {
+            probe = new NativeBuffProbe(message => Mod.Logger.Info(message));
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Mod.Logger.Warn("[SBM HUD probe] unavailable: " + ex.GetType().Name);
+            return false;
+        }
+    }
+
+    internal void StopProbe()
+    {
+        if (probe == null)
+            return;
+        try { probe.Flush(); }
+        finally
+        {
+            probe.Dispose();
+            probe = null;
+        }
+        Mod.Logger.Info("[SBM HUD probe] stopped");
+    }
+
     public override void OnWorldUnload()
     {
+        StopProbe();
         Close();
         auditRequested = false;
         layerNames = "";

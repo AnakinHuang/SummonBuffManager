@@ -21,6 +21,14 @@ public sealed class BuffHudPreviewCommand : ModCommand
             caller.Reply("[SBM]", SummonBuffManager.Accent);
             caller.Reply(Language.GetTextValue("Mods.SummonBuffManager.Hud.Audit"), SummonBuffManager.Accent);
         }
+        else if (args.Length == 1 && args[0].Equals("probe", System.StringComparison.OrdinalIgnoreCase))
+        {
+            caller.Reply("[SBM]", SummonBuffManager.Accent);
+            caller.Reply(Language.GetTextValue("Mods.SummonBuffManager.Hud." +
+                (system.StartProbe() ? "ProbeStarted" : "ProbeUnavailable")), SummonBuffManager.Accent);
+        }
+        else if (args.Length == 1 && args[0].Equals("stop", System.StringComparison.OrdinalIgnoreCase))
+            system.StopProbe();
         else
             system.Toggle();
     }

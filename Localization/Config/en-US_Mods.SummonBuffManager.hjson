@@ -227,6 +227,8 @@ Hud: {
 	Hint: Hover to inspect / click to pin / native buff bar unchanged
 	Command: Toggle the read-only buff grouping preview; audit logs native interfaces.
 	Audit: Native HUD audit requested; see client.log.
+	ProbeStarted: Observe ordinary HUD and the inventory buff page with active buffs. Stops after both are sampled or 45 seconds.
+	ProbeUnavailable: Native observation unavailable. Original HUD remains active.
 	Debuff: Debuffs
 	Terraria: Terraria
 	Summon: Summons

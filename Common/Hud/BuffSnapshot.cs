@@ -14,15 +14,19 @@ internal static class BuffSnapshot
     private static readonly HashSet<string> VanillaSummons = new(StringComparer.Ordinal)
     {
         "Pygmies", "Ravens", "HornetMinion", "ImpMinion", "PirateMinion", "DeadlySphere",
-        "FlinxMinion", "AbigailMinion", "EmpressBlade", "SlimeMinion", "SpiderMinion",
-        "OpticMinion", "UFOMinion", "StardustCellMinion", "StardustDragonMinion",
-        "StormTiger", "Smolstar", "VampireFrog", "BabyBird"
+        "FlinxMinion", "AbigailMinion", "EmpressBlade", "BabySlime", "SpiderMinion",
+        "TwinEyesMinion", "UFOMinion", "StardustMinion", "StardustDragonMinion",
+        "StormTiger", "Smolstar", "VampireFrog", "BabyBird", "SharknadoMinion"
     };
     private static readonly HashSet<string> VanillaEquipment = new(StringComparer.Ordinal)
     {
         "BeetleEndurance1", "BeetleEndurance2", "BeetleEndurance3",
         "BeetleMight1", "BeetleMight2", "BeetleMight3",
-        "LeafCrystal", "ShadowDodge", "BrainOfConfusionBuff"
+        "LeafCrystal", "ShadowDodge", "BrainOfConfusionBuff", "TitaniumStorm",
+        "SolarShield1", "SolarShield2", "SolarShield3",
+        "NebulaUpDmg1", "NebulaUpDmg2", "NebulaUpDmg3",
+        "NebulaUpLife1", "NebulaUpLife2", "NebulaUpLife3",
+        "NebulaUpMana1", "NebulaUpMana2", "NebulaUpMana3"
     };
 
     private static bool Has(bool[] flags, int id) => flags != null && id >= 0 && id < flags.Length && flags[id];

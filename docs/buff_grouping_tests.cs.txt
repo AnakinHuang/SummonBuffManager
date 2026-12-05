@@ -34,4 +34,6 @@ Check("native anchor order", B(all with { NativeOrder = true }, mix).Select(g =>
 Check("master disabled native order", B(all with { Enabled = false }, mix).All(g => g.Key.Kind == GroupKind.Individual) && B(all with { Enabled = false }, mix).Select(g => g.Anchor).SequenceEqual(Enumerable.Range(0, 8)));
 Check("children native order and no empty groups", B(all, E(8), E(2), E(3)).Single().Children.Select(e => e.Slot).SequenceEqual(new[] { 2, 3, 8 }) && B(all).Length == 0);
 Check("every valid slot exactly once", B(all, mix.Concat(new[] { E(0), new BuffEntry(-1, 8, "A", BuffKind.Ordinary) }).ToArray()).SelectMany(g => g.Children).Select(e => e.Slot).OrderBy(x => x).SequenceEqual(Enumerable.Range(0, 8)));
-Console.WriteLine($"Buff grouping: {passed}/19 PASS");
+Check("unique individual key survives slot compaction", B(defaults, new BuffEntry(1, 12, "A", BuffKind.Unknown)).Single().Key == B(defaults, new BuffEntry(3, 12, "A", BuffKind.Unknown)).Single().Key);
+Check("duplicate instances retain separate identities", B(defaults, new BuffEntry(1, 12, "A", BuffKind.Unknown), new BuffEntry(3, 12, "A", BuffKind.Unknown)).Select(g => g.Key).Distinct().Count() == 2);
+Console.WriteLine($"Buff grouping: {passed}/21 PASS");

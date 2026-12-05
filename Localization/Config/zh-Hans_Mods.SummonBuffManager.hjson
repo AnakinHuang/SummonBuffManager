@@ -227,6 +227,8 @@ Hud: {
 	Hint: 悬浮查看 · 左键固定/取消固定 · 原生 Buff 栏不变
 	Command: 打开或关闭只读 Buff 分组预览；audit 记录原生接口信息。
 	Audit: 已请求原生 HUD 审核，请查看 client.log。
+	ProbeStarted: 保持 Buff 生效，分别显示常规 HUD 与物品栏 Buff 页。两种布局取样后或 45 秒后停止。
+	ProbeUnavailable: 无法启用原生观察。原生 HUD 保持正常。
 	Debuff: 负面效果
 	Terraria: 泰拉瑞亚
 	Summon: 召唤物

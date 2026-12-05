@@ -4,7 +4,7 @@ Phase I 20/20 and Phase II 27/27 are maintainer-reported historical acceptance.
 This candidate is an additive preview, not the final compact HUD.
 
 - [ ] Static checker and shared hash pass; final checker continues to block.
-- [ ] Pure C# grouping tests 19/19, minion planner 12/12.
+- [ ] Pure C# grouping tests 21/21, minion planner 12/12.
 - [ ] Build + Reload in both languages; review native HJSON diff.
 - [ ] Client-side preview config defaults and stable BuffDefinition pickers.
 - [ ] /sbmhud opens and closes; X closes, no native HUD suppression.
@@ -14,6 +14,7 @@ This candidate is an additive preview, not the final compact HUD.
 - [ ] Ordinary HUD and inventory/equipment page remain native; native cancel continues.
 - [ ] Dedicated server loads, world switch clears preview, no new modpack errors.
 - [ ] /sbmhud audit writes DrawBuffIcon signature/IL hash and layers to client.log.
+- [ ] /sbmhud probe samples both native layouts; /sbmhud stop or automatic timeout disposes the observation hook. Native rendering and cancellation remain unchanged.
 
 Next: verify the installed native draw call contexts, compact layout, exact group
 icons, native hover/cancel behavior and controller fallback before the final HUD.

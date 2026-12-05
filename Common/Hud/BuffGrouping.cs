@@ -19,11 +19,15 @@ internal static class BuffGrouping
     {
         var groups = new Dictionary<GroupKey, List<BuffEntry>>();
         var seen = new HashSet<int>();
-        foreach (BuffEntry entry in source.OrderBy(e => e.Slot))
+        var valid = source.OrderBy(e => e.Slot)
+            .Where(e => e.Slot >= 0 && e.Type > 0 && seen.Add(e.Slot)).ToArray();
+        var duplicateTypes = valid.GroupBy(e => (e.Owner, e.Type))
+            .Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
+        foreach (BuffEntry entry in valid)
         {
-            if (entry.Slot < 0 || entry.Type <= 0 || !seen.Add(entry.Slot))
-                continue;
-            GroupKey key = Key(entry, options);
+            // Unique effects retain their identity when native slots compact.
+            // Ambiguous duplicate instances remain distinct by snapshot slot.
+            GroupKey key = Key(entry, options, duplicateTypes.Contains((entry.Owner, entry.Type)));
             if (!groups.TryGetValue(key, out var children))
                 groups.Add(key, children = new List<BuffEntry>());
             children.Add(entry);
@@ -35,9 +39,9 @@ internal static class BuffGrouping
         return result;
     }
 
-    private static GroupKey Key(BuffEntry entry, GroupOptions o)
+    private static GroupKey Key(BuffEntry entry, GroupOptions o, bool duplicate)
     {
-        var individual = new GroupKey(GroupKind.Individual, entry.Owner, entry.Type, entry.Slot);
+        var individual = new GroupKey(GroupKind.Individual, entry.Owner, entry.Type, duplicate ? entry.Slot : -1);
         if (!o.Enabled || entry.Excluded || entry.Kind == BuffKind.Unknown)
             return individual;
 

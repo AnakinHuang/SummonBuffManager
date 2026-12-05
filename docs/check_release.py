@@ -147,6 +147,9 @@ require("ConfigScope.ClientSide" in hud_config and "public bool Enabled = true" 
 require(all(f"List<BuffDefinition> {name}" in hud_config for name in ("ExcludedBuffs", "SummonBuffs", "EquipmentBuffs", "MountBuffs", "BannerBuffs")), "Stable Buff definitions")
 require("LegacyGameInterfaceLayer" in hud_preview and "layers.Insert" in hud_preview and "layer.Active =" not in hud_preview and "layers.Remove" not in hud_preview, "Additive preview only")
 require((root / "docs/test_buff_grouping.py").is_file() and (root / "docs/buff_grouping_tests.cs.txt").is_file(), "Independent grouping fixtures")
+native_probe = read("Common/Hud/NativeBuffProbe.cs")
+require(native_probe.count("orig(drawBuffText, slot, x, y)") == 1 and "return result;" in native_probe and "hook?.Dispose();" in native_probe, "Native probe forwards exactly once and disposes")
+require("timer.Elapsed.TotalSeconds >= 45" in native_probe and "probe.Finished" in hud_preview and "StopProbe();" in hud_preview, "Bounded diagnostic lifetime")
 
 standard = root / "docs/development_standard.md"
 expected_hash = "3b26d93ea19a46e9b6358f883cfe0f2269261349"
