@@ -36,8 +36,8 @@ Check("children native order and no empty groups", B(all, E(8), E(2), E(3)).Sing
 Check("every valid slot exactly once", B(all, mix.Concat(new[] { E(0), new BuffEntry(-1, 8, "A", BuffKind.Ordinary) }).ToArray()).SelectMany(g => g.Children).Select(e => e.Slot).OrderBy(x => x).SequenceEqual(Enumerable.Range(0, 8)));
 Check("unique individual key survives slot compaction", B(defaults, new BuffEntry(1, 12, "A", BuffKind.Unknown)).Single().Key == B(defaults, new BuffEntry(3, 12, "A", BuffKind.Unknown)).Single().Key);
 Check("duplicate instances retain separate identities", B(defaults, new BuffEntry(1, 12, "A", BuffKind.Unknown), new BuffEntry(3, 12, "A", BuffKind.Unknown)).Select(g => g.Key).Distinct().Count() == 2);
-var evidence = new BuffEvidence(true, false, false, false, false, false, false, false, 0, BuffKind.Unknown);
-Check("ordinary no hidden timer", BuffClassification.Decide(evidence).Kind == BuffKind.Ordinary);
+var evidence = new BuffEvidence(true, false, false, false, false, false, false, 0, BuffKind.Unknown);
+Check("unregistered identity remains individual", BuffClassification.Decide(evidence with { Known = false }).Kind == BuffKind.Unknown);
 Check("native positive owner fallback", BuffClassification.Decide(evidence).Kind == BuffKind.Ordinary);
 Check("registered mount despite hidden timer", BuffClassification.Decide(evidence with { Mount = true }).Kind == BuffKind.Mount);
 Check("summon source despite hidden timer", BuffClassification.Decide(evidence with { Summon = true }).Kind == BuffKind.Summon);

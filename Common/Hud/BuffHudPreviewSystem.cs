@@ -204,13 +204,14 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     {
         if (probe == null)
             return;
-        try { probe.Flush(); }
+        string status = "";
+        try { probe.Flush(); status = probe.Status; }
         finally
         {
             probe.Dispose();
             probe = null;
         }
-        Mod.Logger.Info("[SBM][HUD][PROBE] stopped");
+        Mod.Logger.Info("[SBM][HUD][PROBE] stopped " + status);
     }
 
     public override void OnWorldUnload()
@@ -226,6 +227,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         OnWorldUnload();
         ui = null;
         BuffSnapshot.ClearContentIndex();
+        HudTooltipText.Clear();
         dumpSequence = 0;
     }
 }

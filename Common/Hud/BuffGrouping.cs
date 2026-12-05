@@ -15,7 +15,7 @@ internal sealed record BuffGroup(GroupKey Key, BuffEntry[] Children, int Anchor,
 
 // Evidence and policy are kept separate from Terraria metadata and drawing.
 internal readonly record struct BuffEvidence(bool Known, bool Banner, bool NativeDebuff,
-    bool Summon, bool Equipment, bool Pet,
+    bool Summon, bool Pet,
     bool LightPet, bool Mount, int ManualCount, BuffKind ManualKind, BuffKind? ReviewedDisplay = null);
 internal readonly record struct BuffDecision(BuffKind Kind, string Reason);
 
@@ -32,11 +32,10 @@ internal static class BuffClassification
         if (e.NativeDebuff && !e.ReviewedDisplay.HasValue)
             return new(BuffKind.Debuff, "native-debuff");
         if (e.ReviewedDisplay.HasValue) return new(e.ReviewedDisplay.Value, "reviewed-display-identity");
-        int count = (e.Summon ? 1 : 0) + (e.Equipment ? 1 : 0) +
+        int count = (e.Summon ? 1 : 0) +
             (e.Pet ? 1 : 0) + (e.LightPet ? 1 : 0) + (e.Mount ? 1 : 0);
         if (count > 1) return new(BuffKind.Unknown, "ambiguous-category");
         if (e.Summon) return new(BuffKind.Summon, "summon-evidence");
-        if (e.Equipment) return new(BuffKind.Equipment, "equipment-evidence");
         if (e.Pet) return new(BuffKind.Pet, "native-pet");
         if (e.LightPet) return new(BuffKind.LightPet, "native-light-pet");
         if (e.Mount) return new(BuffKind.Mount, "mount-registry");

@@ -21,7 +21,7 @@ internal static class BuffSnapshot
         BuffID.StardustMinion, BuffID.StardustDragonMinion, BuffID.StormTiger,
         BuffID.Smolstar, BuffID.VampireFrog, BuffID.BabyBird, BuffID.SharknadoMinion
     };
-    private static readonly HashSet<int> VanillaEquipment = new()
+    private static readonly HashSet<int> VanillaArmor = new()
     {
         BuffID.BeetleEndurance1, BuffID.BeetleEndurance2, BuffID.BeetleEndurance3,
         BuffID.BeetleMight1, BuffID.BeetleMight2, BuffID.BeetleMight3,
@@ -43,7 +43,7 @@ internal static class BuffSnapshot
     };
     // Exact source-reviewed CLR identities; no blanket owner/namespace rule.
     // Buffs such as BossEffects remain governed by native debuff metadata.
-    private static readonly HashSet<string> CalamityEquipment = new(StringComparer.Ordinal)
+    private static readonly HashSet<string> CalamityArmor = new(StringComparer.Ordinal)
     {
         "CalamityMod.Buffs.StatBuffs.TarragonCloak",
         "CalamityMod.Buffs.StatBuffs.TarragonImmunity",
@@ -68,7 +68,6 @@ internal static class BuffSnapshot
     private static readonly HashSet<string> CalamityPlaceables = new(StringComparer.Ordinal)
     {
         "CalamityMod.Buffs.Placeables.BlueCandleBuff",
-        "CalamityMod.Buffs.Placeables.ChaosCandleBuff",
         "CalamityMod.Buffs.Placeables.CorruptionEffigyBuff",
         "CalamityMod.Buffs.Placeables.CrimsonEffigyBuff",
         "CalamityMod.Buffs.Placeables.EffigyOfDecayBuff",
@@ -79,7 +78,16 @@ internal static class BuffSnapshot
     };
     private static readonly HashSet<string> StarsSummons = new(StringComparer.Ordinal)
     {
+        "StarsAbove.Buffs.Summon.Kifrosse.KifrosseBuff1",
+        "StarsAbove.Buffs.Summon.Kifrosse.KifrosseBuff2",
+        "StarsAbove.Buffs.Summon.Kifrosse.KifrosseBuff3",
+        "StarsAbove.Buffs.Summon.Kifrosse.KifrosseBuff4",
+        "StarsAbove.Buffs.Summon.Kifrosse.KifrosseBuff5",
+        "StarsAbove.Buffs.Summon.Kifrosse.KifrosseBuff6",
+        "StarsAbove.Buffs.Summon.Kifrosse.KifrosseBuff7",
+        "StarsAbove.Buffs.Summon.Kifrosse.KifrosseBuff8",
         "StarsAbove.Buffs.Summon.Kifrosse.KifrosseBuff9",
+        "StarsAbove.Buffs.Summon.Kifrosse.AmaterasuWinter",
         "StarsAbove.Buffs.Summon.Kifrosse.AmaterasuGrace",
         "StarsAbove.Buffs.Summon.Kifrosse.StalwartSnow"
     };
@@ -149,7 +157,7 @@ internal static class BuffSnapshot
                 continue;
             }
             if (buff.Mod.Name != "CalamityMod") continue;
-            if (CalamityEquipment.Contains(identity)) reviewed[buff.Type] = BuffKind.Armor;
+            if (CalamityArmor.Contains(identity)) reviewed[buff.Type] = BuffKind.Armor;
             else if (CalamityAccessories.Contains(identity)) reviewed[buff.Type] = BuffKind.Accessory;
             else if (CalamityPlaceables.Contains(identity)) reviewed[buff.Type] = BuffKind.Placeable;
             else if (CalamityPositive.Contains(identity)) reviewed[buff.Type] = BuffKind.Ordinary;
@@ -163,7 +171,7 @@ internal static class BuffSnapshot
                 }
         }
 
-        foreach (int id in VanillaEquipment) reviewed[id] = BuffKind.Armor;
+        foreach (int id in VanillaArmor) reviewed[id] = BuffKind.Armor;
         foreach (int id in VanillaAccessories) reviewed[id] = BuffKind.Accessory;
         foreach (int id in VanillaPlaceables) reviewed[id] = BuffKind.Placeable;
         reviewedDisplay = reviewed;
@@ -305,7 +313,7 @@ internal static class BuffSnapshot
 
             ModBuff modBuff = RegisteredModBuff(id);
             string owner = !Valid(id) ? null : id < BuffID.Count ? "Terraria" : modBuff?.Mod.Name;
-            bool known = Valid(id) && owner != null;
+            bool known = Valid(id) && owner != null && Main.debuff != null && id < Main.debuff.Length;
             bool nativeDebuff = Has(Main.debuff, id);
             bool noTime = Has(Main.buffNoTimeDisplay, id);
             bool noSave = Has(Main.buffNoSave, id);
@@ -320,7 +328,6 @@ internal static class BuffSnapshot
             // count. A static minion template alone is not sufficient.
             bool ownedLink = linked && candidates.Any(p => p >= 0 &&
                 p < player.ownedProjectileCounts.Length && player.ownedProjectileCounts[p] > 0);
-            bool isEquipment = VanillaEquipment.Contains(id);
             bool manualPositive = positive.Contains(id), manualSummon = summon.Contains(id),
                 manualEquipment = equipment.Contains(id), manualMount = mounts.Contains(id),
                 manualArmor = armor.Contains(id), manualAccessory = accessories.Contains(id),
@@ -334,7 +341,7 @@ internal static class BuffSnapshot
             BuffKind? reviewed = reviewedDisplay.TryGetValue(id, out var displayKind) ? displayKind : null;
             var decision = BuffClassification.Decide(new BuffEvidence(known, id == BuffID.MonsterBanner,
                 nativeDebuff, vanillaSummon || calamitySummon || ownedLink,
-                isEquipment, pet, light, registryMount, manualCount, manualKind, reviewed));
+                pet, light, registryMount, manualCount, manualKind, reviewed));
             entries.Add(new BuffEntry(slot, id, owner ?? "", decision.Kind, excluded.Contains(id)));
 
             if (diagnostic != null)
@@ -343,7 +350,7 @@ internal static class BuffSnapshot
                 diagnostic($"slot={slot} id={id} key={StableKey(id)} name=\"{Safe(name)}\" " +
                     $"owner={Safe(owner)} nativeClass={NativeClass(id)} debuff={nativeDebuff} noTime={noTime} noSave={noSave} pet={pet} lightPet={light} " +
                     $"mountRegistry={registryMount} vanillaSummon={vanillaSummon} calamityBase={calamitySummon} " +
-                    $"itemLink={linked} ownedLink={ownedLink} equipment={isEquipment} " +
+                    $"itemLink={linked} ownedLink={ownedLink} " +
                     $"ownerVersion={modBuff?.Mod.Version} clr={modBuff?.GetType().FullName} " +
                     $"improveInfinite={(improveFlags == null ? "unknown" : Has(improveFlags, id).ToString())} " +
                     $"reviewedDisplay={reviewed} manualCount={manualCount} excluded={excluded.Contains(id)} " +

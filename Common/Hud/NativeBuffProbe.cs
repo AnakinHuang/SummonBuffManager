@@ -18,6 +18,8 @@ internal sealed class NativeBuffProbe : IDisposable
     private readonly Action<string> log;
     private Hook hook;
     private bool regularDone, equipmentDone;
+    private readonly HashSet<int> inventoryPages = new();
+    internal string Status => $"regular={regularDone} equipment={equipmentDone}";
     internal bool Finished => (regularDone && equipmentDone) || timer.Elapsed.TotalSeconds >= 45;
 
     internal NativeBuffProbe(Action<string> log)
@@ -66,6 +68,8 @@ internal sealed class NativeBuffProbe : IDisposable
     // one draw interval and logging/disposal never occur inside the detour.
     internal void Flush()
     {
+        if (Main.playerInventory && inventoryPages.Count < 16 && inventoryPages.Add(Main.EquipPage))
+            log($"[SBM][HUD][PROBE] inventoryPage={Main.EquipPage}");
         if (!regularDone && regular.Count > 0)
         {
             regularDone = true;

@@ -218,24 +218,51 @@ internal sealed class BuffHudPreviewState : UIState
         }
     }
 
+    private static string OwnerLine(string owner)
+    {
+        string title = owner == "Terraria" ? L("Terraria") :
+            ModLoader.TryGetMod(owner, out Mod source) ? Plain(source.DisplayName) : owner;
+        title = (title ?? "").Replace('[', '［').Replace(']', '］').Replace('\r', ' ').Replace('\n', ' ');
+        return "[c/E3C989:" + L("Owner") + " " + title + "]";
+    }
+
+    private static bool ShowBuffTooltip(Player player, BuffEntry entry)
+    {
+        int id = entry.Type, slot = entry.Slot;
+        if (slot < 0 || slot >= player.buffType.Length || player.buffType[slot] != id ||
+            id <= 0 || id >= BuffLoader.BuffCount)
+            return false;
+        string name = ChatManager.Regexes.Format.Replace(Lang.GetBuffName(id) ?? "", match =>
+        {
+            var color = ColorTag.Match(match.Value);
+            return color.Success && color.Length == match.Length ? match.Value : " ";
+        });
+        // Native dynamic tooltip API used by DragonLens. No buff mutation.
+        HudTooltipText.Show(name + "\n" + OwnerLine(entry.Owner) + "\n" + Main.GetBuffTooltip(player, id));
+        return true;
+    }
+
     public override void Draw(SpriteBatch spriteBatch)
     {
         base.Draw(spriteBatch);
         Player player = Main.LocalPlayer;
         foreach (var child in childRows)
+            if (child.Row.IsMouseHovering && ShowBuffTooltip(player, child.Entry))
+                return;
+
+        foreach (var pair in groupRows)
         {
-            int id = child.Entry.Type;
-            int slot = child.Entry.Slot;
-            if (child.Row.IsMouseHovering && slot >= 0 && slot < player.buffType.Length &&
-                player.buffType[slot] == id && id > 0 && id < BuffLoader.BuffCount)
-            {
-                string owner = child.Entry.Owner == "Terraria" ? L("Terraria") :
-                    ModLoader.TryGetMod(child.Entry.Owner, out Mod source) ? Plain(source.DisplayName) : child.Entry.Owner;
-                owner = owner.Replace('[', '［').Replace(']', '］').Replace('\r', ' ').Replace('\n', ' ');
-                string body = Main.GetBuffTooltip(player, id);
-                HudTooltipText.Show(Name(id) + "\n[c/E3C989:" + L("Owner") + " " + owner + "]\n" + body);
-                break;
-            }
+            if (!pair.Row.IsMouseHovering)
+                continue;
+            var group = snapshot.FirstOrDefault(g => g.Key == pair.Key);
+            if (group == null)
+                return;
+            if (group.Key.Kind == GroupKind.Individual)
+                ShowBuffTooltip(player, group.Children[0]);
+            else if (group.Key.Kind == GroupKind.Mod || group.Key.Kind == GroupKind.Terraria)
+                HudTooltipText.Show(GroupName(group) + "\n" +
+                    OwnerLine(group.Key.Kind == GroupKind.Terraria ? "Terraria" : group.Key.Owner));
+            return;
         }
     }
 
