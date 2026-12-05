@@ -153,6 +153,8 @@ require('Main.debuff[id] ? "Debuff" : "Buff"' in snapshot and "ModContent.GetMod
 require("const int PageSize = 100" in snapshot and "Take(PageSize)" in snapshot and "[SBM][HUD][CATALOG]" in hud_preview, "Explicit bounded native registry catalog")
 require("ordinaryItems" not in snapshot and "native-positive-owner" in read("Common/Hud/BuffGrouping.cs"), "Native positive fallback independent of timers")
 require("public bool SplitEquipment;" in hud_config and "public bool GroupPlaceables;" in hud_config, "Optional equipment split and stations")
+require(re.search(r"\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*public bool GroupPlaceables;", hud_config) is not None, "Station grouping defaults off")
+require(re.search(r"reviewed\s*\[[^\n]+\]\s*=\s*BuffKind\.Unknown\b", snapshot) is None, "No artificial unknown reviewed identity")
 require("Main.GetBuffTooltip(player, id)" in read("Common/Hud/BuffHudPreviewState.cs") and "HudTooltipText.Show" in read("Common/Hud/BuffHudPreviewState.cs"), "Native tooltip and owner presentation")
 require("LegacyGameInterfaceLayer" in hud_preview and "layers.Insert" in hud_preview and "layer.Active =" not in hud_preview and "layers.Remove" not in hud_preview, "Additive preview only")
 require((root / "docs/test_buff_grouping.py").is_file() and (root / "docs/buff_grouping_tests.cs.txt").is_file(), "Independent grouping fixtures")

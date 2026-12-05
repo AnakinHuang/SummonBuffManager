@@ -38,3 +38,12 @@ icons, native hover/cancel behavior and controller fallback before the final HUD
 - [ ] Kifrosse and associated buffs, Hope's Brilliance, starfarer identity; armor/accessory split and merge; cross-owner station group, native banner independent.
 - [ ] Native dynamic child tooltip with owner and bounded rich wrapping, bilingual HJSON normalized to committed blobs.
 - [ ] Empty ImproveGame catalog succeeds; provider-only effects remain diagnostics only. Both probe samples and disposal must be separately verified.
+
+### 2ce222b maintainer evidence and native-first delta
+
+Historical 20/24 supported (19 maintainer checks plus independently verified ImproveGame). The single snapshot has SplitEquipment=False and Placeables=False; merged equipment is demonstrated, split still requires runtime evidence. Both probes end regular=True equipment=False; no inventoryPage sample. Do not mark the second layout or visual tooltip passed from log alone.
+
+- [ ] Run 45/45 pure C# planner, 12/12 minion planner, static checker, Build + Reload and exact bilingual HJSON verification.
+- [ ] Known starfarer/informational buffs use ordinary owner grouping; manual exclusion keeps them individual. Existing Kifrosse and other verified categories remain normal.
+- [ ] Manual ArmorBuffs override for any known native-debuff gear effect works (e.g. ZenithBuff); raw native class remains unchanged. Test split, merge, and equipment disabled; do not add the same identity to conflicting lists.
+- [ ] Station grouping defaults off, then merges across owners only when enabled. Complete DragonLens comparison, rich tooltip and both probe samples; no new runtime errors.

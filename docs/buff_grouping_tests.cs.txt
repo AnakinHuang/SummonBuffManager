@@ -39,14 +39,14 @@ Check("duplicate instances retain separate identities", B(defaults, new BuffEntr
 var evidence = new BuffEvidence(true, false, false, false, false, false, false, 0, BuffKind.Unknown);
 Check("unregistered identity remains individual", BuffClassification.Decide(evidence with { Known = false }).Kind == BuffKind.Unknown);
 Check("native positive owner fallback", BuffClassification.Decide(evidence).Kind == BuffKind.Ordinary);
-Check("registered mount despite hidden timer", BuffClassification.Decide(evidence with { Mount = true }).Kind == BuffKind.Mount);
-Check("summon source despite hidden timer", BuffClassification.Decide(evidence with { Summon = true }).Kind == BuffKind.Summon);
+Check("registered mount evidence", BuffClassification.Decide(evidence with { Mount = true }).Kind == BuffKind.Mount);
+Check("summon source evidence", BuffClassification.Decide(evidence with { Summon = true }).Kind == BuffKind.Summon);
 Check("pet and summon conflict remains individual", BuffClassification.Decide(evidence with { Pet = true, Summon = true }).Kind == BuffKind.Unknown);
 Check("native debuff beats automatic evidence", BuffClassification.Decide(evidence with { NativeDebuff = true, Summon = true }).Kind == BuffKind.Debuff);
 Check("manual positive display override", BuffClassification.Decide(evidence with { NativeDebuff = true, ManualCount = 1, ManualKind = BuffKind.Ordinary }).Kind == BuffKind.Ordinary);
 Check("manual category conflicts remain individual", BuffClassification.Decide(evidence with { ManualCount = 2 }).Kind == BuffKind.Unknown);
 Check("native banner beats manual overrides", BuffClassification.Decide(evidence with { Banner = true, NativeDebuff = true, ManualCount = 1, ManualKind = BuffKind.Ordinary }).Kind == BuffKind.Banner);
-Check("known independent identity", BuffClassification.Decide(evidence with { ReviewedDisplay = BuffKind.Unknown }).Kind == BuffKind.Unknown);
+Check("unknown review cannot mask native positive", BuffClassification.Decide(evidence with { ReviewedDisplay = BuffKind.Unknown }).Kind == BuffKind.Ordinary);
 Check("reviewed positive native-debuff flag stays display-only", BuffClassification.Decide(evidence with { NativeDebuff = true, ReviewedDisplay = BuffKind.Ordinary }).Kind == BuffKind.Ordinary);
 Check("reviewed equipment native-debuff flag stays display-only", BuffClassification.Decide(evidence with { NativeDebuff = true, ReviewedDisplay = BuffKind.Equipment }).Kind == BuffKind.Equipment);
 Check("manual conflict takes precedence over reviewed identity", BuffClassification.Decide(evidence with { ReviewedDisplay = BuffKind.Equipment, ManualCount = 2 }).Kind == BuffKind.Unknown);
@@ -57,4 +57,8 @@ Check("station disabled independent", B(all, E(0, BuffKind.Placeable), E(1, Buff
 Check("station cross mod group", B(all with { Placeables = true }, E(0, BuffKind.Placeable), E(1, BuffKind.Placeable, "A")).Single().Key.Kind == GroupKind.Placeable);
 Check("station reviewed native debuff", BuffClassification.Decide(evidence with { NativeDebuff = true, ReviewedDisplay = BuffKind.Placeable }).Kind == BuffKind.Placeable);
 Check("manual verified accessory display", BuffClassification.Decide(evidence with { NativeDebuff = true, ManualCount = 1, ManualKind = BuffKind.Accessory }).Kind == BuffKind.Accessory);
-Console.WriteLine($"Buff grouping: {passed}/41 PASS");
+Check("unknown review cannot mask native debuff", BuffClassification.Decide(evidence with { NativeDebuff = true, ReviewedDisplay = BuffKind.Unknown }).Kind == BuffKind.Debuff);
+Check("informational positive joins its owner", B(defaults, E(0, BuffClassification.Decide(evidence).Kind, "AnyMod"), E(1, owner: "AnyMod")).Single().Key == new GroupKey(GroupKind.Mod, "AnyMod", 0, -1));
+Check("informational positive can be excluded", B(defaults, E(0, BuffClassification.Decide(evidence).Kind, "AnyMod", excluded: true)).Single().Key.Kind == GroupKind.Individual);
+Check("manual armor override of raw debuff", BuffClassification.Decide(evidence with { NativeDebuff = true, ManualCount = 1, ManualKind = BuffKind.Armor }).Kind == BuffKind.Armor);
+Console.WriteLine($"Buff grouping: {passed}/45 PASS");

@@ -29,9 +29,11 @@ internal static class BuffClassification
         // An explicit positive-display rule or source-reviewed exact content
         // identity may bypass the flag for display only, never cancellation.
         if (e.ManualCount == 1) return new(e.ManualKind, "manual-category");
-        if (e.NativeDebuff && !e.ReviewedDisplay.HasValue)
-            return new(BuffKind.Debuff, "native-debuff");
-        if (e.ReviewedDisplay.HasValue) return new(e.ReviewedDisplay.Value, "reviewed-display-identity");
+        // Reviewed identities establish a functional display category, not
+        // an artificial Unknown state for otherwise known native content.
+        if (e.ReviewedDisplay is BuffKind reviewed && reviewed != BuffKind.Unknown)
+            return new(reviewed, "reviewed-display-identity");
+        if (e.NativeDebuff) return new(BuffKind.Debuff, "native-debuff");
         int count = (e.Summon ? 1 : 0) +
             (e.Pet ? 1 : 0) + (e.LightPet ? 1 : 0) + (e.Mount ? 1 : 0);
         if (count > 1) return new(BuffKind.Unknown, "ambiguous-category");

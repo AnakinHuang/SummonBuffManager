@@ -91,11 +91,6 @@ internal static class BuffSnapshot
         "StarsAbove.Buffs.Summon.Kifrosse.AmaterasuGrace",
         "StarsAbove.Buffs.Summon.Kifrosse.StalwartSnow"
     };
-    private static readonly HashSet<string> StarsIdentity = new(StringComparer.Ordinal)
-    {
-        "StarsAbove.Buffs.AsphodeneBlessing",
-        "StarsAbove.Buffs.EridaniBlessing"
-    };
     private static readonly HashSet<string> CalamityPositive = new(StringComparer.Ordinal)
     {
         "CalamityMod.Buffs.StatBuffs.RageMode",
@@ -153,7 +148,6 @@ internal static class BuffSnapshot
             if (buff.Mod.Name == "StarsAbove")
             {
                 if (StarsSummons.Contains(identity)) reviewed[buff.Type] = BuffKind.Summon;
-                else if (StarsIdentity.Contains(identity)) reviewed[buff.Type] = BuffKind.Unknown;
                 continue;
             }
             if (buff.Mod.Name != "CalamityMod") continue;
