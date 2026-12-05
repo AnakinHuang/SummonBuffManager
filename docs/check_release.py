@@ -23,10 +23,10 @@ def read(name):
 
 
 build = dict(line.split(" = ", 1) for line in read("build.txt").splitlines() if " = " in line)
-expected_title = "[c/F0A66E:Buff & Summon] [c/E3C989:Manager] [c/F0A66E:Buff 与召唤][c/E3C989:管理器]"
+expected_title = "[c/F0A66E:Summon & Buff] [c/E3C989:Manager] [c/F0A66E:召唤与Buff][c/E3C989:管理器]"
 require(build.get("displayName") == expected_title, "Native bilingual title")
 clean = re.sub(r"\[c/[0-9A-Fa-f]{6}:([^\]]+)\]", r"\1", expected_title)
-require(clean == "Buff & Summon Manager Buff 与召唤管理器" and len(clean.encode()) < 128, "Clean title length")
+require(clean == "Summon & Buff Manager 召唤与Buff管理器" and len(clean.encode()) < 128, "Clean title length")
 require(build.get("side") == "Both", "Both-side capacity")
 require("docs/*" in build.get("buildIgnore", ""), "Exclude docs")
 require(".gitattributes" in build.get("buildIgnore", "").split(", "), "Exclude Git attributes")
@@ -85,7 +85,7 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
 require(localized[0] == localized[1], "HJSON key order parity (actual serializer still required)")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "0f3afb208a44f1c907c9da4a76859da6d12941f3"
+expected_hash = "54b27fb27b681e81fc11c3144233b315ffbc8561"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():

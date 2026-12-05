@@ -16,6 +16,7 @@
 
 ## Post-acceptance planning / 验收后规划
 
-- Public Chinese caption: Buff 与召唤管理器. Functional cross-mod HUD groups planned with individual switches; ordinary vanilla and ordinary mod grouping default on only after master HUD opt-in.
-- 中文名称采用 Buff 与召唤管理器；按功能跨模组分组及独立开关纳入计划。HUD 总开关启用后，原版及普通 Mod Buff 默认合并，其他分类默认单独显示。
-- No public release; no new gameplay or HUD code in this planning change.
+- Public identity: Summon & Buff Manager 召唤与Buff管理器 (SBM); internal name and existing /bsmstatus command unchanged.
+- Default-enabled grouped HUD planned; ordinary vanilla and mod buffs group by owner, optional summon/equipment/debuff groups, one shared Companions group with independent pet/light-pet/mount inclusion, optional owner-group inclusion for native banners. Other categories default individual.
+- 中文名称采用召唤与Buff管理器；HUD 默认开启，原版及普通 Mod Buff 默认合并；宠物、照明宠物、坐骑独立纳入同一随从合集；旗帜保留原生合集，可选纳入来源分组；其他功能分类默认单独显示。
+- No public release; no grouping or summon-order gameplay code in this planning change.

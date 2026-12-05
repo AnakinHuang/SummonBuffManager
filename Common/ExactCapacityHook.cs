@@ -25,7 +25,7 @@ internal sealed class ExactCapacityHook : IDisposable
         extraCount = typeof(BuffLoader).GetField("extraPlayerBuffCount", flags);
         if (method == null || method.ReturnType != typeof(void) || extraCount == null ||
             extraCount.FieldType != typeof(int) || extraCount.IsInitOnly || extraCount.IsLiteral)
-            throw new InvalidOperationException("[BSM] Experimental exact capacity is unavailable for this tModLoader build. Disable ExactCapacity and reload.");
+            throw new InvalidOperationException("[SBM] Experimental exact capacity is unavailable for this tModLoader build. Disable ExactCapacity and reload.");
 
         requestedExtra = (int)CapacityPolicy.Extra(total);
         hook = new Hook(method, (ResizeDetour)Resize);

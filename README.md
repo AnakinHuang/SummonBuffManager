@@ -1,10 +1,12 @@
-# Buff & Summon Manager Buff 与召唤管理器
+# Summon & Buff Manager 召唤与Buff管理器
 
-**Your buffs. Your summons. Your control.**
+**Your summons. Your buffs. Your control.**
 
 Development milestone **1.0.0** — capacity acceptance **20/20 PASS** reported by the user for initial commit `7868d9e`; not a public release. Final four-mod publication target: **v3.0.1 Stable** for tModLoader 1.4.4.
 
 ## Capacity prototype / 容量原型
+
+The public abbreviation is SBM; the internal name `BuffSummonManager` and existing `/bsmstatus` diagnostic command are retained for compatibility.
 
 - Server-side, reload-required total buff/debuff slots: 44–200, default 200. The public `ExtraPlayerBuffSlots` API requests 156 extra slots at the default. Other larger requests win in native mode.
 - Experimental exact mode (off by default) narrowly detours the loader's capacity selection before downstream setup. This does **not** intercept independent per-tick pruning. Test in a backup/disposable world; do not enable on a production save before verification.
@@ -18,9 +20,9 @@ Development milestone **1.0.0** — capacity acceptance **20/20 PASS** reported 
 
 ## Planned HUD grouping / 计划中的 Buff HUD 分组
 
-Grouping is client-side and off by default. Once enabled, ordinary vanilla buffs default to one Terraria group and ordinary mod buffs to their respective mod groups; each may be disabled. Recognized summon, equipment/set bonus, pet, light pet, mount, banner and debuff categories have separate cross-mod grouping options, all off by default. Disabled special categories remain individual rather than falling into mod groups. Unknown/special/unsupported effects and user exclusions remain individual. Hover and pin, native cancellation and descriptions, and stable exclusions are planned for 3.x; not implemented in 1.0.0.
+Grouping is client-side and defaults on. Ordinary vanilla buffs default to one Terraria group and ordinary mod buffs to their respective mod groups; both can be disabled independently. Recognized summon and equipment/set-bonus buffs have independent cross-mod groups, default off. Pets, light pets and mounts have independent inclusion switches (all default off), but share a single Companions group with a verified native equipment-page icon. Debuffs have one optional group, default off. Banners remain native and individual by default; an optional inclusion switch adds recognized banners to their enabled Terraria/owner group, never a dedicated banner group. Disabled functional categories never fall through to ordinary owner groups. Unknown/special/unsupported effects and exclusions stay individual. Hover, pin, native cancellation and stable exclusions are planned for 3.x, not implemented in 1.0.0.
 
-HUD 总开关默认关闭。启用后，原版普通 Buff 默认归入 Terraria 合集，普通 Mod Buff 默认按所属模组分组，均可独立关闭。召唤、装备及套装、宠物、照明宠物、坐骑、旗帜和 Debuff 分别提供跨模组分组选项，默认单独显示。关闭分类分组时不回落到模组合集；特殊、未知、不兼容及排除项单独显示。以上为 3.x 开发计划，当前 1.0.0 尚未实现。
+HUD 总开关默认开启，原版普通 Buff 默认归入 Terraria 合集，普通 Mod Buff 默认按所属模组分组，两项均可独立关闭。召唤、装备及套装分别提供跨模组合集，默认关闭。宠物、照明宠物、坐骑各有独立纳入开关（默认关闭），但共用一个随从合集，采用经核验的原生装备分类图标。Debuff 合并默认关闭。旗帜默认保留原生显示，可选纳入已启用的 Terraria 或所属 Mod 合集，不另建旗帜合集。关闭功能分类时不得回落到模组合集。特殊、未知、不兼容及排除项单独显示。以上为 3.x 开发规划，当前 1.0.0 尚未实现。
 
 ## Development / 开发
 

@@ -1,4 +1,4 @@
-displayName = [c/F0A66E:Buff & Summon] [c/E3C989:Manager] [c/F0A66E:Buff 与召唤][c/E3C989:管理器]
+displayName = [c/F0A66E:Summon & Buff] [c/E3C989:Manager] [c/F0A66E:召唤与Buff][c/E3C989:管理器]
 author = Yuesong Huang
 version = 1.0.0
 homepage = https://github.com/AnakinHuang/BuffSummonManager

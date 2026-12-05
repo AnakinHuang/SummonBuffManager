@@ -19,7 +19,7 @@ public sealed class CapacityStatusCommand : ModCommand
         bool exact = ModContent.GetInstance<BuffCapacityConfig>().ExactCapacity;
         bool arraysMatch = player.buffType.Length == actual && player.buffTime.Length == actual;
         int active = arraysMatch ? player.CountBuffs() : -1;
-        caller.Reply("[BSM]", BuffSummonManager.Accent);
+        caller.Reply("[SBM]", BuffSummonManager.Accent);
         caller.Reply(Language.GetTextValue("Mods.BuffSummonManager.Diagnostics.Capacity", requested, actual, active), BuffSummonManager.Accent);
         caller.Reply(Language.GetTextValue("Mods.BuffSummonManager.Diagnostics.Arrays", player.buffType.Length, player.buffTime.Length,
             L(arraysMatch ? "Match" : "Mismatch")), BuffSummonManager.Accent);

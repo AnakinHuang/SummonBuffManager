@@ -30,13 +30,13 @@ public sealed class BuffSummonManager : Mod
         bool exact = ModContent.GetInstance<BuffCapacityConfig>().ExactCapacity;
         // The loader has already decided the capacity. Never write to live arrays.
         if ((exact && (exactHook == null || !exactHook.Applied || actual != requested)) || actual < requested)
-            throw new InvalidOperationException($"BSM capacity verification failed: requested {requested}, actual {actual}, exact {exact}. Disable experimental exact mode and reload; check other capacity mods.");
+            throw new InvalidOperationException($"SBM capacity verification failed: requested {requested}, actual {actual}, exact {exact}. Disable experimental exact mode and reload; check other capacity mods.");
 
-        Logger.Info($"[BSM] Buff capacity: requested {requested}, actual {actual}, exact mode {exact}.");
+        Logger.Info($"[SBM] Buff capacity: requested {requested}, actual {actual}, exact mode {exact}.");
         if (actual > requested)
-            Logger.Warn("[BSM] A different mod requested more buff slots; native maximum mode preserves the larger capacity.");
+            Logger.Warn("[SBM] A different mod requested more buff slots; native maximum mode preserves the larger capacity.");
         if (ModLoader.HasMod("LansUnlimitedBuffSlots"))
-            Logger.Warn("[BSM] Lan's Unlimited Buff Slots is loaded. Its independent buff-pruning behavior may still remove buffs; BSM does not suppress it.");
+            Logger.Warn("[SBM] Lan's Unlimited Buff Slots is loaded. Its independent buff-pruning behavior may still remove buffs; SBM does not suppress it.");
     }
 
     public override void Unload()
