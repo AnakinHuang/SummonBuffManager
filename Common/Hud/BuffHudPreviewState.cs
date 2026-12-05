@@ -238,7 +238,13 @@ internal sealed class BuffHudPreviewState : UIState
             return color.Success && color.Length == match.Length ? match.Value : " ";
         });
         // Native dynamic tooltip API used by DragonLens. No buff mutation.
-        HudTooltipText.Show(name + "\n" + OwnerLine(entry.Owner) + "\n" + Main.GetBuffTooltip(player, id));
+        // Native banner details are drawn separately in MouseText_DrawBuffTooltip.
+        // Keep that native path authoritative; the preview must not invent a list.
+        string description = id == Terraria.ID.BuffID.MonsterBanner ?
+            L("BannerNativeTooltip") : Main.GetBuffTooltip(player, id);
+        if (entry.InvalidEquipmentRule)
+            description += "\n[c/FF9696:" + L("EquipmentRuleTooltip") + "]";
+        HudTooltipText.Show(name + "\n" + OwnerLine(entry.Owner) + "\n" + description);
         return true;
     }
 

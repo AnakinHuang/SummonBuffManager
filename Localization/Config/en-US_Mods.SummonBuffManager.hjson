@@ -156,7 +156,7 @@ Configs: {
 
 		SplitEquipment: {
 			Label: Separate armor and accessories
-			Tooltip: When equipment grouping is enabled, split known armor and accessory effects. Unspecified equipment remains in Equipment.
+			Tooltip: When equipment grouping is enabled, show only Armor and Accessories instead of their merged Equipment group.
 		}
 
 		GroupPlaceables: {
@@ -201,17 +201,17 @@ Configs: {
 
 		EquipmentBuffs: {
 			Label: Equipment buff rules
-			Tooltip: Explicitly classify verified equipment or set-bonus buffs.
+			Tooltip: Resolve verified equipment rules to Armor or Accessories. If the subtype is unknown, use the matching explicit rule instead. Unresolved rules remain individual.
 		}
 
 		ArmorBuffs: {
 			Label: Armor buff rules
-			Tooltip: Explicitly classify verified armor effects. Display only.
+			Tooltip: Assign verified armor or set-bonus effects. Known contradictory sources are rejected. Display only.
 		}
 
 		AccessoryBuffs: {
 			Label: Accessory buff rules
-			Tooltip: Explicitly classify verified accessory effects. Display only.
+			Tooltip: Assign verified accessory effects. Known contradictory sources are rejected. Display only.
 		}
 
 		PlaceableBuffs: {
@@ -279,4 +279,7 @@ Hud: {
 	Placeable: Buff Stations
 	Owner: Source mod:
 	Companions: Companions
+	EquipmentRuleWarning: Equipment rules not applied ({0}). Check Armor or Accessory rules and conflicts ({1}).
+	EquipmentRuleTooltip: Equipment rule not applied. Choose the verified Armor or Accessory source and resolve conflicting rules.
+	BannerNativeTooltip: Hover over the original banner icon to view all active monster banner details.
 }

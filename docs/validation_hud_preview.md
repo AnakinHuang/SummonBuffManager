@@ -47,3 +47,12 @@ Historical 20/24 supported (19 maintainer checks plus independently verified Imp
 - [ ] Known starfarer/informational buffs use ordinary owner grouping; manual exclusion keeps them individual. Existing Kifrosse and other verified categories remain normal.
 - [ ] Manual ArmorBuffs override for any known native-debuff gear effect works (e.g. ZenithBuff); raw native class remains unchanged. Test split, merge, and equipment disabled; do not add the same identity to conflicting lists.
 - [ ] Station grouping defaults off, then merges across owners only when enabled. Complete DragonLens comparison, rich tooltip and both probe samples; no new runtime errors.
+
+### aae309e and typed-equipment delta
+
+- Historical 11/13 maintainer result; native Catalog and DragonLens comparison supported by source/observed Zenith, full probe remains open.
+- [ ] 61/61 planner, 12/12 minion planner, all four checker/standard checks, SBM Build + Reload and reviewed bilingual HJSON.
+- [ ] Generic equipment rules resolve known armor/accessory in both merge and split; unresolved rules never form a third group; explicit matching subtype supersedes generic, opposite known subtype and conflicts do not enter equipment; inactive invalid rule gets localized notice on returning to gameplay, active one shows warning. Native picker remains unfiltered; saved invalid definitions are retained.
+- [ ] Zenith explicit Armor remains valid; ordinary owner, summon, placeable and native debuff classification unchanged.
+- [ ] Banner stays individual; preview directs to original tooltip; native hover lists actual active monsters, not just title. Full native banner detail remains a Phase III-B gate.
+- [ ] Native audit/probe captures regular and equipment layouts or documents unsupported context; bounded counters, original detour disposal and native input. No regression in near-100-mod environment.

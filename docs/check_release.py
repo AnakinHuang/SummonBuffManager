@@ -153,6 +153,10 @@ require('Main.debuff[id] ? "Debuff" : "Buff"' in snapshot and "ModContent.GetMod
 require("const int PageSize = 100" in snapshot and "Take(PageSize)" in snapshot and "[SBM][HUD][CATALOG]" in hud_preview, "Explicit bounded native registry catalog")
 require("ordinaryItems" not in snapshot and "native-positive-owner" in read("Common/Hud/BuffGrouping.cs"), "Native positive fallback independent of timers")
 require("public bool SplitEquipment;" in hud_config and "public bool GroupPlaceables;" in hud_config, "Optional equipment split and stations")
+grouping = read("Common/Hud/BuffGrouping.cs")
+require("BuffKind.Equipment => individual" in grouping and "manual-equipment-resolved" in grouping and "equipment-rule-needs-subtype" in grouping, "Equipment merge is presentation only; no generic third category")
+require("EquipmentRuleIssues(config)" in hud_preview and "RuleReviewPending" in hud_config and "InvalidEquipmentRule" in read("Common/Hud/BuffHudPreviewState.cs"), "Invalid equipment rule feedback")
+require("BannerNativeTooltip" in read("Common/Hud/BuffHudPreviewState.cs"), "Native banner detail fallback")
 require(re.search(r"\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*public bool GroupPlaceables;", hud_config) is not None, "Station grouping defaults off")
 require(re.search(r"reviewed\s*\[[^\n]+\]\s*=\s*BuffKind\.Unknown\b", snapshot) is None, "No artificial unknown reviewed identity")
 require("Main.GetBuffTooltip(player, id)" in read("Common/Hud/BuffHudPreviewState.cs") and "HudTooltipText.Show" in read("Common/Hud/BuffHudPreviewState.cs"), "Native tooltip and owner presentation")
@@ -163,7 +167,7 @@ require(native_probe.count("orig(drawBuffText, slot, x, y)") == 1 and "return re
 require("timer.Elapsed.TotalSeconds >= 45" in native_probe and "probe.Finished" in hud_preview and "StopProbe();" in hud_preview, "Bounded diagnostic lifetime")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "096ea702c0b57c48f0b40014d75627e5939fcad1"
+expected_hash = "bc1ce7724157475f7b6e915fc21865e881fe21a6"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():

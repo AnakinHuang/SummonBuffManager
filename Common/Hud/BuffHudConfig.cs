@@ -88,6 +88,11 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     public bool DebugMode;
 
+    // The existing UI update consumes this once when content and player are ready.
+    // Config loading/saving itself does not scan the content registry.
+    internal bool RuleReviewPending = true;
+    public override void OnChanged() => RuleReviewPending = true;
+
     internal GroupOptions Options => new(Enabled, GroupTerraria, GroupMods, GroupSummons,
         GroupEquipment, GroupPets, GroupLightPets, GroupMounts, GroupDebuffs, NativeOrder, SplitEquipment, GroupPlaceables);
 }

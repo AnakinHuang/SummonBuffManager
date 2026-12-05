@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.GameInput;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.UI;
 
@@ -65,6 +66,30 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             probe.Flush();
             if (probe.Finished)
                 StopProbe();
+        }
+        // Native/LMC config changes request one validation after returning to
+        // gameplay. Invalid rules are not applied or silently deleted.
+        if (ui != null && CanPresent())
+        {
+            var config = ModContent.GetInstance<BuffHudConfig>();
+            if (config.RuleReviewPending)
+            {
+                config.RuleReviewPending = false;
+                try
+                {
+                    var issues = BuffSnapshot.EquipmentRuleIssues(config);
+                    if (issues.Length > 0)
+                    {
+                        string sample = string.Join(", ", issues, 0, Math.Min(issues.Length, 5));
+                        Main.NewText("[SBM] " + Language.GetTextValue("Mods.SummonBuffManager.Hud.EquipmentRuleWarning",
+                            issues.Length, sample), new Color(255, 150, 150));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Mod.Logger.Warn("[SBM][HUD][RULES] validation unavailable: " + ex.GetType().Name);
+                }
+            }
         }
         if (ui?.CurrentState == null)
             return;

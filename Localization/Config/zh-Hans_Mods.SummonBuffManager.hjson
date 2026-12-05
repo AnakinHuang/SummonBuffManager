@@ -156,7 +156,7 @@ Configs: {
 
 		SplitEquipment: {
 			Label: 拆分盔甲与饰品
-			Tooltip: 装备分组开启时，将已识别的盔甲及饰品分别分组。来源不明确的装备保留通用装备组。
+			Tooltip: 装备分组开启时，仅显示盔甲与饰品两个分组，不再显示合并装备组。
 		}
 
 		GroupPlaceables: {
@@ -201,17 +201,17 @@ Configs: {
 
 		EquipmentBuffs: {
 			Label: 装备 Buff 规则
-			Tooltip: 手动指定已验证的装备或套装 Buff。
+			Tooltip: 将已验证的装备规则解析为盔甲或饰品。无法确认子类时请使用对应的手动规则，未解析的效果独立显示。
 		}
 
 		ArmorBuffs: {
 			Label: 盔甲 Buff 规则
-			Tooltip: 手动指定已确认的盔甲效果。仅改变显示分类。
+			Tooltip: 指定已确认的盔甲或套装效果。已知来源冲突时拒绝生效。仅改变显示分类。
 		}
 
 		AccessoryBuffs: {
 			Label: 饰品 Buff 规则
-			Tooltip: 手动指定已确认的饰品效果。仅改变显示分类。
+			Tooltip: 指定已确认的饰品效果。已知来源冲突时拒绝生效。仅改变显示分类。
 		}
 
 		PlaceableBuffs: {
@@ -279,4 +279,7 @@ Hud: {
 	Placeable: 放置物
 	Owner: 所属模组：
 	Companions: 随从
+	EquipmentRuleWarning: 未生效的装备规则共 {0} 项，请核对盔甲或饰品规则及分类冲突（{1}）。
+	EquipmentRuleTooltip: 装备规则未生效。请指定已确认的盔甲或饰品来源，并解决冲突规则。
+	BannerNativeTooltip: 将鼠标悬停于原生旗帜图标，查看所有当前生效的怪物旗帜详情。
 }

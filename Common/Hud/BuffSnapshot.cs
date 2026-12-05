@@ -184,6 +184,64 @@ internal static class BuffSnapshot
         return result;
     }
 
+    // Resolve generic equipment rules only through already verified subtype
+    // evidence. A typed rule supersedes the generic rule for that identity.
+    private sealed class ManualRules
+    {
+        private readonly HashSet<int> positive, summon, equipment, mounts, armor, accessories, placeables;
+        internal readonly HashSet<int> Excluded;
+        internal ManualRules(BuffHudConfig config)
+        {
+            Excluded = Resolve(config.ExcludedBuffs);
+            positive = Resolve(config.PositiveBuffs);
+            summon = Resolve(config.SummonBuffs);
+            equipment = Resolve(config.EquipmentBuffs);
+            mounts = Resolve(config.MountBuffs);
+            armor = Resolve(config.ArmorBuffs);
+            accessories = Resolve(config.AccessoryBuffs);
+            placeables = Resolve(config.PlaceableBuffs);
+        }
+        internal IEnumerable<int> EquipmentIds => equipment.Concat(armor).Concat(accessories).Distinct().OrderBy(id => id);
+        internal bool HasEquipment(int id) => equipment.Contains(id) || armor.Contains(id) || accessories.Contains(id);
+        internal (int Count, BuffKind Kind) Category(int id) =>
+            BuffClassification.ManualCategory(positive.Contains(id), summon.Contains(id),
+                equipment.Contains(id), mounts.Contains(id), armor.Contains(id),
+                accessories.Contains(id), placeables.Contains(id));
+    }
+
+    private static bool RegistryMount(int id) => registeredMounts.Contains(id) ||
+        (BuffID.Sets.BasicMountData != null && id >= 0 &&
+            id < BuffID.Sets.BasicMountData.Length && BuffID.Sets.BasicMountData[id] != null);
+
+    private static BuffKind? Reviewed(int id) =>
+        reviewedDisplay.TryGetValue(id, out var kind) ? kind : null;
+
+    // Validate even inactive registered rules, without player-state mutation.
+    // Missing mod definitions are retained and resolved after their return.
+    internal static string[] EquipmentRuleIssues(BuffHudConfig config)
+    {
+        // Avoid building the content index during ordinary gameplay when
+        // no equipment rules require validation.
+        if ((config.EquipmentBuffs?.Count ?? 0) == 0 &&
+            (config.ArmorBuffs?.Count ?? 0) == 0 &&
+            (config.AccessoryBuffs?.Count ?? 0) == 0)
+            return Array.Empty<string>();
+        EnsureContentIndex();
+        var rules = new ManualRules(config);
+        var result = new List<string>();
+        foreach (int id in rules.EquipmentIds)
+        {
+            var (count, kind) = rules.Category(id);
+            var decision = BuffClassification.Decide(new BuffEvidence(
+                RegisteredOwner(id) != null && NativeClass(id) != "Unknown", id == BuffID.MonsterBanner,
+                Has(Main.debuff, id), false, Has(Main.vanityPet, id), Has(Main.lightPet, id),
+                RegistryMount(id), count, kind, Reviewed(id)));
+            if (decision.Kind is not (BuffKind.Armor or BuffKind.Accessory))
+                result.Add(StableKey(id));
+        }
+        return result.ToArray();
+    }
+
     // Same raw registered-content classification used by DragonLens.
     // Keep this independent of SBM display decisions and provider activation.
     private static string NativeClass(int id) =>
@@ -290,14 +348,7 @@ internal static class BuffSnapshot
         EnsureContentIndex();
         var entries = new List<BuffEntry>();
         bool[] improveFlags = diagnostic == null ? null : ReadImproveGameFlags(player, diagnostic);
-        var excluded = Resolve(config.ExcludedBuffs);
-        var summon = Resolve(config.SummonBuffs);
-        var equipment = Resolve(config.EquipmentBuffs);
-        var mounts = Resolve(config.MountBuffs);
-        var positive = Resolve(config.PositiveBuffs);
-        var armor = Resolve(config.ArmorBuffs);
-        var accessories = Resolve(config.AccessoryBuffs);
-        var placeables = Resolve(config.PlaceableBuffs);
+        var rules = new ManualRules(config);
         int length = Math.Min(player.buffType.Length, player.buffTime.Length);
         for (int slot = 0; slot < length; slot++)
         {
@@ -313,8 +364,7 @@ internal static class BuffSnapshot
             bool noSave = Has(Main.buffNoSave, id);
             bool pet = Has(Main.vanityPet, id);
             bool light = Has(Main.lightPet, id);
-            bool registryMount = registeredMounts.Contains(id) || (BuffID.Sets.BasicMountData != null &&
-                id < BuffID.Sets.BasicMountData.Length && BuffID.Sets.BasicMountData[id] != null);
+            bool registryMount = RegistryMount(id);
             bool vanillaSummon = VanillaSummons.Contains(id) && !pet && !light;
             bool calamitySummon = calamitySummons.Contains(id);
             bool linked = summonItems.TryGetValue(id, out var candidates);
@@ -322,21 +372,14 @@ internal static class BuffSnapshot
             // count. A static minion template alone is not sufficient.
             bool ownedLink = linked && candidates.Any(p => p >= 0 &&
                 p < player.ownedProjectileCounts.Length && player.ownedProjectileCounts[p] > 0);
-            bool manualPositive = positive.Contains(id), manualSummon = summon.Contains(id),
-                manualEquipment = equipment.Contains(id), manualMount = mounts.Contains(id),
-                manualArmor = armor.Contains(id), manualAccessory = accessories.Contains(id),
-                manualPlaceable = placeables.Contains(id);
-            int manualCount = (manualPositive ? 1 : 0) + (manualSummon ? 1 : 0) +
-                (manualEquipment ? 1 : 0) + (manualMount ? 1 : 0) + (manualArmor ? 1 : 0) +
-                (manualAccessory ? 1 : 0) + (manualPlaceable ? 1 : 0);
-            BuffKind manualKind = manualPositive ? BuffKind.Ordinary : manualSummon ? BuffKind.Summon :
-                manualEquipment ? BuffKind.Equipment : manualMount ? BuffKind.Mount :
-                manualArmor ? BuffKind.Armor : manualAccessory ? BuffKind.Accessory : BuffKind.Placeable;
-            BuffKind? reviewed = reviewedDisplay.TryGetValue(id, out var displayKind) ? displayKind : null;
+            var (manualCount, manualKind) = rules.Category(id);
+            BuffKind? reviewed = Reviewed(id);
             var decision = BuffClassification.Decide(new BuffEvidence(known, id == BuffID.MonsterBanner,
                 nativeDebuff, vanillaSummon || calamitySummon || ownedLink,
                 pet, light, registryMount, manualCount, manualKind, reviewed));
-            entries.Add(new BuffEntry(slot, id, owner ?? "", decision.Kind, excluded.Contains(id)));
+            bool invalidEquipment = rules.HasEquipment(id) &&
+                decision.Kind is not (BuffKind.Armor or BuffKind.Accessory);
+            entries.Add(new BuffEntry(slot, id, owner ?? "", decision.Kind, rules.Excluded.Contains(id), invalidEquipment));
 
             if (diagnostic != null)
             {
@@ -347,7 +390,7 @@ internal static class BuffSnapshot
                     $"itemLink={linked} ownedLink={ownedLink} " +
                     $"ownerVersion={modBuff?.Mod.Version} clr={modBuff?.GetType().FullName} " +
                     $"improveInfinite={(improveFlags == null ? "unknown" : Has(improveFlags, id).ToString())} " +
-                    $"reviewedDisplay={reviewed} manualCount={manualCount} excluded={excluded.Contains(id)} " +
+                    $"reviewedDisplay={reviewed} manualCount={manualCount} excluded={rules.Excluded.Contains(id)} invalidEquipmentRule={invalidEquipment} " +
                     $"kind={decision.Kind} reason={decision.Reason} ticks={player.buffTime[slot]}");
             }
         }

@@ -19,7 +19,9 @@ internal sealed class NativeBuffProbe : IDisposable
     private Hook hook;
     private bool regularDone, equipmentDone;
     private readonly HashSet<int> inventoryPages = new();
-    internal string Status => $"regular={regularDone} equipment={equipmentDone}";
+    private bool? lastInventory;
+    private int lastPage = -1, contextRecords, inventoryCalls, equipmentCalls;
+    internal string Status => $"regular={regularDone} equipment={equipmentDone} inventoryCalls={inventoryCalls} equipmentCalls={equipmentCalls}";
     internal bool Finished => (regularDone && equipmentDone) || timer.Elapsed.TotalSeconds >= 45;
 
     internal NativeBuffProbe(Action<string> log)
@@ -42,6 +44,11 @@ internal sealed class NativeBuffProbe : IDisposable
         {
             if (!Main.gameMenu && !Main.ingameOptionsWindow)
             {
+                if (Main.playerInventory)
+                {
+                    inventoryCalls++;
+                    if (Main.EquipPage == 2) equipmentCalls++;
+                }
                 if (!Main.playerInventory && !regularDone)
                     target = regular;
                 else if (Main.playerInventory && Main.EquipPage == 2 && !equipmentDone)
@@ -68,6 +75,13 @@ internal sealed class NativeBuffProbe : IDisposable
     // one draw interval and logging/disposal never occur inside the detour.
     internal void Flush()
     {
+        if (contextRecords < 16 && (lastInventory != Main.playerInventory || lastPage != Main.EquipPage))
+        {
+            lastInventory = Main.playerInventory;
+            lastPage = Main.EquipPage;
+            contextRecords++;
+            log($"[SBM][HUD][PROBE] context inventory={Main.playerInventory} equipPage={Main.EquipPage}");
+        }
         if (Main.playerInventory && inventoryPages.Count < 16 && inventoryPages.Add(Main.EquipPage))
             log($"[SBM][HUD][PROBE] inventoryPage={Main.EquipPage}");
         if (!regularDone && regular.Count > 0)

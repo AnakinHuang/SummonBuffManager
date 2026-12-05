@@ -7,7 +7,7 @@ namespace SummonBuffManager.Common.Hud;
 // No Terraria dependency. Slots are snapshot identities, not cancellation targets.
 internal enum BuffKind { Ordinary, Debuff, Summon, Equipment, Pet, LightPet, Mount, Banner, Unknown, Armor, Accessory, Placeable }
 internal enum GroupKind { Debuff, Terraria, Mod, Summon, Equipment, Companions, Individual, Armor, Accessory, Placeable }
-internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false);
+internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false, bool InvalidEquipmentRule = false);
 internal readonly record struct GroupOptions(bool Enabled, bool Terraria, bool Mods, bool Summon,
     bool Equipment, bool Pet, bool LightPet, bool Mount, bool Debuff, bool NativeOrder, bool SplitEquipment = false, bool Placeables = false);
 internal readonly record struct GroupKey(GroupKind Kind, string Owner, int Type, int Slot);
@@ -21,6 +21,22 @@ internal readonly record struct BuffDecision(BuffKind Kind, string Reason);
 
 internal static class BuffClassification
 {
+    // An explicit subtype replaces the generic request, not competing explicit rules.
+    internal static (int Count, BuffKind Kind) ManualCategory(bool positive, bool summon,
+        bool equipment, bool mount, bool armor, bool accessory, bool placeable)
+    {
+        bool gear = equipment && !armor && !accessory;
+        int count = (positive ? 1 : 0) + (summon ? 1 : 0) + (mount ? 1 : 0) +
+            (armor ? 1 : 0) + (accessory ? 1 : 0) + (placeable ? 1 : 0) + (gear ? 1 : 0);
+        BuffKind kind = positive ? BuffKind.Ordinary : summon ? BuffKind.Summon :
+            gear ? BuffKind.Equipment : mount ? BuffKind.Mount : armor ? BuffKind.Armor :
+            accessory ? BuffKind.Accessory : BuffKind.Placeable;
+        return (count, kind);
+    }
+
+    internal static bool IsEquipmentRuleIssue(BuffDecision d) =>
+        d.Reason == "equipment-rule-needs-subtype" || d.Reason == "equipment-rule-mismatch";
+
     internal static BuffDecision Decide(BuffEvidence e)
     {
         if (!e.Known) return new(BuffKind.Unknown, "unknown-identity");
@@ -28,10 +44,31 @@ internal static class BuffClassification
         if (e.ManualCount > 1) return new(BuffKind.Unknown, "manual-conflict");
         // An explicit positive-display rule or source-reviewed exact content
         // identity may bypass the flag for display only, never cancellation.
-        if (e.ManualCount == 1) return new(e.ManualKind, "manual-category");
+        if (e.ManualCount == 1)
+        {
+            if (e.ManualKind == BuffKind.Equipment)
+            {
+                if (e.Pet || e.LightPet || e.Mount || e.ReviewedDisplay == BuffKind.Placeable)
+                    return new(BuffKind.Unknown, "equipment-rule-mismatch");
+                if (e.ReviewedDisplay is BuffKind.Armor or BuffKind.Accessory)
+                    return new(e.ReviewedDisplay.Value, "manual-equipment-resolved");
+                return new(BuffKind.Unknown, "equipment-rule-needs-subtype");
+            }
+            if (e.ManualKind is BuffKind.Armor or BuffKind.Accessory)
+            {
+                // Reject known contradictory origins, but permit a user's
+                // explicit subtype assertion when provenance is unavailable.
+                // A summon may itself be granted by gear.
+                if (((e.ReviewedDisplay is BuffKind.Armor or BuffKind.Accessory) &&
+                    e.ReviewedDisplay.Value != e.ManualKind) ||
+                    e.ReviewedDisplay == BuffKind.Placeable || e.Pet || e.LightPet || e.Mount)
+                    return new(BuffKind.Unknown, "equipment-rule-mismatch");
+            }
+            return new(e.ManualKind, "manual-category");
+        }
         // Reviewed identities establish a functional display category, not
         // an artificial Unknown state for otherwise known native content.
-        if (e.ReviewedDisplay is BuffKind reviewed && reviewed != BuffKind.Unknown)
+        if (e.ReviewedDisplay is BuffKind reviewed && reviewed != BuffKind.Unknown && reviewed != BuffKind.Equipment)
             return new(reviewed, "reviewed-display-identity");
         if (e.NativeDebuff) return new(BuffKind.Debuff, "native-debuff");
         int count = (e.Summon ? 1 : 0) +
@@ -88,7 +125,7 @@ internal static class BuffGrouping
         {
             BuffKind.Debuff => o.Debuff ? Group(GroupKind.Debuff) : individual,
             BuffKind.Summon => o.Summon ? Group(GroupKind.Summon) : individual,
-            BuffKind.Equipment => o.Equipment ? Group(GroupKind.Equipment) : individual,
+            BuffKind.Equipment => individual, // Legacy sentinel is never a display category.
             BuffKind.Armor => o.Equipment ? Group(o.SplitEquipment ? GroupKind.Armor : GroupKind.Equipment) : individual,
             BuffKind.Accessory => o.Equipment ? Group(o.SplitEquipment ? GroupKind.Accessory : GroupKind.Equipment) : individual,
             BuffKind.Placeable => o.Placeables ? Group(GroupKind.Placeable) : individual,
