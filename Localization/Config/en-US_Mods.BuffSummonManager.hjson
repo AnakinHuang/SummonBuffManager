@@ -29,9 +29,97 @@ Configs: {
 				'''
 		}
 	}
+
+	MinionAuthorityConfig: {
+		DisplayName: Summon Policy (Server)
+		Headers.Policy: "[i:1309] Summon Policy"
+
+		AllowPriority: {
+			Label: Allow minion priority
+			Tooltip:
+				'''
+				Allow players to apply their own summon removal priorities.
+				When off, all players use native removal behavior.
+				Server authority; defaults to on.
+				'''
+		}
+	}
+
+	MinionPriorityConfig: {
+		DisplayName: Summon Priority (Local)
+		Headers.Policy: "[i:1309] Summon Policy"
+		Headers.Priority: "[i:753] Removal Priority"
+		Headers.Compatibility: "[i:3099] Compatibility"
+
+		Enabled: {
+			Label: Enable minion priority
+			Tooltip:
+				'''
+				Use the local player's ordered removal lists and FIFO fallback.
+				The server must allow this feature. Default on.
+				'''
+		}
+
+		HandleNewSummons: {
+			Label: Prioritize new-summon replacement
+			Tooltip:
+				'''
+				Apply priority when a standard staff needs room for a new minion.
+				Native replacement runs afterward. Default on.
+				Yields to FIFO Minions when that mod is loaded.
+				'''
+		}
+
+		HandleCapacityDrop: {
+			Label: Prioritize capacity reduction
+			Tooltip:
+				'''
+				Apply priority before projectile updates when slots decrease.
+				Also checks relevant spawn and setting changes. Default on.
+				Unknown or unsupported cases retain native handling.
+				'''
+		}
+
+		DebugMode: {
+			Label: Debug mode
+			Tooltip: Log removal plans and native fallbacks in client.log. Default off.
+		}
+
+		DropFirst: {
+			Label: Drop first
+			Tooltip:
+				'''
+				Choose projectile types in first-to-drop order, top to bottom.
+				Within a type, the oldest summon is removed first.
+				Unlisted standard minions use FIFO after this list.
+				'''
+		}
+
+		DropLast: {
+			Label: Drop last
+			Tooltip:
+				'''
+				Only after the first list and unlisted standard minions.
+				Top to bottom within this list. Not permanent protection.
+				If a type is in both lists, Drop first wins.
+				'''
+		}
+
+		NativeOnly: {
+			Label: Native handling only
+			Tooltip:
+				'''
+				Exclude these projectile types from proactive SBM removal.
+				Takes precedence over both priority lists.
+				Use for linked, stacked, or special mod summons.
+				Native behavior may still remove them when necessary.
+				'''
+		}
+	}
 }
 
 Diagnostics: {
+	HostOnly: Only the host or server administrator may change summon policy.
 	Description: Show the current buff capacity and native array lengths.
 	Capacity: Requested: {0} / Actual: {1} / Active: {2}
 	Arrays: buffType: {0} / buffTime: {1} / {2}

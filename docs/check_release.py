@@ -31,7 +31,7 @@ require(build.get("side") == "Both", "Both-side capacity")
 require("docs/*" in build.get("buildIgnore", ""), "Exclude docs")
 require(".gitattributes" in build.get("buildIgnore", "").split(", "), "Exclude Git attributes")
 require((root / ".gitattributes").is_file() and "* text=auto eol=lf" in read(".gitattributes"), "LF checkout policy")
-require(build.get("version") in ("1.0.0", "3.0.1"), "Known development/release version")
+require(build.get("version") in ("1.0.0", "2.0.0", "3.0.1"), "Known development/release version")
 config = read("Common/BuffCapacityConfig.cs")
 require("ConfigScope.ServerSide" in config and config.count("[ReloadRequired]") == 2, "Server-side reload settings")
 require("[Range(44, 200)]" in config and "TotalBuffSlots = 200" in config, "Total capacity")
@@ -43,9 +43,25 @@ require("override uint ExtraPlayerBuffSlots" in mod and "Player.MaxBuffs" in mod
 require("exact && (exactHook == null || !exactHook.Applied || actual != requested)" in mod, "Strict mode checks")
 hook = read("Common/ExactCapacityHook.cs")
 require('GetMethod("ResizeArrays"' in hook and 'GetField("extraPlayerBuffCount"' in hook and "orig();\n        extraCount.SetValue" in hook and "hook?.Dispose()" in hook, "Narrow load hook")
+planner = read("Common/Minions/MinionPlanner.cs")
+system = read("Common/Minions/MinionPrioritySystem.cs")
+tracker = read("Common/Minions/MinionSpawnTracker.cs")
+authority = read("Common/Minions/MinionAuthorityConfig.cs")
+priority = read("Common/Minions/MinionPriorityConfig.cs")
+require("ConfigScope.ServerSide" in authority and "countsAsHostForGameplay" in authority and "public bool AllowPriority = true" in authority, "Server policy authority")
+require("ConfigScope.ClientSide" in priority and all(f"public bool {name} = true" in priority for name in ("Enabled", "HandleNewSummons", "HandleCapacityDrop")), "Local policy defaults")
+require(all(f"List<ProjectileDefinition> {name}" in priority for name in ("DropFirst", "DropLast", "NativeOnly")), "Stable native priority definitions")
+require("On_Player.FreeUpPetsAndMinions += BeforeStaffSummon" in system and "On_Player.FreeUpPetsAndMinions -= BeforeStaffSummon" in system and system.count("orig(player, item);") == 1, "Balanced staff hook")
+require("PreUpdateProjectiles()" in system and "limit < previousLimit" in system and "dirty" in system and "Main.myPlayer" in system, "Owner-scoped capacity transition")
+require("OnSpawn(" in tracker and "OnKill(" in tracker and "record.Sequence == candidate.Sequence" in system, "Spawn identity and lifecycle")
+require("MinionCannotBeFreed" in system and "NativeSpecial" in system and "nativeOnly.Contains" in system and "p.Kill();" in system and 'ModLoader.HasMod("FIFO_Minions")' in system, "Native compatibility and kill path")
+require("MinionPlanner.Select" in system and "if (count == 0)" in system and "StillMatches" in system and "collect: false" in system, "Preflight and revalidation")
+require("Epsilon" in planner and "a.Sequence.CompareTo(b.Sequence)" in planner and "ranks.TryAdd" in planner, "Deterministic FIFO planner")
+require((root / "docs/test_minion_policy.py").is_file() and (root / "docs/minion_policy_tests.cs.txt").is_file(), "Independent C# planner tests")
 for path in root.rglob("*.cs"):
     s = path.read_text(encoding="utf-8")
     require("Array.Resize" not in s and not re.search(r"\.buff(?:Type|Time)\s*(?:\[.*?\])?\s*=(?!=)", s), f"No live array writes: {path.name}")
+    require(not re.search(r"\\.(?:maxMinions|slotsMinions|numMinions|active|owner|identity|type|ai|localAI)\\s*(?:\\[.*?\\])?\\s*=(?!=)", s), f"No direct minion/projectile state writes: {path.name}")
     require(".DelBuff(" not in s and ".ClearBuff(" not in s and ".AddBuff(" not in s, f"No state mutation: {path.name}")
 
 
@@ -85,7 +101,7 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
 require(localized[0] == localized[1], "HJSON key order parity (actual serializer still required)")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "54b27fb27b681e81fc11c3144233b315ffbc8561"
+expected_hash = "af9b3f7a596b8b0cdf99c6236d202f2452450181"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -99,7 +115,7 @@ require(len(workshop) + 3 < 8000, "Workshop description length with CRLF/BOM")
 if args.final:
     require(build.get("version") == "3.0.1", "Final build version must be 3.0.1")
     # Explicit hard gate: remove/replace only after implemented and validated.
-    require(False, "1.x prototype: summon policy, grouped HUD and final review are not implemented")
+    require(False, "2.x candidate: grouped HUD and final review are not implemented")
     for name, dims in (("icon.png", (80, 80)), ("icon_small.png", (30, 30)), ("icon_workshop.png", (512, 512))):
         p = root / name
         require(p.is_file(), "Missing final asset: " + name)

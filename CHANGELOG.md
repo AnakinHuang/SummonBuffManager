@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.0 — Minion priority candidate (pending local validation)
+
+- Owner-scoped FIFO and ordered DropFirst/DropLast/NativeOnly rules.
+- Standard staff replacement and pre-projectile capacity reduction, separate switches; server permission and local preferences.
+- Native protected/linked/stacked/unknown types remain native; full plan preflight and native Kill.
+- HUD ordering specification; grouped HUD itself remains planned for 3.x. No public release.
+
+## 2.0.0 — 召唤物优先级候选（待本地验收）
+
+- 召唤时间 FIFO、优先移除、最后移除及仅原生处理名单。
+- 两条独立移除路径，服务端权限与本地设置。
+- 保护原生特殊类型，完整计划预检后调用原生 Kill。
+- HUD 排序规范已确定，分组功能仍在 3.x 开发计划中。
+
 ## 1.0.0 — Capacity development milestone (user-validated capacity baseline)
 
 - Native total buff/debuff capacity, 44–200; default 200, server-side and reload-required.

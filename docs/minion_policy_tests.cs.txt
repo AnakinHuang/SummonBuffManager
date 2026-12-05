@@ -1,0 +1,44 @@
+using System;
+using System.Collections.Generic;
+using BuffSummonManager.Common.Minions;
+
+int passed = 0;
+void Check(bool ok, string name)
+{
+    if (!ok)
+        throw new Exception("FAIL: " + name);
+    passed++;
+    Console.WriteLine("PASS: " + name);
+}
+
+MinionCandidate C(int slot, long sequence, float weight = 1, int rank = 0) =>
+    new(slot, slot + 100, slot + 1, sequence, weight, rank);
+
+var ranks = new Dictionary<int, int>();
+MinionPlanner.BuildRanks(new[] { 4, 2, 4, -1 }, new[] { 2, 8, 9, 8 }, ranks);
+Check(ranks[4] < ranks[2] && ranks[2] < 0 && ranks[8] > 0 && ranks[9] > ranks[8],
+    "ordered priority, first duplicate wins, first list wins");
+Check(!ranks.ContainsKey(-1) && !ranks.ContainsKey(0), "invalid definitions ignored");
+MinionPlanner.BuildRanks(Array.Empty<int>(), Array.Empty<int>(), ranks);
+Check(ranks.Count == 0, "empty or reset lists");
+var fifo = new List<MinionCandidate> { C(9, 1), C(2, 3), C(1, 2) };
+Check(MinionPlanner.Select(fifo, 2) == 2 && fifo[0].Slot == 9 && fifo[1].Slot == 1,
+    "FIFO uses generation not array index");
+var custom = new List<MinionCandidate> { C(1, 1, 1, 1), C(2, 2), C(3, 9, 1, -1) };
+Check(MinionPlanner.Select(custom, 2) == 2 && custom[0].Slot == 3 && custom[1].Slot == 2,
+    "first then unlisted then last");
+var fractional = new List<MinionCandidate> { C(1, 1, .5f), C(2, 2, .75f), C(3, 3) };
+Check(MinionPlanner.Select(fractional, 1.25) == 2, "fractional slots");
+var thirds = new List<MinionCandidate> { C(1, 1, 1f / 3), C(2, 2, 1f / 3), C(3, 3, 1f / 3) };
+Check(MinionPlanner.Select(thirds, 1) == 3, "floating point tolerance");
+Check(MinionPlanner.Select(fractional, 5) == 0, "insufficient eligible slots gives no plan");
+Check(MinionPlanner.Select(fractional, 0) == 0 && MinionPlanner.Select(fractional, -1) == 0,
+    "no deficit");
+Check(MinionPlanner.Select(fractional, double.NaN) == 0, "invalid deficit");
+var bad = new List<MinionCandidate> { C(1, 1, float.NaN) };
+Check(MinionPlanner.Select(bad, 1) == 0, "invalid weight");
+var tie = new List<MinionCandidate> { C(9, 2), C(2, 2) };
+Check(MinionPlanner.Select(tie, 1) == 1 && tie[0].Slot == 2, "deterministic tie");
+Console.WriteLine($"Minion planner: {passed}/12 PASS");
+if (passed != 12)
+    throw new Exception("Unexpected test count.");

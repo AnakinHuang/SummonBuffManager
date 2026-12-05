@@ -2,7 +2,7 @@
 
 **Your summons. Your buffs. Your control.**
 
-Development milestone **1.0.0** — capacity acceptance **20/20 PASS** reported by the user for initial commit `7868d9e`; not a public release. Final four-mod publication target: **v3.0.1 Stable** for tModLoader 1.4.4.
+Development milestone **2.0.0** — previous capacity acceptance **20/20 PASS** reported by the user for initial commit `7868d9e`; not a public release. Final four-mod publication target: **v3.0.1 Stable** for tModLoader 1.4.4.
 
 ## Capacity prototype / 容量原型
 
@@ -18,11 +18,27 @@ The public abbreviation is SBM; the internal name `BuffSummonManager` and existi
 - `/bsmstatus` 查询请求容量、实际容量、已使用数及原生数组长度；不在游戏运行中修改容量、不额外发送数据包、不删除状态、不修改伤害和 AI。
 - 联机双方均需安装；无需额外依赖。LMC 不允许实时编辑需要重载的配置是预期行为。
 
+## Minion priority / 召唤物优先级
+
+The 2.0.0 candidate implements two independent paths: standard staff replacement and capacity reduction before projectile updates. Server-side permission defaults on; per-player local settings default on with FIFO, ordered DropFirst/DropLast lists, NativeOnly exclusions and optional debug logging. All lists use native ProjectileDefinition keys. First-list entries outrank unlisted FIFO, then last-list entries; first occurrence wins and NativeOnly overrides both lists. Last-to-drop is not immunity.
+
+Only local projectile owners perform native Kill; no custom packets or capacity mutation. Standard candidates require positive slots, native sacrificial metadata, known spawn identity and a safe type. Known paired/stacked/linked native minions, protected/untracked/unknown types and explicit exclusions remain native. Mod-specific composite behavior may require NativeOnly. If eligible slots cannot cover the deficit, do not proactively remove a partial plan. Staff replacement always delegates to vanilla afterward; FIFO Minions takes precedence on the staff path. Pre-projectile checks run on relevant transitions rather than scanning every player every tick. Native special paths and mods changing slots later can still choose their own victims. Actual 2.0.0 build and multiplayer validation are pending.
+
+2.0.0 候选实现标准召唤杖替换及召唤栏下降两条路径。服务端允许、本地总开关及两条路径默认开启，默认按生成时间 FIFO。优先移除、最后移除、仅原生处理采用原生弹幕定义选择器。仅原生处理优先于两份名单，最后移除不等于免除回收。仅弹幕所有者调用原生 Kill，不修改栏位、Buff、伤害、AI 或直接写 active。特殊、未知、复合及未跟踪召唤物保留原生处理。FIFO Minions 已加载时让其接管法杖替换路径。无法释放足够栏位则不预先执行不完整计划。具体大型模组的特殊机制仍需实机验收。
+
+Run `python docs/test_minion_policy.py` for the pure C# planner tests (requires an installed .NET SDK 8+); see [Phase II validation](docs/validation_minion_priority.md).
+
 ## Planned HUD grouping / 计划中的 Buff HUD 分组
 
-Grouping is client-side and defaults on. Ordinary vanilla buffs default to one Terraria group and ordinary mod buffs to their respective mod groups; both can be disabled independently. Recognized summon and equipment/set-bonus buffs have independent cross-mod groups, default off. Pets, light pets and mounts have independent inclusion switches (all default off), but share a single Companions group with a verified native equipment-page icon. Debuffs have one optional group, default off. Banners remain native and individual by default; an optional inclusion switch adds recognized banners to their enabled Terraria/owner group, never a dedicated banner group. Disabled functional categories never fall through to ordinary owner groups. Unknown/special/unsupported effects and exclusions stay individual. Hover, pin, native cancellation and stable exclusions are planned for 3.x, not implemented in 1.0.0.
+Grouping is client-side and defaults on. Ordinary vanilla buffs default to one Terraria group and ordinary mod buffs to their respective mod groups; both can be disabled independently. Recognized summon and equipment/set-bonus buffs have independent cross-mod groups, default off. Pets, light pets and mounts have independent inclusion switches (all default off), but share a single Companions group with a verified native equipment-page icon. Debuffs have one optional group, default off. Banners remain native and individual by default; an optional inclusion switch adds recognized banners to their enabled Terraria/owner group, never a dedicated banner group. Disabled functional categories never fall through to ordinary owner groups. Unknown/special/unsupported effects and exclusions stay individual. Hover, pin, native cancellation and stable exclusions are planned for 3.x, not implemented in 2.0.0.
 
-HUD 总开关默认开启，原版普通 Buff 默认归入 Terraria 合集，普通 Mod Buff 默认按所属模组分组，两项均可独立关闭。召唤、装备及套装分别提供跨模组合集，默认关闭。宠物、照明宠物、坐骑各有独立纳入开关（默认关闭），但共用一个随从合集，采用经核验的原生装备分类图标。Debuff 合并默认关闭。旗帜默认保留原生显示，可选纳入已启用的 Terraria 或所属 Mod 合集，不另建旗帜合集。关闭功能分类时不得回落到模组合集。特殊、未知、不兼容及排除项单独显示。以上为 3.x 开发规划，当前 1.0.0 尚未实现。
+HUD 总开关默认开启，原版普通 Buff 默认归入 Terraria 合集，普通 Mod Buff 默认按所属模组分组，两项均可独立关闭。召唤、装备及套装分别提供跨模组合集，默认关闭。宠物、照明宠物、坐骑各有独立纳入开关（默认关闭），但共用一个随从合集，采用经核验的原生装备分类图标。Debuff 合并默认关闭。旗帜默认保留原生显示，可选纳入已启用的 Terraria 或所属 Mod 合集，不另建旗帜合集。关闭功能分类时不得回落到模组合集。特殊、未知、不兼容及排除项单独显示。以上为 3.x 开发规划，当前 2.0.0 尚未实现。
+
+### HUD ordering / HUD 排序 (planned)
+
+Default semantic layout: debuffs first (one group if enabled, otherwise native relative order), Terraria ordinary group, mod groups sorted by stable internal mod name (ordinal ignore-case with ordinal tie-break), then optional summon, equipment, Companions groups, then remaining individual positive buffs in native relative order. No reserved empty slots. Keep child order native; duration refresh does not trigger reordering. Pin/focus by stable group identity. Optional Native Order uses the earliest occupied native slot of each group as anchor, with stable identity tie-breaks. Do not sort by localized names or remaining duration by default. Rebuild only on membership/config/viewport change.
+
+默认按固定类别顺序：Debuff → Terraria → Mod 合集（按内部名称排序）→ 召唤 → 装备 → 随从 → 其他单独显示项（保持原生相对顺序）。不预留空位；Buff 刷新计时不触发重排，子项保留原生顺序。可选原生顺序模式以每个合集最早的原生槽位作为排序锚点；固定列表及焦点依赖稳定身份而非显示索引。
 
 ## Development / 开发
 

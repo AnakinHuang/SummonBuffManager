@@ -23,16 +23,104 @@ Configs: {
 				[c/FF6E6E:［后果自负］]
 				在模组加载时覆盖原生汇总容量。
 				需要重载，且客户端与服务端容量必须一致。
-				可能与需要更多槽位或主动删除 Buff的模组冲突。
+				可能与需要更多槽位或主动删除 Buff 的模组冲突。
 				不受支持的加载器签名将明确导致加载失败。
 				默认关闭，不在运行中调整数组或删除 Buff。
+				'''
+		}
+	}
+
+	MinionAuthorityConfig: {
+		DisplayName: 召唤物策略（服务端）
+		Headers.Policy: "[i:1309] 召唤物策略"
+
+		AllowPriority: {
+			Label: 允许召唤物优先级
+			Tooltip:
+				'''
+				允许玩家使用各自的召唤物移除优先级。
+				关闭后所有玩家均使用原生移除行为。
+				服务端控制，默认开启。
+				'''
+		}
+	}
+
+	MinionPriorityConfig: {
+		DisplayName: 召唤物优先级（本地）
+		Headers.Policy: "[i:1309] 召唤物策略"
+		Headers.Priority: "[i:753] 移除优先级"
+		Headers.Compatibility: "[i:3099] 兼容性"
+
+		Enabled: {
+			Label: 启用召唤物优先级
+			Tooltip:
+				'''
+				采用本地玩家的有序移除名单及 FIFO 默认排序。
+				需要服务端允许此功能，默认开启。
+				'''
+		}
+
+		HandleNewSummons: {
+			Label: 新召唤物替换优先级
+			Tooltip:
+				'''
+				标准召唤杖需要腾出栏位时按优先级处理。
+				之后仍执行原生替换流程，默认开启。
+				加载 FIFO Minions 时让其接管此路径。
+				'''
+		}
+
+		HandleCapacityDrop: {
+			Label: 召唤栏下降优先级
+			Tooltip:
+				'''
+				召唤栏减少时在弹幕更新前按优先级处理。
+				相关生成事件及设置变化也触发检查，默认开启。
+				未知或不兼容的情况保留原生处理。
+				'''
+		}
+
+		DebugMode: {
+			Label: 调试模式
+			Tooltip: 在 client.log 中记录回收计划及原生回退，默认关闭。
+		}
+
+		DropFirst: {
+			Label: 优先移除
+			Tooltip:
+				'''
+				按从上到下的移除顺序选择召唤物弹幕类型。
+				同类召唤物优先移除最早生成的个体。
+				未列出的标准召唤物之后按 FIFO 处理。
+				'''
+		}
+
+		DropLast: {
+			Label: 最后移除
+			Tooltip:
+				'''
+				优先移除名单及未列出的标准召唤物处理后才考虑。
+				本名单从上到下处理，不代表永久保护。
+				同时出现在两个名单时，以优先移除为准。
+				'''
+		}
+
+		NativeOnly: {
+			Label: 仅原生处理
+			Tooltip:
+				'''
+				将这些弹幕类型排除在 SBM 主动移除之外。
+				优先于两份移除优先级名单。
+				适用于复合、叠加或特殊模组召唤物。
+				必要时原生机制仍可能将其移除。
 				'''
 		}
 	}
 }
 
 Diagnostics: {
-	Description: 查看当前Buff 栏容量及原生数组长度。
+	HostOnly: 仅房主或服务端管理员可以更改召唤物策略。
+	Description: 查看当前 Buff 栏容量及原生数组长度。
 	Capacity: 请求：{0} / 实际：{1} / 已使用：{2}
 	Arrays: buffType：{0} / buffTime：{1} / {2}
 	Match: 一致

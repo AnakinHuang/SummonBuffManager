@@ -1,3 +1,7 @@
+2.0.0 development candidate — Minion priority / 召唤物优先级
+FIFO, ordered lists, native-only exclusions, owner-side staff/capacity-drop handling. Pending local acceptance.
+FIFO、有序名单、原生排除、法杖替换及召唤栏下降处理，待实机验收。
+
 1.0.0 development milestone — Capacity prototype / 容量原型
 Native 44–200 total buff slots; optional experimental exact mode; /bsmstatus.
 原生 44–200 个状态槽位；可选实验性强制容量；/bsmstatus 诊断。

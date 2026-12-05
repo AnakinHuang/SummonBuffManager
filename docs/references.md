@@ -15,3 +15,7 @@ Reference only; new code is independently authored. No third-party source or gam
 - [Regeneration Potion](https://terraria.wiki.gg/wiki/Regeneration_Potion): native item ID 289 for semantic section icon.
 - [Quality of Terraria / ImproveGame](https://github.com/487666123/ImproveGame/blob/1.4.4/ImproveGame.cs): confirmed native ExtraPlayerBuffSlots request from config; requested extra slots are not necessarily total slots.
 - [No Buff Clutter](https://steamcommunity.com/sharedfiles/filedetails/?id=2859639393): further HUD and capacity-conflict research target, not a source-level reviewed implementation.
+
+- [ModSystem.cs](https://github.com/tModLoader/tModLoader/blob/1.4.4/patches/tModLoader/Terraria/ModLoader/ModSystem.cs) and [Main.cs.patch](https://github.com/tModLoader/tModLoader/blob/1.4.4/patches/tModLoader/Terraria/Main.cs.patch): PreUpdateProjectiles follows player updates. Native 1.4.4.9 update control flow was cross-checked against a decompiled source reference; no decompiled code is bundled. The exact installed binary still requires runtime validation.
+- [ProjectileID.Sets](https://docs.tmodloader.net/docs/stable/class_projectile_i_d_1_1_sets.html): MinionSacrificable, MinionCannotBeFreed, NeedsUUID, StormTiger, LightPet and MinionShot flags. [ProjectileID](https://docs.tmodloader.net/docs/stable/class_projectile_i_d.html): named native special types.
+- [EntityDefinition.cs](https://github.com/tModLoader/tModLoader/blob/1.4.4/patches/tModLoader/Terraria/ModLoader/Config/EntityDefinition.cs): stable ProjectileDefinition identities.

@@ -1,13 +1,13 @@
 Summon & Buff Manager
 Your summons. Your buffs. Your control.
 
-Development milestone 1.0.0 (capacity prototype). Set total player buff/debuff capacity from 44 to 200 using the native tModLoader capacity mechanism. Experimental exact load-time capacity is optional and requires compatibility validation. Use /bsmstatus in a world to inspect the actual capacity. No buff deletion, accessory slot or minion slot changes. Both-side mod.
+Development milestone 2.0.0 (minion priority candidate). Set total player buff/debuff capacity from 44 to 200 using the native tModLoader capacity mechanism. Experimental exact load-time capacity is optional and requires compatibility validation. Use /bsmstatus in a world to inspect the actual capacity. No buff deletion, accessory slot or minion slot changes. Both-side mod.
 
 召唤与Buff管理器
 你的召唤，你的 Buff，由你掌控。
 
-开发里程碑 1.0.0（容量原型）。使用 tModLoader 原生机制调整玩家增益与减益槽位总容量（44–200）。可选实验性加载阶段强制容量需要兼容性验证。进入世界使用 /bsmstatus 查看实际容量。不删除状态，不改变饰品栏或召唤栏数量。联机双方均需安装。
+开发里程碑 2.0.0（召唤物优先级候选）。使用 tModLoader 原生机制调整玩家增益与减益槽位总容量（44–200）。可选实验性加载阶段强制容量需要兼容性验证。进入世界使用 /bsmstatus 查看实际容量。不删除状态，不改变饰品栏或召唤栏数量。联机双方均需安装。
 
 Final publication target / 最终发行目标：v3.0.1 Stable
-Summon ordering and grouped HUD are planned, not implemented in this milestone.
-召唤物排序及 Buff HUD 分组尚未在本里程碑实现。
+Minion FIFO and custom priority are implemented candidates awaiting local validation. Grouped HUD remains planned for 3.x.
+召唤物 FIFO 及自定义优先级为待验收候选；Buff HUD 分组仍为 3.x 规划。
