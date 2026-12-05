@@ -363,6 +363,7 @@ Hud: {
 	Accessory: 饰品
 	Placeable: 放置物
 	Owner: 所属模组：
+	ContentIdentity: 内容标识：
 	Companions: 随从
 	EquipmentRuleWarning: 未生效的手动规则共 {0} 项，请核对分类冲突及装备来源（{1}）。
 	EquipmentRuleTooltip: 装备规则未生效。请指定已确认的盔甲或饰品来源，并解决冲突规则。
