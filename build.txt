@@ -1,0 +1,6 @@
+displayName = [c/F0A66E:Buff & Summon] [c/E3C989:Manager] [c/F0A66E:状态与召唤][c/E3C989:管理器]
+author = Yuesong Huang
+version = 1.0.0
+homepage = https://github.com/AnakinHuang/BuffSummonManager
+side = Both
+buildIgnore = .git/*, .idea/*, .vs/*, bin/*, obj/*, *.csproj, *.md, Properties/*, .gitignore, .editorconfig, docs/*, .vscode/*, *.user, *.suo, *.tmod, *.sln.DotSettings.user, .DS_Store, Thumbs.db, description_workshop.txt

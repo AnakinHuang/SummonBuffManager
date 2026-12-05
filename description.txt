@@ -1,0 +1,13 @@
+Buff & Summon Manager
+Your buffs. Your summons. Your control.
+
+Development milestone 1.0.0 (capacity prototype). Set total player buff/debuff capacity from 44 to 200 using the native tModLoader capacity mechanism. Experimental exact load-time capacity is optional and requires compatibility validation. Use /bsmstatus in a world to inspect the actual capacity. No buff deletion, accessory slot or minion slot changes. Both-side mod.
+
+状态与召唤管理器
+你的状态，你的召唤，由你掌控。
+
+开发里程碑 1.0.0（容量原型）。使用 tModLoader 原生机制调整玩家增益与减益槽位总容量（44–200）。可选实验性加载阶段强制容量需要兼容性验证。进入世界使用 /bsmstatus 查看实际容量。不删除状态，不改变饰品栏或召唤栏数量。联机双方均需安装。
+
+Final publication target / 最终发行目标：v3.0.1 Stable
+Summon ordering and grouped HUD are planned, not implemented in this milestone.
+召唤物排序及状态 HUD 分组尚未在本里程碑实现。

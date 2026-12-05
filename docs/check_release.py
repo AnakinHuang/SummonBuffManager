@@ -1,0 +1,108 @@
+"""Static repository checks only. Never equate these with Build + Reload."""
+import argparse
+import hashlib
+from pathlib import Path
+import re
+import struct
+
+root = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser()
+parser.add_argument("--final", action="store_true")
+parser.add_argument("--source-only", action="store_true", help="Authoring-only check; skips unavailable shared blob, never final")
+args = parser.parse_args()
+errors = []
+
+
+def require(condition, message):
+    if not condition:
+        errors.append(message)
+
+
+def read(name):
+    return (root / name).read_text(encoding="utf-8")
+
+
+build = dict(line.split(" = ", 1) for line in read("build.txt").splitlines() if " = " in line)
+expected_title = "[c/F0A66E:Buff & Summon] [c/E3C989:Manager] [c/F0A66E:状态与召唤][c/E3C989:管理器]"
+require(build.get("displayName") == expected_title, "Native bilingual title")
+clean = re.sub(r"\[c/[0-9A-Fa-f]{6}:([^\]]+)\]", r"\1", expected_title)
+require(clean == "Buff & Summon Manager 状态与召唤管理器" and len(clean.encode()) < 128, "Clean title length")
+require(build.get("side") == "Both", "Both-side capacity")
+require("docs/*" in build.get("buildIgnore", ""), "Exclude docs")
+require(build.get("version") in ("1.0.0", "3.0.1"), "Known development/release version")
+config = read("Common/BuffCapacityConfig.cs")
+require("ConfigScope.ServerSide" in config and config.count("[ReloadRequired]") == 2, "Server-side reload settings")
+require("[Range(44, 200)]" in config and "TotalBuffSlots = 200" in config, "Total capacity")
+require("[DefaultValue(false)]" in config and "public bool ExactCapacity;" in config, "Experimental default off")
+require("[BackgroundColor(73, 53, 42, 216)]" in config and "[BackgroundColor(101, 70, 50, 224)]" in config and "[SliderColor(240, 166, 110)]" in config, "Series theme")
+require("[BackgroundColor(116, 46, 53)]" in config, "Risk red")
+mod = read("BuffSummonManager.cs")
+require("override uint ExtraPlayerBuffSlots" in mod and "Player.MaxBuffs" in mod and "exactHook?.Dispose()" in mod, "Native capacity and lifecycle")
+require("exact && (exactHook == null || !exactHook.Applied || actual != requested)" in mod, "Strict mode checks")
+hook = read("Common/ExactCapacityHook.cs")
+require('GetMethod("ResizeArrays"' in hook and 'GetField("extraPlayerBuffCount"' in hook and "orig();\n        extraCount.SetValue" in hook and "hook?.Dispose()" in hook, "Narrow load hook")
+for path in root.rglob("*.cs"):
+    s = path.read_text(encoding="utf-8")
+    require("Array.Resize" not in s and not re.search(r"\.buff(?:Type|Time)\s*(?:\[.*?\])?\s*=(?!=)", s), f"No live array writes: {path.name}")
+    require(".DelBuff(" not in s and ".ClearBuff(" not in s and ".AddBuff(" not in s, f"No state mutation: {path.name}")
+
+
+def keys(data):
+    paths = []
+    groups = []
+    multiline = False
+    for line in data.splitlines():
+        if line.strip() == "'''":
+            multiline = not multiline
+        if multiline or not line.strip() or line.strip() == "'''":
+            continue
+        if line.strip() == "}":
+            groups.pop()
+            continue
+        match = re.match(r"\s*([A-Za-z][A-Za-z0-9_]*):\s*(.*)$", line)
+        if match:
+            key, value = match.groups()
+            paths.append(".".join(groups + [key]))
+            if value == "{":
+                groups.append(key)
+    return paths
+
+
+localized = []
+for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自负")):
+    p = root / "Localization/Config" / f"{lang}_Mods.BuffSummonManager.hjson"
+    raw = p.read_bytes()
+    data = raw.decode("utf-8")
+    require(b"\r" not in raw and raw.endswith(b"\n") and not raw.startswith(b"\xef\xbb\xbf"), f"{lang}: LF UTF-8 final newline")
+    require(data.splitlines()[0] == f'DisplayName: "{expected_title}"', f"{lang}: bilingual title")
+    require('[i:289]' in data and f'[c/FF6E6E:［{warning}］]' in data, f"{lang}: native section/risk tooltip")
+    require("[c/FF9696:" in data, f"{lang}: risk label")
+    localized.append(keys(data))
+require(localized[0] == localized[1], "HJSON key order parity (actual serializer still required)")
+
+standard = root / "docs/development_standard.md"
+expected_hash = "48f8f5ddcfa47ba8b1745ddb0b5786e8e4958862"
+if not args.source_only or args.final:
+    require(standard.is_file(), "Run docs/sync_development_standard.py first")
+    if standard.is_file():
+        raw = standard.read_bytes()
+        require(hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == expected_hash, "Canonical four-mod standard blob")
+else:
+    print("SOURCE-ONLY: shared standard not checked; not an actual release check.")
+workshop = read("description_workshop.txt").replace("\n", "\r\n").encode("utf-8")
+require(len(workshop) + 3 < 8000, "Workshop description length with CRLF/BOM")
+if args.final:
+    require(build.get("version") == "3.0.1", "Final build version must be 3.0.1")
+    # Explicit hard gate: remove/replace only after implemented and validated.
+    require(False, "1.x prototype: summon policy, grouped HUD and final review are not implemented")
+    for name, dims in (("icon.png", (80, 80)), ("icon_small.png", (30, 30)), ("icon_workshop.png", (512, 512))):
+        p = root / name
+        require(p.is_file(), "Missing final asset: " + name)
+        if p.is_file():
+            raw = p.read_bytes()
+            require(raw.startswith(b"\x89PNG\r\n\x1a\n") and struct.unpack(">II", raw[16:24]) == dims, "PNG size: " + name)
+for error in errors:
+    print("ERROR:", error)
+if errors:
+    raise SystemExit(1)
+print("Source checks passed" if args.source_only else "Static checks passed; compilation and runtime acceptance remain separate.")

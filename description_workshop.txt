@@ -1,0 +1,6 @@
+[h1]Buff & Summon Manager 状态与召唤管理器[/h1]
+[b]Development draft — not ready for Workshop publication.[/b]
+Development milestone 1.0.0: native total buff capacity (44–200), optional experimental exact load-time capacity, and read-only /bsmstatus diagnostics. Summon ordering and grouped HUD are planned, not yet available. Final series target: v3.0.1 Stable. Both-side, no additional dependencies.
+
+[h1]🇨🇳 开发草稿[/h1]
+当前为容量原型，不是正式发行文案。支持 44–200 个状态槽位、实验性加载阶段强制容量及 /bsmstatus 查询。召唤物排序和 HUD 分组尚未实现。四模组最终统一目标 v3.0.1 Stable，联机双方均需安装，无额外依赖。

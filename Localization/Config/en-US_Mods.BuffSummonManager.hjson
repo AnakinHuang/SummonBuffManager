@@ -1,0 +1,44 @@
+DisplayName: "[c/F0A66E:Buff & Summon] [c/E3C989:Manager] [c/F0A66E:状态与召唤][c/E3C989:管理器]"
+
+Configs: {
+	BuffCapacityConfig: {
+		DisplayName: Buff Capacity
+		Headers.Capacity: "[i:289] Buff Capacity"
+
+		TotalBuffSlots: {
+			Label: Total buff slots
+			Tooltip:
+				'''
+				Total player buff and debuff slots (44–200).
+				Default 200. Requires a mod reload.
+				Native mode preserves larger requests from other mods.
+				Does not change accessory or minion slots.
+				'''
+		}
+
+		ExactCapacity: {
+			Label: "[c/FF9696:Experimental exact capacity]"
+			Tooltip:
+				'''
+				[c/FF6E6E:［Use at your own risk］]
+				Override the native aggregate capacity at mod load.
+				Requires reload and matching client/server capacity.
+				May conflict with mods that need more slots or prune buffs.
+				Unsupported loader signatures fail the load explicitly.
+				Default off. No runtime array resizing or buff deletion.
+				'''
+		}
+	}
+}
+
+Diagnostics: {
+	Description: Show the current buff capacity and native array lengths.
+	Capacity: Requested: {0} / Actual: {1} / Active: {2}
+	Arrays: buffType: {0} / buffTime: {1} / {2}
+	Match: Match
+	Mismatch: Mismatch; stop testing and report this result.
+	Exact: Experimental exact load-time capacity
+	Native: Native maximum-request capacity
+	LargerProvider: Another mod requested a larger native capacity.
+	PruningConflict: Lan's Unlimited Buff Slots is loaded; independent buff pruning may still occur.
+}
