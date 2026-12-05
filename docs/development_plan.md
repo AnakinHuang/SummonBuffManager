@@ -4,7 +4,7 @@
 
 Public title: Buff & Summon Manager Buff 与召唤管理器 (BSM). Internal name: `BuffSummonManager`. The Workshop ID is assigned at initial publication; never fabricate it. Both-side for gameplay and capacity; future UI preferences are ClientSide. No hard dependency on MSL, LMC or OTC. Copper Orange palette: page `#49352A` alpha 216, row `#654632` alpha 224, accent `#F0A66E` opaque; suffix `#E3C989`; shared risk styling and typography unchanged. Use native section icons; actual final artwork is pending.
 
-Frozen v3.0.0 user acceptance: 132/132. MSL `ecbbd3ba73bdae8144010c86841eea9e34e1ad63`, LMC `201696fd2ae7e05c95e11a54634cebc233008806`, OTC `44756b72f51a4ca6535bd7d97244ae9565804b29`. New integration branches: `dev/v3.0.1`. BSM initial main commit `7868d9e4d97caaaf5b721ee6945779149e9578d5` is the user-validated 20/20 capacity baseline; keep old refs and main unchanged. The shared standard blob is `70ef81dbed900d2471bcf6c16d1d9ce68d61916d`; included byte-for-byte; restore with sync helper, not a paraphrased replacement.
+Frozen v3.0.0 user acceptance: 132/132. MSL `ecbbd3ba73bdae8144010c86841eea9e34e1ad63`, LMC `201696fd2ae7e05c95e11a54634cebc233008806`, OTC `44756b72f51a4ca6535bd7d97244ae9565804b29`. New integration branches: `dev/v3.0.1`. BSM initial main commit `7868d9e4d97caaaf5b721ee6945779149e9578d5` is the user-validated 20/20 capacity baseline; keep old refs and main unchanged. The shared standard blob is `0f3afb208a44f1c907c9da4a76859da6d12941f3`; included byte-for-byte; restore with sync helper, not a paraphrased replacement.
 
 ## 1.x — capacity
 
@@ -31,3 +31,7 @@ Two native layouts: regular buff HUD and equipment/inventory buff view. `Main.Dr
 ## 3.0.1 — four-mod release gate (planned)
 
 No public version 1.x/2.x/3.0.0 of BSM. Final version becomes 3.0.1 only once all feature gates pass. Audit the code, lifecycle, allocations, hook ordering, input focus, native localizations, config reload authority, independent installs and optional integrations. Review MSL/LMC/OTC changes against the 132-point baseline. Retest BSM capacity against its 20-point acceptance. LMC mixed-script bilingual title splitting must support the Chinese caption beginning with Buff without a mod-specific special case. Each mod has Static + Final Checker, Build + Reload, package contents, both languages, real screenshots and independently verified icons; then joint host/guest/dedicated-server regression, clean install/uninstall and save/load. No unmeasured performance claims. Merge all four only after approval, tag `v3.0.1`, create GitHub Release, update three existing Workshop entries, publish BSM once, add it to existing collection and verify new subscription on a clean client. Keep old IDs and tags, publication metadata, series naming and image templates. Check UTF-8 description length with CRLF + BOM, title length, changelogs, links, license and attribution. No release until local user acceptance.
+
+## Cross-platform checkout
+
+Use the shared LF `.gitattributes`, preserve binary assets, review native HJSON diffs and normalize only line endings/BOM/final newline via `python docs/normalize_text.py` after pulling. This helper does not replace different standard content or discard translations. The strict standard hash remains mandatory.

@@ -29,6 +29,8 @@ clean = re.sub(r"\[c/[0-9A-Fa-f]{6}:([^\]]+)\]", r"\1", expected_title)
 require(clean == "Buff & Summon Manager Buff 与召唤管理器" and len(clean.encode()) < 128, "Clean title length")
 require(build.get("side") == "Both", "Both-side capacity")
 require("docs/*" in build.get("buildIgnore", ""), "Exclude docs")
+require(".gitattributes" in build.get("buildIgnore", "").split(", "), "Exclude Git attributes")
+require((root / ".gitattributes").is_file() and "* text=auto eol=lf" in read(".gitattributes"), "LF checkout policy")
 require(build.get("version") in ("1.0.0", "3.0.1"), "Known development/release version")
 config = read("Common/BuffCapacityConfig.cs")
 require("ConfigScope.ServerSide" in config and config.count("[ReloadRequired]") == 2, "Server-side reload settings")
@@ -72,8 +74,10 @@ localized = []
 for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自负")):
     p = root / "Localization/Config" / f"{lang}_Mods.BuffSummonManager.hjson"
     raw = p.read_bytes()
-    data = raw.decode("utf-8")
-    require(b"\r" not in raw and raw.endswith(b"\n") and not raw.startswith(b"\xef\xbb\xbf"), f"{lang}: LF UTF-8 final newline")
+    data = raw.decode("utf-8-sig")
+    require(b"\r" not in raw, f"{lang}: LF required (run python docs/normalize_text.py)")
+    require(raw.endswith(b"\n"), f"{lang}: final newline required (run python docs/normalize_text.py)")
+    require(not raw.startswith(b"\xef\xbb\xbf"), f"{lang}: UTF-8 BOM not allowed (run python docs/normalize_text.py)")
     require(data.splitlines()[0] == f'DisplayName: "{expected_title}"', f"{lang}: bilingual title")
     require('[i:289]' in data and f'[c/FF6E6E:［{warning}］]' in data, f"{lang}: native section/risk tooltip")
     require("[c/FF9696:" in data, f"{lang}: risk label")
@@ -81,12 +85,13 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
 require(localized[0] == localized[1], "HJSON key order parity (actual serializer still required)")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "70ef81dbed900d2471bcf6c16d1d9ce68d61916d"
+expected_hash = "0f3afb208a44f1c907c9da4a76859da6d12941f3"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
         raw = standard.read_bytes()
-        require(hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == expected_hash, "Canonical four-mod standard blob")
+        actual_hash = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+        require(actual_hash == expected_hash, f"Canonical four-mod standard blob: expected {expected_hash}, got {actual_hash}. Check branch/upstream and run python docs/normalize_text.py; do not bypass this check.")
 else:
     print("SOURCE-ONLY: shared standard not checked; not an actual release check.")
 workshop = read("description_workshop.txt").replace("\n", "\r\n").encode("utf-8")

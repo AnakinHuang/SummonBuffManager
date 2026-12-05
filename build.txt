@@ -3,4 +3,4 @@ author = Yuesong Huang
 version = 1.0.0
 homepage = https://github.com/AnakinHuang/BuffSummonManager
 side = Both
-buildIgnore = .git/*, .idea/*, .vs/*, bin/*, obj/*, *.csproj, *.md, Properties/*, .gitignore, .editorconfig, docs/*, .vscode/*, *.user, *.suo, *.tmod, *.sln.DotSettings.user, .DS_Store, Thumbs.db, description_workshop.txt
+buildIgnore = .git/*, .idea/*, .vs/*, bin/*, obj/*, *.csproj, *.md, Properties/*, .gitignore, .editorconfig, .gitattributes, docs/*, .vscode/*, *.user, *.suo, *.tmod, *.sln.DotSettings.user, .DS_Store, Thumbs.db, description_workshop.txt
