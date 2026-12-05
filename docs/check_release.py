@@ -86,6 +86,7 @@ def keys(data):
     return paths
 
 
+require(not list((root / "Localization").rglob("en_US*.hjson")) and not list((root / "Localization").rglob("zh_Hans*.hjson")), "Invalid culture filenames; preserve en-US / zh-Hans")
 localized = []
 for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自负")):
     p = root / "Localization/Config" / f"{lang}_Mods.SummonBuffManager.hjson"
@@ -101,7 +102,7 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
 require(localized[0] == localized[1], "HJSON key order parity (actual serializer still required)")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "af9b3f7a596b8b0cdf99c6236d202f2452450181"
+expected_hash = "4fe131587d87e98245f8ecb760f5e92d0c3a5ea7"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():

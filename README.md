@@ -40,6 +40,12 @@ Default semantic layout: debuffs first (one group if enabled, otherwise native r
 
 默认按固定类别顺序：Debuff → Terraria → Mod 合集（按内部名称排序）→ 召唤 → 装备 → 随从 → 其他单独显示项（保持原生相对顺序）。不预留空位；Buff 刷新计时不触发重排，子项保留原生顺序。可选原生顺序模式以每个合集最早的原生槽位作为排序锚点；固定列表及焦点依赖稳定身份而非显示索引。
 
+## Internal-name migration / 内部名称迁移
+
+SBM is unpublished; the development identity is now `SummonBuffManager`. Back up old `BuffSummonManager_*` config JSON files and copy them to the matching `SummonBuffManager_*` names only when the destination is absent. Do not overwrite a new config. Disable the stale old-name .tmod; host and guest must load the same new identity. `/bsmstatus` remains unchanged. LMC favorites using the old identity may need to be recreated. Previous 20/20 acceptance refers to the old-name baseline; revalidate the renamed build.
+
+SBM 尚未发行，新内部名称为 `SummonBuffManager`。备份旧配置；仅当新名称配置不存在时复制对应 JSON，禁止覆盖。停用旧名称 .tmod，联机双方使用相同新名称；原有 `/bsmstatus` 不变。LMC 旧收藏可能需重新选择。重命名后需回归验收。
+
 ## Development / 开发
 
 Place this folder directly under tModLoader `ModSources`. The three existing repos remain frozen at v3.0.0; their new `dev/v3.0.1` branches hold the canonical four-mod standard. The exact shared standard is included and verified against the existing Git repositories. If it needs to be restored, run `python docs/sync_development_standard.py` after fetching that branch in the adjacent MovementSpeedLimiter checkout.
