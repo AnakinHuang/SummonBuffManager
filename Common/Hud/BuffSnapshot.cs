@@ -31,7 +31,29 @@ internal static class BuffSnapshot
         BuffID.NebulaUpLife1, BuffID.NebulaUpLife2, BuffID.NebulaUpLife3,
         BuffID.NebulaUpMana1, BuffID.NebulaUpMana2, BuffID.NebulaUpMana3
     };
+    // Exact source-reviewed CLR identities; no blanket owner/namespace rule.
+    // Buffs such as BossEffects remain governed by native debuff metadata.
+    private static readonly HashSet<string> CalamityEquipment = new(StringComparer.Ordinal)
+    {
+        "CalamityMod.Buffs.StatBuffs.AbyssalDivingSuitBuff",
+        "CalamityMod.Buffs.StatBuffs.TarragonCloak",
+        "CalamityMod.Buffs.StatBuffs.TarragonImmunity",
+        "CalamityMod.Buffs.StatBuffs.ProfanedCrystalBuff",
+        "CalamityMod.Buffs.StatBuffs.PhantomicShield",
+        "CalamityMod.Buffs.StatBuffs.PhantomicEmpowerment",
+        "CalamityMod.Buffs.StatBuffs.PhantomicRegen",
+        "CalamityMod.Buffs.StatBuffs.ReaverRage",
+        "CalamityMod.Buffs.StatBuffs.SilvaRevival",
+        "CalamityMod.Buffs.StatBuffs.BloodflareBloodFrenzy",
+        "CalamityMod.Buffs.StatBuffs.AbsorberRegen"
+    };
+    private static readonly HashSet<string> CalamityPositive = new(StringComparer.Ordinal)
+    {
+        "CalamityMod.Buffs.StatBuffs.RageMode",
+        "CalamityMod.Buffs.StatBuffs.AdrenalineMode"
+    };
     private static HashSet<int> registeredMounts, ordinaryItems, calamitySummons;
+    private static Dictionary<int, BuffKind> reviewedDisplay;
     private static Dictionary<int, HashSet<int>> summonItems;
 
     private static bool Valid(int id) => id > 0 && id < BuffLoader.BuffCount;
@@ -41,6 +63,7 @@ internal static class BuffSnapshot
     {
         registeredMounts = ordinaryItems = calamitySummons = null;
         summonItems = null;
+        reviewedDisplay = null;
     }
 
     private static void EnsureContentIndex()
@@ -51,6 +74,7 @@ internal static class BuffSnapshot
         var ordinary = new HashSet<int>();
         var summons = new Dictionary<int, HashSet<int>>();
         var calamity = new HashSet<int>();
+        var reviewed = new Dictionary<int, BuffKind>();
 
         if (Mount.mounts != null)
             foreach (var data in Mount.mounts)
@@ -82,6 +106,9 @@ internal static class BuffSnapshot
         foreach (ModBuff buff in ModContent.GetContent<ModBuff>())
         {
             if (buff.Mod.Name != "CalamityMod") continue;
+            string identity = buff.GetType().FullName;
+            if (CalamityEquipment.Contains(identity)) reviewed[buff.Type] = BuffKind.Equipment;
+            else if (CalamityPositive.Contains(identity)) reviewed[buff.Type] = BuffKind.Ordinary;
             // Source-reviewed exact base class. Inspect CLR type metadata
             // only; no invocation of protected properties or mod methods.
             for (Type t = buff.GetType(); t != null; t = t.BaseType)
@@ -92,6 +119,7 @@ internal static class BuffSnapshot
                 }
         }
 
+        reviewedDisplay = reviewed;
         summonItems = summons;
         ordinaryItems = ordinary;
         calamitySummons = calamity;
@@ -201,9 +229,10 @@ internal static class BuffSnapshot
                 (manualEquipment ? 1 : 0) + (manualMount ? 1 : 0);
             BuffKind manualKind = manualPositive ? BuffKind.Ordinary : manualSummon ? BuffKind.Summon :
                 manualEquipment ? BuffKind.Equipment : BuffKind.Mount;
+            BuffKind? reviewed = reviewedDisplay.TryGetValue(id, out var displayKind) ? displayKind : null;
             var decision = BuffClassification.Decide(new BuffEvidence(known, id == BuffID.MonsterBanner,
                 nativeDebuff, noTime, ordinarySource, vanillaSummon || calamitySummon || ownedLink,
-                isEquipment, pet, light, registryMount, manualCount, manualKind));
+                isEquipment, pet, light, registryMount, manualCount, manualKind, reviewed));
             entries.Add(new BuffEntry(slot, id, owner ?? "", decision.Kind, excluded.Contains(id)));
 
             if (diagnostic != null)
@@ -215,7 +244,7 @@ internal static class BuffSnapshot
                     $"itemLink={linked} ownedLink={ownedLink} equipment={isEquipment} ordinaryItem={ordinarySource} " +
                     $"ownerVersion={modBuff?.Mod.Version} clr={modBuff?.GetType().FullName} " +
                     $"improveInfinite={(improveFlags == null ? "unknown" : Has(improveFlags, id).ToString())} " +
-                    $"manualCount={manualCount} excluded={excluded.Contains(id)} " +
+                    $"reviewedDisplay={reviewed} manualCount={manualCount} excluded={excluded.Contains(id)} " +
                     $"kind={decision.Kind} reason={decision.Reason} ticks={player.buffTime[slot]}");
             }
         }

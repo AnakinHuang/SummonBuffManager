@@ -47,4 +47,7 @@ Check("manual positive display override", BuffClassification.Decide(evidence wit
 Check("manual category conflicts remain individual", BuffClassification.Decide(evidence with { ManualCount = 2 }).Kind == BuffKind.Unknown);
 Check("native banner beats manual overrides", BuffClassification.Decide(evidence with { Banner = true, NativeDebuff = true, ManualCount = 1, ManualKind = BuffKind.Ordinary }).Kind == BuffKind.Banner);
 Check("ordinary item source with hidden timer", BuffClassification.Decide(evidence with { NoTime = true, OrdinarySource = true }).Kind == BuffKind.Ordinary);
-Console.WriteLine($"Buff grouping: {passed}/31 PASS");
+Check("reviewed positive native-debuff flag stays display-only", BuffClassification.Decide(evidence with { NativeDebuff = true, ReviewedDisplay = BuffKind.Ordinary }).Kind == BuffKind.Ordinary);
+Check("reviewed equipment native-debuff flag stays display-only", BuffClassification.Decide(evidence with { NativeDebuff = true, ReviewedDisplay = BuffKind.Equipment }).Kind == BuffKind.Equipment);
+Check("manual conflict takes precedence over reviewed identity", BuffClassification.Decide(evidence with { ReviewedDisplay = BuffKind.Equipment, ManualCount = 2 }).Kind == BuffKind.Unknown);
+Console.WriteLine($"Buff grouping: {passed}/34 PASS");
