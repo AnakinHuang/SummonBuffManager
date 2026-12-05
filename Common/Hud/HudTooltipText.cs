@@ -22,7 +22,7 @@ internal static class HudTooltipText
         @"\r\n|\r|\n|[^\S\r\n]+|[" + EastAsian + @"]|[^\s" + EastAsian + @"]+",
         RegexOptions.Compiled);
 
-    private static string lastText, lastWarning, lastResult;
+    private static string lastText, lastWarning, lastFooter, lastResult;
     private static DynamicSpriteFont lastFont;
     private static int lastWidth, lastLines;
 
@@ -31,9 +31,9 @@ internal static class HudTooltipText
             "[c/" + warningColor + ":［" + warning + "］]");
 
     // Only caller-authored complete localized heading tags; never user markup.
-    internal static void ShowWithHeadings(string text, string headings)
+    internal static void ShowWithHeadings(string text, string headings, string footer = null)
     {
-        if (string.IsNullOrEmpty(text) && string.IsNullOrEmpty(headings))
+        if (string.IsNullOrEmpty(text) && string.IsNullOrEmpty(headings) && string.IsNullOrEmpty(footer))
             return;
 
         text ??= "";
@@ -45,15 +45,24 @@ internal static class HudTooltipText
         if (!string.IsNullOrEmpty(headings))
             lines = Math.Max(1, lines - headings.Split('\n').Length);
 
-        if (text != lastText || headings != lastWarning || font != lastFont ||
+        if (text != lastText || headings != lastWarning || footer != lastFooter || font != lastFont ||
             width != lastWidth || lines != lastLines)
         {
-            string body = Wrap(text, font, width, lines);
+            // Reserve the footer before shortening the body. On extremely small
+            // viewports prioritize ownership, keeping at least one body line
+            // when space permits. Never split an existing chat tag.
+            string tail = string.IsNullOrEmpty(footer) ? "" : Wrap(footer, font, width, MaxLines);
+            int tailLines = tail.Length == 0 ? 0 : tail.Split('\n').Length;
+            int bodyLines = Math.Max(0, lines - tailLines);
+            string body = bodyLines == 0 ? "" : Wrap(text, font, width, bodyLines);
+            if (tail.Length > 0)
+                body = body.Length == 0 ? tail : body + "\n" + tail;
             // The vanilla tag parser treats ASCII ']' as the closing
             // delimiter. Fullwidth brackets keep the entire heading red.
             lastResult = string.IsNullOrEmpty(headings) ? body : headings + "\n" + body;
             lastText = text;
             lastWarning = headings;
+            lastFooter = footer;
             lastFont = font;
             lastWidth = width;
             lastLines = lines;
@@ -168,7 +177,7 @@ internal static class HudTooltipText
 
     internal static void Clear()
     {
-        lastText = lastWarning = lastResult = null;
+        lastText = lastWarning = lastFooter = lastResult = null;
         lastFont = null;
         lastWidth = lastLines = 0;
     }
