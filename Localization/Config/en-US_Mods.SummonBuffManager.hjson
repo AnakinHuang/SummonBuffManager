@@ -85,7 +85,11 @@ Configs: {
 
 		DebugMode: {
 			Label: Debug mode
-			Tooltip: Log removal plans and native fallbacks in client.log. Default off.
+			Tooltip:
+				'''
+				Log removal plans and native fallbacks in client.log.
+				Default off.
+				'''
 		}
 
 		DropFirst: {
@@ -132,7 +136,11 @@ Configs: {
 
 		Enabled: {
 			Label: Enable grouping preview
-			Tooltip: Enable grouping in the read-only preview. Native Buff HUD is unchanged.
+			Tooltip:
+				'''
+				Enable grouping in the read-only preview.
+				Native Buff HUD is unchanged. Default on.
+				'''
 		}
 
 		GroupTerraria: {
@@ -157,12 +165,21 @@ Configs: {
 
 		SplitEquipment: {
 			Label: Separate armor and accessories
-			Tooltip: When equipment grouping is enabled, show only Armor and Accessories instead of their merged Equipment group.
+			Tooltip:
+				'''
+				Requires equipment grouping.
+				Show Armor and Accessories instead of merged Equipment.
+				'''
 		}
 
 		GroupPlaceables: {
 			Label: Group buff stations
-			Tooltip: Group verified beneficial station effects across mods. Banners and harmful station effects are unaffected.
+			Tooltip:
+				'''
+				Group verified beneficial station effects across mods.
+				Banners and harmful station effects are unaffected.
+				Default off.
+				'''
 		}
 
 		GroupPets: {
@@ -192,37 +209,67 @@ Configs: {
 
 		ExcludedBuffs: {
 			Label: Excluded buffs
-			Tooltip: Always display these effects individually. Exclusion takes precedence.
+			Tooltip:
+				'''
+				Display these effects individually unless the enabled
+				Custom Group explicitly includes them.
+				'''
 		}
 
 		SummonBuffs: {
 			Label: Summon buff rules
-			Tooltip: Explicitly classify verified summon buffs. Unloaded definitions are retained.
+			Tooltip:
+				'''
+				Assign verified summon effects to the summon category.
+				Conflicting rules revert to automatic classification.
+				Unloaded definitions are retained. Display only.
+				'''
 		}
 
 		EquipmentBuffs: {
 			Label: Equipment buff rules
-			Tooltip: Resolve verified equipment rules to Armor or Accessories. If the subtype is unknown, use the matching explicit rule instead. Rejected rules revert to automatic classification.
+			Tooltip:
+				'''
+				Resolve verified equipment effects to armor or accessories.
+				Use the corresponding explicit rule if the subtype is unknown.
+				Rejected rules revert to automatic classification.
+				'''
 		}
 
 		ArmorBuffs: {
 			Label: Armor buff rules
-			Tooltip: Assign verified armor or set-bonus effects. Known contradictory sources are rejected. Display only.
+			Tooltip:
+				'''
+				Assign verified armor or set-bonus effects.
+				Known contradictory sources are rejected. Display only.
+				'''
 		}
 
 		AccessoryBuffs: {
 			Label: Accessory buff rules
-			Tooltip: Assign verified accessory effects. Known contradictory sources are rejected. Display only.
+			Tooltip:
+				'''
+				Assign verified accessory effects.
+				Known contradictory sources are rejected. Display only.
+				'''
 		}
 
 		PlaceableBuffs: {
 			Label: Buff station rules
-			Tooltip: Explicitly classify verified beneficial station effects. Display only.
+			Tooltip:
+				'''
+				Assign verified beneficial station effects.
+				Known conflicting sources revert to automatic classification.
+				'''
 		}
 
 		MountBuffs: {
 			Label: Mount buff rules
-			Tooltip: Explicitly classify verified mount buffs.
+			Tooltip:
+				'''
+				Assign verified mount effects.
+				Known conflicting sources revert to automatic classification.
+				'''
 		}
 
 		PositiveBuffs: {
@@ -230,24 +277,47 @@ Configs: {
 			Tooltip:
 				'''
 				Use only for effects verified to be positive.
-				Display classification only; native debuff flag, cancellation and effects are unchanged.
-				Conflicting manual categories revert to automatic classification.
+				Display only; native flags, cancellation and effects stay unchanged.
+				Known source conflicts revert to automatic classification.
+				'''
+		}
+
+		CustomEnabled: {
+			Label: Enable custom group
+			Tooltip:
+				'''
+				Default off. Requires the main grouping switch.
+				Explicit members take priority over individual exclusions
+				and all other display groups. Saved members are retained.
 				'''
 		}
 
 		CustomGroupName: {
 			Label: Custom group name
-			Tooltip: Leave empty to use the localized Custom Group name.
+			Tooltip:
+				'''
+				Default: Custom Group (localized in the preview).
+				Leave empty to restore the localized display name.
+				'''
 		}
 
 		CustomGroupIcon: {
 			Label: Custom group icon
-			Tooltip: Choose any registered buff icon. Regeneration is the default and fallback.
+			Tooltip:
+				'''
+				Choose any registered buff icon.
+				Default and fallback: Confused.
+				'''
 		}
 
 		CustomBuffs: {
 			Label: Custom group members
-			Tooltip: Any registered buff or debuff, including banners. Overrides automatic grouping; exclusions and the master switch still take precedence.
+			Tooltip:
+				'''
+				Choose any registered buff or debuff, including banners.
+				Only active native slots appear in the preview.
+				The enabled Custom Group overrides other display groups.
+				'''
 		}
 
 		DebugMode: {
@@ -300,8 +370,8 @@ Hud: {
 	Custom: Custom Group
 	CustomHint: Explicit display grouping only. Inspect each member for its native status and details.
 	RuleRejected: Rule Rejected
-	RuleRejectedBody: The rule did not apply. Automatic classification is restored; review conflicting or unsupported rules.
+	RuleRejectedBody: Rule rejected; automatic classification restored. Review conflicting or unsupported rules.
 	RuleCorrected: Rule Resolved
-	RuleCorrectedBody: The equipment rule resolved to an explicit armor or accessory category.
+	RuleCorrectedBody: A manual display rule was applied or resolved.
 	BannerNativeTooltip: Hover over the original banner icon to view all active monster banner details.
 }

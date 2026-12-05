@@ -204,7 +204,6 @@ internal static class BuffSnapshot
         }
         internal IEnumerable<int> ManualIds => positive.Concat(summon).Concat(equipment).Concat(mounts)
             .Concat(armor).Concat(accessories).Concat(placeables).Distinct().OrderBy(id => id);
-        internal bool GenericAndTyped(int id) => equipment.Contains(id) && (armor.Contains(id) || accessories.Contains(id));
         internal bool HasEquipment(int id) => equipment.Contains(id) || armor.Contains(id) || accessories.Contains(id);
         internal (int Count, BuffKind Kind) Category(int id) =>
             BuffClassification.ManualCategory(positive.Contains(id), summon.Contains(id),
@@ -352,6 +351,16 @@ internal static class BuffSnapshot
         bool[] improveFlags = diagnostic == null ? null : ReadImproveGameFlags(player, diagnostic);
         var rules = new ManualRules(config);
         int length = Math.Min(player.buffType.Length, player.buffTime.Length);
+        if (diagnostic != null && config.CustomBuffs != null)
+        {
+            foreach (var definition in config.CustomBuffs)
+            {
+                int type = definition?.Type ?? 0;
+                bool active = Valid(type) && Enumerable.Range(0, length).Any(slot =>
+                    player.buffType[slot] == type && player.buffTime[slot] > 0);
+                diagnostic($"customDefinition={Safe(definition?.ToString())} type={type} resolved={Valid(type)} nativeSlotActive={active} enabled={config.CustomEnabled} excluded={rules.Excluded.Contains(type)}");
+            }
+        }
         for (int slot = 0; slot < length; slot++)
         {
             int id = player.buffType[slot];
@@ -378,12 +387,16 @@ internal static class BuffSnapshot
             BuffKind? reviewed = Reviewed(id);
             var decision = BuffClassification.Decide(new BuffEvidence(known, id == BuffID.MonsterBanner,
                 nativeDebuff, vanillaSummon || calamitySummon || ownedLink,
-                pet, light, registryMount, manualCount, manualKind, reviewed), rules.GenericAndTyped(id));
+                pet, light, registryMount, manualCount, manualKind, reviewed));
             bool invalidEquipment = rules.HasEquipment(id) &&
                 (decision.Mark == RuleMark.Rejected || decision.Kind is not (BuffKind.Armor or BuffKind.Accessory));
+            bool custom = known && rules.Custom.Contains(id);
+            bool excluded = rules.Excluded.Contains(id);
             var mark = invalidEquipment ? RuleMark.Rejected : decision.Mark;
-            entries.Add(new BuffEntry(slot, id, owner ?? "", decision.Kind, rules.Excluded.Contains(id),
-                invalidEquipment, mark, known && rules.Custom.Contains(id)));
+            if (config.Enabled && excluded && !(config.CustomEnabled && custom))
+                mark |= RuleMark.Corrected;
+            entries.Add(new BuffEntry(slot, id, owner ?? "", decision.Kind, excluded,
+                invalidEquipment, mark, custom));
 
             if (diagnostic != null)
             {
@@ -394,7 +407,7 @@ internal static class BuffSnapshot
                     $"itemLink={linked} ownedLink={ownedLink} " +
                     $"ownerVersion={modBuff?.Mod.Version} clr={modBuff?.GetType().FullName} " +
                     $"improveInfinite={(improveFlags == null ? "unknown" : Has(improveFlags, id).ToString())} " +
-                    $"reviewedDisplay={reviewed} manualCount={manualCount} excluded={rules.Excluded.Contains(id)} invalidEquipmentRule={invalidEquipment} ruleMark={mark} custom={rules.Custom.Contains(id)} " +
+                    $"reviewedDisplay={reviewed} manualCount={manualCount} excluded={rules.Excluded.Contains(id)} invalidEquipmentRule={invalidEquipment} ruleMark={mark} custom={custom} customEnabled={config.CustomEnabled} " +
                     $"kind={decision.Kind} reason={decision.Reason} ticks={player.buffTime[slot]}");
             }
         }
@@ -410,14 +423,14 @@ internal static class BuffSnapshot
         }
         var groups = BuffGrouping.Build(entries, config.Options);
         int icon = config.CustomGroupIcon?.Type ?? 0;
-        if (!Valid(icon)) icon = BuffID.Regeneration;
+        if (!Valid(icon)) icon = BuffID.Confused;
         for (int i = 0; i < groups.Length; i++)
             if (groups[i].Key.Kind == GroupKind.Custom)
                 groups[i] = groups[i] with { CustomName = config.CustomGroupName ?? "", CustomIcon = icon };
         if (diagnostic != null)
             foreach (var group in groups)
                 diagnostic($"group={group.Key.Kind} owner={group.Key.Owner} anchor={group.Anchor} " +
-                    $"count={group.Children.Length} members={string.Join(",", group.Children.Select(e => StableKey(e.Type)))}");
+                    $"count={group.Children.Length} mark={group.Mark} members={string.Join(",", group.Children.Select(e => StableKey(e.Type)))}");
         return groups;
     }
 }

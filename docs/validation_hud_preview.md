@@ -62,3 +62,9 @@ Historical 20/24 supported (19 maintainer checks plus independently verified Imp
 - [ ] 81/81 grouping planner, 12/12 minion planner, all four checker / standard checks and bilingual Build + Reload.
 - [ ] Rejected generic and conflicting rules restore automatic display, red badge on group and member, localized first-line red heading and body; resolved armor/accessory uses orange badge and heading.
 - [ ] Custom name and icon, mixed buff/debuff/banner, exclusion and master-switch priority, no duplication, no empty groups, no changed native behavior. Native banner full detail remains final HUD gate.
+
+### Temporary refinement gate
+
+- [ ] 94/94 planner, 12/12 minion planner, four static checkers, Build + Reload, bilingual native HJSON serialization.
+- [ ] Custom off by default, Confused default/fallback, localized default name, all active registered identities including excluded/typed members when enabled, dump identifies unresolved or inactive entries.
+- [ ] All manual category rules receive correct red/orange feedback, automatic fallback on conflict, simultaneous group badges and tooltip headings, no regression in native UI.

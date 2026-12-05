@@ -85,12 +85,16 @@ public sealed class BuffHudConfig : ModConfig
     public List<BuffDefinition> PositiveBuffs = new();
 
     [Header("Custom")]
+    [DefaultValue(false)]
     [BackgroundColor(101, 70, 50, 224)]
-    [DefaultValue("")]
-    public string CustomGroupName = "";
+    public bool CustomEnabled;
 
     [BackgroundColor(101, 70, 50, 224)]
-    public BuffDefinition CustomGroupIcon = new(BuffID.Regeneration);
+    [DefaultValue("Custom Group")]
+    public string CustomGroupName = "Custom Group";
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public BuffDefinition CustomGroupIcon = new("Terraria", "Confused");
 
     [BackgroundColor(101, 70, 50, 224)]
     public List<BuffDefinition> CustomBuffs = new();
@@ -106,5 +110,5 @@ public sealed class BuffHudConfig : ModConfig
     public override void OnChanged() => RuleReviewPending = true;
 
     internal GroupOptions Options => new(Enabled, GroupTerraria, GroupMods, GroupSummons,
-        GroupEquipment, GroupPets, GroupLightPets, GroupMounts, GroupDebuffs, NativeOrder, SplitEquipment, GroupPlaceables);
+        GroupEquipment, GroupPets, GroupLightPets, GroupMounts, GroupDebuffs, NativeOrder, SplitEquipment, GroupPlaceables, CustomEnabled);
 }

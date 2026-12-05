@@ -22,13 +22,18 @@ internal static class HudTooltipText
         @"\r\n|\r|\n|[^\S\r\n]+|[" + EastAsian + @"]|[^\s" + EastAsian + @"]+",
         RegexOptions.Compiled);
 
-    private static string lastText, lastWarning, lastResult, lastWarningColor;
+    private static string lastText, lastWarning, lastResult;
     private static DynamicSpriteFont lastFont;
     private static int lastWidth, lastLines;
 
-    internal static void Show(string text, string warning = null, string warningColor = "FF6E6E")
+    internal static void Show(string text, string warning = null, string warningColor = "FF6E6E") =>
+        ShowWithHeadings(text, string.IsNullOrEmpty(warning) ? "" :
+            "[c/" + warningColor + ":［" + warning + "］]");
+
+    // Only caller-authored complete localized heading tags; never user markup.
+    internal static void ShowWithHeadings(string text, string headings)
     {
-        if (string.IsNullOrEmpty(text) && string.IsNullOrEmpty(warning))
+        if (string.IsNullOrEmpty(text) && string.IsNullOrEmpty(headings))
             return;
 
         text ??= "";
@@ -37,20 +42,18 @@ internal static class HudTooltipText
         int width = Math.Clamp((int)(Main.screenWidth / scale) - 100, 100, PreferredWidth);
         float lineHeight = Math.Max(20f, font.MeasureString("Ag").Y + 4f);
         int lines = Math.Clamp((int)((Main.screenHeight / scale - 100) / lineHeight), 2, MaxLines);
-        if (!string.IsNullOrEmpty(warning))
-            lines = Math.Max(1, lines - 1);
+        if (!string.IsNullOrEmpty(headings))
+            lines = Math.Max(1, lines - headings.Split('\n').Length);
 
-        if (text != lastText || warning != lastWarning || warningColor != lastWarningColor || font != lastFont ||
+        if (text != lastText || headings != lastWarning || font != lastFont ||
             width != lastWidth || lines != lastLines)
         {
             string body = Wrap(text, font, width, lines);
             // The vanilla tag parser treats ASCII ']' as the closing
             // delimiter. Fullwidth brackets keep the entire heading red.
-            lastResult = string.IsNullOrEmpty(warning) ? body :
-                "[c/" + warningColor + ":［" + warning + "］]\n" + body;
+            lastResult = string.IsNullOrEmpty(headings) ? body : headings + "\n" + body;
             lastText = text;
-            lastWarning = warning;
-            lastWarningColor = warningColor;
+            lastWarning = headings;
             lastFont = font;
             lastWidth = width;
             lastLines = lines;
@@ -165,7 +168,7 @@ internal static class HudTooltipText
 
     internal static void Clear()
     {
-        lastText = lastWarning = lastResult = lastWarningColor = null;
+        lastText = lastWarning = lastResult = null;
         lastFont = null;
         lastWidth = lastLines = 0;
     }

@@ -123,7 +123,7 @@ internal sealed class BuffHudPreviewState : UIState
         GroupKind.Mod => ModLoader.TryGetMod(group.Key.Owner, out Mod mod) ?
             Plain(mod.DisplayName).Replace('\r', ' ').Replace('\n', ' ') : group.Key.Owner,
         GroupKind.Individual => Name(group.Children[0].Type),
-        GroupKind.Custom => string.IsNullOrWhiteSpace(group.CustomName) ? L("Custom") :
+        GroupKind.Custom => (string.IsNullOrWhiteSpace(group.CustomName) || group.CustomName == "Custom Group") ? L("Custom") :
             group.CustomName.Replace('\r', ' ').Replace('\n', ' ').Replace('[', '［').Replace(']', '］').Trim(),
         _ => L(group.Key.Kind.ToString())
     };
@@ -154,22 +154,36 @@ internal sealed class BuffHudPreviewState : UIState
         }
         if (mark != RuleMark.None)
         {
-            var badge = new RuleBadge(mark) { IgnoresMouseInteraction = true, HAlign = 1f, VAlign = 0.5f };
             row.PaddingLeft = row.PaddingRight = 28;
-            badge.Left.Set(23, 0);
-            row.Append(badge);
+            bool red = (mark & RuleMark.Rejected) != 0;
+            bool orange = (mark & RuleMark.Corrected) != 0;
+            void AddBadge(RuleMark state, float y)
+            {
+                var badge = new RuleBadge(state) { IgnoresMouseInteraction = true, HAlign = 1f, VAlign = 0.5f };
+                badge.Left.Set(23, 0);
+                badge.Top.Set(y, 0);
+                row.Append(badge);
+            }
+            if (red) AddBadge(RuleMark.Rejected, orange ? -8 : 0);
+            if (orange) AddBadge(RuleMark.Corrected, red ? 8 : 0);
         }
         return row;
     }
 
+    private static Color RowColor(RuleMark mark, bool debuff) =>
+        (mark & RuleMark.Rejected) != 0 || debuff ? new Color(255, 150, 150) :
+        (mark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
+
     private static void ShowMarked(string body, RuleMark mark)
     {
-        if (mark == RuleMark.Rejected)
-            HudTooltipText.Show(L("RuleRejectedBody") + "\n" + body, L("RuleRejected"));
-        else if (mark == RuleMark.Corrected)
-            HudTooltipText.Show(L("RuleCorrectedBody") + "\n" + body, L("RuleCorrected"), "F0A66E");
-        else
-            HudTooltipText.Show(body);
+        bool red = (mark & RuleMark.Rejected) != 0;
+        bool orange = (mark & RuleMark.Corrected) != 0;
+        string heading = red ? "[c/FF6E6E:［" + L("RuleRejected") + "］]" : "";
+        if (orange)
+            heading += (red ? "\n" : "") + "[c/F0A66E:［" + L("RuleCorrected") + "］]";
+        string explanation = (red ? L("RuleRejectedBody") + "\n" : "") +
+            (orange ? L("RuleCorrectedBody") + "\n" : "");
+        HudTooltipText.ShowWithHeadings(explanation + body, heading);
     }
 
     private static bool Same(BuffGroup[] a, BuffGroup[] b) =>
@@ -193,8 +207,7 @@ internal sealed class BuffHudPreviewState : UIState
         {
             GroupKey key = group.Key;
             var row = Row(GroupName(group) + " (" + group.Children.Length + ")", group.Key.Kind == GroupKind.Custom ? group.CustomIcon : group.Children[0].Type, group.Mark);
-            if (group.IsDebuff)
-                row.TextColor = new Color(255, 150, 150);
+            row.TextColor = RowColor(group.Mark, group.IsDebuff);
             row.OnLeftClick += (_, _) =>
             {
                 pinned = pinned == key ? null : key;
@@ -217,8 +230,7 @@ internal sealed class BuffHudPreviewState : UIState
         foreach (BuffEntry entry in group.Children)
         {
             var row = Row(Name(entry.Type), entry.Type, entry.Mark);
-            if (entry.Kind == BuffKind.Debuff)
-                row.TextColor = new Color(255, 150, 150);
+            row.TextColor = RowColor(entry.Mark, entry.Kind == BuffKind.Debuff);
             details.Add(row);
             childRows.Add((entry, row));
         }
@@ -239,12 +251,31 @@ internal sealed class BuffHudPreviewState : UIState
         }
     }
 
+    // Mirror LMC's bounded native-color and bilingual-title policy.
     private static string OwnerLine(string owner)
     {
         string title = owner == "Terraria" ? L("Terraria") :
-            ModLoader.TryGetMod(owner, out Mod source) ? Plain(source.DisplayName) : owner;
-        title = (title ?? "").Replace('[', '［').Replace(']', '］').Replace('\r', ' ').Replace('\n', ' ');
-        return "[c/E3C989:" + L("Owner") + " " + title + "]";
+            ModLoader.TryGetMod(owner, out Mod source) ? source.DisplayName : owner;
+        title = ChatManager.Regexes.Format.Replace((title ?? "").Replace('\r', ' ').Replace('\n', ' '), match =>
+        {
+            var color = ColorTag.Match(match.Value);
+            if (!color.Success || color.Length != match.Length)
+                return " ";
+            string rgb = match.Value.Substring(3, match.Value.IndexOf(':') - 3);
+            return "[c/" + rgb[^6..] + ":" + color.Groups[1].Value + "]";
+        }).Trim();
+
+        foreach (Match boundary in Regex.Matches(title, @"(?<=\]) +(?=\[c/[0-9a-fA-F]{6}:[\u3400-\u9FFF])"))
+        {
+            string first = title[..boundary.Index];
+            string plainFirst = Plain(first);
+            if (Regex.IsMatch(plainFirst, "[A-Za-z]") && !Regex.IsMatch(plainFirst, @"[\u3400-\u9FFF]"))
+                return "[c/E3C989:" + L("Owner") + "]\n" + first + "\n" +
+                    title[(boundary.Index + boundary.Length)..];
+        }
+        if (ColorTag.IsMatch(title))
+            return "[c/E3C989:" + L("Owner") + "]\n" + title;
+        return "[c/E3C989:" + L("Owner") + " " + title.Replace('[', '［').Replace(']', '］') + "]";
     }
 
     private static bool ShowBuffTooltip(Player player, BuffEntry entry)
