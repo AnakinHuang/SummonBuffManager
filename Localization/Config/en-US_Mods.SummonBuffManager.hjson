@@ -242,6 +242,8 @@ Hud: {
 	ProbeUnavailable: Native observation unavailable. Original HUD remains active.
 	DumpComplete: Buff classification snapshot written to client.log.
 	DumpFailed: Classification snapshot failed; see client.log.
+	CatalogUsage: "Usage: /sbmhud catalog ModInternalName [page]"
+	CatalogUnavailable: Owner or page unavailable; see client.log for any registered totals.
 	Debuff: Debuffs
 	Terraria: Terraria
 	Summon: Summons

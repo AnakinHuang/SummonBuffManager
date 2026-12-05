@@ -149,6 +149,8 @@ require("public bool DebugMode;" in hud_config and "IncludeBanners" not in hud_c
 snapshot = read("Common/Hud/BuffSnapshot.cs")
 require(all(token in snapshot for token in ("Mount.mounts", "data.extraBuff", "CalamityMod.Buffs.Summon.BaseSummonBuff", "ContentSamples.ItemsByType", "player.ownedProjectileCounts", "BuffClassification.Decide")), "Source-backed classification evidence")
 require("[SBM][HUD][BEGIN]" in hud_preview and "[SBM][HUD][CLASSIFY]" in hud_preview and "[SBM][HUD][END]" in hud_preview, "Bounded structured diagnostics")
+require('Main.debuff[id] ? "Debuff" : "Buff"' in snapshot and "ModContent.GetModBuff(id)" in snapshot and "nativeClass={NativeClass(id)}" in snapshot, "Independent native classification baseline")
+require("const int PageSize = 100" in snapshot and "Take(PageSize)" in snapshot and "[SBM][HUD][CATALOG]" in hud_preview, "Explicit bounded native registry catalog")
 require("LegacyGameInterfaceLayer" in hud_preview and "layers.Insert" in hud_preview and "layer.Active =" not in hud_preview and "layers.Remove" not in hud_preview, "Additive preview only")
 require((root / "docs/test_buff_grouping.py").is_file() and (root / "docs/buff_grouping_tests.cs.txt").is_file(), "Independent grouping fixtures")
 native_probe = read("Common/Hud/NativeBuffProbe.cs")

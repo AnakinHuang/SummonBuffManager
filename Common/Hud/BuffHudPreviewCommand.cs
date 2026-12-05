@@ -33,6 +33,19 @@ public sealed class BuffHudPreviewCommand : ModCommand
             caller.Reply(Language.GetTextValue("Mods.SummonBuffManager.Hud." +
                 (ok ? "DumpComplete" : "DumpFailed")), SummonBuffManager.Accent);
         }
+        else if (args.Length > 0 && args[0].Equals("catalog", System.StringComparison.OrdinalIgnoreCase))
+        {
+            int page = 1;
+            if (args.Length < 2 || args.Length > 3 ||
+                (args.Length == 3 && (!int.TryParse(args[2], out page) || page < 1)))
+            {
+                caller.Reply(Language.GetTextValue("Mods.SummonBuffManager.Hud.CatalogUsage"), SummonBuffManager.Accent);
+                return;
+            }
+            bool ok = system.Catalog(args[1], page);
+            caller.Reply(Language.GetTextValue("Mods.SummonBuffManager.Hud." +
+                (ok ? "DumpComplete" : "CatalogUnavailable")), SummonBuffManager.Accent);
+        }
         else if (args.Length == 1 && args[0].Equals("stop", System.StringComparison.OrdinalIgnoreCase))
             system.StopProbe();
         else

@@ -30,3 +30,6 @@ icons, native hover/cancel behavior and controller fallback before the final HUD
 - [ ] ImproveGame activation getter available or safely reports unknown; debug output identifies any provider-only effects without inserting them into the preview.
 
 - [ ] Calamity reviewed equipment/combat display exceptions group correctly without changing native debuff/cancel behavior; BossEffects and genuine harmful effects retain native classification.
+
+- [ ] NativeClass and owner in /sbmhud dump agree with DragonLens Buff/Debuff and Mod filters; any display-category difference has a reason.
+- [ ] /sbmhud catalog CalamityMod, ImproveGame, StarsAbove (or actual registered internal name) and Terraria returns native totals and a maximum of 100 definitions per page; invalid owner/page is handled without adding effects.

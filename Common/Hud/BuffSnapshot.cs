@@ -136,11 +136,23 @@ internal static class BuffSnapshot
         return result;
     }
 
+    // Same raw registered-content classification used by DragonLens.
+    // Keep this independent of SBM display decisions and provider activation.
+    private static string NativeClass(int id) =>
+        !Valid(id) || Main.debuff == null || id >= Main.debuff.Length ? "Unknown" :
+        Main.debuff[id] ? "Debuff" : "Buff";
+
+    private static ModBuff RegisteredModBuff(int id) =>
+        Valid(id) && id >= BuffID.Count ? ModContent.GetModBuff(id) : null;
+
+    private static string RegisteredOwner(int id) =>
+        !Valid(id) ? null : id < BuffID.Count ? "Terraria" : RegisteredModBuff(id)?.Mod.Name;
+
     private static string StableKey(int id)
     {
         if (!Valid(id)) return "Unknown/" + id;
         return id < BuffID.Count ? "Terraria/" + BuffID.Search.GetName(id) :
-            BuffLoader.GetBuff(id)?.FullName ?? "Unknown/" + id;
+            RegisteredModBuff(id)?.FullName ?? "Unknown/" + id;
     }
 
     private static string Safe(string value) =>
@@ -187,6 +199,42 @@ internal static class BuffSnapshot
         }
     }
 
+    // Explicit, paged registry inspection. Does not build the content
+    // classification index, instantiate buffs or run their gameplay hooks.
+    // NativeClass is the same baseline as the active-slot diagnostic.
+    internal static bool Catalog(string owner, int page, Action<string> diagnostic)
+    {
+        const int PageSize = 100;
+        var ids = new List<int>();
+        int buffs = 0, debuffs = 0, unknown = 0;
+        for (int id = 1; id < BuffLoader.BuffCount; id++)
+        {
+            if (!string.Equals(RegisteredOwner(id), owner, StringComparison.OrdinalIgnoreCase))
+                continue;
+            ids.Add(id);
+            switch (NativeClass(id))
+            {
+                case "Buff": buffs++; break;
+                case "Debuff": debuffs++; break;
+                default: unknown++; break;
+            }
+        }
+        int pages = (ids.Count + PageSize - 1) / PageSize;
+        diagnostic($"owner={Safe(owner)} registered={ids.Count} nativeBuffs={buffs} nativeDebuffs={debuffs} nativeUnknown={unknown} page={page} pages={pages}");
+        if (page < 1 || page > pages)
+            return false;
+        foreach (int id in ids.Skip((page - 1) * PageSize).Take(PageSize))
+        {
+            var buff = RegisteredModBuff(id);
+            diagnostic($"id={id} key={Safe(StableKey(id))} owner={Safe(RegisteredOwner(id))} " +
+                $"name=\"{Safe(Lang.GetBuffName(id))}\" nativeClass={NativeClass(id)} " +
+                $"noTime={Has(Main.buffNoTimeDisplay, id)} noSave={Has(Main.buffNoSave, id)} " +
+                $"pet={Has(Main.vanityPet, id)} lightPet={Has(Main.lightPet, id)} " +
+                $"ownerVersion={buff?.Mod.Version} clr={Safe(buff?.GetType().FullName)}");
+        }
+        return true;
+    }
+
     internal static BuffGroup[] Capture(Player player, BuffHudConfig config, Action<string> diagnostic = null)
     {
         EnsureContentIndex();
@@ -204,8 +252,8 @@ internal static class BuffSnapshot
             if (id <= 0 || player.buffTime[slot] <= 0)
                 continue;
 
-            ModBuff modBuff = Valid(id) && id >= BuffID.Count ? BuffLoader.GetBuff(id) : null;
-            string owner = id < BuffID.Count ? "Terraria" : modBuff?.Mod.Name;
+            ModBuff modBuff = RegisteredModBuff(id);
+            string owner = RegisteredOwner(id);
             bool known = Valid(id) && owner != null;
             bool nativeDebuff = Has(Main.debuff, id);
             bool noTime = Has(Main.buffNoTimeDisplay, id);
@@ -239,7 +287,7 @@ internal static class BuffSnapshot
             {
                 string name = known ? Lang.GetBuffName(id) : "";
                 diagnostic($"slot={slot} id={id} key={StableKey(id)} name=\"{Safe(name)}\" " +
-                    $"debuff={nativeDebuff} noTime={noTime} noSave={noSave} pet={pet} lightPet={light} " +
+                    $"owner={Safe(owner)} nativeClass={NativeClass(id)} debuff={nativeDebuff} noTime={noTime} noSave={noSave} pet={pet} lightPet={light} " +
                     $"mountRegistry={registryMount} vanillaSummon={vanillaSummon} calamityBase={calamitySummon} " +
                     $"itemLink={linked} ownedLink={ownedLink} equipment={isEquipment} ordinaryItem={ordinarySource} " +
                     $"ownerVersion={modBuff?.Mod.Version} clr={modBuff?.GetType().FullName} " +

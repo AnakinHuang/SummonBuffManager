@@ -130,6 +130,37 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         }
     }
 
+    internal bool Catalog(string owner, int page)
+    {
+        if (Main.dedServ || Main.gameMenu)
+            return false;
+        int session = ++dumpSequence;
+        try
+        {
+            // Owner is resolved against registered mod names by the catalog;
+            // never log arbitrary chat input as an owner.
+            string canonical = string.Equals(owner, "Terraria", StringComparison.OrdinalIgnoreCase) ?
+                "Terraria" : null;
+            if (canonical == null)
+                foreach (var mod in ModLoader.Mods)
+                    if (string.Equals(mod.Name, owner, StringComparison.OrdinalIgnoreCase))
+                    {
+                        canonical = mod.Name;
+                        break;
+                    }
+            Mod.Logger.Info($"[SBM][HUD][BEGIN] session={session} mode=native-catalog");
+            bool ok = canonical != null && BuffSnapshot.Catalog(canonical, page,
+                line => Mod.Logger.Info($"[SBM][HUD][CATALOG] session={session} " + line));
+            Mod.Logger.Info($"[SBM][HUD][END] session={session} result={(ok ? "ok" : "unavailable")}");
+            return ok;
+        }
+        catch (Exception ex)
+        {
+            Mod.Logger.Error($"[SBM][HUD][END] session={session} result=failed " + ex);
+            return false;
+        }
+    }
+
     private bool auditRequested;
     internal void Audit()
     {
