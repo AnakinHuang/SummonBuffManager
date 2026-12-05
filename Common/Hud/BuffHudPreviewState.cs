@@ -174,7 +174,7 @@ internal sealed class BuffHudPreviewState : UIState
         (mark & RuleMark.Rejected) != 0 || debuff ? new Color(255, 150, 150) :
         (mark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
 
-    private static void ShowMarked(string body, RuleMark mark)
+    private static void ShowMarked(string body, RuleMark mark, string footer = null)
     {
         bool red = (mark & RuleMark.Rejected) != 0;
         bool orange = (mark & RuleMark.Corrected) != 0;
@@ -183,7 +183,7 @@ internal sealed class BuffHudPreviewState : UIState
             heading += (red ? "\n" : "") + "[c/F0A66E:［" + L("RuleCorrected") + "］]";
         string explanation = (red ? L("RuleRejectedBody") + "\n" : "") +
             (orange ? L("RuleCorrectedBody") + "\n" : "");
-        HudTooltipText.ShowWithHeadings(explanation + body, heading);
+        HudTooltipText.ShowWithHeadings(explanation + body, heading, footer);
     }
 
     private static bool Same(BuffGroup[] a, BuffGroup[] b) =>
@@ -275,7 +275,7 @@ internal sealed class BuffHudPreviewState : UIState
         }
         if (ColorTag.IsMatch(title))
             return "[c/E3C989:" + L("Owner") + "]\n" + title;
-        return "[c/E3C989:" + L("Owner") + " " + title.Replace('[', '［').Replace(']', '］') + "]";
+        return "[c/E3C989:" + L("Owner") + "] " + title.Replace('[', '［').Replace(']', '］');
     }
 
     private static bool ShowBuffTooltip(Player player, BuffEntry entry)
@@ -294,7 +294,9 @@ internal sealed class BuffHudPreviewState : UIState
         // Keep that native path authoritative; the preview must not invent a list.
         string description = id == Terraria.ID.BuffID.MonsterBanner ?
             L("BannerNativeTooltip") : Main.GetBuffTooltip(player, id);
-        ShowMarked(name + "\n" + OwnerLine(entry.Owner) + "\n" + description, entry.Mark);
+        string identity = id < Terraria.ID.BuffID.Count ? Terraria.ID.BuffID.Search.GetName(id) : ModContent.GetModBuff(id)?.Name;
+        string footer = (string.IsNullOrEmpty(identity) ? "" : "[c/E3C989:" + L("ContentIdentity") + "] " + identity + "\n") + OwnerLine(entry.Owner);
+        ShowMarked(name + "\n" + description, entry.Mark, footer);
         return true;
     }
 
@@ -316,8 +318,8 @@ internal sealed class BuffHudPreviewState : UIState
             if (group.Key.Kind == GroupKind.Individual)
                 ShowBuffTooltip(player, group.Children[0]);
             else if (group.Key.Kind == GroupKind.Mod || group.Key.Kind == GroupKind.Terraria)
-                ShowMarked(GroupName(group) + "\n" +
-                    OwnerLine(group.Key.Kind == GroupKind.Terraria ? "Terraria" : group.Key.Owner), group.Mark);
+                ShowMarked(GroupName(group), group.Mark,
+                    OwnerLine(group.Key.Kind == GroupKind.Terraria ? "Terraria" : group.Key.Owner));
             else
                 ShowMarked(GroupName(group) + (group.Key.Kind == GroupKind.Custom ? "\n" + L("CustomHint") : ""), group.Mark);
             return;
