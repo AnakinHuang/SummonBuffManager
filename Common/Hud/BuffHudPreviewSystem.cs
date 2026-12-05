@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.GameInput;
 using Terraria.ModLoader;
 using Terraria.UI;
 
@@ -29,10 +30,24 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         if (ui.CurrentState != null)
             Close();
         else
-            ui.SetState(new BuffHudPreviewState(Close, () => ui.MousePosition));
+        {
+            try { ui.SetState(new BuffHudPreviewState(Close, () => ui.MousePosition)); }
+            catch (Exception ex) { FailPreview(ex); }
+        }
     }
 
     internal void Close() => ui?.SetState(null);
+
+    private static bool CanPresent() => Main.hasFocus && !Main.gameMenu && !Main.inFancyUI &&
+        !Main.mapFullscreen && !Main.ingameOptionsWindow && !Main.drawingPlayerChat &&
+        !Main.editSign && !Main.editChest && !PlayerInput.WritingText &&
+        Main.CurrentInputTextTakerOverride == null && !PlayerInput.UsingGamepad;
+
+    private void FailPreview(Exception ex)
+    {
+        Mod.Logger.Warn("[SBM HUD preview] closed: " + ex.GetType().Name);
+        Close();
+    }
 
     public override void UpdateUI(GameTime gameTime)
     {
@@ -50,8 +65,11 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             Close();
             return;
         }
-        if (Main.hasFocus && !Main.ingameOptionsWindow)
-            ui.Update(gameTime);
+        if (CanPresent())
+        {
+            try { ui.Update(gameTime); }
+            catch (Exception ex) { FailPreview(ex); }
+        }
     }
 
     public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
@@ -65,7 +83,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             layerNames = string.Join(" | ", layers.ConvertAll(layer => layer.Name));
             Mod.Logger.Info("[SBM HUD audit] " + layerNames);
         }
-        if (ui.CurrentState == null || Main.ingameOptionsWindow)
+        if (ui.CurrentState == null || !CanPresent())
             return;
         int index = layers.FindIndex(layer => layer.Name == "Vanilla: Mouse Text");
         if (index < 0)
@@ -75,7 +93,8 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         }
         layers.Insert(index, new LegacyGameInterfaceLayer("SummonBuffManager: HUD Preview", () =>
         {
-            ui?.Draw(Main.spriteBatch, lastUpdate);
+            try { ui?.Draw(Main.spriteBatch, lastUpdate); }
+            catch (Exception ex) { FailPreview(ex); }
             return true;
         }, InterfaceScaleType.UI));
     }
@@ -84,13 +103,20 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     internal void Audit()
     {
         auditRequested = true;
-        var method = typeof(Main).GetMethod("DrawBuffIcon",
-            new[] { typeof(int), typeof(int), typeof(int), typeof(int) });
-        var bytes = method?.GetMethodBody()?.GetILAsByteArray();
-        string signature = method?.ToString() ?? "missing";
-        string digest = bytes == null ? "unavailable" :
-            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
-        Mod.Logger.Info("[SBM HUD audit] DrawBuffIcon: " + signature + "; IL SHA256: " + digest);
+        try
+        {
+            var method = typeof(Main).GetMethod("DrawBuffIcon",
+                new[] { typeof(int), typeof(int), typeof(int), typeof(int) });
+            var bytes = method?.GetMethodBody()?.GetILAsByteArray();
+            string signature = method?.ToString() ?? "missing";
+            string digest = bytes == null ? "unavailable" :
+                Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
+            Mod.Logger.Info("[SBM HUD audit] DrawBuffIcon: " + signature + "; IL SHA256: " + digest);
+        }
+        catch (Exception ex)
+        {
+            Mod.Logger.Warn("[SBM HUD audit] signature unavailable: " + ex.GetType().Name);
+        }
     }
 
     internal bool StartProbe()

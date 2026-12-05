@@ -10,7 +10,8 @@ This candidate is an additive preview, not the final compact HUD.
 - [ ] /sbmhud opens and closes; X closes, no native HUD suppression.
 - [ ] Ordinary owner groups, individual disabled functional categories, exclusion precedence.
 - [ ] Debuffs, banner rules, native order and semantic order.
-- [ ] Hover, pin/unpin, scroll, active membership and timer changes.
+- [ ] Hover, pin/unpin, scroll, active membership and timer changes; base localized child descriptions.
+- [ ] Preview hides during chat, focused text editing, gamepad and native menus, without taking input outside its panel.
 - [ ] Ordinary HUD and inventory/equipment page remain native; native cancel continues.
 - [ ] Dedicated server loads, world switch clears preview, no new modpack errors.
 - [ ] /sbmhud audit writes DrawBuffIcon signature/IL hash and layers to client.log.

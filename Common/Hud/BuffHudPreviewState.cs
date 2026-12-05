@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.GameContent.UI.Elements;
@@ -10,6 +12,7 @@ using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.UI;
 using Terraria.UI;
+using Terraria.UI.Chat;
 
 namespace SummonBuffManager.Common.Hud;
 
@@ -102,12 +105,23 @@ internal sealed class BuffHudPreviewState : UIState
         Recalculate();
     }
 
+    private static readonly Regex ColorTag = new(@"\[c/[0-9a-fA-F]{6,8}:([^\[\]\r\n]+)\]", RegexOptions.Compiled);
+
+    // Keep plain text from supported color tags, never execute external
+    // registered chat handlers merely to display a preview caption.
+    private static string Plain(string text) => ChatManager.Regexes.Format.Replace(text ?? "", match =>
+    {
+        var color = ColorTag.Match(match.Value);
+        return color.Success && color.Length == match.Length ? color.Groups[1].Value : " ";
+    }).Trim();
+
     private static string Name(int id) => id > 0 && id < BuffLoader.BuffCount ?
-        Lang.GetBuffName(id) : id.ToString();
+        Plain(Lang.GetBuffName(id)).Replace('\r', ' ').Replace('\n', ' ') : id.ToString();
 
     private static string GroupName(BuffGroup group) => group.Key.Kind switch
     {
-        GroupKind.Mod => ModLoader.TryGetMod(group.Key.Owner, out Mod mod) ? mod.Name : group.Key.Owner,
+        GroupKind.Mod => ModLoader.TryGetMod(group.Key.Owner, out Mod mod) ?
+            Plain(mod.DisplayName).Replace('\r', ' ').Replace('\n', ' ') : group.Key.Owner,
         GroupKind.Individual => Name(group.Children[0].Type),
         _ => L(group.Key.Kind.ToString())
     };
@@ -184,7 +198,6 @@ internal sealed class BuffHudPreviewState : UIState
         foreach (BuffEntry entry in group.Children)
         {
             var row = Row(Name(entry.Type), entry.Type);
-            row.IgnoresMouseInteraction = true;
             details.Add(row);
             childRows.Add((entry, row));
         }
@@ -202,6 +215,25 @@ internal sealed class BuffHudPreviewState : UIState
                 player.buffType[slot] == child.Entry.Type && Main.TryGetBuffTime(slot, out int ticks) && ticks > 2)
                 text += " / " + Lang.LocalizedDuration(TimeSpan.FromSeconds(ticks / 60), true, false);
             child.Row.SetText(text);
+        }
+    }
+
+    public override void Draw(SpriteBatch spriteBatch)
+    {
+        base.Draw(spriteBatch);
+        Player player = Main.LocalPlayer;
+        foreach (var child in childRows)
+        {
+            int id = child.Entry.Type;
+            int slot = child.Entry.Slot;
+            if (child.Row.IsMouseHovering && slot >= 0 && slot < player.buffType.Length &&
+                player.buffType[slot] == id && id > 0 && id < BuffLoader.BuffCount)
+            {
+                // Base localized description only in this preview. The final
+                // adapter will delegate modified text and cancellation to native.
+                UICommon.TooltipMouseText(Name(id) + "\n" + Plain(Lang.GetBuffDescription(id)));
+                break;
+            }
         }
     }
 
