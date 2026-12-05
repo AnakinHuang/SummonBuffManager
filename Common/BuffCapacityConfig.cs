@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using Terraria.ModLoader.Config;
 
-namespace BuffSummonManager.Common;
+namespace SummonBuffManager.Common;
 
 [BackgroundColor(73, 53, 42, 216)]
 public sealed class BuffCapacityConfig : ModConfig

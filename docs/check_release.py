@@ -38,7 +38,7 @@ require("[Range(44, 200)]" in config and "TotalBuffSlots = 200" in config, "Tota
 require("[DefaultValue(false)]" in config and "public bool ExactCapacity;" in config, "Experimental default off")
 require("[BackgroundColor(73, 53, 42, 216)]" in config and "[BackgroundColor(101, 70, 50, 224)]" in config and "[SliderColor(240, 166, 110)]" in config, "Series theme")
 require("[BackgroundColor(116, 46, 53)]" in config, "Risk red")
-mod = read("BuffSummonManager.cs")
+mod = read("SummonBuffManager.cs")
 require("override uint ExtraPlayerBuffSlots" in mod and "Player.MaxBuffs" in mod and "exactHook?.Dispose()" in mod, "Native capacity and lifecycle")
 require("exact && (exactHook == null || !exactHook.Applied || actual != requested)" in mod, "Strict mode checks")
 hook = read("Common/ExactCapacityHook.cs")
@@ -88,7 +88,7 @@ def keys(data):
 
 localized = []
 for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自负")):
-    p = root / "Localization/Config" / f"{lang}_Mods.BuffSummonManager.hjson"
+    p = root / "Localization/Config" / f"{lang}_Mods.SummonBuffManager.hjson"
     raw = p.read_bytes()
     data = raw.decode("utf-8-sig")
     require(b"\r" not in raw, f"{lang}: LF required (run python docs/normalize_text.py)")

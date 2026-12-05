@@ -5,7 +5,7 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.ModLoader.Config;
 
-namespace BuffSummonManager.Common.Minions;
+namespace SummonBuffManager.Common.Minions;
 
 // All decisions run on the local projectile owner. Native Kill handles sync.
 // Never edit slotsMinions, maxMinions, buffs, AI, or projectile active flags.

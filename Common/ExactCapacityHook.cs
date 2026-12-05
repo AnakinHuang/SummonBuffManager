@@ -3,7 +3,7 @@ using System.Reflection;
 using MonoMod.RuntimeDetour;
 using Terraria.ModLoader;
 
-namespace BuffSummonManager.Common;
+namespace SummonBuffManager.Common;
 
 // Experimental 1.4.4 loader-only detour. The native resize routine runs first;
 // the selected count is replaced before returning to the remaining loader steps.

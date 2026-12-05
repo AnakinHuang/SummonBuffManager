@@ -3,7 +3,7 @@ using Terraria;
 using Terraria.Localization;
 using Terraria.ModLoader.Config;
 
-namespace BuffSummonManager.Common.Minions;
+namespace SummonBuffManager.Common.Minions;
 
 [BackgroundColor(73, 53, 42, 216)]
 public sealed class MinionAuthorityConfig : ModConfig
@@ -21,7 +21,7 @@ public sealed class MinionAuthorityConfig : ModConfig
             whoAmI < Main.countsAsHostForGameplay.Length && Main.countsAsHostForGameplay[whoAmI])
             return true;
 
-        message = NetworkText.FromKey("Mods.BuffSummonManager.Diagnostics.HostOnly");
+        message = NetworkText.FromKey("Mods.SummonBuffManager.Diagnostics.HostOnly");
         return false;
     }
 }

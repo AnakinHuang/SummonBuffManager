@@ -2,7 +2,7 @@ using Terraria;
 using Terraria.DataStructures;
 using Terraria.ModLoader;
 
-namespace BuffSummonManager.Common.Minions;
+namespace SummonBuffManager.Common.Minions;
 
 public sealed class MinionSpawnTracker : GlobalProjectile
 {

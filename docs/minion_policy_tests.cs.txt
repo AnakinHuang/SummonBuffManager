@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using BuffSummonManager.Common.Minions;
+using SummonBuffManager.Common.Minions;
 
 int passed = 0;
 void Check(bool ok, string name)

@@ -1,6 +1,6 @@
 using System;
 
-namespace BuffSummonManager.Common;
+namespace SummonBuffManager.Common;
 
 // tModLoader 1.4.4: Player.MaxBuffs = 44 + maximum extra request.
 internal static class CapacityPolicy

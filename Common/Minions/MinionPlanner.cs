@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace BuffSummonManager.Common.Minions;
+namespace SummonBuffManager.Common.Minions;
 
 // Pure selection logic, independent of Terraria. No gameplay mutations.
 internal readonly record struct MinionCandidate(

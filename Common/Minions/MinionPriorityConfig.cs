@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using Terraria.ModLoader.Config;
 
-namespace BuffSummonManager.Common.Minions;
+namespace SummonBuffManager.Common.Minions;
 
 [BackgroundColor(73, 53, 42, 216)]
 public sealed class MinionPriorityConfig : ModConfig

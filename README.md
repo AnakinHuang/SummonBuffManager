@@ -6,7 +6,7 @@ Development milestone **2.0.0** — previous capacity acceptance **20/20 PASS** 
 
 ## Capacity prototype / 容量原型
 
-The public abbreviation is SBM; the internal name `BuffSummonManager` and existing `/bsmstatus` diagnostic command are retained for compatibility.
+The public abbreviation is SBM; the internal name `SummonBuffManager` and existing `/bsmstatus` diagnostic command are retained for compatibility.
 
 - Server-side, reload-required total buff/debuff slots: 44–200, default 200. The public `ExtraPlayerBuffSlots` API requests 156 extra slots at the default. Other larger requests win in native mode.
 - Experimental exact mode (off by default) narrowly detours the loader's capacity selection before downstream setup. This does **not** intercept independent per-tick pruning. Test in a backup/disposable world; do not enable on a production save before verification.

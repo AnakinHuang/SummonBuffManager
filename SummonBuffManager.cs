@@ -2,11 +2,11 @@ using System;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
-using BuffSummonManager.Common;
+using SummonBuffManager.Common;
 
-namespace BuffSummonManager;
+namespace SummonBuffManager;
 
-public sealed class BuffSummonManager : Mod
+public sealed class SummonBuffManager : Mod
 {
     private ExactCapacityHook exactHook;
     internal static readonly Color Accent = new(240, 166, 110);
