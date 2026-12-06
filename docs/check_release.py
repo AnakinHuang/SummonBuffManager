@@ -299,7 +299,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "64aa383446029d7da45572b873ecc4dbd47c4d03"
+expected_hash = "a9a8a9db134e6611ba65b40403b59b5a7b48b588"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -341,6 +341,7 @@ require("ExperimentalQoTLayout" in hud_config and "ReviewedQoTEquipment" in comp
 for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自负")):
     loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
     require(all(token in loc for token in ("ExperimentalQoTLayout:", "ManagementSearch:", "ManagementClearSearch:", "ManagementNoResults:", warning)), f"{lang}: experimental layout and management search localization")
+require("CenteredRowInset(panel.Width, row.Members.Length)" in management and "rowX + j * GroupManagementLayout.Pitch" in management and "CenteredRowInset(int width, int count)" in management_layout, "Management icon rows centered within content gutter")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):

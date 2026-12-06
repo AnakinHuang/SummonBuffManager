@@ -348,3 +348,21 @@ Check("search all terms required", !GroupManagementLayout.MatchesSearch("minion 
 Check("search row reserves header and member height", GroupManagementLayout.BodyHeight(GroupManagementLayout.MinHeight) >=
     GroupManagementLayout.SectionHeight + GroupManagementLayout.RowHeight);
 Console.WriteLine($"Equipment recovery, storage and management search: {passed}/16 PASS");
+
+passed = 0;
+Check("management full row centered inside list excluding scrollbar", GroupManagementLayout.Columns(420) == 9 &&
+    GroupManagementLayout.CenteredRowInset(420, 9) == 14);
+Check("management short row and one search result centered", GroupManagementLayout.CenteredRowInset(420, 3) == 134 &&
+    GroupManagementLayout.CenteredRowInset(420, 1) == 174);
+Check("management narrow viewport centered without changing pitch", GroupManagementLayout.Columns(180) == 3 &&
+    GroupManagementLayout.CenteredRowInset(180, 3) == 14);
+Check("management all valid widths and row lengths have balanced margins", Enumerable.Range(GroupManagementLayout.MinWidth,
+    GroupManagementLayout.MaxWidth - GroupManagementLayout.MinWidth + 1).All(w =>
+    Enumerable.Range(1, GroupManagementLayout.Columns(w)).All(n =>
+    {
+        int available = w - 2 * GroupManagementLayout.Margin - GroupManagementLayout.ScrollGutter;
+        int inset = GroupManagementLayout.CenteredRowInset(w, n);
+        int remainder = available - inset - ((n - 1) * GroupManagementLayout.Pitch + GroupManagementLayout.IconSize);
+        return inset >= 0 && remainder >= inset && remainder - inset <= 1;
+    })) && GroupManagementLayout.CenteredRowInset(420, 0) == 0);
+Console.WriteLine($"Management centered roster rows: {passed}/4 PASS");

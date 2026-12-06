@@ -204,3 +204,6 @@ becd832 maintainer 14/15, 345/345 and HJSON exact; core management accepted, foc
 
 ### III-B.3a-r3
 Fix reviewed visibility transition recovery and ordinary chest/bank eligibility, retain custom storage isolation and hard gates. Default-off experimental Quality of Terraria coordinate override uses actual unique permitted cells only. Search matches localized names/internal identity/owner, left native trash clear, native text ownership and rounded black-edged thumb. 377 expected tests; current maintainer 14/17, exact rejection reason not yet logged. Verify all target scenarios before III-B.3b.
+
+### III-B.3a-r4
+d126baf maintainer 18/19, 377/377; center each management row in the list content area, including short filtered rows, preserve icon size and pitch. Four additional layout checks (381 expected). Keep observed preflight flicker tradeoff; no compatibility refactor. III-B.3b follows visual acceptance.

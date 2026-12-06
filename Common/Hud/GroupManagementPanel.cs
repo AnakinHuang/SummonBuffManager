@@ -348,10 +348,12 @@ internal sealed class GroupManagementPanel
             }
             else
             {
+                int rowX = x + GroupManagementLayout.CenteredRowInset(panel.Width, row.Members.Length);
                 for (int j = 0; j < row.Members.Length; j++)
                 {
                     var member = row.Members[j];
-                    var cell = new Rectangle(x + j * GroupManagementLayout.Pitch, y + 3, 32, 32);
+                    var cell = new Rectangle(rowX + j * GroupManagementLayout.Pitch, y + 3,
+                        GroupManagementLayout.IconSize, GroupManagementLayout.IconSize);
                     bool over = inside && !searchFocused && cell.Contains(mouse);
                     if (over)
                     {
