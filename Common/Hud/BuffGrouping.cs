@@ -79,7 +79,14 @@ internal static class RulePresentation
     internal static (string Heading, string Explanation) Text(RuleMark mark, RuleProblem problems, Func<string, string> localize)
     {
         var parts = HeadingParts(mark, problems, localize);
-        string heading = string.Concat(parts.Select(p => "[c/" + p.Hex + ":" + p.Text + "]"));
+        return (Markup(parts), Explanation(mark, problems, localize));
+    }
+
+    internal static string Markup((string Text, string Hex)[] parts) =>
+        string.Concat(parts.Select(p => "[c/" + p.Hex + ":" + p.Text + "]"));
+
+    internal static string Explanation(RuleMark mark, RuleProblem problems, Func<string, string> localize)
+    {
         string key = NormalizeProblems(mark, problems) switch
         {
             RuleProblem.NotApplied | RuleProblem.Unresolved => "RuleBothProblemsBody",
@@ -88,7 +95,7 @@ internal static class RulePresentation
             _ when (mark & RuleMark.Corrected) != 0 => "RuleCorrectedBody",
             _ => ""
         };
-        return (heading, key.Length == 0 ? "" : localize(key) + "\n");
+        return key.Length == 0 ? "" : localize(key) + "\n";
     }
 }
 
