@@ -502,7 +502,7 @@ Hud: {
 	Companions: Companions
 	EquipmentRuleWarning: Manual rules not applied ({0}). Check conflicting rules and equipment sources ({1}).
 	EquipmentRuleTooltip: Equipment rule not applied. Choose the verified Armor or Accessory source and resolve conflicting rules.
-	Custom: "Custom Group {0}"
+	Custom: Custom Group {0}
 	CustomHint: Explicit display grouping only. Inspect each member for its native status and details.
 	RuleRejected: Rule Not Applied
 	RuleRejectedBody: A rule was not applied; review conflicting or higher-priority settings.

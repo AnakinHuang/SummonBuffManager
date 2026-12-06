@@ -501,7 +501,7 @@ Hud: {
 	Companions: 随从
 	EquipmentRuleWarning: 未生效的手动规则共 {0} 项，请核对分类冲突及装备来源（{1}）。
 	EquipmentRuleTooltip: 装备规则未生效。请指定已确认的盔甲或饰品来源，并解决冲突规则。
-	Custom: "自定义合集{0}"
+	Custom: 自定义合集{0}
 	CustomHint: 仅改变显示分组。请查看各成员的原生状态及详情。
 	RuleRejected: 规则未生效
 	RuleRejectedBody: 规则未生效；请核对互斥或被更高优先级覆盖的设置。
