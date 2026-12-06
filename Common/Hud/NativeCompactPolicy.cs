@@ -8,6 +8,8 @@ internal readonly record struct NativeDrawCount(int Slot, int Icons, int Times);
 // No Terraria dependency and no claim that GPU submission can be rolled back.
 internal static class NativeCompactPolicy
 {
+    internal static bool AllowNativeHit(bool capturing, bool nativeHit) => !capturing && nativeHit;
+
     internal static string Reject(bool valid, bool hover, IReadOnlyList<NativeVisibilitySample> samples,
         IReadOnlyList<NativeDrawCount> counts, int groups)
     {

@@ -16,9 +16,9 @@ using Terraria.ModLoader;
 
 namespace SummonBuffManager.Common.Hud;
 
-// Experimental bounded draw-only transaction. Only the two audited call sites
-// inside DrawBuffIcon are intercepted. No SpriteBatch global detour, no replay
-// of DrawBuffIcon, and no mutation of native input or player buff arrays.
+// Experimental bounded read-only HUD transaction. Audited icon, duration,
+// and hit-test sites inside DrawBuffIcon only. No global graphics or mouse
+// hook, no native replay, no buff state writes or cancellation dispatch.
 internal sealed class NativeCompactDrawBuffer : IDisposable
 {
     private const string IconHash = "57D548916F3CD5FA0F5D54E5D6C76E3AF8D7CCDC2066B8CBB2015B04208EB47E";
@@ -30,6 +30,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     private ILHook hook;
     private bool buffering, failed;
     private int slot = -1, compactFrames, fallbackFrames, events;
+    private int hoverFrames, blockedNativeHits, consumedLeft, consumedRight;
     private string lastState;
     internal bool Failed => failed;
 
@@ -162,8 +163,15 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             "ReLogic.Graphics.DynamicSpriteFontExtensionMethods", "DrawString", false,
             batch, "ReLogic.Graphics.DynamicSpriteFont", "System.String", vec, color,
             "System.Single", vec, "System.Single", effects, "System.Single")).ToArray();
-        if (sites.Length != 2 || icons.Length != 1 || times.Length != 1)
-            throw new InvalidOperationException("Expected exactly one native icon and one duration call");
+        var hits = il.Body.Instructions.Where(i =>
+            (i.OpCode == OpCodes.Call || i.OpCode == OpCodes.Callvirt) &&
+            i.Operand is MethodReference m && m.HasThis &&
+            m.DeclaringType.FullName == "Microsoft.Xna.Framework.Rectangle" &&
+            m.Name == "Contains" && m.ReturnType.FullName == "System.Boolean" &&
+            m.Parameters.Count == 1 &&
+            m.Parameters[0].ParameterType.FullName == "Microsoft.Xna.Framework.Point").ToArray();
+        if (sites.Length != 2 || icons.Length != 1 || times.Length != 1 || hits.Length != 1)
+            throw new InvalidOperationException("Expected one icon, duration and rectangle hit-test call");
         var cursor = new ILCursor(il);
         cursor.Goto(icons[0], MoveType.AfterLabel);
         cursor.EmitDelegate<Action<SpriteBatch, Texture2D, Vector2, Rectangle?, Color, float, Vector2, float, SpriteEffects, float>>(Icon);
@@ -171,6 +179,16 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         cursor.Goto(times[0], MoveType.AfterLabel);
         cursor.EmitDelegate<Action<SpriteBatch, DynamicSpriteFont, string, Vector2, Color, float, Vector2, float, SpriteEffects, float>>(Time);
         cursor.Remove();
+        // Preserve native draw parameters; only the UI branch result changes
+        // during the scoped capture. The outer hover accumulator stays empty.
+        cursor.Goto(hits[0], MoveType.After);
+        cursor.EmitDelegate<Func<bool, bool>>(NativeHit);
+    }
+
+    private bool NativeHit(bool hit)
+    {
+        if (buffering && hit) blockedNativeHits++;
+        return NativeCompactPolicy.AllowNativeHit(buffering, hit);
     }
 
     internal bool Begin()
@@ -179,9 +197,13 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         try
         {
             var config = ModContent.GetInstance<BuffHudConfig>();
-            string reason = !config.Enabled ? "master-disabled" :
-                Main.mouseLeft || Main.mouseRight ? "native-input" : ActiveTypeGate();
-            if (reason != null) { Report(false, reason, 0, 0); return false; }
+            string reason = !config.Enabled ? "master-disabled" : ActiveTypeGate();
+            if (reason != null)
+            {
+                if (reason != "master-disabled") failed = true;
+                Report(false, reason, 0, 0);
+                return false;
+            }
             commands.Clear();
             slot = -1;
             buffering = true;
@@ -223,6 +245,8 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         BuffGroup[] groups = Array.Empty<BuffGroup>();
         NativeHudPosition[] positions = Array.Empty<NativeHudPosition>();
         BuffHudConfig config = null;
+        int hovered = -1;
+        Rectangle anchor = Rectangle.Empty;
         try
         {
             config = ModContent.GetInstance<BuffHudConfig>();
@@ -234,7 +258,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 var counts = commands.GroupBy(c => c.Slot)
                     .Select(g => new NativeDrawCount(g.Key, g.Count(c => c.IsIcon), g.Count(c => !c.IsIcon))).ToArray();
                 reason = NativeCompactPolicy.Reject(valid, hover, samples, counts, groups.Length);
-                if (reason == null) reason = CheckAssets(groups, positions);
+                if (reason == null) reason = CheckAssets(groups, positions, out hovered, out anchor);
             }
         }
         catch (Exception ex)
@@ -251,12 +275,16 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             if (reason != null)
             {
                 foreach (var command in commands) command.Draw(Vector2.Zero);
+                // A real rejected transaction ends the trial instead of
+                // continually switching layouts. The next frame is native.
+                if (reason != "master-disabled") failed = true;
                 Report(false, reason, samples.Count, groups.Length);
             }
             else
             {
                 DrawCompact(config, groups, positions, samples);
                 Report(true, "compact", samples.Count, groups.Length);
+                if (hovered >= 0) PresentHover(groups[hovered], anchor, config);
             }
         }
         catch (Exception ex)
@@ -267,8 +295,12 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         finally { commands.Clear(); }
     }
 
-    private string CheckAssets(BuffGroup[] groups, NativeHudPosition[] positions)
+    private string CheckAssets(BuffGroup[] groups, NativeHudPosition[] positions,
+        out int hovered, out Rectangle anchor)
     {
+        hovered = -1;
+        anchor = Rectangle.Empty;
+        var mouse = new Point(Main.mouseX, Main.mouseY);
         if (groups.Length != positions.Length || commands.Any(c => c.Batch != Main.spriteBatch ||
             (c.IsIcon ? c.Texture.IsDisposed : c.Font == null)))
             return "invalid-assets";
@@ -292,12 +324,14 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                     TextureAssets.Buff[type]?.Value == null || TextureAssets.Buff[type].Value.IsDisposed)
                     return "invalid-group-texture";
             }
-            var cell = new Rectangle(p.X, p.Y, width, height);
+            bool hasLowerCounter = group.Key.Kind == GroupKind.Summon ||
+                (group.Key.Kind == GroupKind.Individual &&
+                 commands.Any(c => c.Slot == group.Children[0].Slot && !c.IsIcon));
+            var cell = new Rectangle(p.X, p.Y, width, height + (hasLowerCounter ? 18 : 0));
             if (occupied.Any(other => other.Intersects(cell))) return "overlapping-compact-cells";
             occupied.Add(cell);
-            // Temporary native-input fallback: no misleading compact hit targets.
-            if (new Rectangle(p.X, p.Y, width, height + 18).Contains(Main.mouseX, Main.mouseY))
-                return "compact-hover";
+            anchor = i == 0 ? cell : Rectangle.Union(anchor, cell);
+            if (cell.Contains(mouse)) hovered = i;
         }
         if (TextureAssets.MagicPixel.Value.IsDisposed || FontAssets.MouseText.Value == null)
             return "invalid-assets";
@@ -331,6 +365,27 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         }
     }
 
+    // Only the same-frame visible cell owns the read-only HUD interaction.
+    private void PresentHover(BuffGroup group, Rectangle anchor, BuffHudConfig config)
+    {
+        hoverFrames++;
+        Main.LocalPlayer.mouseInterface = true;
+        if (Main.mouseLeft && Main.mouseLeftRelease)
+        {
+            Main.mouseLeftRelease = false;
+            consumedLeft++;
+        }
+        if (Main.mouseRight && Main.mouseRightRelease)
+        {
+            Main.mouseRightRelease = false;
+            consumedRight++;
+        }
+        if (group.Key.Kind == GroupKind.Individual)
+            BuffHudPreviewState.ShowBuffTooltip(Main.LocalPlayer, group.Children[0]);
+        else
+            NativeGroupRenderState.ShowGroupTooltip(Main.spriteBatch, group, config, anchor, "CompactReadOnlyHint");
+    }
+
     internal void Abort()
     {
         buffering = false;
@@ -357,7 +412,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         finally
         {
             hook = null;
-            log($"[SBM][HUD][COMPACT] totals compactFrames={compactFrames} fallbackFrames={fallbackFrames}");
+            log($"[SBM][HUD][COMPACT] totals compactFrames={compactFrames} fallbackFrames={fallbackFrames} hoverFrames={hoverFrames} blockedNativeHits={blockedNativeHits} consumedLeft={consumedLeft} consumedRight={consumedRight}");
         }
     }
 }

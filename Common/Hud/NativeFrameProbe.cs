@@ -12,8 +12,8 @@ using Terraria.ModLoader;
 
 namespace SummonBuffManager.Common.Hud;
 
-// Explicit one-frame observation of the actual regular native draw scope.
-// Never replaces a call, changes draw parameters, or dispatches input.
+// Explicit native frame observation; optional bounded compact transaction.
+// Raw draw parameters and buff state are preserved; compact owns hit testing.
 internal sealed class NativeFrameProbe : IDisposable
 {
     private delegate void StaticOrig();
@@ -186,7 +186,7 @@ internal sealed class NativeFrameProbe : IDisposable
             visibility.Add(new(new(slot, currentType, x, y), preCount, postCount, allowed, empty, geometry));
             if (compact != null)
             {
-                nativeHover |= result >= 0 || (postCount == 1 && final.MouseRectangle.Contains(Main.mouseX, Main.mouseY));
+                nativeHover |= result >= 0;
                 return result;
             }
             if (postCount == 0) missingPost++;

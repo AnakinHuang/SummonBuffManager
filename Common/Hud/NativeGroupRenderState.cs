@@ -101,22 +101,23 @@ internal sealed class NativeGroupRenderState : UIState
             BuffHudPreviewState.ShowBuffTooltip(Main.LocalPlayer, selected.Children[0]);
             return;
         }
-        DrawRoster(batch, selected, config);
+        ShowGroupTooltip(batch, selected, config, panel, "RenderPreviewHint");
     }
 
-    private void DrawRoster(SpriteBatch batch, BuffGroup group, BuffHudConfig config)
+    internal static void ShowGroupTooltip(SpriteBatch batch, BuffGroup group, BuffHudConfig config,
+        Rectangle anchor, string hintKey)
     {
         float scale = Math.Max(0.1f, Main.UIScale);
         int w = (int)(Main.screenWidth / scale);
         int h = (int)(Main.screenHeight / scale);
         int columns = Math.Clamp((w - 28) / NativeGroupRenderer.StepX, 1, 11);
-        int maxRows = Math.Clamp((h - panel.Height - 60) / 2 / NativeGroupRenderer.StepX, 1, 5);
+        int maxRows = Math.Clamp((h - anchor.Height - 60) / 2 / NativeGroupRenderer.StepX, 1, 5);
         int count = Math.Min(group.Children.Length, columns * maxRows);
         int rows = (count + columns - 1) / columns;
         int width = Math.Min(columns, count) * NativeGroupRenderer.StepX + 12;
         int height = rows * NativeGroupRenderer.StepX + 28;
-        int x = Math.Clamp(panel.X, 0, Math.Max(0, w - width));
-        int y = panel.Bottom + height <= h ? panel.Bottom : Math.Max(0, panel.Y - height);
+        int x = Math.Clamp(anchor.X, 0, Math.Max(0, w - width));
+        int y = anchor.Bottom + height <= h ? anchor.Bottom : Math.Max(0, anchor.Y - height);
         var pixel = TextureAssets.MagicPixel.Value;
         batch.Draw(pixel, new Rectangle(x, y, width, height), new Color(73, 53, 42, 246));
         Utils.DrawBorderString(batch, count + " / " + group.Children.Length,
@@ -143,7 +144,7 @@ internal sealed class NativeGroupRenderState : UIState
         if (count < group.Children.Length)
             body += "\n" + Language.GetTextValue("Mods.SummonBuffManager.Hud.RenderRosterLimited", count, group.Children.Length);
         if (config.ShowUsageHints)
-            body += "\n" + L("RenderPreviewHint");
+            body += "\n" + L(hintKey);
         BuffHudPreviewState.ShowMarked(body, group.Mark, hasOwner ? BuffHudPreviewState.OwnerLine(owner) : null);
     }
 }

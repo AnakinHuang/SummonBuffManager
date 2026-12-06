@@ -71,7 +71,7 @@ string R(NativeVisibilitySample[] s, NativeDrawCount[] d, int g = 2, bool valid 
     NativeCompactPolicy.Reject(valid, hover, s, d, g);
 Check("compact complete native commands", R(v, draws) == null);
 Check("compact invalid frame", R(v, draws, valid: false) == "invalid-frame");
-Check("compact preserves native hover", R(v, draws, hover: true) == "native-hover");
+Check("compact rejects leaked native hover", R(v, draws, hover: true) == "native-hover");
 Check("compact missing native icon", R(v, draws.Skip(1).ToArray()) == "unexpected-native-draw");
 Check("compact duplicate icon", R(v, draws.Select((d,i) => i == 0 ? d with { Icons = 2 } : d).ToArray()) == "unexpected-native-draw");
 Check("compact duplicate duration", R(v, draws.Select((d,i) => i == 0 ? d with { Times = 2 } : d).ToArray()) == "unexpected-native-draw");
@@ -81,4 +81,8 @@ Check("compact verified hidden has zero native commands", R(new[] { hidden, v[1]
 Check("compact no actual reduction", R(v, draws, 3) == "no-compaction");
 Check("compact duplicate sample", R(new[] { v[0], v[0], v[2] }, draws) == "command-membership");
 Check("compact missing callback", R(new[] { v[0] with { PreCount = 0 }, v[1], v[2] }, draws) == "callback-mismatch");
-Console.WriteLine($"Native compact command policy: {passed}/12 PASS");
+Check("native hit unchanged outside capture", NativeCompactPolicy.AllowNativeHit(false, true));
+Check("native miss unchanged outside capture", !NativeCompactPolicy.AllowNativeHit(false, false));
+Check("native hit blocked during capture", !NativeCompactPolicy.AllowNativeHit(true, true));
+Check("native miss unchanged during capture", !NativeCompactPolicy.AllowNativeHit(true, false));
+Console.WriteLine($"Native compact command policy: {passed}/16 PASS");
