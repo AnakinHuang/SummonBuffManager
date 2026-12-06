@@ -160,4 +160,26 @@ Check("blank three yellow", CustomGroupNames.Caption(3, "", "自定义合集3") 
 Check("user red accepted", CustomGroupNames.Caption(2, "[c/FF0000:Red]", "Default") == "[c/FF0000:Red]");
 Check("unsupported markup treated literally", CustomGroupNames.Caption(1, "[i:1] [c/123456:Name]", "Default") == "［i:1］ [c/123456:Name]");
 Check("custom names single line", CustomGroupNames.Caption(1, "A\nB", "Default") == "A B");
-Console.WriteLine($"Buff grouping: {passed}/141 PASS");
+string K(string key) => key;
+bool Outcome(RuleMark mark, RuleProblem problems, string expectedHeading, string expectedBody, RuleMark expectedMark)
+{
+    var text = RulePresentation.Text(mark, problems, K);
+    return text.Heading == expectedHeading && text.Explanation == expectedBody &&
+        RulePresentation.NormalizeMark(mark, problems) == expectedMark;
+}
+const string failedHeading = "[c/FF6E6E:［RuleRejected］]";
+const string unresolvedHeading = "[c/FF6E6E:［RuleUnresolved］]";
+const string bothHeading = "[c/FF6E6E:［RuleRejected][c/F0A66E: / RuleUnresolvedShort］]";
+Check("outcome 000 none", Outcome(RuleMark.None, RuleProblem.None, "", "", RuleMark.None));
+Check("outcome 001 resolved only", Outcome(RuleMark.Corrected, RuleProblem.None, "[c/F0A66E:［RuleCorrected］]", "RuleCorrectedBody\n", RuleMark.Corrected));
+Check("outcome 010 not applied only", Outcome(RuleMark.None, RuleProblem.NotApplied, failedHeading, "RuleRejectedBody\n", RuleMark.Rejected));
+Check("outcome 011 resolved and not applied", Outcome(RuleMark.Corrected, RuleProblem.NotApplied, failedHeading, "RuleRejectedBody\n", RuleMark.Corrected | RuleMark.Rejected));
+Check("outcome 100 unresolved only red", Outcome(RuleMark.None, RuleProblem.Unresolved, unresolvedHeading, "RuleUnresolvedBody\n", RuleMark.Rejected));
+Check("outcome 101 resolved and unresolved", Outcome(RuleMark.Corrected, RuleProblem.Unresolved, unresolvedHeading, "RuleUnresolvedBody\n", RuleMark.Corrected | RuleMark.Rejected));
+Check("outcome 110 both failures", Outcome(RuleMark.None, RuleProblem.NotApplied | RuleProblem.Unresolved, bothHeading, "RuleBothProblemsBody\n", RuleMark.Rejected));
+Check("outcome 111 all three", Outcome(RuleMark.Corrected, RuleProblem.NotApplied | RuleProblem.Unresolved, bothHeading, "RuleBothProblemsBody\n", RuleMark.Corrected | RuleMark.Rejected));
+Check("legacy rejected mark red", Outcome(RuleMark.Rejected, RuleProblem.None, failedHeading, "RuleRejectedBody\n", RuleMark.Rejected));
+Check("legacy rejected plus unresolved keeps both reasons", B(all, E(0) with { Mark = RuleMark.Rejected }, E(1) with { Problems = RuleProblem.Unresolved }).Single().Problems == (RuleProblem.NotApplied | RuleProblem.Unresolved));
+Check("unresolved member and parent use red badge", B(all, E(0) with { Problems = RuleProblem.Unresolved }).Single().Mark == RuleMark.Rejected && B(all, E(0) with { Problems = RuleProblem.Unresolved }).Single().Children[0].Mark == RuleMark.Rejected);
+Check("mixed successful and unresolved retain genuine independent marks", B(all, E(0) with { Mark = RuleMark.Corrected }, E(1) with { Problems = RuleProblem.Unresolved }).Single().Mark == (RuleMark.Rejected | RuleMark.Corrected));
+Console.WriteLine($"Buff grouping: {passed}/153 PASS");

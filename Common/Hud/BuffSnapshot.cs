@@ -99,7 +99,30 @@ internal static class BuffSnapshot
     private static HashSet<int> registeredMounts, calamitySummons;
     private static Dictionary<int, BuffKind> reviewedDisplay;
     private static Dictionary<int, HashSet<int>> summonItems;
-    private static Dictionary<int, int> uniqueSummonLinks;
+    private static Dictionary<int, int> uniqueSummonLinks, reviewedSummonLinks;
+    // CalamityModPublic 1a8cebd, Buffs/Summon/<name>.cs: declared
+    // MinionProjectileType. Primary projectile proxy, not logical summon count.
+    private static readonly Dictionary<string, string> CalamityPrimaryLinks = new(StringComparer.Ordinal)
+    {
+        ["AstralProbeBuff"] = "AstralProbeSummon",
+        ["DaedalusCrystalBuff"] = "DaedalusCrystal",
+        ["EndoHydraBuff"] = "EndoHydraBody",
+        ["EndoCooperBuff"] = "EndoCooperBody",
+        ["KalandraMirrorBuff"] = "AtzirisDisfavor",
+        ["CosmicViperEngineBuff"] = "CosmicViperSummon",
+        ["CosmicEnergy"] = "CosmicEnergySpiral",
+        ["LiliesOfFinalityBuff"] = "LiliesOfFinalityElster",
+        ["MidnightSunBuff"] = "MidnightSunUFO",
+        ["PerditionBuff"] = "PerditionBeacon",
+        ["KingofConstellationsBuff"] = "BlackDragonHead",
+        ["StellarTorusBuff"] = "StellarTorusSummon",
+        ["SarosPossessionBuff"] = "SarosAura",
+        ["TacticalPlagueEngineBuff"] = "TacticalPlagueJet",
+        ["CosmilampBuff"] = "CosmilampMinion",
+        ["PoleWarperBuff"] = "PoleWarperSummon",
+        ["VoidEaterMarionetteBuff"] = "VoidEaterMarionetteProjectile",
+        ["GammaHydraBuff"] = "GammaHead"
+    };
 
     private static bool Valid(int id) => id > 0 && id < BuffLoader.BuffCount;
     private static bool Has(bool[] flags, int id) => flags != null && id >= 0 && id < flags.Length && flags[id];
@@ -108,7 +131,7 @@ internal static class BuffSnapshot
     {
         registeredMounts = calamitySummons = null;
         summonItems = null;
-        uniqueSummonLinks = null;
+        uniqueSummonLinks = reviewedSummonLinks = null;
         reviewedDisplay = null;
     }
 
@@ -181,6 +204,12 @@ internal static class BuffSnapshot
             if (pair.Value.Count == 1)
                 foreach (int projectile in pair.Value)
                     if (useCounts[projectile] == 1) uniqueSummonLinks[pair.Key] = projectile;
+        reviewedSummonLinks = new Dictionary<int, int>();
+        foreach (var pair in CalamityPrimaryLinks)
+            if (ModContent.TryFind<ModBuff>("CalamityMod", pair.Key, out var buff) &&
+                calamity.Contains(buff.Type) &&
+                ModContent.TryFind<ModProjectile>("CalamityMod", pair.Value, out var projectile))
+                reviewedSummonLinks[buff.Type] = projectile.Type;
         calamitySummons = calamity;
         registeredMounts = mounts;
     }
@@ -190,7 +219,8 @@ internal static class BuffSnapshot
     internal static bool TryUniqueSummonLink(int buff, out int projectile)
     {
         EnsureContentIndex();
-        return uniqueSummonLinks.TryGetValue(buff, out projectile);
+        return reviewedSummonLinks.TryGetValue(buff, out projectile) ||
+            uniqueSummonLinks.TryGetValue(buff, out projectile);
     }
 
     private static HashSet<int> Resolve(List<BuffDefinition> list)
@@ -419,12 +449,12 @@ internal static class BuffSnapshot
             int customMask = known ? rules.CustomMask(id) : 0;
             int customWinner = CustomGroupPolicy.Selected(customMask, options);
             bool excluded = rules.Excluded.Contains(id);
-            var mark = invalidEquipment ? RuleMark.Rejected : decision.Mark;
+            var mark = invalidEquipment ? decision.Mark | RuleMark.Rejected : decision.Mark;
             if (config.Enabled && excluded && customWinner == 0)
                 mark |= RuleMark.Corrected;
             var problems = config.Enabled ? BuffClassification.Problems(decision, invalidEquipment,
                 CustomGroupPolicy.OverridesRule(customMask, excluded, options)) : RuleProblem.None;
-            if ((problems & RuleProblem.NotApplied) != 0) mark |= RuleMark.Rejected;
+            mark = RulePresentation.NormalizeMark(mark, problems);
             entries.Add(new BuffEntry(slot, id, owner ?? "", decision.Kind, excluded,
                 invalidEquipment, mark, customMask, problems));
 

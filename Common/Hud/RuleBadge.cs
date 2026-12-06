@@ -14,7 +14,7 @@ internal sealed class RuleBadge : UIElement
 
     internal RuleBadge(RuleMark mark)
     {
-        fill = mark == RuleMark.Rejected ? new Color(185, 72, 72) : SummonBuffManager.Accent;
+        fill = (mark & RuleMark.Rejected) != 0 ? new Color(185, 72, 72) : SummonBuffManager.Accent;
         Width.Set(14, 0);
         Height.Set(14, 0);
     }
@@ -25,7 +25,7 @@ internal sealed class RuleBadge : UIElement
     }
 
     internal static void DrawAt(SpriteBatch spriteBatch, Rectangle r, RuleMark mark, float opacity = 1f) =>
-        DrawAt(spriteBatch, r, mark == RuleMark.Rejected ? new Color(185, 72, 72) : SummonBuffManager.Accent, opacity);
+        DrawAt(spriteBatch, r, (mark & RuleMark.Rejected) != 0 ? new Color(185, 72, 72) : SummonBuffManager.Accent, opacity);
 
     private static void DrawAt(SpriteBatch spriteBatch, Rectangle r, Color fill, float opacity = 1f)
     {

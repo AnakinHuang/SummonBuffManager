@@ -80,6 +80,19 @@ internal static class NativeGroupRenderer
             RuleBadge.DrawAt(batch, new Rectangle(x, bounds.Y + (red ? 16 : 0), 14, 14), RuleMark.Corrected, opacity);
     }
 
+    private static void Stroke(SpriteBatch batch, Rectangle r, Color color)
+    {
+        var pixel = TextureAssets.MagicPixel.Value;
+        // Disjoint strips: corners do not accumulate opacity.
+        batch.Draw(pixel, new Rectangle(r.X, r.Y, r.Width, 1), color);
+        batch.Draw(pixel, new Rectangle(r.X, r.Bottom - 1, r.Width, 1), color);
+        batch.Draw(pixel, new Rectangle(r.X, r.Y + 1, 1, r.Height - 2), color);
+        batch.Draw(pixel, new Rectangle(r.Right - 1, r.Y + 1, 1, r.Height - 2), color);
+    }
+
+    private static Rectangle Inset(Rectangle r, int pixels) =>
+        new(r.X + pixels, r.Y + pixels, r.Width - 2 * pixels, r.Height - 2 * pixels);
+
     internal static void DrawGroup(SpriteBatch batch, BuffGroup group, Rectangle bounds, float opacity, bool showBadges, string summonSlots = null, bool colorCounters = true)
     {
         bool individual = group.Key.Kind == GroupKind.Individual;
@@ -88,16 +101,17 @@ internal static class NativeGroupRenderer
             DrawIcon(batch, type, bounds, individual ? 1f : opacity);
         if (!individual)
         {
-            var pixel = TextureAssets.MagicPixel.Value;
-            Color edge = Gold * opacity;
-            batch.Draw(pixel, new Rectangle(bounds.X, bounds.Y, bounds.Width, 1), edge);
-            batch.Draw(pixel, new Rectangle(bounds.X, bounds.Bottom - 1, bounds.Width, 1), edge);
-            batch.Draw(pixel, new Rectangle(bounds.X, bounds.Y, 1, bounds.Height), edge);
-            batch.Draw(pixel, new Rectangle(bounds.Right - 1, bounds.Y, 1, bounds.Height), edge);
-            Color count = !colorCounters ? Color.White : (group.Mark & RuleMark.Rejected) != 0 || group.IsDebuff ? new Color(255, 150, 150) :
-                (group.Mark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
+            // Three one-pixel rings inside the original 32px icon/hitbox.
+            // Black / collection gold / black, all linked to GroupOpacity.
+            Color outline = Color.Black * opacity;
+            Stroke(batch, bounds, outline);
+            Stroke(batch, Inset(bounds, 1), Gold * opacity);
+            Stroke(batch, Inset(bounds, 2), outline);
+            var mark = RulePresentation.NormalizeMark(group.Mark, group.Problems);
+            Color count = !colorCounters ? Color.White : (mark & RuleMark.Rejected) != 0 || group.IsDebuff ? new Color(255, 150, 150) :
+                (mark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
             Utils.DrawBorderString(batch, group.Children.Length.ToString(),
-                new Vector2(bounds.X + 1, bounds.Y + 1), count, 0.7f);
+                new Vector2(bounds.X + 3, bounds.Y + 3), count, 0.7f);
             if (group.Key.Kind == GroupKind.Summon && !string.IsNullOrEmpty(summonSlots))
             {
                 float width = FontAssets.MouseText.Value.MeasureString(summonSlots).X;
@@ -106,6 +120,6 @@ internal static class NativeGroupRenderer
             }
         }
         if (showBadges)
-            DrawMarks(batch, bounds, group.Mark, individual ? 1f : Math.Min(1f, opacity * 1.2f));
+            DrawMarks(batch, bounds, RulePresentation.NormalizeMark(group.Mark, group.Problems), individual ? 1f : Math.Min(1f, opacity * 1.2f));
     }
 }

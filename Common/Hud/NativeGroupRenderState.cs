@@ -184,13 +184,15 @@ internal sealed class NativeGroupRenderState : UIState
             y += lineHeight;
         }
         foreach (string line in head) DrawLine(line, Color.White);
-        Color titleColor = group.IsDebuff || (group.Mark & RuleMark.Rejected) != 0
+        var titleMark = RulePresentation.NormalizeMark(group.Mark, group.Problems);
+        Color titleColor = group.IsDebuff || (titleMark & RuleMark.Rejected) != 0
             ? new Color(255, 150, 150)
-            : (group.Mark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
+            : (titleMark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
         foreach (string line in titleLines) DrawLine(line, titleColor);
         foreach (string line in main) DrawLine(line, Color.White);
         if (limited) DrawLine(Language.GetTextValue("Mods.SummonBuffManager.Hud.RenderRosterLimited", layout.Count, group.Children.Length), Color.White);
         int rosterY = y;
+        var summonCounts = summon ? new SummonRosterCounts.Counts(player) : null;
         for (int i = 0; i < layout.Count; i++)
         {
             var entry = group.Children[i];
@@ -198,10 +200,10 @@ internal sealed class NativeGroupRenderState : UIState
                 rosterY + i / layout.Columns * rowStep, NativeGroupRenderer.IconSize, NativeGroupRenderer.IconSize);
             NativeGroupRenderer.DrawIcon(batch, entry.Type, cell, opacity);
             if (config.ShowInnerRuleBadges)
-                NativeGroupRenderer.DrawMarks(batch, cell, entry.Mark, Math.Min(1f, opacity * 1.2f));
+                NativeGroupRenderer.DrawMarks(batch, cell, RulePresentation.NormalizeMark(entry.Mark, entry.Problems), Math.Min(1f, opacity * 1.2f));
             if (summon)
             {
-                string count = SummonRosterCounts.Label(player, entry.Type);
+                string count = SummonRosterCounts.Label(player, entry.Type, summonCounts);
                 float measured = font.MeasureString(count).X;
                 float fit = Math.Min(0.78f, (GroupTooltipLayout.Step - 2) / Math.Max(1f, measured));
                 Utils.DrawBorderString(batch, count, new Vector2(cell.X + (GroupTooltipLayout.Step - measured * fit) / 2, cell.Bottom + 2), Color.White, fit);

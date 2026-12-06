@@ -243,7 +243,7 @@ require(all(token in renderer for token in ("source.SmallModIcon", "source.ModIc
 require("compact && id == Terraria.ID.BuffID.MonsterBanner" in hud_state and "Main.bannerMouseOver = true;" in hud_state and "Main.instance.MouseTextHackZoom(bannerName, rare, 0, bannerTip)" in hud_state and "BuffLoader.ModifyBuffText" in hud_state and "compact: true" in compact, "Native banner hover delegation only from committed compact target")
 require(all(token in tooltip_layout for token in ("PreferredWidth = 480", "Space(", "textHeight", "anchorBottom + Gap", "Math.Clamp")), "Pure viewport-bounded tooltip placement")
 
-require("RuleProblem Problems" in grouping and "RuleUnresolvedShort" in hud_state and "RuleBothProblemsBody" in hud_state and "RuleUnresolved" in hud_state and "group.Problems" in render_state and "entry.Problems" in hud_state, "Independent problem status and combined heading")
+require("RuleProblem Problems" in grouping and "RuleUnresolvedShort" in grouping and "RuleBothProblemsBody" in grouping and "RuleUnresolved" in grouping and "RulePresentation.Text(mark, problems, L)" in hud_state and "group.Problems" in render_state and "entry.Problems" in hud_state, "Independent problem status and combined heading")
 require("group.Key.Kind == GroupKind.Individual) return group.IsDebuff ? 103 : 102" in grouping, "All groups before independent entries")
 require("new UIPanel { IgnoresMouseInteraction = true }" in renderer and "panelSkin.BorderColor = Gold * opacity" in renderer and "NativeGroupRenderer.ClearPanel()" in hud_preview, "Native rounded passive skin")
 require("SummonRosterCounts.Label" in render_state and "rowStep = summon ? 54" in render_state and "if (limited) DrawLine" in render_state and "TryUniqueSummonLink" in read("Common/Hud/SummonRosterCounts.cs"), "Summon-only counters with explicit uncertainty and truncated roster notice")
@@ -252,6 +252,11 @@ require("EnabledCustomMask" in grouping and "CustomGroupPolicy.OverridesRule" in
 require("custom.TryGetValue(groups[i].Key" in visibility and "customId = groups[i].Key.Type" in snapshot, "Per-custom visible metadata isolation")
 require("CustomGroupNames.Caption" in hud_state and "NameTokens.Replace" in grouping and all(color in grouping for color in ("6EA8FF", "85D68C", "F6D75B")), "Bounded native color names and localized defaults")
 require("string footer = summon ?" in render_state and 'L("StatisticsSlots")' in render_state and "slotLines" not in render_state and "new[] { headings }" in render_state, "Summon occupancy footer and single measured status line")
+
+require("RulePresentation.NormalizeProblems(entry.Mark, entry.Problems)" in grouping and "RulePresentation.NormalizeMark(entry.Mark, entry.Problems)" in render_state and "RulePresentation.NormalizeMark(group.Mark, group.Problems)" in renderer and "RulePresentation.NormalizeMark(mark, problems)" in snapshot, "Single normalized rule presentation for child and aggregate")
+require('RuleProblem.Unresolved =>' in grouping and 'red + "［" + localize("RuleUnresolved")' in grouping and 'amber + " / " + localize("RuleUnresolvedShort")' in grouping, "Problem-only red and mixed failure heading")
+require(all(token in renderer for token in ("Stroke(batch, bounds, outline)", "Stroke(batch, Inset(bounds, 1), Gold * opacity)", "Stroke(batch, Inset(bounds, 2), outline)", "Color.Black * opacity")), "Black gold black icon border within existing cell")
+require("CalamityPrimaryLinks" in snapshot and "reviewedSummonLinks.TryGetValue" in snapshot and "if (count < 0) return \"?/?\";" in read("Common/Hud/SummonRosterCounts.cs") and "new SummonRosterCounts.Counts(player)" in render_state, "Source-reviewed primary proxies and nonnegative roster counts")
 
 standard = root / "docs/development_standard.md"
 expected_hash = "41344e9f10d2289dbd0269fb9c7f64d8ff7f7e49"

@@ -26,9 +26,43 @@ internal sealed record BuffGroup(GroupKey Key, BuffEntry[] Children, int Anchor,
         get
         {
             RuleProblem flags = RuleProblem.None;
-            foreach (var entry in Children) flags |= entry.Problems;
+            foreach (var entry in Children) flags |= RulePresentation.NormalizeProblems(entry.Mark, entry.Problems);
             return flags;
         }
+    }
+}
+
+// The same outcome model feeds every presentation surface. Successful
+// resolution is independent of two failure reasons; a failed rule is
+// never painted as a successful one merely because its reason is unresolved.
+internal static class RulePresentation
+{
+    internal static RuleProblem NormalizeProblems(RuleMark mark, RuleProblem problems) =>
+        problems == RuleProblem.None && (mark & RuleMark.Rejected) != 0 ? RuleProblem.NotApplied : problems;
+
+    internal static RuleMark NormalizeMark(RuleMark mark, RuleProblem problems) =>
+        NormalizeProblems(mark, problems) != RuleProblem.None ? mark | RuleMark.Rejected : mark;
+
+    internal static (string Heading, string Explanation) Text(RuleMark mark, RuleProblem problems, Func<string, string> localize)
+    {
+        const string red = "[c/FF6E6E:";
+        const string amber = "[c/F0A66E:";
+        problems = NormalizeProblems(mark, problems);
+        // An independent successful rule may retain an orange badge; any
+        // failure suppresses successful text, even on a mixed group.
+        return problems switch
+        {
+            RuleProblem.NotApplied | RuleProblem.Unresolved =>
+                (red + "［" + localize("RuleRejected") + "]" + amber + " / " + localize("RuleUnresolvedShort") + "］]",
+                 localize("RuleBothProblemsBody") + "\n"),
+            RuleProblem.NotApplied =>
+                (red + "［" + localize("RuleRejected") + "］]", localize("RuleRejectedBody") + "\n"),
+            RuleProblem.Unresolved =>
+                (red + "［" + localize("RuleUnresolved") + "］]", localize("RuleUnresolvedBody") + "\n"),
+            _ when (mark & RuleMark.Corrected) != 0 =>
+                (amber + "［" + localize("RuleCorrected") + "］]", localize("RuleCorrectedBody") + "\n"),
+            _ => ("", "")
+        };
     }
 }
 
@@ -186,10 +220,12 @@ internal static class BuffGrouping
             .Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
         foreach (BuffEntry entry in valid)
         {
-            // Preserve a single winning membership; flag only active conflicts.
-            var member = CustomGroupPolicy.OverridesRule(entry.CustomMask, entry.Excluded, options)
-                ? entry with { Problems = entry.Problems | RuleProblem.NotApplied, Mark = entry.Mark | RuleMark.Rejected }
-                : entry;
+            // Normalize each entry before aggregation, so a legacy rejected
+            // mark cannot lose its reason when another entry is unresolved.
+            var problems = RulePresentation.NormalizeProblems(entry.Mark, entry.Problems);
+            if (CustomGroupPolicy.OverridesRule(entry.CustomMask, entry.Excluded, options))
+                problems |= RuleProblem.NotApplied;
+            var member = entry with { Problems = problems, Mark = RulePresentation.NormalizeMark(entry.Mark, problems) };
             // Unique effects retain their identity when native slots compact.
             // Ambiguous duplicate instances remain distinct by snapshot slot.
             GroupKey key = Key(entry, options, duplicateTypes.Contains((entry.Owner, entry.Type)));

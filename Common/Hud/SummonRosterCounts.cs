@@ -2,6 +2,7 @@ using System;
 using Terraria;
 using Terraria.ID;
 using System.Globalization;
+using System.Collections.Generic;
 
 namespace SummonBuffManager.Common.Hud;
 
@@ -42,7 +43,35 @@ internal static class SummonRosterCounts
         return count.ToString(CultureInfo.CurrentCulture) + "/" + Math.Max(0, capacity);
     }
 
-    internal static string Label(Player player, int buff)
+    // Lazy per-roster fallback if the native cache reports a negative
+    // sentinel. A single bounded owner/type scan, not one scan per member.
+    internal sealed class Counts
+    {
+        private readonly Player player;
+        private Dictionary<int, int> active;
+        internal Counts(Player player) => this.player = player;
+
+        internal int Count(int type)
+        {
+            if (type <= 0 || type >= player.ownedProjectileCounts.Length) return -1;
+            int value = player.ownedProjectileCounts[type];
+            if (value >= 0) return value;
+            if (active == null)
+            {
+                active = new Dictionary<int, int>();
+                for (int i = 0; i < Main.maxProjectiles && i < Main.projectile.Length; i++)
+                {
+                    var projectile = Main.projectile[i];
+                    if (projectile == null || !projectile.active || projectile.owner != player.whoAmI)
+                        continue;
+                    active[projectile.type] = active.TryGetValue(projectile.type, out int count) ? count + 1 : 1;
+                }
+            }
+            return active.TryGetValue(type, out int actual) ? actual : 0;
+        }
+    }
+
+    internal static string Label(Player player, int buff, Counts counts)
     {
         int type = SimpleVanilla(buff);
         bool verified = type > 0;
@@ -61,7 +90,8 @@ internal static class SummonRosterCounts
                 return "?/?";
         }
         if (type <= 0 || type >= player.ownedProjectileCounts.Length) return "?/?";
-        int count = player.ownedProjectileCounts[type];
+        int count = counts.Count(type);
+        if (count < 0) return "?/?";
         return verified ? VerifiedRatio(player, type, count) : "~" + count + "/?";
     }
 }

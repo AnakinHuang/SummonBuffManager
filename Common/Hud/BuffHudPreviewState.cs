@@ -183,32 +183,7 @@ internal sealed class BuffHudPreviewState : UIState
 
     internal static void MarkText(RuleMark mark, out string heading, out string explanation, RuleProblem problems = RuleProblem.None)
     {
-        if (problems == RuleProblem.None && (mark & RuleMark.Rejected) != 0)
-            problems = RuleProblem.NotApplied;
-        heading = "";
-        explanation = "";
-        switch (problems)
-        {
-            case RuleProblem.NotApplied | RuleProblem.Unresolved:
-                // Two adjacent complete color tags: red first condition,
-                // amber second condition including the closing bracket.
-                heading = "[c/FF6E6E:［" + L("RuleRejected") + "][c/F0A66E: / " + L("RuleUnresolvedShort") + "］]";
-                explanation = L("RuleBothProblemsBody") + "\n";
-                return;
-            case RuleProblem.NotApplied:
-                heading = "[c/FF6E6E:［" + L("RuleRejected") + "］]";
-                explanation = L("RuleRejectedBody") + "\n";
-                return;
-            case RuleProblem.Unresolved:
-                heading = "[c/F0A66E:［" + L("RuleUnresolved") + "］]";
-                explanation = L("RuleUnresolvedBody") + "\n";
-                return;
-        }
-        if ((mark & RuleMark.Corrected) != 0)
-        {
-            heading = "[c/F0A66E:［" + L("RuleCorrected") + "］]";
-            explanation = L("RuleCorrectedBody") + "\n";
-        }
+        (heading, explanation) = RulePresentation.Text(mark, problems, L);
     }
 
     private static bool Same(BuffGroup[] a, BuffGroup[] b) =>
@@ -235,8 +210,8 @@ internal sealed class BuffHudPreviewState : UIState
         foreach (BuffGroup group in snapshot)
         {
             GroupKey key = group.Key;
-            var row = Row(GroupName(group) + " (" + group.Children.Length + ")", group.Key.Kind == GroupKind.Custom ? group.CustomIcon : group.Children[0].Type, group.Mark);
-            row.TextColor = RowColor(group.Mark, group.IsDebuff);
+            var row = Row(GroupName(group) + " (" + group.Children.Length + ")", group.Key.Kind == GroupKind.Custom ? group.CustomIcon : group.Children[0].Type, RulePresentation.NormalizeMark(group.Mark, group.Problems));
+            row.TextColor = RowColor(RulePresentation.NormalizeMark(group.Mark, group.Problems), group.IsDebuff);
             row.OnLeftClick += (_, _) =>
             {
                 pinned = pinned == key ? null : key;
@@ -258,8 +233,8 @@ internal sealed class BuffHudPreviewState : UIState
             return;
         foreach (BuffEntry entry in group.Children)
         {
-            var row = Row(Name(entry.Type), entry.Type, entry.Mark, true);
-            row.TextColor = RowColor(entry.Mark, entry.Kind == BuffKind.Debuff);
+            var row = Row(Name(entry.Type), entry.Type, RulePresentation.NormalizeMark(entry.Mark, entry.Problems), true);
+            row.TextColor = RowColor(RulePresentation.NormalizeMark(entry.Mark, entry.Problems), entry.Kind == BuffKind.Debuff);
             details.Add(row);
             childRows.Add((entry, row));
         }
