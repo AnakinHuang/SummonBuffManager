@@ -221,5 +221,18 @@ for (int flags = 0; flags < 8; flags++)
         B(options with { NativeOrder = true }, entries).Select(g => g.Anchor)
             .SequenceEqual(merged ? new[] { 0 } : petGroup ? new[] { 0, 2 } : new[] { 0, 1, 2 }));
 }
-Console.WriteLine($"Buff grouping: {passed}/174 PASS");
-if (passed != 174) throw new Exception("Unexpected grouping test count.");
+Check("localized reset names for all three groups", Enumerable.Range(1, 3).All(id =>
+    CustomGroupNames.EditText(id, CustomGroupNames.Default(id), "自定义合集" + id) == "自定义合集" + id &&
+    CustomGroupNames.EditText(id, "", "Custom Group " + id) == "Custom Group " + id));
+Check("localized legacy names normalize without translating custom text", CustomGroupNames.Stored(1, "自定义合集1") == "" &&
+    CustomGroupNames.Stored(2, "Custom Group 2") == "" && CustomGroupNames.Stored(3, "My roster") == "My roster");
+Check("palette applies to localized default", CustomGroupNames.Caption(1, "", "自定义合集1", "123abc") == "[c/123ABC:自定义合集1]");
+Check("palette applies to plain custom title", CustomGroupNames.Caption(2, "My roster", "Default", "000000") == "[c/000000:My roster]");
+Check("explicit inline colors override palette", CustomGroupNames.Caption(3, "A[c/FF0000:B]C", "Default", "112233") ==
+    "[c/112233:A][c/FF0000:B][c/112233:C]");
+Check("unsupported tags stay literal under palette", CustomGroupNames.Caption(1, "[i:1]", "Default", "123456") == "[c/123456:［i:1］]");
+Check("invalid palette preserves legacy name policy", CustomGroupNames.Caption(1, "", "Default", "bad") == "[c/6EA8FF:Default]");
+Check("localized defaults change language without overwriting custom markup", CustomGroupNames.EditText(2, "[c/123456:My name]", "自定义合集2") == "[c/123456:My name]" &&
+    CustomGroupNames.Caption(2, "自定义合集2", "Custom Group 2", "123456") == "[c/123456:Custom Group 2]");
+Console.WriteLine($"Buff grouping: {passed}/182 PASS");
+if (passed != 182) throw new Exception("Unexpected grouping test count.");

@@ -129,3 +129,6 @@ Maintainer confirmed r8 00eccf9 10/10 (r6 12/12, r7 10/10). Expected r9: 281 SBM
 
 ### III-B.3a-r4 targeted visual closeout
 Rebuild SBM; expect 381 pure checks and unchanged eight HJSON. Verify full, short and single-result rows centered in Regular/Equipment across scales; scrollbar gutter not counted as content, pointer matches shifted cells; header/search/clear/close, badges and counters remain unchanged. Brief native preflight on context/config changes remains expected; no new cancellation or hook changes. Carry forward d126baf accepted functional checks, subject to targeted no-regression.
+
+### III-B.3a-r5 final visual/config acceptance
+Expect 389 pure checks (grouping 182) and unchanged normalizer/other mod localization; new SBM HJSON verify exact after Build + Reload. Native and LMC reset in both languages: three names localized, palette defaults blue/green/gold, authored names/inline colors retained until reset, saved explicit experimental false retained on load, reset experimental true. Check native/LMC section order and tooltips, red risk row. Regular/Equipment full/partial/single-result list starts at fixed left origin, outer margins including track balanced, actual hover and counts aligned. No native compatibility changes; prior accepted checks carry forward. No cancellation.

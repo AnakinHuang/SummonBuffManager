@@ -146,7 +146,7 @@ hud_config = read("Common/Hud/BuffHudConfig.cs")
 hud_preview = read("Common/Hud/BuffHudPreviewSystem.cs")
 require("ConfigScope.ClientSide" in hud_config and "public bool Enabled = true" in hud_config and "public bool GroupTerraria = true" in hud_config and "public bool GroupMods = true" in hud_config, "Client HUD grouping defaults")
 require(all(f"List<BuffDefinition> {name}" in hud_config for name in ("ExcludedBuffs", "SummonBuffs", "EquipmentBuffs", "ArmorBuffs", "AccessoryBuffs", "PlaceableBuffs", "MountBuffs", "PositiveBuffs")), "Stable Buff definitions")
-require("public bool DebugMode;" in hud_config and "IncludeBanners" not in hud_config and "BannerBuffs" not in hud_config, "HUD debug and native banner policy")
+require("public bool DebugMode { get; set; }" in hud_config and "IncludeBanners" not in hud_config and "BannerBuffs" not in hud_config, "HUD debug and native banner policy")
 snapshot = read("Common/Hud/BuffSnapshot.cs")
 require(all(token in snapshot for token in ("Mount.mounts", "data.extraBuff", "CalamityMod.Buffs.Summon.BaseSummonBuff", "ContentSamples.ItemsByType", "player.ownedProjectileCounts", "BuffClassification.Decide")), "Source-backed classification evidence")
 require("[SBM][HUD][BEGIN]" in hud_preview and "[SBM][HUD][CLASSIFY]" in hud_preview and "[SBM][HUD][END]" in hud_preview, "Bounded structured diagnostics")
@@ -158,10 +158,10 @@ grouping = read("Common/Hud/BuffGrouping.cs")
 require("BuffKind.Equipment => individual" in grouping and "manual-equipment-resolved" in grouping and "equipment-rule-needs-subtype" in grouping, "Equipment merge is presentation only; no generic third category")
 require("ManualRuleIssues(config)" in hud_preview and "RuleReviewPending" in hud_config and "ShowMarked" in read("Common/Hud/BuffHudPreviewState.cs"), "Invalid equipment rule feedback")
 require("BannerNativeTooltip" in read("Common/Hud/BuffHudPreviewState.cs"), "Native banner detail fallback")
-require(re.search(r'\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*public bool CustomEnabled;', hud_config) is not None and hud_config.count('new("Terraria", "None")') == 3 and "if (!Valid(icon)) icon = 0;" in snapshot, "Opt-in custom defaults and fallback")
+require(re.search(r'\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*public bool CustomEnabled \{ get; set; \}', hud_config) is not None and hud_config.count('new("Terraria", "None")') == 3 and "if (!Valid(icon)) icon = 0;" in snapshot, "Opt-in custom defaults and fallback")
 require("customDefinition=" in snapshot and "nativeSlotActive=" in snapshot and "mark={group.Mark}" in snapshot, "Explicit diagnostic evidence of custom membership")
 require("Classify(e with { ManualCount = 0 })" in grouping and "RuleMark.Rejected" in grouping and "RuleMark.Corrected" in grouping, "Rejected rule automatic fallback and correction state")
-require("List<BuffDefinition> CustomBuffs" in hud_config and "BuffDefinition CustomGroupIcon" in hud_config and "GroupKind.Custom" in grouping and "public bool CustomEnabled;" in hud_config, "Explicit opt-in custom presentation group")
+require("List<BuffDefinition> CustomBuffs" in hud_config and "BuffDefinition CustomGroupIcon" in hud_config and "GroupKind.Custom" in grouping and "public bool CustomEnabled { get; set; }" in hud_config, "Explicit opt-in custom presentation group")
 require("CustomGroupPolicy.Selected(entry.CustomMask, o)" in grouping and "mark | entry.Mark" in grouping and "manual-source-mismatch" in grouping, "Custom precedence and independent rule marks")
 require("RowColor" in read("Common/Hud/BuffHudPreviewState.cs") and "AddBadge(RuleMark.Rejected" in read("Common/Hud/BuffHudPreviewState.cs") and "AddBadge(RuleMark.Corrected" in read("Common/Hud/BuffHudPreviewState.cs") and "ShowWithHeadings" in read("Common/Hud/HudTooltipText.cs"), "Rule label colors and complete headings")
 require("new Color(185, 72, 72)" in read("Common/Hud/RuleBadge.cs") and "SummonBuffManager.Accent" in read("Common/Hud/RuleBadge.cs"), "Collection rule badge palette")
@@ -254,7 +254,7 @@ require("RuleProblem Problems" in grouping and "RuleUnresolvedShort" in grouping
 require("group.Key.Kind == GroupKind.Individual) return group.IsDebuff ? 103 : 102" in grouping, "All groups before independent entries")
 require("new UIPanel { IgnoresMouseInteraction = true }" in renderer and "panelSkin.BorderColor = Gold * opacity" in renderer and "NativeGroupRenderer.ClearPanel()" in hud_preview, "Native rounded passive skin")
 require("SummonRosterCounts.Label" in render_state and "rowStep = summon ? 54" in render_state and "limited ? Limited(layout.Count)" in render_state and "TrySummonRosterLink" in read("Common/Hud/SummonRosterCounts.cs"), "Summon-only counters with explicit uncertainty and truncated roster notice")
-require(all(f"public bool Custom{suffix}Enabled;" in hud_config and f"List<BuffDefinition> Custom{suffix}Buffs" in hud_config and f"BuffDefinition Custom{suffix}GroupIcon" in hud_config for suffix in ("", "2", "3")), "Three independent opt-in custom groups")
+require(all(f"public bool Custom{suffix}Enabled {{ get; set; }}" in hud_config and f"List<BuffDefinition> Custom{suffix}Buffs" in hud_config and f"BuffDefinition Custom{suffix}GroupIcon" in hud_config for suffix in ("", "2", "3")), "Three independent opt-in custom groups")
 require("EnabledCustomMask" in grouping and "CustomGroupPolicy.OverridesRule" in grouping and "RulePresentation.ResolveEntry(entry, options)" in snapshot and "a.Key.Type.CompareTo(b.Key.Type)" in grouping and "new GroupKey(GroupKind.Custom, \"\", custom, -1)" in grouping, "Deterministic first enabled custom precedence and numbered identity")
 require("custom.TryGetValue(groups[i].Key" in visibility and "customId = groups[i].Key.Type" in snapshot, "Per-custom visible metadata isolation")
 require("CustomGroupNames.Caption" in hud_state and "NameTokens.Replace" in grouping and all(color in grouping for color in ("6EA8FF", "85D68C", "F6D75B")), "Bounded native color names and localized defaults")
@@ -299,7 +299,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "a9a8a9db134e6611ba65b40403b59b5a7b48b588"
+expected_hash = "aedd80ed4d7a1ad8de3101363be2f3a82bce878d"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -341,7 +341,12 @@ require("ExperimentalQoTLayout" in hud_config and "ReviewedQoTEquipment" in comp
 for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自负")):
     loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
     require(all(token in loc for token in ("ExperimentalQoTLayout:", "ManagementSearch:", "ManagementClearSearch:", "ManagementNoResults:", warning)), f"{lang}: experimental layout and management search localization")
-require("CenteredRowInset(panel.Width, row.Members.Length)" in management and "rowX + j * GroupManagementLayout.Pitch" in management and "CenteredRowInset(int width, int count)" in management_layout, "Management icon rows centered within content gutter")
+require("ListInset(panel.Width)" in management and "listX + j * GroupManagementLayout.Pitch" in management and "listX + listWidth + GroupManagementLayout.TrackGap" in management and "ListWidth(int width)" in management_layout and "CenteredRowInset" not in management, "Centered list block and fixed top-left row alignment")
+require("public bool ExperimentalQoTLayout = true;" in hud_config and re.search(r"\[DefaultValue\(true\)\]\s*\[BackgroundColor\(116, 46, 53\)\]\s*public bool ExperimentalQoTLayout = true;", hud_config), "Development experimental default and standard risk row")
+require(hud_config.count("[ColorNoAlpha]") == 3 and hud_config.count('[DefaultValue("")]') == 3 and "CustomGroupNames.EditText" in hud_config and "CustomGroupNames.Stored" in hud_config and "CustomColorHex = config.CustomColorHex(customId)" in snapshot and "CustomColorHex = source.CustomColorHex" in visibility and "group.CustomColorHex" in hud_state and "ChatManager.DrawColorCodedStringWithShadow" in management, "Localized defaults and independent native RGB palettes")
+for lang in ("en-US", "zh-Hans"):
+    loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
+    require(all(f"Custom{suffix}GroupColor:" in loc for suffix in ("", "2", "3")), f"{lang}: custom title palettes")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):

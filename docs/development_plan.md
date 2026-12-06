@@ -207,3 +207,6 @@ Fix reviewed visibility transition recovery and ordinary chest/bank eligibility,
 
 ### III-B.3a-r4
 d126baf maintainer 18/19, 377/377; center each management row in the list content area, including short filtered rows, preserve icon size and pitch. Four additional layout checks (381 expected). Keep observed preflight flicker tradeoff; no compatibility refactor. III-B.3b follows visual acceptance.
+
+### III-B.3a-r5
+11200a6 8/9 accepted; center the full list block including track, left/top rows, localized reset defaults and three native title RGB palettes, development experimental layout default true per maintainer; config wrap/standard risk row. 389 expected tests. Verify native and LMC config resets/ordering and rich titles, then proceed to III-B.3b.

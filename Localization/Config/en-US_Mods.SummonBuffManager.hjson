@@ -25,7 +25,8 @@ Configs: {
 				Requires reload and matching client/server capacity.
 				May conflict with mods that need more slots or prune buffs.
 				Unsupported loader signatures fail the load explicitly.
-				Default on. Disable to preserve larger native requests. No runtime array resizing or buff deletion.
+				Default on. Disable to preserve larger native requests. No
+				runtime array resizing or buff deletion.
 				'''
 		}
 	}
@@ -140,7 +141,8 @@ Configs: {
 			Label: Enable grouping
 			Tooltip:
 				'''
-				Master switch for grouped previews and native integration. Default on.
+				Master switch for grouped previews and native integration.
+				Default on.
 				Off restores native rendering and input.
 				'''
 		}
@@ -149,8 +151,10 @@ Configs: {
 			Label: Enable native HUD integration
 			Tooltip:
 				'''
-				Automatically group the regular and equipment Buff HUD when reviewed and safe.
-				Default off; unsupported layouts remain native. Left-click a group to browse its members; no cancellation yet.
+				Automatically group the regular and equipment Buff HUD when
+				reviewed and safe.
+				Default off. Unsupported layouts remain native. Left-click a
+				group to browse its members; no cancellation yet.
 				'''
 		}
 
@@ -168,14 +172,22 @@ Configs: {
 			Tooltip:
 				'''
 				[c/FF6E6E:［Use at your own risk］]
-				Default off. For reviewed Quality of Terraria equipment hooks, allow irregular observed grid positions.
-				All Buff membership, callback, resource and overlap checks remain active. Insufficient space still falls back.
+				Default on during development.
+				Allows irregular observed equipment grid positions
+				for reviewed Quality of Terraria hooks only.
+				Membership, callback, resource and overlap checks remain.
+				Insufficient space still falls back to native rendering.
 				'''
 		}
 
 		NativeOrder: {
 			Label: Native slot order
-			Tooltip: Use earliest occupied native slot when enabled. Otherwise use semantic group bands, numbered custom groups, then individual buffs (individual debuffs last).
+			Tooltip:
+				'''
+				Use earliest occupied native slot when enabled. Otherwise use
+				semantic group bands, numbered custom groups, then individual
+				buffs (individual debuffs last).
+				'''
 		}
 
 		GroupTerraria: {
@@ -190,7 +202,11 @@ Configs: {
 
 		GroupOrdinaryAcrossMods: {
 			Label: Cross-mod ordinary buffs
-			Tooltip: Merge recognized ordinary positive buffs across owners, overriding owner grouping. Default off.
+			Tooltip:
+				'''
+				Merge recognized ordinary positive buffs across owners,
+				overriding owner grouping. Default off.
+				'''
 		}
 
 		GroupSummons: {
@@ -224,17 +240,30 @@ Configs: {
 
 		GroupCompanions: {
 			Label: Group companions
-			Tooltip: Group all recognized pets, light pets and mounts. Default on. Split settings are inactive when off.
+			Tooltip:
+				'''
+				Group all recognized pets, light pets and mounts. Default on.
+				Split settings are inactive when off.
+				'''
 		}
 
 		SplitCompanions: {
 			Label: Separate pets and mounts
-			Tooltip: Requires companion grouping. Mounts display individually; pets and light pets share one group. Off merges all companion types.
+			Tooltip:
+				'''
+				Requires companion grouping. Mounts display individually; pets
+				and light pets share one group. Off merges all companion types.
+				'''
 		}
 
 		SplitPets: {
 			Label: Further separate pets and light pets
-			Tooltip: Requires companion grouping and pets/mounts split. Pets, light pets and mounts display individually. Retained but inactive when either parent is off.
+			Tooltip:
+				'''
+				Requires companion grouping and pets/mounts split. Pets, light
+				pets and mounts display individually. Retained but inactive when
+				either parent is off.
+				'''
 		}
 
 		GroupDebuffs: {
@@ -249,12 +278,20 @@ Configs: {
 
 		TooltipOpacity: {
 			Label: Group tooltip opacity (%)
-			Tooltip: Adjust the group tooltip and pixel preview panel background and border, default 75%. Text stays readable.
+			Tooltip:
+				'''
+				Adjust group tooltip, management and pixel preview backgrounds
+				and borders. Default 75%. Text stays readable.
+				'''
 		}
 
 		IndividualOpacity: {
 			Label: Individual Buff icon opacity (%)
-			Tooltip: Adjust individual and group member Buff icons in SBM surfaces, default 100%. Native fallback and timers are unchanged.
+			Tooltip:
+				'''
+				Adjust individual and group member Buff icons in SBM surfaces,
+				default 100%. Native fallback and timers are unchanged.
+				'''
 		}
 
 		ShowOuterRuleBadges: {
@@ -269,19 +306,28 @@ Configs: {
 
 		ColorCountersByRule: {
 			Label: Color counters by rule status
-			Tooltip: Default on. Turn off to use white for member counts and minion slot ratios without changing rule badges.
+			Tooltip:
+				'''
+				Default on. Turn off to use white for member counts and minion
+				slot ratios without changing rule badges.
+				'''
 		}
 
 		ShowUsageHints: {
 			Label: Show usage hints
-			Tooltip: Show usage hints at the bottom of group hover information, default on.
+			Tooltip:
+				'''
+				Show usage hints at the bottom of group hover information,
+				default on.
+				'''
 		}
 
 		ExcludedBuffs: {
 			Label: Excluded buffs
 			Tooltip:
 				'''
-				Display these effects individually unless an enabled custom group includes them.
+				Display these effects individually unless an enabled custom group
+				includes them.
 				Overlapping enabled custom groups use priority 1 > 2 > 3.
 				'''
 		}
@@ -347,7 +393,8 @@ Configs: {
 			Tooltip:
 				'''
 				Use only for effects verified to be positive.
-				Display only; native flags, cancellation and effects stay unchanged.
+				Display only; native flags, cancellation and effects stay
+				unchanged.
 				Known source conflicts revert to automatic classification.
 				'''
 		}
@@ -357,8 +404,10 @@ Configs: {
 			Tooltip:
 				'''
 				Default off. Requires the main grouping switch.
-				If several enabled custom groups contain the same buff, 1 > 2 > 3.
-				Explicit membership overrides exclusions and other groups; disabling retains settings.
+				If several enabled custom groups contain the same buff, 1 > 2 >
+				3.
+				Explicit membership overrides exclusions and other groups;
+				disabling retains settings.
 				'''
 		}
 
@@ -366,8 +415,20 @@ Configs: {
 			Label: Custom group 1 name
 			Tooltip:
 				'''
-				Default: [c/6EA8FF:Custom Group 1] (localized on display).
-				Supports native color text ［c/RRGGBB:text］; leave empty to restore the default.
+				Default name follows the current language.
+				Leave empty to restore the default.
+				Supports native color text ［c/RRGGBB:text］.
+				Inline colors override the title palette for their spans.
+				'''
+		}
+
+		CustomGroupColor: {
+			Label: Custom group 1 title color
+			Tooltip:
+				'''
+				Default: [c/6EA8FF:#6EA8FF].
+				Sets the color of the default name and uncolored text.
+				Explicit inline color tags retain their own colors.
 				'''
 		}
 
@@ -376,7 +437,8 @@ Configs: {
 			Tooltip:
 				'''
 				Choose any registered buff icon.
-				Select None to use the native Bestiary Unknown icon. Unavailable icons use the same fallback.
+				Select None to use the native Bestiary Unknown icon. Unavailable
+				icons use the same fallback.
 				'''
 		}
 
@@ -385,7 +447,8 @@ Configs: {
 			Tooltip:
 				'''
 				Choose any registered buff or debuff, including banners.
-				Only active native slots appear; overlapping members go to the first enabled group, 1 > 2 > 3.
+				Only active native slots appear; overlapping members go to the
+				first enabled group, 1 > 2 > 3.
 				'''
 		}
 
@@ -394,8 +457,10 @@ Configs: {
 			Tooltip:
 				'''
 				Default off. Requires the main grouping switch.
-				If several enabled custom groups contain the same buff, 1 > 2 > 3.
-				Explicit membership overrides exclusions and other groups; disabling retains settings.
+				If several enabled custom groups contain the same buff, 1 > 2 >
+				3.
+				Explicit membership overrides exclusions and other groups;
+				disabling retains settings.
 				'''
 		}
 
@@ -403,8 +468,20 @@ Configs: {
 			Label: Custom group 2 name
 			Tooltip:
 				'''
-				Default: [c/85D68C:Custom Group 2] (localized on display).
-				Supports native color text ［c/RRGGBB:text］; leave empty to restore the default.
+				Default name follows the current language.
+				Leave empty to restore the default.
+				Supports native color text ［c/RRGGBB:text］.
+				Inline colors override the title palette for their spans.
+				'''
+		}
+
+		Custom2GroupColor: {
+			Label: Custom group 2 title color
+			Tooltip:
+				'''
+				Default: [c/85D68C:#85D68C].
+				Sets the color of the default name and uncolored text.
+				Explicit inline color tags retain their own colors.
 				'''
 		}
 
@@ -413,7 +490,8 @@ Configs: {
 			Tooltip:
 				'''
 				Choose any registered buff icon.
-				Select None to use the native Bestiary Unknown icon. Unavailable icons use the same fallback.
+				Select None to use the native Bestiary Unknown icon. Unavailable
+				icons use the same fallback.
 				'''
 		}
 
@@ -422,7 +500,8 @@ Configs: {
 			Tooltip:
 				'''
 				Choose any registered buff or debuff, including banners.
-				Only active native slots appear; overlapping members go to the first enabled group, 1 > 2 > 3.
+				Only active native slots appear; overlapping members go to the
+				first enabled group, 1 > 2 > 3.
 				'''
 		}
 
@@ -431,8 +510,10 @@ Configs: {
 			Tooltip:
 				'''
 				Default off. Requires the main grouping switch.
-				If several enabled custom groups contain the same buff, 1 > 2 > 3.
-				Explicit membership overrides exclusions and other groups; disabling retains settings.
+				If several enabled custom groups contain the same buff, 1 > 2 >
+				3.
+				Explicit membership overrides exclusions and other groups;
+				disabling retains settings.
 				'''
 		}
 
@@ -440,8 +521,20 @@ Configs: {
 			Label: Custom group 3 name
 			Tooltip:
 				'''
-				Default: [c/F6D75B:Custom Group 3] (localized on display).
-				Supports native color text ［c/RRGGBB:text］; leave empty to restore the default.
+				Default name follows the current language.
+				Leave empty to restore the default.
+				Supports native color text ［c/RRGGBB:text］.
+				Inline colors override the title palette for their spans.
+				'''
+		}
+
+		Custom3GroupColor: {
+			Label: Custom group 3 title color
+			Tooltip:
+				'''
+				Default: [c/F6D75B:#F6D75B].
+				Sets the color of the default name and uncolored text.
+				Explicit inline color tags retain their own colors.
 				'''
 		}
 
@@ -450,7 +543,8 @@ Configs: {
 			Tooltip:
 				'''
 				Choose any registered buff icon.
-				Select None to use the native Bestiary Unknown icon. Unavailable icons use the same fallback.
+				Select None to use the native Bestiary Unknown icon. Unavailable
+				icons use the same fallback.
 				'''
 		}
 
@@ -459,7 +553,8 @@ Configs: {
 			Tooltip:
 				'''
 				Choose any registered buff or debuff, including banners.
-				Only active native slots appear; overlapping members go to the first enabled group, 1 > 2 > 3.
+				Only active native slots appear; overlapping members go to the
+				first enabled group, 1 > 2 > 3.
 				'''
 		}
 
