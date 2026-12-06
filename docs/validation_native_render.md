@@ -25,3 +25,6 @@ Production replacement, expanded child interactions and full banner-style toolti
 
 ## r4
 Maintainer accepted r3 13/13. Retest removed inclusion fields and legacy config reload, master/split/exclusion semantics, mixed/dedicated/individual warning order, native order, 118 grouping cases, 14 shadow cases, 12 minion cases, exact HJSON and lifecycle. No new production HUD claims.
+
+### III-B.2a accepted — b01b77c
+Maintainer confirmed final 8/8, planners 12/12, 118/118, 14/14, exact bilingual HJSON, old config load, companion master/splits, warning ordering and lifecycle/native interaction. Freeze functional baseline. Shared standard synchronized to 2c0cc7ff7f37e8f5865bdbbe804b5460c3aaa503. III-B.2b remains a separate native integration gate; no native replacement accepted yet.

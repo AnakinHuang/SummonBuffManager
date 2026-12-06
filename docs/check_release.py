@@ -209,7 +209,7 @@ for lang in ("en-US", "zh-Hans"):
     require('RenderRosterLimited: "' not in loc, f"{lang}: canonical native roster string")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "7259506b78f43885c58e9c9d5d1c44670d4fc23d"
+expected_hash = "2c0cc7ff7f37e8f5865bdbbe804b5460c3aaa503"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
