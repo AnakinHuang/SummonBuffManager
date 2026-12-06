@@ -124,8 +124,8 @@ internal sealed class BuffHudPreviewState : UIState
         GroupKind.Mod => ModLoader.TryGetMod(group.Key.Owner, out Mod mod) ?
             Plain(mod.DisplayName).Replace('\r', ' ').Replace('\n', ' ') : group.Key.Owner,
         GroupKind.Individual => Name(group.Children[0].Type),
-        GroupKind.Custom => (string.IsNullOrWhiteSpace(group.CustomName) || group.CustomName == "Custom Group") ? L("Custom") :
-            group.CustomName.Replace('\r', ' ').Replace('\n', ' ').Replace('[', '［').Replace(']', '］').Trim(),
+        GroupKind.Custom => CustomGroupNames.Caption(group.Key.Type, group.CustomName,
+            Language.GetTextValue("Mods.SummonBuffManager.Hud.Custom", group.Key.Type)),
         _ => L(group.Key.Kind.ToString())
     };
 
@@ -190,8 +190,9 @@ internal sealed class BuffHudPreviewState : UIState
         switch (problems)
         {
             case RuleProblem.NotApplied | RuleProblem.Unresolved:
-                // Three complete adjacent tags, not nested colors or stacked headings.
-                heading = "[c/FF6E6E:［][c/F0A66E:" + L("RuleBothProblems") + "][c/FF6E6E:］]";
+                // Two adjacent complete color tags: red first condition,
+                // amber second condition including the closing bracket.
+                heading = "[c/FF6E6E:［" + L("RuleRejected") + "][c/F0A66E: / " + L("RuleUnresolvedShort") + "］]";
                 explanation = L("RuleBothProblemsBody") + "\n";
                 return;
             case RuleProblem.NotApplied:

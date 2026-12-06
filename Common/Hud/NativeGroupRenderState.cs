@@ -122,9 +122,9 @@ internal sealed class NativeGroupRenderState : UIState
         bool summon = group.Key.Kind == GroupKind.Summon;
         int rowStep = summon ? 54 : GroupTooltipLayout.Step;
         var player = Main.LocalPlayer;
-        string slots = summon ? L("StatisticsSlots") + ": " +
-            player.slotsMinions.ToString("0.##") + " / " + player.maxMinions : "";
-        string footer = hasOwner ? BuffHudPreviewState.OwnerLine(owner) : "";
+        string footer = summon ? "[c/E3C989:" + L("StatisticsSlots") + ":] " +
+            player.slotsMinions.ToString("0.##") + " / " + player.maxMinions :
+            hasOwner ? BuffHudPreviewState.OwnerLine(owner) : "";
         string hint = config.ShowUsageHints ? L(hintKey) : "";
         BuffHudPreviewState.MarkText(group.Mark, out string headings, out string explanation, group.Problems);
         // One rectangle, with text and roster sharing an explicit layout budget.
@@ -141,32 +141,31 @@ internal sealed class NativeGroupRenderState : UIState
         // Never replace complete warning headings or the ownership footer
         // with ellipses merely to make space for a roster.
         var foot = Lines(footer, 24);
-        var head = Lines(headings, 24);
+        var head = string.IsNullOrEmpty(headings) ? Array.Empty<string>() : new[] { headings };
         var titleLines = Lines(body, 24);
-        var slotLines = Lines(slots, 2);
         // Reserve one line only for a genuinely truncated roster; normal
         // non-summon groups never display a redundant shown/total line.
-        int remaining = budget - foot.Length - head.Length - titleLines.Length - slotLines.Length - 1;
+        int remaining = budget - foot.Length - head.Length - titleLines.Length - 1;
         if (remaining < 0)
         {
-            BuffHudPreviewState.ShowMarked(body + (summon ? "\n" + slots : ""), group.Mark, footer, group.Problems);
+            BuffHudPreviewState.ShowMarked(body, group.Mark, footer, group.Problems);
             return;
         }
         if (summon) hint = L("SummonCountHint") + (hint.Length > 0 ? "\n" + hint : "");
         var main = Lines(explanation.TrimEnd(), remaining);
         var hints = Lines(hint, Math.Min(3, remaining - main.Length));
-        int textHeight = (head.Length + titleLines.Length + main.Length + hints.Length + foot.Length + slotLines.Length) * lineHeight;
+        int textHeight = (head.Length + titleLines.Length + main.Length + hints.Length + foot.Length) * lineHeight;
         if (!GroupTooltipLayout.TryPlan(w, h, anchor.X, anchor.Top, anchor.Bottom,
             textHeight, group.Children.Length, out var layout, rowStep))
         {
-            BuffHudPreviewState.ShowMarked(body + (summon ? "\n" + slots : ""), group.Mark, footer, group.Problems);
+            BuffHudPreviewState.ShowMarked(body, group.Mark, footer, group.Problems);
             return;
         }
         bool limited = layout.Count < group.Children.Length;
         if (limited && !GroupTooltipLayout.TryPlan(w, h, anchor.X, anchor.Top, anchor.Bottom,
             textHeight + lineHeight, group.Children.Length, out layout, rowStep))
         {
-            BuffHudPreviewState.ShowMarked(body + (summon ? "\n" + slots : "") + "\n" +
+            BuffHudPreviewState.ShowMarked(body + "\n" +
                 Language.GetTextValue("Mods.SummonBuffManager.Hud.RenderRosterLimited", 0, group.Children.Length),
                 group.Mark, footer, group.Problems);
             return;
@@ -190,7 +189,6 @@ internal sealed class NativeGroupRenderState : UIState
             : (group.Mark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
         foreach (string line in titleLines) DrawLine(line, titleColor);
         foreach (string line in main) DrawLine(line, Color.White);
-        foreach (string line in slotLines) DrawLine(line, Color.White);
         if (limited) DrawLine(Language.GetTextValue("Mods.SummonBuffManager.Hud.RenderRosterLimited", layout.Count, group.Children.Length), Color.White);
         int rosterY = y;
         for (int i = 0; i < layout.Count; i++)

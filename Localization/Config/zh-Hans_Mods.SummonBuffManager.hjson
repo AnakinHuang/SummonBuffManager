@@ -314,26 +314,26 @@ Configs: {
 		}
 
 		CustomEnabled: {
-			Label: 启用自定义合集
+			Label: 启用自定义合集1
 			Tooltip:
 				'''
 				默认关闭，需要启用分组总开关。
-				指定成员优先于独立排除及其他显示分组。
-				关闭时保留已保存的成员。
+				多个已启用合集包含同一 Buff 时，1 > 2 > 3。
+				指定成员优先于独立排除和其他分组；关闭时保留设置。
 				'''
 		}
 
 		CustomGroupName: {
-			Label: 自定义合集名称
+			Label: 自定义合集1名称
 			Tooltip:
 				'''
-				默认名称：自定义合集（预览中本地化显示）。
-				留空时恢复本地化默认名称。
+				默认：[c/6EA8FF:自定义合集1]（按语言显示）。
+				支持原生颜色富文本 [c/RRGGBB:文字]；留空恢复默认。
 				'''
 		}
 
 		CustomGroupIcon: {
-			Label: 自定义合集图标
+			Label: 自定义合集1图标
 			Tooltip:
 				'''
 				选择任意已注册的 Buff 图标。
@@ -342,12 +342,85 @@ Configs: {
 		}
 
 		CustomBuffs: {
-			Label: 自定义合集成员
+			Label: 自定义合集1成员
 			Tooltip:
 				'''
-				选择任意已注册的 Buff 或 Debuff，包含旗帜。
-				预览仅显示占用原生槽位的生效成员。
-				启用时优先于其他显示分组。
+				选择任意已注册的 Buff 或 Debuff，包括旗帜。
+				只显示实际存在的原生槽位；重叠成员按启用合集 1 > 2 > 3 归属。
+				'''
+		}
+
+		Custom2Enabled: {
+			Label: 启用自定义合集2
+			Tooltip:
+				'''
+				默认关闭，需要启用分组总开关。
+				多个已启用合集包含同一 Buff 时，1 > 2 > 3。
+				指定成员优先于独立排除和其他分组；关闭时保留设置。
+				'''
+		}
+
+		Custom2GroupName: {
+			Label: 自定义合集2名称
+			Tooltip:
+				'''
+				默认：[c/85D68C:自定义合集2]（按语言显示）。
+				支持原生颜色富文本 [c/RRGGBB:文字]；留空恢复默认。
+				'''
+		}
+
+		Custom2GroupIcon: {
+			Label: 自定义合集2图标
+			Tooltip:
+				'''
+				选择任意已注册的 Buff 图标。
+				默认及回退图标：困惑。
+				'''
+		}
+
+		Custom2Buffs: {
+			Label: 自定义合集2成员
+			Tooltip:
+				'''
+				选择任意已注册的 Buff 或 Debuff，包括旗帜。
+				只显示实际存在的原生槽位；重叠成员按启用合集 1 > 2 > 3 归属。
+				'''
+		}
+
+		Custom3Enabled: {
+			Label: 启用自定义合集3
+			Tooltip:
+				'''
+				默认关闭，需要启用分组总开关。
+				多个已启用合集包含同一 Buff 时，1 > 2 > 3。
+				指定成员优先于独立排除和其他分组；关闭时保留设置。
+				'''
+		}
+
+		Custom3GroupName: {
+			Label: 自定义合集3名称
+			Tooltip:
+				'''
+				默认：[c/F6D75B:自定义合集3]（按语言显示）。
+				支持原生颜色富文本 [c/RRGGBB:文字]；留空恢复默认。
+				'''
+		}
+
+		Custom3GroupIcon: {
+			Label: 自定义合集3图标
+			Tooltip:
+				'''
+				选择任意已注册的 Buff 图标。
+				默认及回退图标：困惑。
+				'''
+		}
+
+		Custom3Buffs: {
+			Label: 自定义合集3成员
+			Tooltip:
+				'''
+				选择任意已注册的 Buff 或 Debuff，包括旗帜。
+				只显示实际存在的原生槽位；重叠成员按启用合集 1 > 2 > 3 归属。
 				'''
 		}
 
@@ -428,13 +501,13 @@ Hud: {
 	Companions: 随从
 	EquipmentRuleWarning: 未生效的手动规则共 {0} 项，请核对分类冲突及装备来源（{1}）。
 	EquipmentRuleTooltip: 装备规则未生效。请指定已确认的盔甲或饰品来源，并解决冲突规则。
-	Custom: 自定义合集
+	Custom: "自定义合集{0}"
 	CustomHint: 仅改变显示分组。请查看各成员的原生状态及详情。
 	RuleRejected: 规则未生效
 	RuleRejectedBody: 规则未生效；请核对互斥或被更高优先级覆盖的设置。
 	RuleUnresolved: 规则未解析
 	RuleUnresolvedBody: 无法确认规则的唯一分类，已保留安全的自动分类。
-	RuleBothProblems: 规则未生效 / 未解析
+	RuleUnresolvedShort: 未解析
 	RuleBothProblemsBody: 存在未生效和未解析的规则；请核对优先级、冲突和分类依据。
 	SummonCountHint: 原版简单召唤物上限为共享栏位理论容量；~ 为关联弹幕估计，? 为未知。
 	RuleCorrected: 规则已解析

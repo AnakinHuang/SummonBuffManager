@@ -53,3 +53,11 @@ Run compact manually for at least 5 minutes with QoT OFF and ON, combat, buff ch
 
 ## III-B.2c-1 r2
 Prior ceb1ce0 14/14, 188/188 accepted. Validate rounded native panel at 10/75/100, all four warning combinations and success-only heading, no stacked problem lines, all group ordering stable then individuals, NativeOrder/master off preserved, normal title bracket and no redundant line, truncated notice retained, summon shared occupancy and per-child labels with ?/~ uncertainty, row bounds across scale, compact/preview/flag/other contexts unchanged. Expected 12/124/14/12/24/8/3 (197 total). No cancellation or comprehensive summon-specific max assertion. Reviewed simple native ratio denominator is theoretical shared capacity; growing native and uncertain mod proxies show ~N/?; unsupported types ?/?.
+
+## III-B.2c-1-r3 combined gate
+- [ ] Four repositories clean/HEAD/standard/checker and 12/141/14/14/24/8/3 (216 total); target build and both localization blobs.
+- [ ] All r2 rounded panel, status, order, count, scale, banner, QoT, input and lifecycle items.
+- [ ] Existing group 1 saved enabled/name/icon/members retained; new groups 2/3 default off/empty, localized B/G/Y defaults, blank reset, native colored text including red, unsupported tags literal.
+- [ ] Enable three with distinct icons, names and active native members; group 1/2/3 priority on overlap, fallback when disabling winner, no duplicates, enabled conflict warning, exclusion/manual priority, custom semantic debuff red styling, no empty groups, NativeOrder/master off unchanged.
+- [ ] QoT hide first/all members of any one custom group; remaining groups retain own identity/icon/name. Live config edits and both previews.
+- [ ] Mixed warning two-color single heading, suppress success text; summon total only bottom footer (including text fallback), per-child ratios and outer counter unchanged.

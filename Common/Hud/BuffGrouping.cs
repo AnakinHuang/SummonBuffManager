@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace SummonBuffManager.Common.Hud;
 
@@ -11,9 +12,12 @@ internal enum GroupKind { Debuff, Terraria, Mod, Summon, Equipment, Companions, 
 internal enum RuleMark { None = 0, Corrected = 1, Rejected = 2 }
 [Flags]
 internal enum RuleProblem { None = 0, NotApplied = 1, Unresolved = 2 }
-internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false, bool InvalidEquipmentRule = false, RuleMark Mark = RuleMark.None, bool Custom = false, RuleProblem Problems = RuleProblem.None);
+internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false, bool InvalidEquipmentRule = false, RuleMark Mark = RuleMark.None, int CustomMask = 0, RuleProblem Problems = RuleProblem.None);
 internal readonly record struct GroupOptions(bool Enabled, bool Terraria, bool Mods, bool Summon,
-    bool Equipment, bool Debuff, bool NativeOrder, bool SplitEquipment = false, bool Placeables = false, bool CustomEnabled = false, bool OrdinaryAcrossMods = false, bool SplitCompanions = false, bool SplitPets = false, bool Companions = true);
+    bool Equipment, bool Debuff, bool NativeOrder, bool SplitEquipment = false, bool Placeables = false, bool CustomEnabled = false, bool OrdinaryAcrossMods = false, bool SplitCompanions = false, bool SplitPets = false, bool Companions = true, bool Custom2Enabled = false, bool Custom3Enabled = false)
+{
+    internal int EnabledCustomMask => (CustomEnabled ? 1 : 0) | (Custom2Enabled ? 2 : 0) | (Custom3Enabled ? 4 : 0);
+}
 internal readonly record struct GroupKey(GroupKind Kind, string Owner, int Type, int Slot);
 internal sealed record BuffGroup(GroupKey Key, BuffEntry[] Children, int Anchor, bool IsDebuff, RuleMark Mark = RuleMark.None, string CustomName = "", int CustomIcon = 0)
 {
@@ -25,6 +29,41 @@ internal sealed record BuffGroup(GroupKey Key, BuffEntry[] Children, int Anchor,
             foreach (var entry in Children) flags |= entry.Problems;
             return flags;
         }
+    }
+}
+
+// The stored field for group 1 is intentionally compatible with older configs.
+internal static class CustomGroupNames
+{
+    internal const string Default1 = "[c/6EA8FF:Custom Group 1]";
+    internal const string Default2 = "[c/85D68C:Custom Group 2]";
+    internal const string Default3 = "[c/F6D75B:Custom Group 3]";
+    internal static string Default(int id) => id switch { 2 => Default2, 3 => Default3, _ => Default1 };
+    private static string Color(int id) => id switch { 2 => "85D68C", 3 => "F6D75B", _ => "6EA8FF" };
+    private static readonly Regex NameTokens = new(@"\[c/[0-9a-fA-F]{6}:[^\[\]\r\n]+\]|[\[\]]", RegexOptions.Compiled);
+    internal static string Caption(int id, string saved, string localized)
+    {
+        if (string.IsNullOrWhiteSpace(saved) || saved == Default(id) || (id == 1 && saved == "Custom Group"))
+            return "[c/" + Color(id) + ":" + localized + "]";
+        // Preserve complete native color tags, including user-selected red.
+        // Other markup remains literal, never executes custom tag handlers.
+        return NameTokens.Replace(saved.Replace('\r', ' ').Replace('\n', ' ').Trim(),
+            token => token.Value == "[" ? "［" : token.Value == "]" ? "］" : token.Value);
+    }
+}
+
+internal static class CustomGroupPolicy
+{
+    internal static int Selected(int membership, GroupOptions options)
+    {
+        int active = options.Enabled ? membership & options.EnabledCustomMask : 0;
+        return (active & 1) != 0 ? 1 : (active & 2) != 0 ? 2 : (active & 4) != 0 ? 3 : 0;
+    }
+
+    internal static bool OverridesRule(int membership, bool excluded, GroupOptions options)
+    {
+        int active = options.Enabled ? membership & options.EnabledCustomMask : 0;
+        return active != 0 && (excluded || (active & (active - 1)) != 0);
     }
 }
 
@@ -147,12 +186,16 @@ internal static class BuffGrouping
             .Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
         foreach (BuffEntry entry in valid)
         {
+            // Preserve a single winning membership; flag only active conflicts.
+            var member = CustomGroupPolicy.OverridesRule(entry.CustomMask, entry.Excluded, options)
+                ? entry with { Problems = entry.Problems | RuleProblem.NotApplied, Mark = entry.Mark | RuleMark.Rejected }
+                : entry;
             // Unique effects retain their identity when native slots compact.
             // Ambiguous duplicate instances remain distinct by snapshot slot.
             GroupKey key = Key(entry, options, duplicateTypes.Contains((entry.Owner, entry.Type)));
             if (!groups.TryGetValue(key, out var children))
                 groups.Add(key, children = new List<BuffEntry>());
-            children.Add(entry);
+            children.Add(member);
         }
 
         var result = groups.Select(pair => new BuffGroup(pair.Key, pair.Value.ToArray(),
@@ -167,8 +210,9 @@ internal static class BuffGrouping
         var individual = new GroupKey(GroupKind.Individual, entry.Owner, entry.Type, duplicate ? entry.Slot : -1);
         if (!o.Enabled)
             return individual;
-        if (o.CustomEnabled && entry.Custom)
-            return new GroupKey(GroupKind.Custom, "", 0, -1);
+        int custom = CustomGroupPolicy.Selected(entry.CustomMask, o);
+        if (custom != 0)
+            return new GroupKey(GroupKind.Custom, "", custom, -1);
         if (entry.Excluded)
             return individual;
         if (entry.Kind == BuffKind.Unknown)
@@ -203,7 +247,7 @@ internal static class BuffGrouping
     // Stable semantic bands; functional groups with only native members precede owner groups.
     // Cross-owner-capable groups containing mod content retain their existing group band.
     // All standalone entries follow all groups; positive then warning entries.
-    // A mixed custom group with a semantic debuff stays in the final warning band.
+    // All custom groups share one fixed band; debuff members retain warning styling.
     private static int FunctionalRank(GroupKind kind) => kind switch
     {
         GroupKind.Summon => 0, GroupKind.Equipment => 1, GroupKind.Armor => 2,
@@ -215,6 +259,7 @@ internal static class BuffGrouping
     private static int Rank(BuffGroup group)
     {
         if (group.Key.Kind == GroupKind.Individual) return group.IsDebuff ? 103 : 102;
+        if (group.Key.Kind == GroupKind.Custom) return 60;
         if (group.IsDebuff) return group.Key.Kind == GroupKind.Debuff ? 101 : 100;
         if (group.Key.Kind == GroupKind.Terraria) return 0;
         int functional = FunctionalRank(group.Key.Kind);
@@ -223,7 +268,7 @@ internal static class BuffGrouping
         return group.Key.Kind switch
         {
             GroupKind.Mod => 20,
-            GroupKind.Ordinary => 40, GroupKind.Custom => 60, _ => 70
+            GroupKind.Ordinary => 40, _ => 70
         };
     }
 
@@ -234,6 +279,8 @@ internal static class BuffGrouping
             int rank = Rank(a).CompareTo(Rank(b));
             if (rank != 0)
                 return rank;
+            if (a.Key.Kind == GroupKind.Custom && b.Key.Kind == GroupKind.Custom)
+                return a.Key.Type.CompareTo(b.Key.Type);
             if ((a.Key.Kind == GroupKind.Mod && b.Key.Kind == GroupKind.Mod) ||
                 (a.Key.Kind == GroupKind.Individual && b.Key.Kind == GroupKind.Individual))
             {

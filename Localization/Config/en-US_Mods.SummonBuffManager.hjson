@@ -315,26 +315,26 @@ Configs: {
 		}
 
 		CustomEnabled: {
-			Label: Enable custom group
+			Label: Enable custom group 1
 			Tooltip:
 				'''
 				Default off. Requires the main grouping switch.
-				Explicit members take priority over individual exclusions
-				and all other display groups. Saved members are retained.
+				If several enabled custom groups contain the same buff, 1 > 2 > 3.
+				Explicit membership overrides exclusions and other groups; disabling retains settings.
 				'''
 		}
 
 		CustomGroupName: {
-			Label: Custom group name
+			Label: Custom group 1 name
 			Tooltip:
 				'''
-				Default: Custom Group (localized in the preview).
-				Leave empty to restore the localized display name.
+				Default: [c/6EA8FF:Custom Group 1] (localized on display).
+				Supports native color text [c/RRGGBB:text]; leave empty to restore the default.
 				'''
 		}
 
 		CustomGroupIcon: {
-			Label: Custom group icon
+			Label: Custom group 1 icon
 			Tooltip:
 				'''
 				Choose any registered buff icon.
@@ -343,12 +343,85 @@ Configs: {
 		}
 
 		CustomBuffs: {
-			Label: Custom group members
+			Label: Custom group 1 members
 			Tooltip:
 				'''
 				Choose any registered buff or debuff, including banners.
-				Only active native slots appear in the preview.
-				The enabled Custom Group overrides other display groups.
+				Only active native slots appear; overlapping members go to the first enabled group, 1 > 2 > 3.
+				'''
+		}
+
+		Custom2Enabled: {
+			Label: Enable custom group 2
+			Tooltip:
+				'''
+				Default off. Requires the main grouping switch.
+				If several enabled custom groups contain the same buff, 1 > 2 > 3.
+				Explicit membership overrides exclusions and other groups; disabling retains settings.
+				'''
+		}
+
+		Custom2GroupName: {
+			Label: Custom group 2 name
+			Tooltip:
+				'''
+				Default: [c/85D68C:Custom Group 2] (localized on display).
+				Supports native color text [c/RRGGBB:text]; leave empty to restore the default.
+				'''
+		}
+
+		Custom2GroupIcon: {
+			Label: Custom group 2 icon
+			Tooltip:
+				'''
+				Choose any registered buff icon.
+				Default and fallback: Confused.
+				'''
+		}
+
+		Custom2Buffs: {
+			Label: Custom group 2 members
+			Tooltip:
+				'''
+				Choose any registered buff or debuff, including banners.
+				Only active native slots appear; overlapping members go to the first enabled group, 1 > 2 > 3.
+				'''
+		}
+
+		Custom3Enabled: {
+			Label: Enable custom group 3
+			Tooltip:
+				'''
+				Default off. Requires the main grouping switch.
+				If several enabled custom groups contain the same buff, 1 > 2 > 3.
+				Explicit membership overrides exclusions and other groups; disabling retains settings.
+				'''
+		}
+
+		Custom3GroupName: {
+			Label: Custom group 3 name
+			Tooltip:
+				'''
+				Default: [c/F6D75B:Custom Group 3] (localized on display).
+				Supports native color text [c/RRGGBB:text]; leave empty to restore the default.
+				'''
+		}
+
+		Custom3GroupIcon: {
+			Label: Custom group 3 icon
+			Tooltip:
+				'''
+				Choose any registered buff icon.
+				Default and fallback: Confused.
+				'''
+		}
+
+		Custom3Buffs: {
+			Label: Custom group 3 members
+			Tooltip:
+				'''
+				Choose any registered buff or debuff, including banners.
+				Only active native slots appear; overlapping members go to the first enabled group, 1 > 2 > 3.
 				'''
 		}
 
@@ -429,13 +502,13 @@ Hud: {
 	Companions: Companions
 	EquipmentRuleWarning: Manual rules not applied ({0}). Check conflicting rules and equipment sources ({1}).
 	EquipmentRuleTooltip: Equipment rule not applied. Choose the verified Armor or Accessory source and resolve conflicting rules.
-	Custom: Custom Group
+	Custom: "Custom Group {0}"
 	CustomHint: Explicit display grouping only. Inspect each member for its native status and details.
 	RuleRejected: Rule Rejected
 	RuleRejectedBody: A rule was not applied; review conflicting or higher-priority settings.
 	RuleUnresolved: Rule Unresolved
 	RuleUnresolvedBody: The rule could not be resolved to a unique category; safe automatic classification was retained.
-	RuleBothProblems: Rule Not Applied / Unresolved
+	RuleUnresolvedShort: Unresolved
 	RuleBothProblemsBody: Some rules were not applied and others could not be resolved; review precedence, conflicts and classification evidence.
 	SummonCountHint: Simple native ratios use theoretical shared-slot capacity; ~ is a projectile-based estimate, ? is unknown.
 	RuleCorrected: Rule Resolved

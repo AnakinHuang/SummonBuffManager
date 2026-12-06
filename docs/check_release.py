@@ -161,7 +161,7 @@ require(re.search(r'\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*
 require("customDefinition=" in snapshot and "nativeSlotActive=" in snapshot and "mark={group.Mark}" in snapshot, "Explicit diagnostic evidence of custom membership")
 require("Classify(e with { ManualCount = 0 })" in grouping and "RuleMark.Rejected" in grouping and "RuleMark.Corrected" in grouping, "Rejected rule automatic fallback and correction state")
 require("List<BuffDefinition> CustomBuffs" in hud_config and "BuffDefinition CustomGroupIcon" in hud_config and "GroupKind.Custom" in grouping and "public bool CustomEnabled;" in hud_config, "Explicit opt-in custom presentation group")
-require("o.CustomEnabled && entry.Custom" in grouping and "mark | entry.Mark" in grouping and "manual-source-mismatch" in grouping, "Custom precedence and independent rule marks")
+require("CustomGroupPolicy.Selected(entry.CustomMask, o)" in grouping and "mark | entry.Mark" in grouping and "manual-source-mismatch" in grouping, "Custom precedence and independent rule marks")
 require("RowColor" in read("Common/Hud/BuffHudPreviewState.cs") and "AddBadge(RuleMark.Rejected" in read("Common/Hud/BuffHudPreviewState.cs") and "AddBadge(RuleMark.Corrected" in read("Common/Hud/BuffHudPreviewState.cs") and "ShowWithHeadings" in read("Common/Hud/HudTooltipText.cs"), "Rule label colors and complete headings")
 require("new Color(185, 72, 72)" in read("Common/Hud/RuleBadge.cs") and "SummonBuffManager.Accent" in read("Common/Hud/RuleBadge.cs"), "Collection rule badge palette")
 require(re.search(r"\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*public bool GroupPlaceables;", hud_config) is not None, "Station grouping defaults off")
@@ -243,10 +243,16 @@ require(all(token in renderer for token in ("source.SmallModIcon", "source.ModIc
 require("compact && id == Terraria.ID.BuffID.MonsterBanner" in hud_state and "Main.bannerMouseOver = true;" in hud_state and "Main.instance.MouseTextHackZoom(bannerName, rare, 0, bannerTip)" in hud_state and "BuffLoader.ModifyBuffText" in hud_state and "compact: true" in compact, "Native banner hover delegation only from committed compact target")
 require(all(token in tooltip_layout for token in ("PreferredWidth = 480", "Space(", "textHeight", "anchorBottom + Gap", "Math.Clamp")), "Pure viewport-bounded tooltip placement")
 
-require("RuleProblem Problems" in grouping and "RuleBothProblems" in hud_state and "RuleUnresolved" in hud_state and "group.Problems" in render_state and "entry.Problems" in hud_state, "Independent problem status and combined heading")
+require("RuleProblem Problems" in grouping and "RuleUnresolvedShort" in hud_state and "RuleBothProblemsBody" in hud_state and "RuleUnresolved" in hud_state and "group.Problems" in render_state and "entry.Problems" in hud_state, "Independent problem status and combined heading")
 require("group.Key.Kind == GroupKind.Individual) return group.IsDebuff ? 103 : 102" in grouping, "All groups before independent entries")
 require("new UIPanel { IgnoresMouseInteraction = true }" in renderer and "panelSkin.BorderColor = Gold * opacity" in renderer and "NativeGroupRenderer.ClearPanel()" in hud_preview, "Native rounded passive skin")
 require("SummonRosterCounts.Label" in render_state and "rowStep = summon ? 54" in render_state and "if (limited) DrawLine" in render_state and "TryUniqueSummonLink" in read("Common/Hud/SummonRosterCounts.cs"), "Summon-only counters with explicit uncertainty and truncated roster notice")
+require(all(f"public bool Custom{suffix}Enabled;" in hud_config and f"List<BuffDefinition> Custom{suffix}Buffs" in hud_config and f"BuffDefinition Custom{suffix}GroupIcon" in hud_config for suffix in ("", "2", "3")), "Three independent opt-in custom groups")
+require("EnabledCustomMask" in grouping and "CustomGroupPolicy.OverridesRule" in grouping and "CustomGroupPolicy.OverridesRule" in snapshot and "a.Key.Type.CompareTo(b.Key.Type)" in grouping and "new GroupKey(GroupKind.Custom, \"\", custom, -1)" in grouping, "Deterministic first enabled custom precedence and numbered identity")
+require("custom.TryGetValue(groups[i].Key" in visibility and "customId = groups[i].Key.Type" in snapshot, "Per-custom visible metadata isolation")
+require("CustomGroupNames.Caption" in hud_state and "NameTokens.Replace" in grouping and all(color in grouping for color in ("6EA8FF", "85D68C", "F6D75B")), "Bounded native color names and localized defaults")
+require("string footer = summon ?" in render_state and 'L("StatisticsSlots")' in render_state and "slotLines" not in render_state and "new[] { headings }" in render_state, "Summon occupancy footer and single measured status line")
+
 standard = root / "docs/development_standard.md"
 expected_hash = "dd8ef0a2f714d5d6d3f06ce65a35aee0c36c5aa0"
 if not args.source_only or args.final:

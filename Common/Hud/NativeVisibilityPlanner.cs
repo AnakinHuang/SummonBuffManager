@@ -62,11 +62,18 @@ internal static class NativeVisibilityPlanner
             return true;
         }
         var groups = BuffGrouping.Build(children, options);
-        var custom = allGroups.FirstOrDefault(g => g.Key.Kind == GroupKind.Custom);
-        if (custom != null)
-            for (int i = 0; i < groups.Length; i++)
-                if (groups[i].Key.Kind == GroupKind.Custom)
-                    groups[i] = groups[i] with { CustomName = custom.CustomName, CustomIcon = custom.CustomIcon };
+        // Restore metadata by exact numbered identity, not the first custom group.
+        var custom = allGroups.Where(g => g.Key.Kind == GroupKind.Custom).ToDictionary(g => g.Key);
+        for (int i = 0; i < groups.Length; i++)
+            if (groups[i].Key.Kind == GroupKind.Custom)
+            {
+                if (!custom.TryGetValue(groups[i].Key, out var source))
+                {
+                    reason = "custom-identity-mismatch";
+                    return false;
+                }
+                groups[i] = groups[i] with { CustomName = source.CustomName, CustomIcon = source.CustomIcon };
+            }
         if (!NativeHudLayoutPlanner.TryPlan(true, visible, groups, out positions, out reason))
             return false;
         visibleGroups = groups;

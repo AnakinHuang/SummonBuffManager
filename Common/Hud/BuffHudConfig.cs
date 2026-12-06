@@ -119,14 +119,42 @@ public sealed class BuffHudConfig : ModConfig
     public bool CustomEnabled;
 
     [BackgroundColor(101, 70, 50, 224)]
-    [DefaultValue("Custom Group")]
-    public string CustomGroupName = "Custom Group";
+    [DefaultValue(CustomGroupNames.Default1)]
+    public string CustomGroupName = CustomGroupNames.Default1;
 
     [BackgroundColor(101, 70, 50, 224)]
     public BuffDefinition CustomGroupIcon = new("Terraria", "Confused");
 
     [BackgroundColor(101, 70, 50, 224)]
     public List<BuffDefinition> CustomBuffs = new();
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool Custom2Enabled;
+
+    [BackgroundColor(101, 70, 50, 224)]
+    [DefaultValue(CustomGroupNames.Default2)]
+    public string Custom2GroupName = CustomGroupNames.Default2;
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public BuffDefinition Custom2GroupIcon = new("Terraria", "Confused");
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public List<BuffDefinition> Custom2Buffs = new();
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool Custom3Enabled;
+
+    [BackgroundColor(101, 70, 50, 224)]
+    [DefaultValue(CustomGroupNames.Default3)]
+    public string Custom3GroupName = CustomGroupNames.Default3;
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public BuffDefinition Custom3GroupIcon = new("Terraria", "Confused");
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public List<BuffDefinition> Custom3Buffs = new();
 
     [Header("Diagnostics")]
     [DefaultValue(false)]
@@ -139,5 +167,9 @@ public sealed class BuffHudConfig : ModConfig
     public override void OnChanged() => RuleReviewPending = true;
 
     internal GroupOptions Options => new(Enabled, GroupTerraria, GroupMods, GroupSummons,
-        GroupEquipment, GroupDebuffs, NativeOrder, SplitEquipment, GroupPlaceables, CustomEnabled, GroupOrdinaryAcrossMods, SplitCompanions, SplitPets, GroupCompanions);
+        GroupEquipment, GroupDebuffs, NativeOrder, SplitEquipment, GroupPlaceables, CustomEnabled, GroupOrdinaryAcrossMods, SplitCompanions, SplitPets, GroupCompanions, Custom2Enabled, Custom3Enabled);
+
+    internal List<BuffDefinition> CustomMembers(int id) => id switch { 2 => Custom2Buffs, 3 => Custom3Buffs, _ => CustomBuffs };
+    internal string CustomName(int id) => id switch { 2 => Custom2GroupName, 3 => Custom3GroupName, _ => CustomGroupName };
+    internal BuffDefinition CustomIcon(int id) => id switch { 2 => Custom2GroupIcon, 3 => Custom3GroupIcon, _ => CustomGroupIcon };
 }

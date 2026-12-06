@@ -63,7 +63,17 @@ Check("duplicate post", V(new[] { v[0] with { PostCount = 2 }, v[1], v[2] }, "ca
 Check("missing member", V(v.Take(2).ToArray(), "membership-mismatch", false));
 Check("duplicate visible coordinate", V(new[] { v[0], v[1] with { Native = v[1].Native with { X = 32 } }, v[2] }, "ambiguous-native-coordinate", false));
 Check("master disabled", V(v, "master-disabled", false, false));
-Console.WriteLine($"Native visibility layout: {passed}/12 PASS");
+var customOptions = options with { CustomEnabled = true, Custom2Enabled = true, Custom3Enabled = true };
+var customEntries = entries.Select((entry, index) => entry with { CustomMask = 1 << index }).ToArray();
+var customGroups = BuffGrouping.Build(customEntries, customOptions).Select(g =>
+    g with { CustomName = "Group " + g.Key.Type, CustomIcon = 100 + g.Key.Type }).ToArray();
+Check("three custom metadata identities preserved", NativeVisibilityPlanner.TryPlan(true, v, customGroups, customOptions,
+    out var customVisible, out _, out _) && customVisible.Select(g => g.CustomIcon).SequenceEqual(new[] { 101, 102, 103 }));
+Check("hidden first custom does not leak metadata", NativeVisibilityPlanner.TryPlan(true, mixed, customGroups, customOptions,
+    out var customRemaining, out _, out _) && customRemaining.Select(g => g.Key.Type).SequenceEqual(new[] { 2, 3 }) &&
+    customRemaining.Select(g => g.CustomName).SequenceEqual(new[] { "Group 2", "Group 3" }) &&
+    customRemaining.Select(g => g.CustomIcon).SequenceEqual(new[] { 102, 103 }));
+Console.WriteLine($"Native visibility layout: {passed}/14 PASS");
 
 passed = 0;
 var draws = v.Select(x => new NativeDrawCount(x.Native.Slot, 1, 1)).ToArray();
