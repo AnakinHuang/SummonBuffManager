@@ -1,18 +1,28 @@
-"""Copy the exact shared standard from the adjacent MSL Git repository."""
+"""Verify/recover the exact tracked standard from the adjacent MSL checkout."""
 import hashlib
 from pathlib import Path
 import subprocess
 
+from normalize_text import normalized
+
 root = Path(__file__).resolve().parents[1]
 source = root.parent / "MovementSpeedLimiter"
-commit = "293ac362648799fa6014adf6d21c5c8fc938c761"
-expected = "9bdbf0fdb019bf61d1a7fd6aa01eb1e9aaa3ae85"
+relative = "docs/development_standard.md"
+destination = root / relative
+
 try:
-    data = subprocess.check_output(["git", "-C", str(source), "show", f"{commit}:docs/development_standard.md"])
-except (subprocess.CalledProcessError, FileNotFoundError) as exc:
-    raise SystemExit("Fetch dev/v3.0.1 in the adjacent MovementSpeedLimiter checkout first.") from exc
+    expected = subprocess.check_output(["git", "-C", str(root), "show", "HEAD:" + relative])
+    data = subprocess.check_output(["git", "-C", str(source), "show", "HEAD:" + relative])
+    if data != expected:
+        raise ValueError("Adjacent MSL and SBM HEAD standards differ; synchronize both repositories first.")
+    if destination.is_symlink():
+        raise ValueError("Unexpected standard symlink.")
+    if destination.exists() and normalized(destination.read_bytes()) != expected:
+        raise ValueError("Local standard content differs from HEAD; preserve and review it manually.")
+    destination.write_bytes(data)
+except (OSError, UnicodeError, ValueError, subprocess.CalledProcessError) as exc:
+    raise SystemExit(str(exc)) from exc
+
 actual = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
-if actual != expected:
-    raise SystemExit(f"Shared standard mismatch: {actual}; expected {expected}")
-(root / "docs/development_standard.md").write_bytes(data)
 print("Shared development standard verified:", actual)
+print("Run docs/check_release.py to verify the canonical hash.")
