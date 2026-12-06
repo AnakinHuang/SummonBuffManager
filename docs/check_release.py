@@ -299,7 +299,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "d7dfce674bad2ad5a4b1c7bcffc070feefd84fab"
+expected_hash = "fff4253ca3222b53da355db8a5b365273b396402"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -326,6 +326,11 @@ for lang in ("en-US", "zh-Hans"):
 require("NativeCompactPolicy.OrderNeedsPreflight(equipmentReady, observedNativeOrder, order)" in frame and "preflight-evidence nativeOrder=" in frame and "ready && previous.HasValue && previous.Value != current" in compact_policy and "nativeOrder={config.NativeOrder}" in hud_preview and "lastDebugKey.Value == key && now < nextDebugSample" in hud_preview and "(!config.Enabled && CompactActive)" in hud_preview, "Order-only passive revalidation and debug context evidence")
 for lang in ("en-US", "zh-Hans"):
     require(not re.search(r'^\s*(NativeStatus|NativeRejected):\s*"', read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson"), re.M), f"{lang}: native status serializer-canonical text")
+management = read("Common/Hud/GroupManagementPanel.cs")
+management_layout = read("Common/Hud/GroupManagementLayout.cs")
+require(all(token in compact for token in ("if (automaticMode) management = new GroupManagementPanel(log)", "management?.Toggle(group.Key)", "management?.DrawCommitted", "CloseManagement(reason)", 'CloseManagement("preflight")', 'CloseManagement("dispose")')) and "compact.ReserveManagementInput()" in frame and "compact?.CloseManagement" in frame and "GroupManagementLayout.Rows" in management and "GroupManagementLayout.EndRow" in management and "GroupManagementLayout.TryPlace" in management and "PlayerInput.LockVanillaMouseScroll" in management and "BuffHudPreviewState.ShowBuffTooltip" in management and "GroupKey?" in management and all(token not in management + management_layout for token in ("DelBuff(", "TryRemovingBuff(", "BuffLoader.RightClick(", "new Hook(", "buffType[", "buffTime[")), "Committed automatic management panel, whole rows and read-only input")
+for lang in ("en-US", "zh-Hans"):
+    require(all(token in read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson") for token in ("CompactManageHint:", "ManagementReadOnly:", "ManagementBanner:", "ManagementUnknown:")), f"{lang}: management localization")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):

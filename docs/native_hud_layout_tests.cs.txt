@@ -245,3 +245,26 @@ Check("order toggle in active context re-preflights both ways", NativeCompactPol
 Check("unchanged or initial order does not re-preflight", !NativeCompactPolicy.OrderNeedsPreflight(true, true, true) && !NativeCompactPolicy.OrderNeedsPreflight(true, null, true));
 Check("order toggle cannot bypass existing passive cooldown", !NativeCompactPolicy.OrderNeedsPreflight(false, false, true));
 Console.WriteLine($"Equipment native order and re-preflight: {passed}/8 PASS");
+
+passed = 0;
+var manageAnchor = new ManagementBounds(32, 76, 410, 90);
+Check("management regular below HUD", GroupManagementLayout.TryPlace(1280, 720, manageAnchor, false, out var regPanel) && regPanel.Y >= manageAnchor.Bottom + GroupManagementLayout.Gap && regPanel.Right <= 1280 - GroupManagementLayout.Margin);
+var eqManageAnchor = new ManagementBounds(1100, 360, 120, 300);
+Check("management equipment left of HUD", GroupManagementLayout.TryPlace(1280, 720, eqManageAnchor, true, out var eqPanel) && eqPanel.Right <= eqManageAnchor.X - GroupManagementLayout.Gap && eqPanel.Bottom <= 720 - GroupManagementLayout.Margin);
+Check("management narrow viewport rejected", !GroupManagementLayout.TryPlace(150, 500, new(20, 20, 40, 40), false, out _));
+Check("management no space rejected", !GroupManagementLayout.TryPlace(400, 400, new(8, 8, 384, 384), false, out _));
+Check("management offscreen anchor rejected", !GroupManagementLayout.TryPlace(800, 600, new(780, 20, 32, 32), true, out _));
+var mgMembers = new[] { new BuffEntry(5, 10, "M", BuffKind.Debuff), new BuffEntry(2, 11, "M", BuffKind.Ordinary), new BuffEntry(1, 12, "M", BuffKind.Ordinary), new BuffEntry(3, 13, "M", BuffKind.Summon) };
+var mgRows = GroupManagementLayout.Rows(mgMembers, 2);
+Check("management all members exactly once", mgRows.SelectMany(row => row.Members).Select(e => e.Slot).OrderBy(x => x).SequenceEqual(mgMembers.Select(e => e.Slot).OrderBy(x => x)));
+Check("management one section header per kind", mgRows.Count(row => row.IsHeader) == 3 && mgRows.Where(row => row.IsHeader).Sum(row => row.SectionCount) == 4);
+Check("management debuff section last", mgRows[^1].Kind == BuffKind.Debuff);
+Check("management slots ordered within section", mgRows[1].Members.Select(e => e.Slot).SequenceEqual(new[] { 1, 2 }));
+Check("management one column wraps every member", GroupManagementLayout.Rows(mgMembers, 1).Count(row => !row.IsHeader) == 4);
+Check("management empty roster", GroupManagementLayout.Rows(Array.Empty<BuffEntry>(), 3).Length == 0);
+Check("management minimum body fits one member row", GroupManagementLayout.BodyHeight(GroupManagementLayout.MinHeight) >= GroupManagementLayout.RowHeight);
+Check("management no partial row or hitbox", GroupManagementLayout.EndRow(mgRows, 0, GroupManagementLayout.SectionHeight + GroupManagementLayout.RowHeight - 1) == 1);
+Check("management maximum scroll fits tail", GroupManagementLayout.MaxFirstRow(mgRows, 84) == mgRows.Length - 2);
+Check("management scroll clamps both ends", GroupManagementLayout.ScrollRow(0, -1, 3) == 0 && GroupManagementLayout.ScrollRow(3, 1, 3) == 3);
+Check("management scrollbar maps extremes", GroupManagementLayout.TrackRow(-2, 100, 5) == 0 && GroupManagementLayout.TrackRow(102, 100, 5) == 5);
+Console.WriteLine($"Group management section layout: {passed}/16 PASS");

@@ -473,6 +473,10 @@ Hud: {
 	CompactStarted: Compact drawing test armed until stopped or the world is unloaded. Hover to inspect; expansion and cancellation are not enabled. Repeat the command to restore native rendering.
 	EquipmentCompactStarted: Equipment compact trial armed. Open the equipment Buff page; unsafe layouts stay native. Repeat the command to stop.
 	CompactReadOnlyHint: Hover to inspect members; clicks are read-only.
+	CompactManageHint: Hover to inspect; left-click opens or closes the group.
+	ManagementReadOnly: Scroll to browse; cancellation is not enabled yet.
+	ManagementBanner: Banners
+	ManagementUnknown: Other Buffs
 	NativeStatus: Native HUD: {0} / {1} / {2}
 	NativeStateArmed: Armed
 	NativeStateActive: Active

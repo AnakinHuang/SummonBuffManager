@@ -26,6 +26,7 @@ with tempfile.TemporaryDirectory(prefix="sbm_native_hud_layout_tests_") as direc
     shutil.copyfile(root / "Common/Hud/NativeVisibilityPlanner.cs", p / "NativeVisibilityPlanner.cs")
     shutil.copyfile(root / "Common/Hud/NativeCompactPolicy.cs", p / "NativeCompactPolicy.cs")
     shutil.copyfile(root / "Common/Hud/GroupTooltipLayout.cs", p / "GroupTooltipLayout.cs")
+    shutil.copyfile(root / "Common/Hud/GroupManagementLayout.cs", p / "GroupManagementLayout.cs")
     shutil.copyfile(root / "Common/Hud/SummonCountPolicy.cs", p / "SummonCountPolicy.cs")
     shutil.copyfile(root / "docs/native_hud_layout_tests.cs.txt", p / "Program.cs")
     subprocess.run([dotnet, "run", "--project", str(p / "PlannerTests.csproj"),

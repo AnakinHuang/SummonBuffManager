@@ -80,7 +80,7 @@ internal sealed class NativeFrameProbe : IDisposable
             throw new InvalidOperationException("Native PreDraw signature unavailable");
         try
         {
-            if (compactMode) compact = new NativeCompactDrawBuffer(draw, method, preDraw, log, equipmentMode);
+            if (compactMode) compact = new NativeCompactDrawBuffer(draw, method, preDraw, log, equipmentMode, automaticMode);
             pre = new Hook(preDraw, (PreDetour)ObservePre);
             icon = new Hook(draw, (IconDetour)ObserveIcon);
             outer = method.IsStatic ? new Hook(method, (StaticDetour)ObserveStatic) :
@@ -141,6 +141,16 @@ internal sealed class NativeFrameProbe : IDisposable
                 TextEntryActive() ? "typing-no-input" : FrameContext;
         if ((equipmentMode || automaticMode) && !Eligible())
             ResetPreflight();
+        if (state == FrameContext && Eligible() && !NeedsPreflight && compact?.LastReason == "compact")
+        {
+            try { compact.ReserveManagementInput(); }
+            catch (Exception ex)
+            {
+                compact.CloseManagement("management-input-exception");
+                log("[SBM][HUD][COMPACT] management-input-exception " + ex);
+            }
+        }
+        else compact?.CloseManagement("context");
         if (state == lastContext) return;
         lastContext = state;
         if (contextEvents++ < 32)
@@ -176,6 +186,7 @@ internal sealed class NativeFrameProbe : IDisposable
         if (Finished || scoped) return false;
         if (!Eligible())
         {
+            compact?.CloseManagement("context");
             if (equipmentMode || automaticMode) ResetPreflight();
             return false;
         }

@@ -142,7 +142,7 @@ internal sealed class NativeGroupRenderState : UIState
         var parts = RulePresentation.HeadingParts(group.Mark, problems, L);
         string explanation = RulePresentation.Explanation(group.Mark, problems, L);
         string captionHex = RulePresentation.GroupCaptionHex(group.IsDebuff);
-        string surface = textOnly ? "list" : hintKey == "CompactReadOnlyHint" ? "compact" : "pixel";
+        string surface = textOnly ? "list" : (hintKey == "CompactReadOnlyHint" || hintKey == "CompactManageHint") ? "compact" : "pixel";
         int headLines = parts.Length == 0 ? 0 : 1;
         float opacity = Math.Clamp(config.TooltipOpacity, 10, 100) / 100f;
         float memberOpacity = Math.Clamp(config.IndividualOpacity, 10, 100) / 100f;

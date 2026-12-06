@@ -26,6 +26,9 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     private const string OuterHash = "43D2A3482FA90A65C43B38522CD9D7D587DFCC66B7269E0223DDD3A98BFCAAB1";
     private const string EquipmentHash = "247024D8348DFCE3B8AD1B2C3D821E2BF4BCAA7E95E91A29C4506D3810C3FF38";
     private readonly bool equipmentMode;
+    private readonly GroupManagementPanel management;
+    internal void CloseManagement(string reason) => management?.Close(reason);
+    internal void ReserveManagementInput() => management?.ReserveInput();
     private readonly Action<string> log;
     private readonly List<DrawCommand> commands = new(256);
     private readonly Dictionary<int, string> typeGate = new();
@@ -40,6 +43,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     private bool collisionRestored;
     internal void ResetForPreflight()
     {
+        CloseManagement("preflight");
         lastState = null;
         LastReason = null;
     }
@@ -71,10 +75,11 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         }
     }
 
-    internal NativeCompactDrawBuffer(MethodInfo draw, MethodInfo outer, MethodInfo preDraw, Action<string> log, bool equipmentMode = false)
+    internal NativeCompactDrawBuffer(MethodInfo draw, MethodInfo outer, MethodInfo preDraw, Action<string> log, bool equipmentMode = false, bool automaticMode = false)
     {
         this.log = log;
         this.equipmentMode = equipmentMode;
+        if (automaticMode) management = new GroupManagementPanel(log);
         if (!Fingerprint(draw, IconHash) || !Fingerprint(outer, equipmentMode ? EquipmentHash : OuterHash))
             throw new InvalidOperationException("Unreviewed native IL fingerprint");
         globalGate = GlobalGate();
@@ -270,6 +275,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 !Main.LocalPlayer.buffType.Any(type => type > 0) ? "no-active-buffs" : ActiveTypeGate();
             if (reason != null)
             {
+                CloseManagement(reason);
                 if (reason != "master-disabled" && reason != "no-active-buffs") failed = true;
                 Report(false, reason, 0, 0);
                 return false;
@@ -281,6 +287,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         }
         catch (Exception ex)
         {
+            CloseManagement("gate-exception");
             failed = true;
             LastReason = "gate-exception";
             log("[SBM][HUD][COMPACT] gate-exception " + ex);
@@ -346,6 +353,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         {
             if (reason != null)
             {
+                CloseManagement(reason);
                 foreach (var command in commands) command.Draw(Vector2.Zero);
                 // A real rejected transaction ends the trial instead of
                 // continually switching layouts. The next frame is native.
@@ -358,10 +366,23 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 DrawCompact(config, groups, positions, samples);
                 Report(true, "compact", samples.Count, groups.Length);
                 if (allowInteraction && hovered >= 0) PresentHover(groups[hovered], anchor, config);
+                if (allowInteraction)
+                {
+                    // A roster drawing failure should close only that roster,
+                    // not disable the already committed native HUD.
+                    try { management?.DrawCommitted(Main.spriteBatch, groups, anchor, config, equipmentMode); }
+                    catch (Exception ex)
+                    {
+                        CloseManagement("management-exception");
+                        log("[SBM][HUD][COMPACT] management-exception " + ex);
+                    }
+                }
+                else CloseManagement("input-suspended");
             }
         }
         catch (Exception ex)
         {
+            CloseManagement("submission-exception");
             failed = true;
             collisionRestored = false;
             LastReason = "submission-exception";
@@ -475,7 +496,8 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         }
     }
 
-    // Only the same-frame visible cell owns the read-only HUD interaction.
+    // Only the same-frame visible cell owns the HUD interaction.
+    // Automatic sessions may select a management roster, never cancel a buff.
     private void PresentHover(BuffGroup group, Rectangle anchor, BuffHudConfig config)
     {
         hoverFrames++;
@@ -484,6 +506,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         {
             Main.mouseLeftRelease = false;
             consumedLeft++;
+            management?.Toggle(group.Key);
         }
         if (Main.mouseRight && Main.mouseRightRelease)
         {
@@ -492,12 +515,14 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         }
         if (group.Key.Kind == GroupKind.Individual)
             BuffHudPreviewState.ShowBuffTooltip(Main.LocalPlayer, group.Children[0], compact: true);
-        else
-            NativeGroupRenderState.ShowGroupTooltip(Main.spriteBatch, group, config, anchor, "CompactReadOnlyHint");
+        else if (management?.IsOpenFor(group.Key) != true)
+            NativeGroupRenderState.ShowGroupTooltip(Main.spriteBatch, group, config, anchor,
+                management == null ? "CompactReadOnlyHint" : "CompactManageHint");
     }
 
     internal void Abort()
     {
+        CloseManagement("native-scope-incomplete");
         buffering = false;
         slot = -1;
         commands.Clear();
@@ -519,6 +544,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
 
     public void Dispose()
     {
+        CloseManagement("dispose");
         buffering = false;
         commands.Clear();
         try { hook?.Dispose(); }
