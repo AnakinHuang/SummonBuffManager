@@ -21,7 +21,7 @@ internal sealed class RuleBadge : UIElement
 
     protected override void DrawSelf(SpriteBatch spriteBatch)
     {
-        DrawAt(spriteBatch, GetDimensions().ToRectangle(), fill * opacity);
+        DrawAt(spriteBatch, GetDimensions().ToRectangle(), fill);
     }
 
     internal static void DrawAt(SpriteBatch spriteBatch, Rectangle r, RuleMark mark, float opacity = 1f) =>
