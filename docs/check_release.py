@@ -211,7 +211,14 @@ for lang in ("en-US", "zh-Hans"):
 frame = read("Common/Hud/NativeFrameProbe.cs")
 observer = read("Common/Hud/NativeFrameDrawObserver.cs")
 require(all(token in frame for token in ("DrawInterface_Resources_Buffs", "DrawBuffIcon", "MouseRectangle", "replacement=false", "NativeHudLayoutPlanner.TryPlan", "outer?.Dispose()", "icon?.Dispose()", "timer.Elapsed.TotalSeconds >= 45")), "Scoped same-frame native observation")
-require("override void PostDraw" in observer and "NativeFrameProbe.ObservePost" in observer and "StartFrameProbe()" in hud_preview and "StopFrameProbe()" in hud_preview, "Passive native post-draw and bounded lifetime")
+require("override void PostDraw" in observer and "NativeFrameProbe.ObservePost" in observer
+        and "internal bool StartFrameProbe(bool compactMode = false)" in hud_preview
+        and "new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode)" in hud_preview
+        and "if (frameProbe != null && frameProbe.Finished) StopFrameProbe();" in hud_preview
+        and "finally { current.Dispose(); }" in hud_preview
+        and re.search(r"public override void OnWorldUnload\(\)\s*\{\s*StopFrameProbe\(\);", hud_preview) is not None
+        and "system.StartFrameProbe()" in read("Common/Hud/BuffHudPreviewCommand.cs"),
+        "Passive native post-draw and bounded lifetime")
 require(all(token not in frame + observer for token in ("DelBuff(", "TryRemovingBuff(", "BuffLoader.RightClick(", "SpriteBatch.Begin(", "SpriteBatch.End(")), "Native observation has no cancellation or batch manipulation")
 
 visibility = read("Common/Hud/NativeVisibilityPlanner.cs")
