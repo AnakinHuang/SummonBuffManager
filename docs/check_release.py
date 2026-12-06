@@ -254,7 +254,7 @@ require("CustomGroupNames.Caption" in hud_state and "NameTokens.Replace" in grou
 require("string footer = summon ?" in render_state and 'L("StatisticsSlots")' in render_state and "slotLines" not in render_state and "new[] { headings }" in render_state, "Summon occupancy footer and single measured status line")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "874ae7a102abe65a9dfc9f68589026c61cbb6a26"
+expected_hash = "41344e9f10d2289dbd0269fb9c7f64d8ff7f7e49"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
