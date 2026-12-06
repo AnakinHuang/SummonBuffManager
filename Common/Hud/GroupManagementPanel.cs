@@ -6,6 +6,7 @@ using Terraria;
 using Terraria.GameContent;
 using Terraria.GameInput;
 using Terraria.Localization;
+using Terraria.ModLoader.UI;
 
 namespace SummonBuffManager.Common.Hud;
 
@@ -25,6 +26,7 @@ internal sealed class GroupManagementPanel
     private BuffEntry[] cachedMembers = Array.Empty<BuffEntry>();
     private int cachedColumns;
     private const string ScrollOwner = "SummonBuffManager/GroupManagement";
+    private UIAutoScaleTextTextPanel<string> closeSkin;
     private static string L(string key) => Language.GetTextValue("Mods.SummonBuffManager.Hud." + key);
 
     internal GroupManagementPanel(Action<string> log) => this.log = log;
@@ -113,8 +115,8 @@ internal sealed class GroupManagementPanel
         firstRow = GroupManagementLayout.ScrollRow(firstRow, 0, maxRow);
         int x = panel.X + GroupManagementLayout.Margin;
         int bodyY = panel.Y + GroupManagementLayout.Top;
-        var close = new Rectangle(panel.Right - 33, panel.Y + 8, 24, 24);
-        var track = new Rectangle(panel.Right - 17, bodyY, 9, bodyHeight);
+        var close = new Rectangle(panel.X + 8, panel.Y + 6, 34, 32);
+        var track = new Rectangle(panel.Right - 19, bodyY, 11, bodyHeight);
         int thumbHeight = Math.Clamp((int)(track.Height * (double)Math.Max(1, rows.Length - maxRow) / Math.Max(1, rows.Length)), 16, track.Height);
         int travel = track.Height - thumbHeight;
         var mouse = new Point(Main.mouseX, Main.mouseY);
@@ -147,9 +149,21 @@ internal sealed class GroupManagementPanel
         var pixel = TextureAssets.MagicPixel.Value;
         var gold = new Color(227, 201, 137);
         Text(batch, BuffHudPreviewState.GroupName(group) + " [" + group.Children.Length + "]",
-            x, panel.Y + 12, panel.Width - 48, group.IsDebuff ? new Color(255, 150, 150) : SummonBuffManager.Accent);
-        NativeGroupRenderer.DrawPanel(batch, close, background);
-        Text(batch, "×", close.X + 7, close.Y + 1, close.Width - 8, close.Contains(mouse) ? Color.White : gold, 0.8f);
+            close.Right + 8, panel.Y + 12, panel.Right - close.Right - 16,
+            group.IsDebuff ? new Color(255, 150, 150) : SummonBuffManager.Accent);
+        // Same passive native X button and 34x32 sizing as the List window.
+        // Our committed rectangle remains the sole input target.
+        closeSkin ??= new UIAutoScaleTextTextPanel<string>("X", 1f) { IgnoresMouseInteraction = true };
+        closeSkin.SetPadding(0);
+        closeSkin.Left.Set(close.X, 0);
+        closeSkin.Top.Set(close.Y, 0);
+        closeSkin.Width.Set(close.Width, 0);
+        closeSkin.Height.Set(close.Height, 0);
+        closeSkin.BackgroundColor = new Color(101, 70, 50) * background;
+        closeSkin.BorderColor = gold * background;
+        closeSkin.TextColor = close.Contains(mouse) ? Color.White : gold;
+        closeSkin.Recalculate();
+        closeSkin.Draw(batch);
         batch.Draw(pixel, new Rectangle(x, bodyY - 5, panel.Width - 2 * GroupManagementLayout.Margin, 1), gold * background);
         int y = bodyY;
         BuffEntry? hovered = null;
@@ -189,9 +203,15 @@ internal sealed class GroupManagementPanel
             }
             y += row.Height;
         }
-        batch.Draw(pixel, track, Color.Black * background * 0.65f);
+        // One-pixel black outlines on both track and thumb, using the same
+        // live panel alpha. The 11px track still fits the reserved gutter.
+        batch.Draw(pixel, track, Color.Black * background);
+        batch.Draw(pixel, new Rectangle(track.X + 1, track.Y + 1, track.Width - 2, track.Height - 2),
+            new Color(35, 46, 67) * background);
         int thumbY = track.Y + (maxRow == 0 ? 0 : (int)Math.Round(travel * (double)firstRow / maxRow));
-        batch.Draw(pixel, new Rectangle(track.X, thumbY, track.Width, thumbHeight), gold * background);
+        batch.Draw(pixel, new Rectangle(track.X + 1, thumbY, track.Width - 2, thumbHeight), Color.Black * background);
+        batch.Draw(pixel, new Rectangle(track.X + 2, thumbY + 1, track.Width - 4, thumbHeight - 2),
+            gold * background);
         batch.Draw(pixel, new Rectangle(x, panel.Bottom - GroupManagementLayout.Bottom,
             panel.Width - 2 * GroupManagementLayout.Margin, 1), gold * background);
         Text(batch, L("ManagementReadOnly"), x, panel.Bottom - 25, panel.Width - 2 * GroupManagementLayout.Margin, Color.White, 0.75f);

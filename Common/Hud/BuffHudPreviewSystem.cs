@@ -381,7 +381,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         {
             frameProbe = new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode, equipmentMode, automatic);
             autoOwned = automatic;
-            Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] schema=III-B.3a scope=" + (equipmentMode ? "equipment" : "regular") + " automatic=" + automatic + " started" :
+            Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] schema=III-B.3a-r2 scope=" + (equipmentMode ? "equipment" : "regular") + " automatic=" + automatic + " started" :
                 "[SBM][HUD][FRAME] schema=III-B.2c-2a scope=" + (equipmentMode ? "equipment" : "regular") + " started");
             return true;
         }
@@ -455,11 +455,9 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             PublishNativeStatus("Suspended", NativeHudScope.None, "preview-open");
             return;
         }
-        bool input = NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat,
-            Main.editSign || Main.editChest || PlayerInput.WritingText || Main.CurrentInputTextTakerOverride != null);
         var scope = NativeCompactPolicy.AutomaticScope(true, true, Main.playerInventory, Main.EquipPage,
             Main.ingameOptionsWindow || Main.inFancyUI || Main.mapFullscreen || PlayerInput.UsingGamepad,
-            input, Main.LocalPlayer.chest);
+            Main.LocalPlayer.chest);
         if (scope == NativeHudScope.None)
         {
             // No hook churn while a context is temporarily blocked. The

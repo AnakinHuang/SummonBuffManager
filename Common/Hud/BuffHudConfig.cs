@@ -19,6 +19,10 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     public bool NativeIntegration;
 
+    [DefaultValue(true)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool QoTEquipmentCompatibility = true;
+
     [DefaultValue(false)]
     [BackgroundColor(101, 70, 50, 224)]
     public bool NativeOrder;

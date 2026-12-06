@@ -154,6 +154,15 @@ Configs: {
 				'''
 		}
 
+		QoTEquipmentCompatibility: {
+			Label: QoT equipment layout compatibility
+			Tooltip:
+				'''
+				Default on. Reuse observed equipment grid cells for reviewed Quality of Terraria versions.
+				Preserves all permitted Buffs and QoT visibility settings. Unsupported layouts remain native.
+				'''
+		}
+
 		NativeOrder: {
 			Label: Native slot order
 			Tooltip: Use earliest occupied native slot when enabled. Otherwise use semantic group bands, numbered custom groups, then individual buffs (individual debuffs last).

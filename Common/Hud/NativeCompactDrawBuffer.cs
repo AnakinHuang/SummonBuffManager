@@ -25,7 +25,8 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     private const string IconHash = "57D548916F3CD5FA0F5D54E5D6C76E3AF8D7CCDC2066B8CBB2015B04208EB47E";
     private const string OuterHash = "43D2A3482FA90A65C43B38522CD9D7D587DFCC66B7269E0223DDD3A98BFCAAB1";
     private const string EquipmentHash = "247024D8348DFCE3B8AD1B2C3D821E2BF4BCAA7E95E91A29C4506D3810C3FF38";
-    private readonly bool equipmentMode;
+    private readonly bool equipmentMode, reviewedQoTEquipment;
+    internal bool QoTLayoutEnabled => equipmentMode && reviewedQoTEquipment && ModContent.GetInstance<BuffHudConfig>().QoTEquipmentCompatibility;
     private readonly GroupManagementPanel management;
     internal void CloseManagement(string reason) => management?.Close(reason);
     internal void ReserveManagementInput() => management?.ReserveInput();
@@ -38,6 +39,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     private int slot = -1, compactFrames, fallbackFrames, events;
     private int hoverFrames, blockedNativeHits, consumedLeft, consumedRight;
     private string lastState;
+    private bool? lastQoTReuse;
     internal bool Failed => failed;
     internal string LastReason { get; private set; }
     private bool collisionRestored;
@@ -86,7 +88,8 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         // Do not install the call-site edit at all for unreviewed global drawing.
         if (globalGate != null)
             throw new InvalidOperationException(globalGate);
-        CheckExistingHooks(draw, outer, preDraw, equipmentMode, log);
+        reviewedQoTEquipment = CheckExistingHooks(draw, outer, preDraw, equipmentMode, log);
+        if (equipmentMode) log($"[SBM][HUD][COMPACT] qot-layout-reviewed={reviewedQoTEquipment}");
         hook = new ILHook(draw, Edit, null, false);
         try { hook.Apply(); }
         catch { hook.Dispose(); hook = null; throw; }
@@ -94,12 +97,13 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
 
     // Inspect only the concrete native entry points at session start. Other
     // native hooks and dynamic installation during this manual session are not certified.
-    private static void CheckExistingHooks(MethodInfo draw, MethodInfo outer, MethodInfo preDraw, bool equipmentMode, Action<string> log)
+    private static bool CheckExistingHooks(MethodInfo draw, MethodInfo outer, MethodInfo preDraw, bool equipmentMode, Action<string> log)
     {
         const BindingFlags flags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         var post = typeof(BuffLoader).GetMethod("PostDraw", flags);
         if (post == null) throw new InvalidOperationException("Native PostDraw missing");
         string rejected = null;
+        int qotLayout = 0, qotClick = 0;
         foreach (var method in new[] { draw, outer, preDraw, post })
         {
             var info = DetourManager.GetDetourInfo(method);
@@ -123,6 +127,12 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                     (manipulator.Name == (equipmentMode ? "IL_Main_DrawInventory" : "IL_Main_DrawInterface_Resources_Buffs") || manipulator.Name == "ClickBuff") &&
                     ModLoader.TryGetMod("ImproveGame", out var qot) &&
                     qot.Version.Major == 1 && qot.Version.Minor == 8 && qot.Version.Build == 3;
+                if (equipmentMode && method == outer && reviewedOuter &&
+                    NativeCompactPolicy.ReviewedQoTEquipmentHook(HookIdentity(manipulator, false, "ImproveGame")))
+                {
+                    if (manipulator.Name == "IL_Main_DrawInventory") qotLayout++;
+                    else if (manipulator.Name == "ClickBuff") qotClick++;
+                }
                 var identity = HookIdentity(manipulator, false, "HighFPSSupport");
                 bool reviewed = reviewedOuter || (equipmentMode && method == outer &&
                     NativeCompactPolicy.ReviewedEquipmentHook(identity));
@@ -135,6 +145,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         // Report all existing hooks before rejecting; never install the icon
         // transaction when any unreviewed entry remains.
         if (rejected != null) throw new InvalidOperationException(rejected);
+        return equipmentMode && qotLayout == 1 && qotClick == 1;
     }
 
     private static NativeHookIdentity HookIdentity(MethodBase method, bool detour, string expectedMod)
@@ -331,12 +342,12 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             if (!config.Enabled) reason = "master-disabled";
             else if (valid && NativeVisibilityPlanner.TryPlan(true, samples,
                 BuffSnapshot.Capture(Main.LocalPlayer, config), config.Options,
-                out groups, out positions, out reason))
+                out groups, out positions, out reason, QoTLayoutEnabled))
             {
                 var counts = commands.GroupBy(c => c.Slot)
                     .Select(g => new NativeDrawCount(g.Key, g.Count(c => c.IsIcon), g.Count(c => !c.IsIcon))).ToArray();
                 reason = NativeCompactPolicy.Reject(valid, hover, samples, counts, groups.Length);
-                if (reason == null && equipmentMode && !NativeCompactPolicy.EquipmentGrid(samples)) reason = "unreviewed-equipment-grid";
+                if (reason == null && equipmentMode && !NativeCompactPolicy.EquipmentGrid(samples, QoTLayoutEnabled)) reason = "unreviewed-equipment-grid";
                 if (reason == null) reason = CheckAssets(groups, positions, out hovered, out anchor);
             }
         }
@@ -364,6 +375,16 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             else
             {
                 DrawCompact(config, groups, positions, samples);
+                if (equipmentMode)
+                {
+                    bool reuse = QoTLayoutEnabled && samples.Count(s => s.Allowed) >
+                        samples.Where(s => s.Allowed).Select(s => (s.Native.X, s.Native.Y)).Distinct().Count();
+                    if (lastQoTReuse != reuse)
+                    {
+                        lastQoTReuse = reuse;
+                        log($"[SBM][HUD][COMPACT] qot-layout-reuse={reuse} calls={samples.Count} groups={groups.Length}");
+                    }
+                }
                 Report(true, "compact", samples.Count, groups.Length);
                 if (allowInteraction && hovered >= 0) PresentHover(groups[hovered], anchor, config);
                 if (allowInteraction)

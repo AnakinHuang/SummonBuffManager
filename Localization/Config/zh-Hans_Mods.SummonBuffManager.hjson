@@ -154,6 +154,15 @@ Configs: {
 				'''
 		}
 
+		QoTEquipmentCompatibility: {
+			Label: QoT 装备 Buff 布局兼容
+			Tooltip:
+				'''
+				默认开启。针对已审阅的更好的体验版本复用实际装备 Buff 网格。
+				保留所有允许显示的 Buff 及 QoT 隐藏设置，不兼容布局仍保持原生。
+				'''
+		}
+
 		NativeOrder: {
 			Label: 原生槽位顺序
 			Tooltip: 开启后按最早占用的原生槽位排序。关闭时按固定合集分段及自定义合集编号排序，独立 Buff 置底，其中独立 Debuff 最后。

@@ -196,3 +196,6 @@ Resolve tML serializer quote-only differences, preserve fail-closed normalizer. 
 
 ### III-B.3a — Interactive read-only group management
 III-B.2c-2c-r2 f6230ca accepted 17/17 by maintainer. QoT scroll concept reviewed against exact MIT source; actual QoT blacklist/favorite behavior is not cancellation. Automatic compact left-click opens/toggles/switches one same-frame committed group panel. Section grid, wheel/track scroll, close X, member tooltip and frozen skin/alpha. Close on safety/context changes; manual trial and previews unchanged. 16 additional pure tests (345 expected). III-B.3b separate native cancel eligibility, authoritative slot/type dispatch and multiplayer/uncancellable/summon tests. Icon assets deferred. No cancellation now.
+
+### III-B.3a-r2
+becd832 maintainer 14/15, 345/345 and HJSON exact; core management accepted, focus/chat Equipment discontinuity to correct. Separate render/input qualification in compact scopes; QoT 1.8.3 exact outer identities, default-on reviewed coordinate reuse (opt-out strict) uses only unique actual cells, all permitted membership preserved, sufficient destinations required. Unknown hard failures native. Homogeneous section title removed, native left X, black scrollbar outlines. Expected 361 tests. III-B.3b cancellation still deferred until this candidate passes.

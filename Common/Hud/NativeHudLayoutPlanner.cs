@@ -10,7 +10,7 @@ internal readonly record struct NativeHudPosition(GroupKey Key, int X, int Y);
 internal static class NativeHudLayoutPlanner
 {
     internal static bool TryPlan(bool enabled, IReadOnlyList<NativeHudSample> samples,
-        IReadOnlyList<BuffGroup> groups, out NativeHudPosition[] positions, out string reason)
+        IReadOnlyList<BuffGroup> groups, out NativeHudPosition[] positions, out string reason, bool reuseEquipmentCells = false)
     {
         positions = Array.Empty<NativeHudPosition>();
         reason = "master-disabled";
@@ -19,6 +19,7 @@ internal static class NativeHudLayoutPlanner
         if (samples.Count == 0) return false;
         var native = new Dictionary<int, int>();
         var coordinates = new HashSet<(int X, int Y)>();
+        var cells = new List<NativeHudSample>(samples.Count);
         foreach (var sample in samples)
         {
             reason = "invalid-sample";
@@ -27,7 +28,8 @@ internal static class NativeHudLayoutPlanner
             reason = "duplicate-native-slot";
             if (!native.TryAdd(sample.Slot, sample.Type)) return false;
             reason = "ambiguous-native-coordinate";
-            if (!coordinates.Add((sample.X, sample.Y))) return false;
+            if (coordinates.Add((sample.X, sample.Y))) cells.Add(sample);
+            else if (!reuseEquipmentCells) return false;
         }
         var seen = new HashSet<int>();
         var keys = new HashSet<GroupKey>();
@@ -44,9 +46,13 @@ internal static class NativeHudLayoutPlanner
         }
         reason = "membership-mismatch";
         if (seen.Count != native.Count || groups.Count > samples.Count) return false;
+        // Keep the complete slot/type membership; only the destination cells
+        // are coalesced for an independently reviewed equipment grid.
+        reason = "ambiguous-native-coordinate";
+        if (groups.Count > cells.Count) return false;
         var planned = new NativeHudPosition[groups.Count];
         for (int i = 0; i < planned.Length; i++)
-            planned[i] = new(groups[i].Key, samples[i].X, samples[i].Y);
+            planned[i] = new(groups[i].Key, cells[i].X, cells[i].Y);
         positions = planned;
         reason = "shadow-ready";
         return true;

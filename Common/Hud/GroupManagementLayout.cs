@@ -57,11 +57,13 @@ internal static class GroupManagementLayout
     {
         columns = Math.Max(1, columns);
         var rows = new List<ManagementRow>();
-        foreach (var section in members.OrderBy(e => e.Slot).GroupBy(e => e.Kind)
-            .OrderBy(g => g.Key == BuffKind.Debuff ? int.MaxValue : (int)g.Key))
+        var sections = members.OrderBy(e => e.Slot).GroupBy(e => e.Kind)
+            .OrderBy(g => g.Key == BuffKind.Debuff ? int.MaxValue : (int)g.Key).ToArray();
+        foreach (var section in sections)
         {
             var values = section.ToArray();
-            rows.Add(new(section.Key, values.Length, Array.Empty<BuffEntry>()));
+            if (sections.Length > 1)
+                rows.Add(new(section.Key, values.Length, Array.Empty<BuffEntry>()));
             for (int i = 0; i < values.Length; i += columns)
                 rows.Add(new(section.Key, values.Length, values.Skip(i).Take(columns).ToArray()));
         }

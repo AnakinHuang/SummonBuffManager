@@ -28,14 +28,25 @@ internal static class NativeCompactPolicy
          h.Mvid == "5b69f4ff-4cfc-4de5-ba85-ac28aab903c0" && h.Token == 0x0600002F &&
          h.Hash == "1FE113EBE0120EBBB42BC01DF5B451C3CA6C0F9307CFF4D01E2780ABC5F0D530");
 
+    // Exact runtime identities recorded by the maintainer for ImproveGame
+    // 1.8.3; only the known equipment coordinate conflict may be relaxed.
+    internal static bool ReviewedQoTEquipmentHook(NativeHookIdentity h) =>
+        !h.Detour && h.AssemblyMatches && h.Mod == "ImproveGame" && h.Version == "1.8.3" &&
+        h.Type == "ImproveGame.Modules.InfiniteBuff.HideGlobalBuff" &&
+        h.Mvid == "e07f4050-1e91-4454-8d43-939c04a65a57" &&
+        (h.Method == "IL_Main_DrawInventory" && h.Token == 0x0600103B &&
+         h.Hash == "CF58AC76958D6E0952D3925D3521E1CB11A102ABAC9C820B1872E0C0416FFABF" ||
+         h.Method == "ClickBuff" && h.Token == 0x06001039 &&
+         h.Hash == "7ACEE6FF90A5ADBA0B63F25192BAE4B8F5A29EBE8813417A5F55C39DAFE99426");
+
     internal static bool EquipmentStorageClear(int chest) => chest == -1;
 
     internal static NativeHudScope AutomaticScope(bool enabled, bool hasPlayer, bool inventory,
-        int page, bool blocked, bool equipmentInput, int chest)
+        int page, bool blocked, int chest)
     {
         if (!enabled || !hasPlayer || blocked) return NativeHudScope.None;
         if (!inventory) return NativeHudScope.Regular;
-        return page == 2 && equipmentInput && EquipmentStorageClear(chest)
+        return page == 2 && EquipmentStorageClear(chest)
             ? NativeHudScope.Equipment : NativeHudScope.None;
     }
 
@@ -57,9 +68,9 @@ internal static class NativeCompactPolicy
         x >= 0 && y >= 0 && w > 0 && h > 0 && w <= EquipmentStep && h <= EquipmentStep &&
         w <= viewportW && h <= viewportH && x <= viewportW - w && y <= viewportH - h;
 
-    // Only the observed visible cells participate; never deduplicate permitted
-    // Buffs or infer replacement coordinates for a foreign layout.
-    internal static bool EquipmentGrid(IReadOnlyList<NativeVisibilitySample> samples)
+    // Only observed cells participate; never deduplicate permitted Buffs or
+    // infer new coordinates. Reviewed QoT repeats must be consecutive.
+    internal static bool EquipmentGrid(IReadOnlyList<NativeVisibilitySample> samples, bool reuseEquipmentCells = false)
     {
         int x = 0, y = 0, top = 0, rows = 0, fullRows = 0;
         foreach (var s in samples)
@@ -68,6 +79,7 @@ internal static class NativeCompactPolicy
             int nx = s.Native.X, ny = s.Native.Y;
             if (nx < 0 || ny < 0) return false;
             if (rows == 0) { x = nx; y = top = ny; rows = 1; continue; }
+            if (reuseEquipmentCells && nx == x && ny == y) continue;
             if (nx == x && ny == y + EquipmentStep)
             {
                 if (fullRows != 0 && rows >= fullRows) return false;

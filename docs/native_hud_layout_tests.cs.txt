@@ -206,16 +206,16 @@ Check("chest and custom storage excluded", !NativeCompactPolicy.EquipmentStorage
 Console.WriteLine($"Equipment hook identity and storage policy: {passed}/14 PASS");
 
 passed = 0;
-Check("automatic disabled native", NativeCompactPolicy.AutomaticScope(false, true, false, 0, false, true, -1) == NativeHudScope.None);
-Check("automatic missing player native", NativeCompactPolicy.AutomaticScope(true, false, false, 0, false, true, -1) == NativeHudScope.None);
-Check("automatic regular", NativeCompactPolicy.AutomaticScope(true, true, false, 0, false, true, -1) == NativeHudScope.Regular);
-Check("automatic regular freezes input but renders", NativeCompactPolicy.AutomaticScope(true, true, false, 0, false, false, -1) == NativeHudScope.Regular);
-Check("automatic equipment", NativeCompactPolicy.AutomaticScope(true, true, true, 2, false, true, -1) == NativeHudScope.Equipment);
-Check("automatic other inventory page native", NativeCompactPolicy.AutomaticScope(true, true, true, 1, false, true, -1) == NativeHudScope.None);
-Check("automatic equipment no input native", NativeCompactPolicy.AutomaticScope(true, true, true, 2, false, false, -1) == NativeHudScope.None);
-Check("automatic equipment storage native", NativeCompactPolicy.AutomaticScope(true, true, true, 2, false, true, -3) == NativeHudScope.None);
-Check("automatic options map gamepad native", NativeCompactPolicy.AutomaticScope(true, true, false, 0, true, true, -1) == NativeHudScope.None &&
-    NativeCompactPolicy.AutomaticScope(true, true, true, 2, true, true, -1) == NativeHudScope.None);
+Check("automatic disabled native", NativeCompactPolicy.AutomaticScope(false, true, false, 0, false, -1) == NativeHudScope.None);
+Check("automatic missing player native", NativeCompactPolicy.AutomaticScope(true, false, false, 0, false, -1) == NativeHudScope.None);
+Check("automatic regular", NativeCompactPolicy.AutomaticScope(true, true, false, 0, false, -1) == NativeHudScope.Regular);
+Check("automatic regular freezes input but renders", NativeCompactPolicy.AutomaticScope(true, true, false, 0, false, -1) == NativeHudScope.Regular);
+Check("automatic equipment", NativeCompactPolicy.AutomaticScope(true, true, true, 2, false, -1) == NativeHudScope.Equipment);
+Check("automatic other inventory page native", NativeCompactPolicy.AutomaticScope(true, true, true, 1, false, -1) == NativeHudScope.None);
+Check("automatic equipment retains draw eligibility independently of input", NativeCompactPolicy.AutomaticScope(true, true, true, 2, false, -1) == NativeHudScope.Equipment && !NativeCompactPolicy.AllowInteraction(false, false));
+Check("automatic equipment storage native", NativeCompactPolicy.AutomaticScope(true, true, true, 2, false, -3) == NativeHudScope.None);
+Check("automatic options map gamepad native", NativeCompactPolicy.AutomaticScope(true, true, false, 0, true, -1) == NativeHudScope.None &&
+    NativeCompactPolicy.AutomaticScope(true, true, true, 2, true, -1) == NativeHudScope.None);
 Check("only coordinate collision retryable after restore", NativeCompactPolicy.RetryCollision("ambiguous-native-coordinate") &&
     !NativeCompactPolicy.RetryCollision("callback-mismatch") && !NativeCompactPolicy.RetryCollision("submission-exception"));
 Check("passive temporary contexts retryable", NativeCompactPolicy.RetryPassive("no-sample") &&
@@ -268,3 +268,50 @@ Check("management maximum scroll fits tail", GroupManagementLayout.MaxFirstRow(m
 Check("management scroll clamps both ends", GroupManagementLayout.ScrollRow(0, -1, 3) == 0 && GroupManagementLayout.ScrollRow(3, 1, 3) == 3);
 Check("management scrollbar maps extremes", GroupManagementLayout.TrackRow(-2, 100, 5) == 0 && GroupManagementLayout.TrackRow(102, 100, 5) == 5);
 Console.WriteLine($"Group management section layout: {passed}/16 PASS");
+
+passed = 0;
+var qotLayout = new NativeHookIdentity(false, true, "ImproveGame", "1.8.3",
+    "ImproveGame.Modules.InfiniteBuff.HideGlobalBuff", "IL_Main_DrawInventory",
+    "e07f4050-1e91-4454-8d43-939c04a65a57", 0x0600103B,
+    "CF58AC76958D6E0952D3925D3521E1CB11A102ABAC9C820B1872E0C0416FFABF");
+var qotClick = qotLayout with { Method = "ClickBuff", Token = 0x06001039,
+    Hash = "7ACEE6FF90A5ADBA0B63F25192BAE4B8F5A29EBE8813417A5F55C39DAFE99426" };
+Check("reviewed QoT equipment layout identity", NativeCompactPolicy.ReviewedQoTEquipmentHook(qotLayout));
+Check("reviewed QoT click identity", NativeCompactPolicy.ReviewedQoTEquipmentHook(qotClick));
+Check("unknown QoT version and method rejected", !NativeCompactPolicy.ReviewedQoTEquipmentHook(qotLayout with { Version = "1.8.4" }) &&
+    !NativeCompactPolicy.ReviewedQoTEquipmentHook(qotLayout with { Method = "Other" }));
+Check("unknown assembly and IL rejected", !NativeCompactPolicy.ReviewedQoTEquipmentHook(qotLayout with { AssemblyMatches = false }) &&
+    !NativeCompactPolicy.ReviewedQoTEquipmentHook(qotClick with { Hash = "unknown" }));
+// Three permitted Buffs share two consecutive observed equipment cells.
+// The two same-owner members collapse into one group, preserving both.
+var qotCells = new[] {
+    v[0] with { Native = v[0].Native with { X = 200, Y = 100 } },
+    v[1] with { Native = v[1].Native with { X = 200, Y = 100 } },
+    v[2] with { Native = v[2].Native with { X = 200, Y = 146 } }
+};
+Check("strict collision still rejected", !NativeVisibilityPlanner.TryPlan(true, qotCells, groups, options, out _, out _, out var strictQoT) &&
+    strictQoT == "ambiguous-native-coordinate");
+Check("reviewed consecutive cells reused without membership loss", NativeVisibilityPlanner.TryPlan(true, qotCells, groups, options, out var qotGroups, out var qotPositions, out _, true) &&
+    qotGroups.Sum(g => g.Children.Length) == 3 && qotPositions.Length == 2 &&
+    qotPositions[0].Y == 100 && qotPositions[1].Y == 146);
+Check("native order reuse preserves all members", NativeVisibilityPlanner.TryPlan(true, qotCells, orderGroups, orderOptions, out var qotOrdered, out _, out _, true) &&
+    qotOrdered.Sum(g => g.Children.Length) == 3);
+Check("too few observed cells rejects rather than dropping group", !NativeVisibilityPlanner.TryPlan(true, qotCells.Select(s => s with { Native = s.Native with { Y = 100 } }).ToArray(),
+    groups, options, out _, out _, out var tooFew) && tooFew == "ambiguous-native-coordinate");
+Check("duplicate slot cannot use coordinate compatibility", !NativeVisibilityPlanner.TryPlan(true, new[] { qotCells[0], qotCells[0], qotCells[2] },
+    groups, options, out _, out _, out _, true));
+Check("nonconsecutive repeat rejects", !NativeVisibilityPlanner.TryPlan(true, new[] { qotCells[0], qotCells[2], qotCells[1] },
+    groups, options, out _, out _, out _, true));
+Check("unexpected pitch rejects", !NativeVisibilityPlanner.TryPlan(true, new[] { qotCells[0], qotCells[1], qotCells[2] with { Native = qotCells[2].Native with { Y = 150 } } },
+    groups, options, out _, out _, out _, true));
+Check("mixed veto cannot authorize repeated visible coordinates", !NativeVisibilityPlanner.TryPlan(true, new[] { qotCells[0], qotCells[1], qotCells[2] with { Allowed = false, EmptyHitbox = true } },
+    groups, options, out _, out _, out _, true));
+Check("adjusted visible remains rejected", !NativeVisibilityPlanner.TryPlan(true, new[] { qotCells[0], qotCells[1] with { Adjusted = true }, qotCells[2] },
+    groups, options, out _, out _, out _, true));
+Check("callback mismatch remains rejected", !NativeVisibilityPlanner.TryPlan(true, new[] { qotCells[0], qotCells[1] with { PostCount = 0 }, qotCells[2] },
+    groups, options, out _, out _, out _, true));
+Check("single section omits redundant heading", GroupManagementLayout.Rows(mgMembers.Where(e => e.Kind == BuffKind.Ordinary).ToArray(), 1).All(row => !row.IsHeader));
+Check("chat focus and typing block input only", !NativeCompactPolicy.AllowInteraction(false, false) &&
+    !NativeCompactPolicy.AllowInteraction(true, true) && !NativeCompactPolicy.AllowInteraction(true, false, true) &&
+    NativeCompactPolicy.AutomaticScope(true, true, true, 2, false, -1) == NativeHudScope.Equipment);
+Console.WriteLine($"Reviewed QoT layout and management polish: {passed}/16 PASS");

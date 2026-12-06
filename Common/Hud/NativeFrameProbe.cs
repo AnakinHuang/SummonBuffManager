@@ -43,7 +43,7 @@ internal sealed class NativeFrameProbe : IDisposable
     private string equipmentStopReason, lastEquipmentPreflight;
     private int equipmentPreflightEvents;
     private long nextPreflight;
-    private bool? observedNativeOrder;
+    private bool? observedNativeOrder, observedQoTCompatibility;
     private bool NeedsPreflight => (equipmentMode || automaticMode) && !equipmentReady;
     internal string CompactReason => NeedsPreflight ? lastEquipmentPreflight ?? "preflight" : compact?.LastReason ?? "preflight";
     internal bool CompactCommitted => !NeedsPreflight && compact?.LastReason == "compact" && !Finished;
@@ -129,7 +129,7 @@ internal sealed class NativeFrameProbe : IDisposable
     }
 
     private bool Eligible() => SessionContextBlock() == null &&
-        ((IsCompact && !equipmentMode) || NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat, TextEntryActive()));
+        (IsCompact || NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat, TextEntryActive()));
 
     internal void ReportContext()
     {
@@ -194,6 +194,13 @@ internal sealed class NativeFrameProbe : IDisposable
         {
             var config = ModContent.GetInstance<BuffHudConfig>();
             bool order = config.NativeOrder;
+            bool compat = compact.QoTLayoutEnabled;
+            if (observedQoTCompatibility.HasValue && observedQoTCompatibility.Value != compat)
+            {
+                ResetPreflight();
+                log($"[SBM][HUD][COMPACT] scope={FrameContext} qot-layout-enabled={compat}");
+            }
+            observedQoTCompatibility = compat;
             if ((equipmentMode || automaticMode) &&
                 NativeCompactPolicy.OrderNeedsPreflight(equipmentReady, observedNativeOrder, order))
                 ResetPreflight();
@@ -231,8 +238,8 @@ internal sealed class NativeFrameProbe : IDisposable
                     if (!config.Enabled || (automaticMode && !config.NativeIntegration)) reason = "master-disabled";
                     else if (automaticMode && !Eligible()) reason = "context-changed";
                     else if (!invalid && SessionContextBlock() == null && NativeVisibilityPlanner.TryPlan(true, visibility,
-                        BuffSnapshot.Capture(Main.LocalPlayer, config), config.Options, out _, out _, out reason))
-                        reason = !equipmentMode || NativeCompactPolicy.EquipmentGrid(visibility) ? null : "unreviewed-equipment-grid";
+                        BuffSnapshot.Capture(Main.LocalPlayer, config), config.Options, out _, out _, out reason, compact.QoTLayoutEnabled))
+                        reason = !equipmentMode || NativeCompactPolicy.EquipmentGrid(visibility, compact.QoTLayoutEnabled) ? null : "unreviewed-equipment-grid";
                     equipmentReady = reason == null;
                     string state = reason ?? "ready";
                     if (state != lastEquipmentPreflight)
