@@ -163,6 +163,16 @@ Configs: {
 				'''
 		}
 
+		ExperimentalQoTLayout: {
+			Label: "[c/FF9696:实验性更好的体验布局覆盖]"
+			Tooltip:
+				'''
+				[c/FF6E6E:［后果自负］]
+				默认关闭。针对已审阅的更好的体验（Quality of Terraria）装备栏 Hook，允许复用不规则的实际网格位置。
+				Buff 成员、回调、资源及重叠检查仍然生效，空间不足时仍恢复原生。
+				'''
+		}
+
 		NativeOrder: {
 			Label: 原生槽位顺序
 			Tooltip: 开启后按最早占用的原生槽位排序。关闭时按固定合集分段及自定义合集编号排序，独立 Buff 置底，其中独立 Debuff 最后。
@@ -485,6 +495,9 @@ Hud: {
 	ManagementReadOnly: 滚动查看成员，暂不支持取消 Buff。
 	ManagementBanner: 旗帜
 	ManagementUnknown: 其他 Buff
+	ManagementSearch: 搜索 Buff
+	ManagementClearSearch: 清空搜索
+	ManagementNoResults: 没有匹配的 Buff
 	NativeStatus: 原生 HUD：{0} / {1} / {2}
 	NativeStateArmed: 等待激活
 	NativeStateActive: 生效中

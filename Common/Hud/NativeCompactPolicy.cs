@@ -39,7 +39,9 @@ internal static class NativeCompactPolicy
          h.Method == "ClickBuff" && h.Token == 0x06001039 &&
          h.Hash == "7ACEE6FF90A5ADBA0B63F25192BAE4B8F5A29EBE8813417A5F55C39DAFE99426");
 
-    internal static bool EquipmentStorageClear(int chest) => chest == -1;
+    // Vanilla chest indices and four vanilla personal banks are ordinary inventory contexts.
+    // Unknown negative custom storage (including HeroArmorBag) retains isolation.
+    internal static bool EquipmentStorageClear(int chest) => chest >= -5;
 
     internal static NativeHudScope AutomaticScope(bool enabled, bool hasPlayer, bool inventory,
         int page, bool blocked, int chest)
@@ -52,9 +54,13 @@ internal static class NativeCompactPolicy
 
     // Only an observed coordinate collision may be retried after a completed
     // rollback. Never retry a rejected callback, asset, hook or GPU exception.
-    internal static bool RetryCollision(string reason) => reason == "ambiguous-native-coordinate";
-    internal static bool RetryPassive(string reason) =>
-        RetryCollision(reason) || reason == "master-disabled" || reason == "no-sample" || reason == "context-changed";
+    internal static bool RetryCollision(string reason, bool reviewedQoT = false) =>
+        reason == "ambiguous-native-coordinate" || reason == "context-changed" || reason == "no-sample" ||
+        (reviewedQoT && (reason == "unreviewed-equipment-grid" ||
+            reason == "equipment-cell-out-of-bounds" || reason == "equipment-counter-out-of-bounds" ||
+            reason == "overlapping-compact-cells"));
+    internal static bool RetryPassive(string reason, bool reviewedQoT = false) =>
+        RetryCollision(reason, reviewedQoT) || reason == "master-disabled" || reason == "no-sample" || reason == "context-changed";
     // A presentation-order change is not permission to bypass a pending
     // collision cooldown or a latched hard rejection.
     internal static bool OrderNeedsPreflight(bool ready, bool? previous, bool current) =>
@@ -70,12 +76,12 @@ internal static class NativeCompactPolicy
 
     // Only observed cells participate; never deduplicate permitted Buffs or
     // infer new coordinates. Reviewed QoT repeats must be consecutive.
-    internal static bool EquipmentGrid(IReadOnlyList<NativeVisibilitySample> samples, bool reuseEquipmentCells = false)
+    internal static bool EquipmentGrid(IReadOnlyList<NativeVisibilitySample> samples, bool reuseEquipmentCells = false, bool includeVeto = false)
     {
         int x = 0, y = 0, top = 0, rows = 0, fullRows = 0;
         foreach (var s in samples)
         {
-            if (!s.Allowed) continue;
+            if (!s.Allowed && !includeVeto) continue;
             int nx = s.Native.X, ny = s.Native.Y;
             if (nx < 0 || ny < 0) return false;
             if (rows == 0) { x = nx; y = top = ny; rows = 1; continue; }
@@ -90,6 +96,15 @@ internal static class NativeCompactPolicy
         }
         return true;
     }
+
+    // For reviewed Quality of Terraria, its raw grid may be valid even
+    // during a visibility transition where the permitted cells have gaps.
+    // Experimental mode relaxes grid shape only, not membership, assets or
+    // destination-cell capacity. The final asset/overlap check remains mandatory.
+    internal static bool EquipmentLayoutAccepted(IReadOnlyList<NativeVisibilitySample> samples,
+        bool compatibility, bool experimental) =>
+        EquipmentGrid(samples) || (compatibility &&
+            (experimental || EquipmentGrid(samples, true, includeVeto: true)));
 
     internal static string Reject(bool valid, bool hover, IReadOnlyList<NativeVisibilitySample> samples,
         IReadOnlyList<NativeDrawCount> counts, int groups)

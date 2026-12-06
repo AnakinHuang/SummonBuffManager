@@ -13,7 +13,7 @@ internal static class NativeVisibilityPlanner
 {
     internal static bool TryPlan(bool enabled, IReadOnlyList<NativeVisibilitySample> samples,
         IReadOnlyList<BuffGroup> allGroups, GroupOptions options,
-        out BuffGroup[] visibleGroups, out NativeHudPosition[] positions, out string reason, bool reuseEquipmentCells = false)
+        out BuffGroup[] visibleGroups, out NativeHudPosition[] positions, out string reason, bool reuseEquipmentCells = false, bool experimentalEquipment = false)
     {
         visibleGroups = Array.Empty<BuffGroup>();
         positions = Array.Empty<NativeHudPosition>();
@@ -74,10 +74,10 @@ internal static class NativeVisibilityPlanner
                 }
                 groups[i] = groups[i] with { CustomName = source.CustomName, CustomIcon = source.CustomIcon };
             }
-        // Only a contiguous repeated-cell pattern with no vetoed member can
-        // use the reviewed QoT compatibility route. Never remove a Buff.
-        bool reuse = reuseEquipmentCells && visible.Count == samples.Count &&
-            NativeCompactPolicy.EquipmentGrid(samples, true);
+        // Validate the raw grid including vetoed calls for known layout
+        // changes. Only permitted members and their observed cells are used.
+        bool reuse = reuseEquipmentCells && NativeCompactPolicy.EquipmentLayoutAccepted(
+            samples, true, experimentalEquipment);
         if (!NativeHudLayoutPlanner.TryPlan(true, visible, groups, out positions, out reason, reuse))
             return false;
         visibleGroups = groups;

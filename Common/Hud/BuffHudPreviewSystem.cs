@@ -27,7 +27,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     private NativeHudScope nativeScope;
     private string lastDebugContext;
     private (string State, NativeHudScope Scope, string Reason, bool Master, bool Integration,
-        bool Order, int Chest, int Width, int Height)? lastDebugKey;
+        bool Order, bool Compatibility, bool Experimental, int Chest, int Width, int Height)? lastDebugKey;
     private long nextDebugSample;
     private string lastRejectionNotice;
 
@@ -109,6 +109,11 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         if (!closePending)
             Mod.Logger.Error("[SBM][HUD][EXCEPTION] reason=preview-exception " + ex);
         Close();
+    }
+
+    public override void PostUpdateInput()
+    {
+        frameProbe?.ProcessManagementInput();
     }
 
     public override void UpdateUI(GameTime gameTime)
@@ -381,7 +386,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         {
             frameProbe = new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode, equipmentMode, automatic);
             autoOwned = automatic;
-            Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] schema=III-B.3a-r2 scope=" + (equipmentMode ? "equipment" : "regular") + " automatic=" + automatic + " started" :
+            Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] schema=III-B.3a-r3 scope=" + (equipmentMode ? "equipment" : "regular") + " automatic=" + automatic + " started" :
                 "[SBM][HUD][FRAME] schema=III-B.2c-2a scope=" + (equipmentMode ? "equipment" : "regular") + " started");
             return true;
         }
@@ -465,7 +470,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             string reason = Main.ingameOptionsWindow || Main.inFancyUI ? "options" :
                 Main.mapFullscreen ? "fullscreen-map" : PlayerInput.UsingGamepad ? "gamepad" :
                 Main.playerInventory && Main.EquipPage != 2 ? "await-equipment" :
-                Main.LocalPlayer.chest != -1 ? "storage-open" : "no-input";
+                !NativeCompactPolicy.EquipmentStorageClear(Main.LocalPlayer.chest) ? "custom-storage-open" : "no-input";
             PublishNativeStatus("Suspended", NativeHudScope.None, reason);
             return;
         }
@@ -487,8 +492,8 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         }
         string current = frameProbe.CompactReason;
         PublishNativeStatus(frameProbe.CompactCommitted ? "Active" :
-            NativeCompactPolicy.RetryCollision(current) ? "Rejected" :
-            current == "no-sample" || current == "no-active-buffs" || current == "master-disabled" ? "Suspended" : "Armed",
+            current == "no-sample" || current == "no-active-buffs" || current == "master-disabled" || current == "context-changed" ? "Suspended" :
+            NativeCompactPolicy.RetryCollision(current, scope == NativeHudScope.Equipment) ? "Rejected" : "Armed",
             scope, current);
     }
 
@@ -522,12 +527,13 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             return;
         }
         var key = (state, scope, reason, config.Enabled, config.NativeIntegration,
-            config.NativeOrder, Main.LocalPlayer.chest, Main.screenWidth, Main.screenHeight);
+            config.NativeOrder, config.QoTEquipmentCompatibility, config.ExperimentalQoTLayout,
+            Main.LocalPlayer.chest, Main.screenWidth, Main.screenHeight);
         long now = Environment.TickCount64;
         if (lastDebugKey.HasValue && lastDebugKey.Value == key && now < nextDebugSample) return;
         lastDebugKey = key;
         nextDebugSample = now + NativeCompactPolicy.PassiveRetryMilliseconds;
-        string context = $"state={state} scope={scope} reason={reason} master={config.Enabled} nativeIntegration={config.NativeIntegration} nativeOrder={config.NativeOrder} chest={Main.LocalPlayer.chest} qotHide={ReadQoTHide()} screen={Main.screenWidth}x{Main.screenHeight}";
+        string context = $"state={state} scope={scope} reason={reason} master={config.Enabled} nativeIntegration={config.NativeIntegration} nativeOrder={config.NativeOrder} qotCompatibility={config.QoTEquipmentCompatibility} experimentalQoT={config.ExperimentalQoTLayout} chest={Main.LocalPlayer.chest} qotHide={ReadQoTHide()} screen={Main.screenWidth}x{Main.screenHeight}";
         if (context != lastDebugContext)
         {
             lastDebugContext = context;

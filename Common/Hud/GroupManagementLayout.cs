@@ -19,7 +19,7 @@ internal readonly record struct ManagementRow(BuffKind Kind, int SectionCount, B
 internal static class GroupManagementLayout
 {
     internal const int Margin = 8, Gap = 10, MaxWidth = 420, MaxHeight = 342,
-        MinWidth = 180, MinHeight = 160, Top = 44, Bottom = 32, ScrollGutter = 24,
+        MinWidth = 180, MinHeight = 194, Top = 78, Bottom = 32, ScrollGutter = 24,
         Pitch = 40, SectionHeight = 30, RowHeight = 54;
 
     internal static bool TryPlace(int width, int height, ManagementBounds anchor, bool equipment,
@@ -48,6 +48,13 @@ internal static class GroupManagementLayout
             return true;
         }
         return false;
+    }
+
+    internal static bool MatchesSearch(string query, string name, string identity, string owner)
+    {
+        string text = (name ?? "") + " " + (identity ?? "") + " " + (owner ?? "");
+        return (query ?? "").Split((char[])null, StringSplitOptions.RemoveEmptyEntries)
+            .All(term => text.Contains(term, StringComparison.OrdinalIgnoreCase));
     }
 
     internal static int Columns(int width) => Math.Max(1, (width - 2 * Margin - ScrollGutter) / Pitch);

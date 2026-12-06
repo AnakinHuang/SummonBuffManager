@@ -163,6 +163,16 @@ Configs: {
 				'''
 		}
 
+		ExperimentalQoTLayout: {
+			Label: "[c/FF9696:Experimental Quality of Terraria layout override]"
+			Tooltip:
+				'''
+				[c/FF6E6E:［Use at your own risk］]
+				Default off. For reviewed Quality of Terraria equipment hooks, allow irregular observed grid positions.
+				All Buff membership, callback, resource and overlap checks remain active. Insufficient space still falls back.
+				'''
+		}
+
 		NativeOrder: {
 			Label: Native slot order
 			Tooltip: Use earliest occupied native slot when enabled. Otherwise use semantic group bands, numbered custom groups, then individual buffs (individual debuffs last).
@@ -486,6 +496,9 @@ Hud: {
 	ManagementReadOnly: Scroll to browse; cancellation is not enabled yet.
 	ManagementBanner: Banners
 	ManagementUnknown: Other Buffs
+	ManagementSearch: Search Buffs
+	ManagementClearSearch: Clear search
+	ManagementNoResults: No matching Buffs
 	NativeStatus: Native HUD: {0} / {1} / {2}
 	NativeStateArmed: Armed
 	NativeStateActive: Active

@@ -26,7 +26,12 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     private const string OuterHash = "43D2A3482FA90A65C43B38522CD9D7D587DFCC66B7269E0223DDD3A98BFCAAB1";
     private const string EquipmentHash = "247024D8348DFCE3B8AD1B2C3D821E2BF4BCAA7E95E91A29C4506D3810C3FF38";
     private readonly bool equipmentMode, reviewedQoTEquipment;
-    internal bool QoTLayoutEnabled => equipmentMode && reviewedQoTEquipment && ModContent.GetInstance<BuffHudConfig>().QoTEquipmentCompatibility;
+    internal bool ReviewedQoTEquipment => equipmentMode && reviewedQoTEquipment;
+    internal bool ExperimentalQoTLayout => ReviewedQoTEquipment && ModContent.GetInstance<BuffHudConfig>().ExperimentalQoTLayout;
+    internal bool QoTLayoutEnabled => ReviewedQoTEquipment &&
+        (ModContent.GetInstance<BuffHudConfig>().QoTEquipmentCompatibility || ExperimentalQoTLayout);
+    internal bool ManagementSearchActive => management?.CanKeepSearch == true;
+    internal void ProcessManagementInput() => management?.ProcessInput();
     private readonly GroupManagementPanel management;
     internal void CloseManagement(string reason) => management?.Close(reason);
     internal void ReserveManagementInput() => management?.ReserveInput();
@@ -51,7 +56,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     }
     internal bool RecoverCollision()
     {
-        if (!failed || !collisionRestored || !NativeCompactPolicy.RetryCollision(LastReason)) return false;
+        if (!failed || !collisionRestored || !NativeCompactPolicy.RetryCollision(LastReason, ReviewedQoTEquipment)) return false;
         collisionRestored = false;
         failed = false;
         ResetForPreflight();
@@ -326,7 +331,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         else command.Draw(Vector2.Zero);
     }
 
-    internal void Finish(bool valid, bool hover, IReadOnlyList<NativeVisibilitySample> samples, bool allowInteraction)
+    internal void Finish(bool valid, bool hover, IReadOnlyList<NativeVisibilitySample> samples, bool allowInteraction, bool contextValid = true)
     {
         buffering = false;
         slot = -1;
@@ -340,14 +345,15 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         {
             config = ModContent.GetInstance<BuffHudConfig>();
             if (!config.Enabled) reason = "master-disabled";
+            else if (!contextValid) reason = "context-changed";
             else if (valid && NativeVisibilityPlanner.TryPlan(true, samples,
                 BuffSnapshot.Capture(Main.LocalPlayer, config), config.Options,
-                out groups, out positions, out reason, QoTLayoutEnabled))
+                out groups, out positions, out reason, QoTLayoutEnabled, ExperimentalQoTLayout))
             {
                 var counts = commands.GroupBy(c => c.Slot)
                     .Select(g => new NativeDrawCount(g.Key, g.Count(c => c.IsIcon), g.Count(c => !c.IsIcon))).ToArray();
                 reason = NativeCompactPolicy.Reject(valid, hover, samples, counts, groups.Length);
-                if (reason == null && equipmentMode && !NativeCompactPolicy.EquipmentGrid(samples, QoTLayoutEnabled)) reason = "unreviewed-equipment-grid";
+                if (reason == null && equipmentMode && !NativeCompactPolicy.EquipmentLayoutAccepted(samples, QoTLayoutEnabled, ExperimentalQoTLayout)) reason = "unreviewed-equipment-grid";
                 if (reason == null) reason = CheckAssets(groups, positions, out hovered, out anchor);
             }
         }
@@ -370,7 +376,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 // continually switching layouts. The next frame is native.
                 if (reason != "master-disabled") failed = true;
                 Report(false, reason, samples.Count, groups.Length);
-                collisionRestored = NativeCompactPolicy.RetryCollision(reason);
+                collisionRestored = NativeCompactPolicy.RetryCollision(reason, ReviewedQoTEquipment);
             }
             else
             {
@@ -382,12 +388,12 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                     if (lastQoTReuse != reuse)
                     {
                         lastQoTReuse = reuse;
-                        log($"[SBM][HUD][COMPACT] qot-layout-reuse={reuse} calls={samples.Count} groups={groups.Length}");
+                        log($"[SBM][HUD][COMPACT] qot-layout-reuse={reuse} experimental={ExperimentalQoTLayout} calls={samples.Count} groups={groups.Length}");
                     }
                 }
                 Report(true, "compact", samples.Count, groups.Length);
                 if (allowInteraction && hovered >= 0) PresentHover(groups[hovered], anchor, config);
-                if (allowInteraction)
+                if (allowInteraction || ManagementSearchActive)
                 {
                     // A roster drawing failure should close only that roster,
                     // not disable the already committed native HUD.

@@ -202,7 +202,7 @@ Check("different metadata token rejected", !NativeCompactPolicy.ReviewedEquipmen
 Check("different IL hash rejected", !NativeCompactPolicy.ReviewedEquipmentHook(fps with { Hash = "unknown" }));
 Check("missing method metadata rejected", !NativeCompactPolicy.ReviewedEquipmentHook(default));
 Check("normal inventory eligible storage state", NativeCompactPolicy.EquipmentStorageClear(-1));
-Check("chest and custom storage excluded", !NativeCompactPolicy.EquipmentStorageClear(0) && !NativeCompactPolicy.EquipmentStorageClear(-2) && !NativeCompactPolicy.EquipmentStorageClear(-1000));
+Check("ordinary chest and vanilla banks admitted, custom storage excluded", NativeCompactPolicy.EquipmentStorageClear(0) && NativeCompactPolicy.EquipmentStorageClear(-2) && !NativeCompactPolicy.EquipmentStorageClear(-1000));
 Console.WriteLine($"Equipment hook identity and storage policy: {passed}/14 PASS");
 
 passed = 0;
@@ -213,7 +213,7 @@ Check("automatic regular freezes input but renders", NativeCompactPolicy.Automat
 Check("automatic equipment", NativeCompactPolicy.AutomaticScope(true, true, true, 2, false, -1) == NativeHudScope.Equipment);
 Check("automatic other inventory page native", NativeCompactPolicy.AutomaticScope(true, true, true, 1, false, -1) == NativeHudScope.None);
 Check("automatic equipment retains draw eligibility independently of input", NativeCompactPolicy.AutomaticScope(true, true, true, 2, false, -1) == NativeHudScope.Equipment && !NativeCompactPolicy.AllowInteraction(false, false));
-Check("automatic equipment storage native", NativeCompactPolicy.AutomaticScope(true, true, true, 2, false, -3) == NativeHudScope.None);
+Check("automatic equipment vanilla bank retains layout", NativeCompactPolicy.AutomaticScope(true, true, true, 2, false, -3) == NativeHudScope.Equipment);
 Check("automatic options map gamepad native", NativeCompactPolicy.AutomaticScope(true, true, false, 0, true, -1) == NativeHudScope.None &&
     NativeCompactPolicy.AutomaticScope(true, true, true, 2, true, -1) == NativeHudScope.None);
 Check("only coordinate collision retryable after restore", NativeCompactPolicy.RetryCollision("ambiguous-native-coordinate") &&
@@ -304,8 +304,8 @@ Check("nonconsecutive repeat rejects", !NativeVisibilityPlanner.TryPlan(true, ne
     groups, options, out _, out _, out _, true));
 Check("unexpected pitch rejects", !NativeVisibilityPlanner.TryPlan(true, new[] { qotCells[0], qotCells[1], qotCells[2] with { Native = qotCells[2].Native with { Y = 150 } } },
     groups, options, out _, out _, out _, true));
-Check("mixed veto cannot authorize repeated visible coordinates", !NativeVisibilityPlanner.TryPlan(true, new[] { qotCells[0], qotCells[1], qotCells[2] with { Allowed = false, EmptyHitbox = true } },
-    groups, options, out _, out _, out _, true));
+Check("reviewed raw grid permits mixed veto without restoring hidden members", NativeVisibilityPlanner.TryPlan(true, new[] { qotCells[0], qotCells[1], qotCells[2] with { Allowed = false, EmptyHitbox = true } },
+    groups, options, out var mixedQoT, out _, out _, true) && mixedQoT.Sum(g => g.Children.Length) == 2);
 Check("adjusted visible remains rejected", !NativeVisibilityPlanner.TryPlan(true, new[] { qotCells[0], qotCells[1] with { Adjusted = true }, qotCells[2] },
     groups, options, out _, out _, out _, true));
 Check("callback mismatch remains rejected", !NativeVisibilityPlanner.TryPlan(true, new[] { qotCells[0], qotCells[1] with { PostCount = 0 }, qotCells[2] },
@@ -315,3 +315,36 @@ Check("chat focus and typing block input only", !NativeCompactPolicy.AllowIntera
     !NativeCompactPolicy.AllowInteraction(true, true) && !NativeCompactPolicy.AllowInteraction(true, false, true) &&
     NativeCompactPolicy.AutomaticScope(true, true, true, 2, false, -1) == NativeHudScope.Equipment);
 Console.WriteLine($"Reviewed QoT layout and management polish: {passed}/16 PASS");
+
+passed = 0;
+Check("ordinary chests and all four banks admitted", Enumerable.Range(-5, 9).All(NativeCompactPolicy.EquipmentStorageClear));
+Check("unknown negative custom chest remains isolated", !NativeCompactPolicy.EquipmentStorageClear(-6) &&
+    NativeCompactPolicy.AutomaticScope(true, true, true, 2, false, -1000) == NativeHudScope.None);
+Check("vanilla chest equipment admitted", NativeCompactPolicy.AutomaticScope(true, true, true, 2, false, 12) == NativeHudScope.Equipment);
+Check("reviewed transient grid rejection retryable", NativeCompactPolicy.RetryPassive("unreviewed-equipment-grid", true) &&
+    !NativeCompactPolicy.RetryPassive("unreviewed-equipment-grid"));
+Check("reviewed bounds rejection retryable after replay", NativeCompactPolicy.RetryCollision("equipment-cell-out-of-bounds", true) &&
+    !NativeCompactPolicy.RetryCollision("equipment-cell-out-of-bounds"));
+Check("hard failures cannot retry even with reviewed hooks", !NativeCompactPolicy.RetryCollision("submission-exception", true) &&
+    !NativeCompactPolicy.RetryPassive("membership-mismatch", true) && !NativeCompactPolicy.RetryPassive("callback-mismatch", true));
+Check("empty and changed context recover passively", NativeCompactPolicy.RetryCollision("no-sample") &&
+    NativeCompactPolicy.RetryCollision("context-changed"));
+var irregularQoT = new[] { qotCells[0], qotCells[2], qotCells[1] };
+Check("experimental irregular observed positions preserve all members", NativeVisibilityPlanner.TryPlan(true, irregularQoT, groups, options,
+    out var expGroups, out var expPositions, out _, true, true) && expGroups.Sum(g => g.Children.Length) == 3 &&
+    expPositions.Length == 2 && expPositions[0].Y == 100 && expPositions[1].Y == 146);
+Check("experimental insufficient unique cells still rejected", !NativeVisibilityPlanner.TryPlan(true,
+    qotCells.Select(s => s with { Native = s.Native with { Y = 100 } }).ToArray(), groups, options, out _, out _, out _, true, true));
+Check("experimental duplicate slot still rejected", !NativeVisibilityPlanner.TryPlan(true,
+    new[] { qotCells[0], qotCells[0], qotCells[2] }, groups, options, out _, out _, out _, true, true));
+Check("experimental adjusted and callback failure still rejected", !NativeVisibilityPlanner.TryPlan(true,
+    new[] { qotCells[0], qotCells[1] with { Adjusted = true }, qotCells[2] }, groups, options, out _, out _, out _, true, true) &&
+    !NativeVisibilityPlanner.TryPlan(true, new[] { qotCells[0], qotCells[1] with { PostCount = 0 }, qotCells[2] },
+    groups, options, out _, out _, out _, true, true));
+Check("empty query matches all", GroupManagementLayout.MatchesSearch("  ", "A", null, null));
+Check("search localized Chinese name", GroupManagementLayout.MatchesSearch("召唤", "召唤物", "Minion", "Terraria"));
+Check("search case insensitive identity and owner", GroupManagementLayout.MatchesSearch("minion calamity", "召唤物", "MinionBuff", "CalamityMod"));
+Check("search all terms required", !GroupManagementLayout.MatchesSearch("minion missing", "召唤物", "MinionBuff", "CalamityMod"));
+Check("search row reserves header and member height", GroupManagementLayout.BodyHeight(GroupManagementLayout.MinHeight) >=
+    GroupManagementLayout.SectionHeight + GroupManagementLayout.RowHeight);
+Console.WriteLine($"Equipment recovery, storage and management search: {passed}/16 PASS");

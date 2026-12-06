@@ -2,11 +2,15 @@ using System;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.GameInput;
 using Terraria.Localization;
 using Terraria.ModLoader.UI;
+using Terraria.ModLoader;
+using Terraria.GameContent.UI.Elements;
+using Terraria.ID;
 
 namespace SummonBuffManager.Common.Hud;
 
@@ -26,7 +30,106 @@ internal sealed class GroupManagementPanel
     private BuffEntry[] cachedMembers = Array.Empty<BuffEntry>();
     private int cachedColumns;
     private const string ScrollOwner = "SummonBuffManager/GroupManagement";
-    private UIAutoScaleTextTextPanel<string> closeSkin;
+    private UIAutoScaleTextTextPanel<string> closeSkin, clearSkin;
+    private UIPanel searchSkin;
+    private Rectangle searchBounds;
+    private string query = "", cachedQuery, cachedCulture;
+    private bool searchFocused, enterWasDown, consumeEnter, consumeEscape;
+    internal bool CanKeepSearch => searchFocused && Main.hasFocus && !Main.gameMenu &&
+        !Main.drawingPlayerChat && !Main.editSign && !Main.editChest &&
+        !Main.inFancyUI && !Main.mapFullscreen && !Main.ingameOptionsWindow && !PlayerInput.UsingGamepad &&
+        (Main.CurrentInputTextTakerOverride == null || ReferenceEquals(Main.CurrentInputTextTakerOverride, searchSkin));
+
+    private void BlurSearch()
+    {
+        if (searchSkin != null && ReferenceEquals(Main.CurrentInputTextTakerOverride, searchSkin))
+        {
+            Main.CurrentInputTextTakerOverride = null;
+            if (!Main.drawingPlayerChat && !Main.editSign && !Main.editChest)
+                PlayerInput.WritingText = false;
+        }
+        searchFocused = false;
+    }
+
+    private void SetQuery(string value)
+    {
+        if (query == value) return;
+        query = value;
+        firstRow = 0;
+        cachedQuery = null;
+    }
+
+    private void ClaimSearch()
+    {
+        Main.CurrentInputTextTakerOverride = searchSkin;
+        PlayerInput.WritingText = true;
+        Main.chatRelease = false;
+    }
+
+    internal void ProcessInput()
+    {
+        var keys = Keyboard.GetState();
+        bool enter = Main.hasFocus && keys.IsKeyDown(Keys.Enter);
+        bool escape = Main.hasFocus && keys.IsKeyDown(Keys.Escape);
+        if (!enter) consumeEnter = false;
+        if (!escape) consumeEscape = false;
+        if (searchFocused)
+        {
+            if (!CanKeepSearch || (Mouse.GetState().LeftButton == ButtonState.Pressed &&
+                !searchBounds.Contains(new Point(Main.mouseX, Main.mouseY))))
+                BlurSearch();
+            else
+            {
+                ClaimSearch();
+                string next = Main.GetInputText(query);
+                if (next.Length <= 120 || next.Length < query.Length) SetQuery(next);
+                if (escape || Main.inputTextEscape)
+                {
+                    consumeEscape = escape;
+                    Main.inputTextEscape = false;
+                    BlurSearch();
+                }
+                else if (Main.inputTextEnter || (enter && !enterWasDown))
+                {
+                    consumeEnter = enter;
+                    Main.inputTextEnter = false;
+                    BlurSearch();
+                }
+            }
+        }
+        enterWasDown = enter;
+        if (consumeEnter) { Main.chatRelease = false; Main.inputTextEnter = false; }
+        if (consumeEscape)
+        {
+            PlayerInput.Triggers.Current.Inventory = false;
+            PlayerInput.Triggers.JustPressed.Inventory = false;
+        }
+    }
+
+    private static bool Matches(BuffEntry entry, string query)
+    {
+        string identity = entry.Type < BuffID.Count ? BuffID.Search.GetName(entry.Type) : ModContent.GetModBuff(entry.Type)?.Name;
+        return GroupManagementLayout.MatchesSearch(query, Lang.GetBuffName(entry.Type), identity, entry.Owner);
+    }
+
+    // Pixel-rounded ends, black outline and opaque inner fill share the
+    // existing live panel alpha, without a new texture or graphics hook.
+    private static void RoundedThumb(SpriteBatch batch, Texture2D pixel, Rectangle rect, Color border, Color fill)
+    {
+        if (rect.Width < 5 || rect.Height < 5) { batch.Draw(pixel, rect, border); return; }
+        // Non-overlapping strips keep fractional alpha consistent.
+        batch.Draw(pixel, new Rectangle(rect.X + 2, rect.Y, rect.Width - 4, 1), border);
+        batch.Draw(pixel, new Rectangle(rect.X + 2, rect.Bottom - 1, rect.Width - 4, 1), border);
+        batch.Draw(pixel, new Rectangle(rect.X + 1, rect.Y + 1, 1, 1), border);
+        batch.Draw(pixel, new Rectangle(rect.Right - 2, rect.Y + 1, 1, 1), border);
+        batch.Draw(pixel, new Rectangle(rect.X + 1, rect.Bottom - 2, 1, 1), border);
+        batch.Draw(pixel, new Rectangle(rect.Right - 2, rect.Bottom - 2, 1, 1), border);
+        batch.Draw(pixel, new Rectangle(rect.X, rect.Y + 2, 1, rect.Height - 4), border);
+        batch.Draw(pixel, new Rectangle(rect.Right - 1, rect.Y + 2, 1, rect.Height - 4), border);
+        batch.Draw(pixel, new Rectangle(rect.X + 2, rect.Y + 1, rect.Width - 4, 1), fill);
+        batch.Draw(pixel, new Rectangle(rect.X + 2, rect.Bottom - 2, rect.Width - 4, 1), fill);
+        batch.Draw(pixel, new Rectangle(rect.X + 1, rect.Y + 2, rect.Width - 2, rect.Height - 4), fill);
+    }
     private static string L(string key) => Language.GetTextValue("Mods.SummonBuffManager.Hud." + key);
 
     internal GroupManagementPanel(Action<string> log) => this.log = log;
@@ -37,6 +140,8 @@ internal sealed class GroupManagementPanel
         if (key.Kind == GroupKind.Individual) return;
         if (selected == key) { Close("toggle"); return; }
         bool switching = selected.HasValue;
+        BlurSearch();
+        SetQuery("");
         selected = key;
         firstRow = 0;
         dragging = hasLayout = false;
@@ -48,7 +153,10 @@ internal sealed class GroupManagementPanel
     internal void Close(string reason)
     {
         if (selected.HasValue) log("[SBM][HUD][COMPACT] management action=close reason=" + reason);
+        BlurSearch();
+        SetQuery("");
         selected = null;
+        searchBounds = Rectangle.Empty;
         panel = Rectangle.Empty;
         firstRow = maxRow = cachedColumns = 0;
         dragging = hasLayout = false;
@@ -104,11 +212,17 @@ internal sealed class GroupManagementPanel
         screenWidth = Main.screenWidth; screenHeight = Main.screenHeight; scale = Main.UIScale;
         hasLayout = true;
         int columns = GroupManagementLayout.Columns(panel.Width);
-        if (cachedColumns != columns || !cachedMembers.AsSpan().SequenceEqual(group.Children.AsSpan()))
+        string culture = Language.ActiveCulture.Name;
+        if (cachedColumns != columns || cachedQuery != query || cachedCulture != culture ||
+            !cachedMembers.AsSpan().SequenceEqual(group.Children.AsSpan()))
         {
-            rows = GroupManagementLayout.Rows(group.Children, columns);
+            var filtered = string.IsNullOrWhiteSpace(query) ? group.Children :
+                group.Children.Where(member => Matches(member, query)).ToArray();
+            rows = GroupManagementLayout.Rows(filtered, columns);
             cachedMembers = (BuffEntry[])group.Children.Clone();
             cachedColumns = columns;
+            cachedQuery = query;
+            cachedCulture = culture;
         }
         int bodyHeight = GroupManagementLayout.BodyHeight(panel.Height);
         maxRow = GroupManagementLayout.MaxFirstRow(rows, bodyHeight);
@@ -116,6 +230,8 @@ internal sealed class GroupManagementPanel
         int x = panel.X + GroupManagementLayout.Margin;
         int bodyY = panel.Y + GroupManagementLayout.Top;
         var close = new Rectangle(panel.X + 8, panel.Y + 6, 34, 32);
+        var clear = new Rectangle(panel.X + 8, panel.Y + 44, 32, 26);
+        searchBounds = new Rectangle(clear.Right + 6, clear.Y, panel.Right - clear.Right - 14, 26);
         var track = new Rectangle(panel.Right - 19, bodyY, 11, bodyHeight);
         int thumbHeight = Math.Clamp((int)(track.Height * (double)Math.Max(1, rows.Length - maxRow) / Math.Max(1, rows.Length)), 16, track.Height);
         int travel = track.Height - thumbHeight;
@@ -131,6 +247,22 @@ internal sealed class GroupManagementPanel
             if (Main.mouseRight && Main.mouseRightRelease) Main.mouseRightRelease = false;
         }
         if (left && close.Contains(mouse)) { Close("button"); return; }
+        if (left && clear.Contains(mouse))
+        {
+            BlurSearch();
+            SetQuery("");
+        }
+        else if (left && searchBounds.Contains(mouse) && !searchFocused &&
+            Main.CurrentInputTextTakerOverride == null && !Main.drawingPlayerChat && !Main.editSign && !Main.editChest)
+        {
+            searchSkin ??= new UIPanel { IgnoresMouseInteraction = true };
+            searchFocused = true;
+            enterWasDown = Keyboard.GetState().IsKeyDown(Keys.Enter);
+            Main.clrInput();
+            Main.inputTextEnter = Main.inputTextEscape = false;
+            ClaimSearch();
+        }
+        else if (left && !searchBounds.Contains(mouse)) BlurSearch();
         if (!Main.mouseLeft || !track.Contains(mouse)) dragging = false;
         if (left && maxRow > 0 && track.Contains(mouse)) dragging = true;
         if (dragging && maxRow > 0)
@@ -164,11 +296,44 @@ internal sealed class GroupManagementPanel
         closeSkin.TextColor = close.Contains(mouse) ? Color.White : gold;
         closeSkin.Recalculate();
         closeSkin.Draw(batch);
+
+        // Mirror the LMC native trash clear button to the left of search.
+        if (clearSkin == null)
+        {
+            clearSkin = new UIAutoScaleTextTextPanel<string>("", 0.85f) { IgnoresMouseInteraction = true };
+            var trash = new UIImage(TextureAssets.Trash) { ScaleToFit = true, IgnoresMouseInteraction = true,
+                HAlign = 0.5f, VAlign = 0.5f };
+            trash.Width.Set(22, 0); trash.Height.Set(22, 0);
+            clearSkin.Append(trash);
+        }
+        clearSkin.SetPadding(0);
+        clearSkin.Left.Set(clear.X, 0); clearSkin.Top.Set(clear.Y, 0);
+        clearSkin.Width.Set(clear.Width, 0); clearSkin.Height.Set(clear.Height, 0);
+        clearSkin.BackgroundColor = new Color(101, 70, 50) * background;
+        clearSkin.BorderColor = gold * background;
+        clearSkin.Recalculate();
+        clearSkin.Draw(batch);
+        searchSkin ??= new UIPanel { IgnoresMouseInteraction = true };
+        searchSkin.SetPadding(0);
+        searchSkin.Left.Set(searchBounds.X, 0); searchSkin.Top.Set(searchBounds.Y, 0);
+        searchSkin.Width.Set(searchBounds.Width, 0); searchSkin.Height.Set(searchBounds.Height, 0);
+        searchSkin.BackgroundColor = new Color(15, 23, 38) * background;
+        searchSkin.BorderColor = (searchFocused ? gold : new Color(89, 115, 151)) * background;
+        searchSkin.Recalculate();
+        searchSkin.Draw(batch);
+        if (CanKeepSearch) { ClaimSearch(); Main.instance.HandleIME(); }
+        else if (searchFocused) BlurSearch();
+        string display = searchFocused ? query + "|" : string.IsNullOrEmpty(query) ? L("ManagementSearch") : query;
+        Text(batch, display, searchBounds.X + 6, searchBounds.Y + 4, searchBounds.Width - 12,
+            string.IsNullOrEmpty(query) && !searchFocused ? Color.Silver : Color.White, 0.76f);
+        if (clear.Contains(mouse) && !searchFocused) UICommon.TooltipMouseText(L("ManagementClearSearch"));
         batch.Draw(pixel, new Rectangle(x, bodyY - 5, panel.Width - 2 * GroupManagementLayout.Margin, 1), gold * background);
         int y = bodyY;
         BuffEntry? hovered = null;
         var counts = group.Key.Kind == GroupKind.Summon || group.Children.Any(member => member.Kind == BuffKind.Summon)
             ? new SummonRosterCounts.Counts(Main.LocalPlayer) : null;
+        if (rows.Length == 0) Text(batch, L("ManagementNoResults"), x, bodyY + 8,
+            panel.Width - 2 * GroupManagementLayout.Margin - GroupManagementLayout.ScrollGutter, Color.Silver);
         int end = GroupManagementLayout.EndRow(rows, firstRow, bodyHeight);
         for (int i = firstRow; i < end; i++)
         {
@@ -187,7 +352,7 @@ internal sealed class GroupManagementPanel
                 {
                     var member = row.Members[j];
                     var cell = new Rectangle(x + j * GroupManagementLayout.Pitch, y + 3, 32, 32);
-                    bool over = inside && cell.Contains(mouse);
+                    bool over = inside && !searchFocused && cell.Contains(mouse);
                     if (over)
                     {
                         batch.Draw(pixel, new Rectangle(cell.X - 1, cell.Y - 1, cell.Width + 2, cell.Height + 2), gold * background);
@@ -209,9 +374,8 @@ internal sealed class GroupManagementPanel
         batch.Draw(pixel, new Rectangle(track.X + 1, track.Y + 1, track.Width - 2, track.Height - 2),
             new Color(35, 46, 67) * background);
         int thumbY = track.Y + (maxRow == 0 ? 0 : (int)Math.Round(travel * (double)firstRow / maxRow));
-        batch.Draw(pixel, new Rectangle(track.X + 1, thumbY, track.Width - 2, thumbHeight), Color.Black * background);
-        batch.Draw(pixel, new Rectangle(track.X + 2, thumbY + 1, track.Width - 4, thumbHeight - 2),
-            gold * background);
+        RoundedThumb(batch, pixel, new Rectangle(track.X + 1, thumbY, track.Width - 2, thumbHeight),
+            Color.Black * background, gold * background);
         batch.Draw(pixel, new Rectangle(x, panel.Bottom - GroupManagementLayout.Bottom,
             panel.Width - 2 * GroupManagementLayout.Margin, 1), gold * background);
         Text(batch, L("ManagementReadOnly"), x, panel.Bottom - 25, panel.Width - 2 * GroupManagementLayout.Margin, Color.White, 0.75f);
