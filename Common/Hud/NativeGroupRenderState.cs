@@ -8,7 +8,6 @@ using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.UI;
 using Terraria.UI.Chat;
-using System.Collections.Generic;
 
 namespace SummonBuffManager.Common.Hud;
 
@@ -140,11 +139,20 @@ internal sealed class NativeGroupRenderState : UIState
         }
         string[] Lines(string value, int count) => string.IsNullOrEmpty(value) || count <= 0 ?
             Array.Empty<string>() : HudTooltipText.Wrap(value, font, width, count).Split('\n');
-        var foot = Lines(footer, Math.Max(0, budget - 2));
-        var head = Lines(headings, Math.Max(0, budget - foot.Length - 2));
-        var hints = Lines(hint, Math.Min(2, Math.Max(0, budget - foot.Length - head.Length - 2)));
-        var main = Lines(explanation + body, budget - foot.Length - head.Length - hints.Length - 1);
-        int textHeight = (head.Length + main.Length + hints.Length + foot.Length + 1) * lineHeight;
+        // Never replace complete warning headings or the ownership footer
+        // with ellipses merely to make space for a roster.
+        var foot = Lines(footer, 24);
+        var head = Lines(headings, 24);
+        var titleLines = Lines(body, 24);
+        int remaining = budget - foot.Length - head.Length - titleLines.Length - 1;
+        if (remaining < 0)
+        {
+            BuffHudPreviewState.ShowMarked(body, group.Mark, footer);
+            return;
+        }
+        var hints = Lines(hint, Math.Min(2, remaining));
+        var main = Lines(explanation.TrimEnd(), remaining - hints.Length);
+        int textHeight = (head.Length + titleLines.Length + main.Length + hints.Length + foot.Length + 1) * lineHeight;
         if (!GroupTooltipLayout.TryPlan(w, h, anchor.X, anchor.Top, anchor.Bottom,
             textHeight, group.Children.Length, out var layout))
         {
@@ -165,6 +173,10 @@ internal sealed class NativeGroupRenderState : UIState
             y += lineHeight;
         }
         foreach (string line in head) DrawLine(line, Color.White);
+        Color titleColor = group.IsDebuff || (group.Mark & RuleMark.Rejected) != 0
+            ? new Color(255, 150, 150)
+            : (group.Mark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
+        foreach (string line in titleLines) DrawLine(line, titleColor);
         foreach (string line in main) DrawLine(line, Color.White);
         DrawLine(layout.Count + " / " + group.Children.Length, Color.White);
         int rosterY = y;

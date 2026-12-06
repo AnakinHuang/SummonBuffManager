@@ -16,7 +16,7 @@ internal static class GroupTooltipLayout
     {
         result = default;
         int width = Width(w);
-        int columns = (width - 2 * Padding) / Step;
+        int columns = Math.Min(11, (width - 2 * Padding) / Step);
         if (columns <= 0 || members <= 0 || textHeight < 0 ||
             anchorTop < 0 || anchorBottom < anchorTop || anchorBottom > h) return false;
         int available = Space(h, anchorTop, anchorBottom);

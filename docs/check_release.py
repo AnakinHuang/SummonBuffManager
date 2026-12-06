@@ -244,7 +244,7 @@ require("compact && id == Terraria.ID.BuffID.MonsterBanner" in hud_state and "Ma
 require(all(token in tooltip_layout for token in ("PreferredWidth = 480", "Space(", "textHeight", "anchorBottom + Gap", "Math.Clamp")), "Pure viewport-bounded tooltip placement")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "2c0cc7ff7f37e8f5865bdbbe804b5460c3aaa503"
+expected_hash = "197b59005b30e6c5d268ba774b21c655e848c20e"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
