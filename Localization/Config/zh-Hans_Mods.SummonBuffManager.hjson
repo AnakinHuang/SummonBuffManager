@@ -572,8 +572,8 @@ Hud: {
 	CompactStarted: 已启用持续紧凑绘制测试，直到手动停止或退出世界。悬停查看，暂不支持展开或取消；再次执行命令恢复原生显示。
 	EquipmentCompactStarted: 已启动装备页面紧凑绘制测试。打开装备 Buff 页面；不安全布局保持原生显示。再次执行命令停止。
 	CompactReadOnlyHint: 悬停查看成员，点击暂不执行操作。
-	CompactManageHint: 悬停查看成员，左键打开或关闭合集。
-	ManagementReadOnly: 滚动查看成员，暂不支持取消 Buff。
+	CompactManageHint: 悬停查看成员，右键打开或关闭合集。
+	ManagementCancelHint: 右键点击可取消的 Buff，将其取消。
 	ManagementBanner: 旗帜
 	ManagementUnknown: 其他 Buff
 	ManagementSearch: 搜索 Buff

@@ -16,7 +16,8 @@ using Terraria.UI.Chat;
 namespace SummonBuffManager.Common.Hud;
 
 // Owned by exactly one automatic compact session. Only committed visible
-// membership may be displayed. This stage intentionally cannot cancel buffs.
+// membership may be displayed. Member right-click returns one request;
+// native cancellation is dispatched only after the committed frame.
 internal sealed class GroupManagementPanel
 {
     private readonly Action<string> log;
@@ -198,16 +199,16 @@ internal sealed class GroupManagementPanel
         _ => kind.ToString()
     });
 
-    internal void DrawCommitted(SpriteBatch batch, BuffGroup[] groups, Rectangle anchor,
-        BuffHudConfig config, bool equipment)
+    internal BuffEntry? DrawCommitted(SpriteBatch batch, BuffGroup[] groups, Rectangle anchor,
+        BuffHudConfig config, bool equipment, bool allowInteraction)
     {
-        if (selected is not GroupKey key) return;
+        if (selected is not GroupKey key) return null;
         var group = Array.Find(groups, g => g.Key == key && g.Key.Kind != GroupKind.Individual);
-        if (group == null) { Close("membership-lost"); return; }
+        if (group == null) { Close("membership-lost"); return null; }
         float uiScale = Math.Max(0.1f, Main.UIScale);
         if (!GroupManagementLayout.TryPlace((int)(Main.screenWidth / uiScale), (int)(Main.screenHeight / uiScale),
             new(anchor.X, anchor.Y, anchor.Width, anchor.Height), equipment, out var bounds))
-        { Close("viewport"); return; }
+        { Close("viewport"); return null; }
 
         panel = new Rectangle(bounds.X, bounds.Y, bounds.Width, bounds.Height);
         screenWidth = Main.screenWidth; screenHeight = Main.screenHeight; scale = Main.UIScale;
@@ -242,15 +243,17 @@ internal sealed class GroupManagementPanel
         var mouse = new Point(Main.mouseX, Main.mouseY);
         bool inside = panel.Contains(mouse);
         bool left = inside && Main.mouseLeft && Main.mouseLeftRelease;
+        bool right = inside && Main.mouseRight && Main.mouseRightRelease;
+        bool request = NativeCompactPolicy.CanDispatchCancellation(true, true, allowInteraction && !searchFocused, right);
         if (inside)
         {
             Main.LocalPlayer.mouseInterface = true;
             PlayerInput.LockVanillaMouseScroll(ScrollOwner);
             // Clicks are consumed only for the actual committed panel bounds.
             if (left) Main.mouseLeftRelease = false;
-            if (Main.mouseRight && Main.mouseRightRelease) Main.mouseRightRelease = false;
+            if (right) Main.mouseRightRelease = false;
         }
-        if (left && close.Contains(mouse)) { Close("button"); return; }
+        if (left && close.Contains(mouse)) { Close("button"); return null; }
         if (left && clear.Contains(mouse))
         {
             BlurSearch();
@@ -390,8 +393,9 @@ internal sealed class GroupManagementPanel
             Color.Black * background, gold * background);
         batch.Draw(pixel, new Rectangle(x, panel.Bottom - GroupManagementLayout.Bottom,
             panel.Width - 2 * GroupManagementLayout.Margin, 1), gold * background);
-        Text(batch, L("ManagementReadOnly"), x, panel.Bottom - 25, panel.Width - 2 * GroupManagementLayout.Margin, Color.White, 0.75f);
+        Text(batch, L("ManagementCancelHint"), x, panel.Bottom - 25, panel.Width - 2 * GroupManagementLayout.Margin, Color.White, 0.75f);
         if (hovered is BuffEntry entry)
             BuffHudPreviewState.ShowBuffTooltip(Main.LocalPlayer, entry, compact: true);
+        return request && !searchFocused ? hovered : null;
     }
 }

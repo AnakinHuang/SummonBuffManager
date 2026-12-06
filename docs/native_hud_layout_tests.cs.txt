@@ -368,3 +368,26 @@ Check("management all valid widths have balanced outer margins and full cell cap
             GroupManagementLayout.ListContentWidth(w) == (GroupManagementLayout.Columns(w) - 1) * GroupManagementLayout.Pitch + GroupManagementLayout.IconSize;
     }));
 Console.WriteLine($"Management centered list block: {passed}/4 PASS");
+
+passed = 0;
+var cancelTypes = new[] { 0, 12, 0, 23, 0 };
+var cancelTimes = new[] { 0, 60, 0, 30, 0 };
+Check("cancellation resolves current unique active type", NativeCompactPolicy.CancellationSlot(cancelTypes, cancelTimes, 23, true, false) == 3);
+Check("cancellation resolves shifted type not snapshot slot", NativeCompactPolicy.CancellationSlot(new[] { 23, 12 }, new[] { 30, 60 }, 23, true, false) == 0);
+Check("expired or absent target rejected", NativeCompactPolicy.CancellationSlot(cancelTypes, cancelTimes, 99, true, false) == -1 &&
+    NativeCompactPolicy.CancellationSlot(new[] { 23 }, new[] { 0 }, 23, true, false) == -1);
+Check("native debuff cannot be made removable by display classification", NativeCompactPolicy.CancellationSlot(cancelTypes, cancelTimes, 23, true, true) == -1);
+Check("unknown native type rejected", NativeCompactPolicy.CancellationSlot(cancelTypes, cancelTimes, 23, false, false) == -1);
+Check("zero target rejected", NativeCompactPolicy.CancellationSlot(cancelTypes, cancelTimes, 0, true, false) == -1);
+Check("duplicate active type rejected", NativeCompactPolicy.CancellationSlot(new[] { 23, 23 }, new[] { 10, 20 }, 23, true, false) == -1);
+Check("duplicate with expired entry rejected", NativeCompactPolicy.CancellationSlot(new[] { 23, 23 }, new[] { 10, 0 }, 23, true, false) == -1);
+Check("invalid array shape rejected", NativeCompactPolicy.CancellationSlot(new[] { 23, 12 }, new[] { 10 }, 23, true, false) == -1);
+Check("null arrays rejected", NativeCompactPolicy.CancellationSlot(null, cancelTimes, 23, true, false) == -1);
+Check("only committed automatic input edge authorizes request", NativeCompactPolicy.CanDispatchCancellation(true, true, true, true));
+Check("manual diagnostic cannot request cancellation", !NativeCompactPolicy.CanDispatchCancellation(false, true, true, true));
+Check("failed transaction cannot request cancellation", !NativeCompactPolicy.CanDispatchCancellation(true, false, true, true));
+Check("focus chat or search ownership blocks cancellation", !NativeCompactPolicy.CanDispatchCancellation(true, true, false, true));
+Check("held right button cannot repeat cancellation", !NativeCompactPolicy.CanDispatchCancellation(true, true, true, false));
+Check("all input gate combinations require all four conditions", Enumerable.Range(0, 16).All(mask =>
+    NativeCompactPolicy.CanDispatchCancellation((mask & 1) != 0, (mask & 2) != 0, (mask & 4) != 0, (mask & 8) != 0) == (mask == 15)));
+Console.WriteLine($"Native cancellation request policy: {passed}/16 PASS");

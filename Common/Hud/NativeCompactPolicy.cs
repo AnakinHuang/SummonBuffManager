@@ -16,6 +16,25 @@ internal static class NativeCompactPolicy
     internal static bool AllowInteraction(bool focused, bool chatting, bool textEntry = false) =>
         focused && !chatting && !textEntry;
 
+    // Presentation classification and stale snapshot slots never grant
+    // cancellation authority. Resolve only a unique active native type.
+    internal static int CancellationSlot(int[] types, int[] times, int type, bool registered, bool nativeDebuff)
+    {
+        if (!registered || nativeDebuff || type <= 0 || types == null || times == null ||
+            types.Length != times.Length) return -1;
+        int slot = -1;
+        for (int i = 0; i < types.Length; i++)
+        {
+            if (types[i] != type) continue;
+            if (slot >= 0 || times[i] <= 0) return -1;
+            slot = i;
+        }
+        return slot;
+    }
+
+    internal static bool CanDispatchCancellation(bool automatic, bool committed, bool interaction, bool rightEdge) =>
+        automatic && committed && interaction && rightEdge;
+
     // Exact installed-binary identities, reviewed from the maintainer's IL export.
     // No name-only or version-range admission; only the equipment outer may use this gate.
     internal static bool ReviewedEquipmentHook(NativeHookIdentity h) => h.AssemblyMatches &&

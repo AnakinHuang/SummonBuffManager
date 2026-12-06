@@ -17,9 +17,9 @@ using Terraria.ModLoader;
 
 namespace SummonBuffManager.Common.Hud;
 
-// Experimental bounded read-only HUD transaction. Audited icon, duration,
-// and hit-test sites inside DrawBuffIcon only. No global graphics or mouse
-// hook, no native replay, no buff state writes or cancellation dispatch.
+// Bounded HUD transaction. Audited icon, duration and hit-test sites in
+// DrawBuffIcon only. A committed automatic frame may dispatch one native
+// cancellation request; no direct Buff or projectile writes.
 internal sealed class NativeCompactDrawBuffer : IDisposable
 {
     private const string IconHash = "57D548916F3CD5FA0F5D54E5D6C76E3AF8D7CCDC2066B8CBB2015B04208EB47E";
@@ -392,19 +392,30 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                     }
                 }
                 Report(true, "compact", samples.Count, groups.Length);
-                if (allowInteraction && hovered >= 0) PresentHover(groups[hovered], anchor, config);
+                BuffEntry? pendingCancellation = null;
+                if (allowInteraction && hovered >= 0)
+                    pendingCancellation = PresentHover(groups[hovered], anchor, config);
                 if (allowInteraction || ManagementSearchActive)
                 {
                     // A roster drawing failure should close only that roster,
                     // not disable the already committed native HUD.
-                    try { management?.DrawCommitted(Main.spriteBatch, groups, anchor, config, equipmentMode); }
+                    try
+                    {
+                        var member = management?.DrawCommitted(Main.spriteBatch, groups, anchor, config, equipmentMode, allowInteraction);
+                        if (member.HasValue) pendingCancellation = member;
+                    }
                     catch (Exception ex)
                     {
+                        pendingCancellation = null;
                         CloseManagement("management-exception");
                         log("[SBM][HUD][COMPACT] management-exception " + ex);
                     }
                 }
                 else CloseManagement("input-suspended");
+                // No state change until the entire replacement frame and
+                // its roster have been drawn. One consumed edge, one target.
+                if (pendingCancellation is BuffEntry target)
+                    NativeBuffCancellation.Request(target, equipmentMode, log);
             }
         }
         catch (Exception ex)
@@ -523,28 +534,35 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         }
     }
 
-    // Only the same-frame visible cell owns the HUD interaction.
-    // Automatic sessions may select a management roster, never cancel a buff.
-    private void PresentHover(BuffGroup group, Rectangle anchor, BuffHudConfig config)
+    // Only a same-frame committed visible cell owns the HUD interaction.
+    // Right-click toggles a group or requests cancellation of one individual.
+    private BuffEntry? PresentHover(BuffGroup group, Rectangle anchor, BuffHudConfig config)
     {
         hoverFrames++;
         Main.LocalPlayer.mouseInterface = true;
+        BuffEntry? pending = null;
         if (Main.mouseLeft && Main.mouseLeftRelease)
         {
             Main.mouseLeftRelease = false;
             consumedLeft++;
-            management?.Toggle(group.Key);
         }
         if (Main.mouseRight && Main.mouseRightRelease)
         {
             Main.mouseRightRelease = false;
             consumedRight++;
+            if (NativeCompactPolicy.CanDispatchCancellation(management != null, true, true, true))
+            {
+                if (group.Key.Kind == GroupKind.Individual)
+                    pending = group.Children[0];
+                else management?.Toggle(group.Key);
+            }
         }
         if (group.Key.Kind == GroupKind.Individual)
             BuffHudPreviewState.ShowBuffTooltip(Main.LocalPlayer, group.Children[0], compact: true);
         else if (management?.IsOpenFor(group.Key) != true)
             NativeGroupRenderState.ShowGroupTooltip(Main.spriteBatch, group, config, anchor,
                 management == null ? "CompactReadOnlyHint" : "CompactManageHint");
+        return pending;
     }
 
     internal void Abort()

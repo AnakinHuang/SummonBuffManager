@@ -386,7 +386,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         {
             frameProbe = new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode, equipmentMode, automatic);
             autoOwned = automatic;
-            Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] schema=III-B.3a-r3 scope=" + (equipmentMode ? "equipment" : "regular") + " automatic=" + automatic + " started" :
+            Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] schema=III-B.3b scope=" + (equipmentMode ? "equipment" : "regular") + " automatic=" + automatic + " started" :
                 "[SBM][HUD][FRAME] schema=III-B.2c-2a scope=" + (equipmentMode ? "equipment" : "regular") + " started");
             return true;
         }
