@@ -377,7 +377,7 @@ Diagnostics: {
 }
 
 Hud: {
-	CompactStarted: 已启用 45 秒紧凑绘制测试。悬停查看，暂不支持展开或取消；再次执行命令恢复原生显示。
+	CompactStarted: 已启用持续紧凑绘制测试，直到手动停止或退出世界。悬停查看，暂不支持展开或取消；再次执行命令恢复原生显示。
 	CompactReadOnlyHint: 紧凑绘制测试：悬停查看成员，点击暂不执行操作。
 	CompactStopped: 已停止紧凑绘制测试。
 	CompactUnavailable: 无法启用紧凑绘制测试。原生 HUD 保持正常，详情见 client.log。

@@ -12,7 +12,7 @@ using Terraria.ModLoader;
 
 namespace SummonBuffManager.Common.Hud;
 
-// Explicit native frame observation; optional bounded compact transaction.
+// Explicit bounded native frame observation or manually armed compact session.
 // Raw draw parameters and buff state are preserved; compact owns hit testing.
 internal sealed class NativeFrameProbe : IDisposable
 {
@@ -41,7 +41,12 @@ internal sealed class NativeFrameProbe : IDisposable
     private int currentSlot = -1, currentType, postCount, missingPost, duplicatePost;
     private BuffDrawParams final;
     private static NativeFrameProbe active;
-    internal bool Finished => finished || compact?.Failed == true || timer.Elapsed.TotalSeconds >= 45;
+    private string lastContext;
+    private int contextEvents;
+    internal bool Finished => finished || compact?.Failed == true ||
+        (!IsCompact && timer.Elapsed.TotalSeconds >= 45);
+    internal string TerminationReason => compact?.Failed == true ? "transaction-failed" :
+        finished ? "completed" : !IsCompact && timer.Elapsed.TotalSeconds >= 45 ? "timeout" : "manual";
     internal bool IsCompact => compact != null;
 
     internal NativeFrameProbe(Action<string> log, bool compactMode = false)
@@ -75,11 +80,32 @@ internal sealed class NativeFrameProbe : IDisposable
         }
     }
 
-    private static bool Eligible() => !Main.dedServ && !Main.gameMenu && Main.hasFocus &&
-        !Main.playerInventory && !Main.ingameOptionsWindow && !Main.inFancyUI &&
-        !Main.mapFullscreen && !Main.drawingPlayerChat && !PlayerInput.UsingGamepad &&
-        Main.myPlayer >= 0 && Main.myPlayer < Main.maxPlayers &&
-        Main.LocalPlayer != null && Main.LocalPlayer.active;
+    private static string ContextBlock()
+    {
+        if (Main.dedServ || Main.gameMenu || Main.myPlayer < 0 || Main.myPlayer >= Main.maxPlayers ||
+            Main.LocalPlayer == null || !Main.LocalPlayer.active) return "no-player";
+        if (Main.playerInventory) return "inventory";
+        if (Main.ingameOptionsWindow || Main.inFancyUI) return "options";
+        if (Main.mapFullscreen) return "fullscreen-map";
+        if (PlayerInput.UsingGamepad) return "gamepad";
+        return null;
+    }
+
+    private bool Eligible() => ContextBlock() == null &&
+        (IsCompact || NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat));
+
+    internal void ReportContext()
+    {
+        if (!IsCompact || Finished) return;
+        string state = ContextBlock();
+        if (state == null)
+            state = !Main.hasFocus ? "unfocused-no-input" :
+                Main.drawingPlayerChat ? "chat-no-input" : "regular";
+        if (state == lastContext) return;
+        lastContext = state;
+        if (contextEvents++ < 32)
+            log("[SBM][HUD][COMPACT] context=" + state);
+    }
 
     private void ObserveStatic(StaticOrig orig)
     {
@@ -118,7 +144,8 @@ internal sealed class NativeFrameProbe : IDisposable
         if (compact != null)
         {
             if (!completed) { compact.Abort(); finished = true; return; }
-            compact.Finish(!invalid, nativeHover, visibility);
+            compact.Finish(!invalid, nativeHover, visibility,
+                NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat));
             return;
         }
         finished = true;

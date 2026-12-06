@@ -64,7 +64,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     }
 
     // Inspect only the concrete native entry points at session start. Other
-    // native hooks and dynamic installation during this short trial are not certified.
+    // native hooks and dynamic installation during this manual session are not certified.
     private static void CheckExistingHooks(MethodInfo draw, MethodInfo outer, MethodInfo preDraw)
     {
         const BindingFlags flags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
@@ -197,10 +197,11 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         try
         {
             var config = ModContent.GetInstance<BuffHudConfig>();
-            string reason = !config.Enabled ? "master-disabled" : ActiveTypeGate();
+            string reason = !config.Enabled ? "master-disabled" :
+                !Main.LocalPlayer.buffType.Any(type => type > 0) ? "no-active-buffs" : ActiveTypeGate();
             if (reason != null)
             {
-                if (reason != "master-disabled") failed = true;
+                if (reason != "master-disabled" && reason != "no-active-buffs") failed = true;
                 Report(false, reason, 0, 0);
                 return false;
             }
@@ -237,7 +238,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         else command.Draw(Vector2.Zero);
     }
 
-    internal void Finish(bool valid, bool hover, IReadOnlyList<NativeVisibilitySample> samples)
+    internal void Finish(bool valid, bool hover, IReadOnlyList<NativeVisibilitySample> samples, bool allowInteraction)
     {
         buffering = false;
         slot = -1;
@@ -284,7 +285,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             {
                 DrawCompact(config, groups, positions, samples);
                 Report(true, "compact", samples.Count, groups.Length);
-                if (hovered >= 0) PresentHover(groups[hovered], anchor, config);
+                if (allowInteraction && hovered >= 0) PresentHover(groups[hovered], anchor, config);
             }
         }
         catch (Exception ex)
@@ -400,7 +401,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         string state = replacement + "/" + reason;
         if (state == lastState) return;
         lastState = state;
-        if (events++ < 32)
+        if (failed || events++ < 32)
             log($"[SBM][HUD][COMPACT] replacement={replacement} reason={reason} calls={calls} groups={groups}");
     }
 

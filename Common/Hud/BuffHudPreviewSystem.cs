@@ -96,7 +96,8 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     {
         lastUpdate = gameTime;
         if (closePending) CloseNow();
-        if (frameProbe != null && frameProbe.Finished) StopFrameProbe();
+        if (frameProbe != null && frameProbe.Finished) StopFrameProbe(frameProbe.TerminationReason);
+        frameProbe?.ReportContext();
         if (probe != null)
         {
             probe.Flush();
@@ -275,7 +276,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
 
     internal bool StartProbe()
     {
-        StopFrameProbe();
+        StopFrameProbe("probe-switch");
         StopProbe();
         if (ui == null || Main.gameMenu)
             return false;
@@ -308,13 +309,13 @@ internal sealed class BuffHudPreviewSystem : ModSystem
 
     internal bool StartFrameProbe(bool compactMode = false)
     {
-        StopFrameProbe();
+        StopFrameProbe("probe-switch");
         StopProbe();
         if (!HasPlayer()) return false;
         try
         {
             frameProbe = new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode);
-            Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] schema=III-B.2b-2b-r2 started" : "[SBM][HUD][FRAME] schema=III-B.2b-2a started");
+            Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] schema=III-B.2b-2b-r3 started" : "[SBM][HUD][FRAME] schema=III-B.2b-2a started");
             return true;
         }
         catch (Exception ex)
@@ -326,7 +327,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
 
     internal bool CompactActive => frameProbe?.IsCompact == true;
 
-    internal void StopFrameProbe()
+    internal void StopFrameProbe(string reason = "manual")
     {
         if (frameProbe == null) return;
         var current = frameProbe;
@@ -334,12 +335,12 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         bool compactMode = current.IsCompact;
         try { current.Flush(); }
         finally { current.Dispose(); }
-        Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] stopped" : "[SBM][HUD][FRAME] stopped");
+        Mod.Logger.Info((compactMode ? "[SBM][HUD][COMPACT] stopped" : "[SBM][HUD][FRAME] stopped") + " reason=" + reason);
     }
 
     public override void OnWorldUnload()
     {
-        StopFrameProbe();
+        StopFrameProbe("world-unload");
         StopProbe();
         CloseNow();
         auditRequested = false;

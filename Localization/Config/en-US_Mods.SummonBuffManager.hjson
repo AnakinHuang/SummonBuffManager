@@ -378,7 +378,7 @@ Diagnostics: {
 }
 
 Hud: {
-	CompactStarted: Compact drawing test armed for 45 seconds. Hover to inspect; expansion and cancellation are not enabled. Repeat the command to restore native rendering.
+	CompactStarted: Compact drawing test armed until stopped or the world is unloaded. Hover to inspect; expansion and cancellation are not enabled. Repeat the command to restore native rendering.
 	CompactReadOnlyHint: Compact test: hover to inspect members; clicks are read-only.
 	CompactStopped: Compact drawing test stopped.
 	CompactUnavailable: Compact drawing test unavailable. Original HUD remains active; see client.log.

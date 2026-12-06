@@ -9,6 +9,7 @@ internal readonly record struct NativeDrawCount(int Slot, int Icons, int Times);
 internal static class NativeCompactPolicy
 {
     internal static bool AllowNativeHit(bool capturing, bool nativeHit) => !capturing && nativeHit;
+    internal static bool AllowInteraction(bool focused, bool chatting) => focused && !chatting;
 
     internal static string Reject(bool valid, bool hover, IReadOnlyList<NativeVisibilitySample> samples,
         IReadOnlyList<NativeDrawCount> counts, int groups)
@@ -37,7 +38,9 @@ internal static class NativeCompactPolicy
         }
         foreach (var slot in slots.Keys)
             if (!seen.Contains(slot)) return "command-membership";
-        if (groups <= 0 || groups >= visible) return "no-compaction";
+        // A complete frame need not reduce the count. One visible buff or
+        // verified all-hidden buffs are normal transient states, not failures.
+        if (groups < 0 || groups > visible || (groups == 0 && visible > 0)) return "invalid-group-count";
         return null;
     }
 }
