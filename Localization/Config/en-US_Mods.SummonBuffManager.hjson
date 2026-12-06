@@ -473,13 +473,13 @@ Hud: {
 	CompactStarted: Compact drawing test armed until stopped or the world is unloaded. Hover to inspect; expansion and cancellation are not enabled. Repeat the command to restore native rendering.
 	EquipmentCompactStarted: Equipment compact trial armed. Open the equipment Buff page; unsafe layouts stay native. Repeat the command to stop.
 	CompactReadOnlyHint: Hover to inspect members; clicks are read-only.
-	NativeStatus: "Native HUD: {0} / {1} / {2}"
+	NativeStatus: Native HUD: {0} / {1} / {2}
 	NativeStateArmed: Armed
 	NativeStateActive: Active
 	NativeStateSuspended: Suspended
 	NativeStateRejected: Rejected
 	NativeStateStopped: Stopped
-	NativeRejected: "Native HUD safely restored: {0}. See client.log or /sbmhud native status."
+	NativeRejected: Native HUD safely restored: {0}. See client.log or /sbmhud native status.
 	NativeRetry: Native integration retry requested. Enable native integration and grouping in config first.
 	CompactStopped: Compact drawing test stopped.
 	CompactUnavailable: Compact drawing test unavailable. Original HUD remains active; see client.log.

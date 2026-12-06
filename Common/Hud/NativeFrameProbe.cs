@@ -43,6 +43,7 @@ internal sealed class NativeFrameProbe : IDisposable
     private string equipmentStopReason, lastEquipmentPreflight;
     private int equipmentPreflightEvents;
     private long nextPreflight;
+    private bool? observedNativeOrder;
     private bool NeedsPreflight => (equipmentMode || automaticMode) && !equipmentReady;
     internal string CompactReason => NeedsPreflight ? lastEquipmentPreflight ?? "preflight" : compact?.LastReason ?? "preflight";
     internal bool CompactCommitted => !NeedsPreflight && compact?.LastReason == "compact" && !Finished;
@@ -180,7 +181,15 @@ internal sealed class NativeFrameProbe : IDisposable
         }
         if (compact != null)
         {
-            // First frame in each equipment context is entirely native; never
+            var config = ModContent.GetInstance<BuffHudConfig>();
+            bool order = config.NativeOrder;
+            if ((equipmentMode || automaticMode) &&
+                NativeCompactPolicy.OrderNeedsPreflight(equipmentReady, observedNativeOrder, order))
+                ResetPreflight();
+            if (config.DebugMode && observedNativeOrder != order)
+                log($"[SBM][HUD][COMPACT] scope={FrameContext} nativeOrder={order} automatic={automaticMode} preflightPending={NeedsPreflight}");
+            observedNativeOrder = order;
+            // First frame in each eligible context is entirely native; never
             // suppress hit tests for a known unsafe coordinate plan.
             if (NeedsPreflight)
             {
@@ -219,7 +228,22 @@ internal sealed class NativeFrameProbe : IDisposable
                     {
                         lastEquipmentPreflight = state;
                         if (equipmentPreflightEvents++ < 32 || (reason != null && !NativeCompactPolicy.RetryPassive(reason)))
-                            log($"[SBM][HUD][COMPACT] scope={FrameContext} preflight={equipmentReady} reason={state} calls={visibility.Count} replacement=false");
+                        {
+                            log($"[SBM][HUD][COMPACT] scope={FrameContext} preflight={equipmentReady} reason={state} calls={visibility.Count} replacement=false nativeOrder={config.NativeOrder}");
+                            if (config.DebugMode)
+                            {
+                                int visibleCount = 0, vetoes = 0;
+                                var cells = new HashSet<(int X, int Y)>();
+                                foreach (var item in visibility)
+                                {
+                                    if (!item.Allowed) { vetoes++; continue; }
+                                    if (item.PreCount != 1 || item.PostCount != 1 || item.EmptyHitbox || item.Adjusted) continue;
+                                    visibleCount++;
+                                    cells.Add((item.Native.X, item.Native.Y));
+                                }
+                                log($"[SBM][HUD][COMPACT] scope={FrameContext} preflight-evidence nativeOrder={config.NativeOrder} calls={visibility.Count} vetoes={vetoes} visible={visibleCount} unique={cells.Count} repeated={visibleCount - cells.Count} reason={state}");
+                            }
+                        }
                     }
                     if (equipmentReady) compact.ResetForPreflight();
                     else if (automaticMode && NativeCompactPolicy.RetryPassive(reason))

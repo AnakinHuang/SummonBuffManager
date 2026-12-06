@@ -299,7 +299,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "11c2882871e8bc4d0e77a13e645562e01a04e216"
+expected_hash = "d7dfce674bad2ad5a4b1c7bcffc070feefd84fab"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -323,6 +323,9 @@ if args.final:
 require(re.search(r"\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*public bool NativeIntegration;", hud_config) is not None and all(token in hud_preview for token in ("UpdateNativeIntegration();", "NativeCompactPolicy.AutomaticScope", "autoRejected.TryGetValue", 'StopFrameProbe("context-switch")', "autoOwned = automatic", "PauseNativeIntegration()", "RetryNativeIntegration()", "ReadQoTHide()", "native-context", "NativeStatus()")) and "automaticMode && compact.RecoverCollision()" in frame and "NativeCompactPolicy.PassiveDue" in frame and "collisionRestored = NativeCompactPolicy.RetryCollision(reason)" in compact and 'reason == "ambiguous-native-coordinate"' in compact_policy and "PassiveRetryMilliseconds = 1000" in compact_policy, "Opt-in automatic scoped ownership, passive collision recovery and status")
 for lang in ("en-US", "zh-Hans"):
     require(all(token in read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson") for token in ("NativeIntegration:", "NativeStatus:", "NativeStateArmed:", "NativeStateActive:", "NativeStateSuspended:", "NativeStateRejected:", "NativeStateStopped:", "NativeRejected:", "NativeRetry:")), f"{lang}: automatic integration status and control")
+require("NativeCompactPolicy.OrderNeedsPreflight(equipmentReady, observedNativeOrder, order)" in frame and "preflight-evidence nativeOrder=" in frame and "ready && previous.HasValue && previous.Value != current" in compact_policy and "nativeOrder={config.NativeOrder}" in hud_preview and "lastDebugKey.Value == key && now < nextDebugSample" in hud_preview and "(!config.Enabled && CompactActive)" in hud_preview, "Order-only passive revalidation and debug context evidence")
+for lang in ("en-US", "zh-Hans"):
+    require(not re.search(r'^\s*(NativeStatus|NativeRejected):\s*"', read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson"), re.M), f"{lang}: native status serializer-canonical text")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):

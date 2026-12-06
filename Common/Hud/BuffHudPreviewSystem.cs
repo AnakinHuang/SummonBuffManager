@@ -26,6 +26,10 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     private string nativeState = "Stopped", nativeReason = "not-enabled";
     private NativeHudScope nativeScope;
     private string lastDebugContext;
+    private (string State, NativeHudScope Scope, string Reason, bool Master, bool Integration,
+        bool Order, int Chest, int Width, int Height)? lastDebugKey;
+    private long nextDebugSample;
+    private string lastRejectionNotice;
 
     public override void Load()
     {
@@ -122,8 +126,10 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             if (wasCompact && !wasAuto && HasPlayer())
                 Main.NewText("[SBM] " + Language.GetTextValue("Mods.SummonBuffManager.Hud.NativeRejected", reason), SummonBuffManager.Accent);
         }
-        UpdateNativeIntegration();
+        // Observe context/order changes before publishing status, not one UI
+        // update after a previously committed frame became ineligible.
         frameProbe?.ReportContext();
+        UpdateNativeIntegration();
         if (probe != null)
         {
             probe.Flush();
@@ -375,7 +381,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         {
             frameProbe = new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode, equipmentMode, automatic);
             autoOwned = automatic;
-            Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] schema=III-B.2c-2c scope=" + (equipmentMode ? "equipment" : "regular") + " automatic=" + automatic + " started" :
+            Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] schema=III-B.2c-2c-r2 scope=" + (equipmentMode ? "equipment" : "regular") + " automatic=" + automatic + " started" :
                 "[SBM][HUD][FRAME] schema=III-B.2c-2a scope=" + (equipmentMode ? "equipment" : "regular") + " started");
             return true;
         }
@@ -407,6 +413,8 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         autoSuppressed = false;
         autoRejected.Clear();
         lastDebugContext = null;
+        lastDebugKey = null;
+        lastRejectionNotice = null;
     }
 
     private void UpdateNativeIntegration()
@@ -419,12 +427,14 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             autoSuppressed = false;
             autoRejected.Clear();
             lastDebugContext = null;
+            lastDebugKey = null;
+            lastRejectionNotice = null;
         }
         if (!autoRequested || !config.Enabled)
         {
-            if (autoOwned) StopFrameProbe("master-disabled");
+            if (autoOwned || (!config.Enabled && CompactActive)) StopFrameProbe("master-disabled");
             autoRejected.Clear();
-            if (!config.Enabled) autoSuppressed = false;
+            if (!config.Enabled) { autoSuppressed = false; lastRejectionNotice = null; }
             if (autoRequested || nativeState != "Stopped" || nativeReason != "not-enabled")
                 PublishNativeStatus("Stopped", NativeHudScope.None, autoRequested ? "master-disabled" : "not-enabled");
             return;
@@ -490,7 +500,10 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     private void PublishNativeStatus(string state, NativeHudScope scope, string reason)
     {
         bool changed = state != nativeState || scope != nativeScope || reason != nativeReason;
-        bool newRejection = state == "Rejected" && changed;
+        string rejectionNotice = state == "Rejected" ? scope + "/" + reason : null;
+        bool newRejection = rejectionNotice != null && rejectionNotice != lastRejectionNotice;
+        if (newRejection) lastRejectionNotice = rejectionNotice;
+        if (state == "Active" || state == "Stopped") lastRejectionNotice = null;
         nativeState = state;
         nativeScope = scope;
         nativeReason = reason;
@@ -500,16 +513,27 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             if (newRejection && HasPlayer())
                 Main.NewText("[SBM] " + Language.GetTextValue("Mods.SummonBuffManager.Hud.NativeRejected", reason), SummonBuffManager.Accent);
         }
-        // Only debug transitions inspect foreign config metadata; never use
-        // the value to authorize a transaction or modify a third-party config.
-        if (changed && ModContent.GetInstance<BuffHudConfig>().DebugMode && HasPlayer())
+        // Debug-only sampling also observes configuration changes when the
+        // status stays Active/Rejected. Foreign reflection is limited to a
+        // changed local context or one sample per second; log only deltas.
+        var config = ModContent.GetInstance<BuffHudConfig>();
+        if (!config.DebugMode || !HasPlayer())
         {
-            string context = $"state={state} scope={scope} reason={reason} chest={Main.LocalPlayer.chest} qotHide={ReadQoTHide()} screen={Main.screenWidth}x{Main.screenHeight}";
-            if (context != lastDebugContext)
-            {
-                lastDebugContext = context;
-                Mod.Logger.Info("[SBM][HUD][COMPACT] native-context " + context);
-            }
+            lastDebugKey = null;
+            lastDebugContext = null;
+            return;
+        }
+        var key = (state, scope, reason, config.Enabled, config.NativeIntegration,
+            config.NativeOrder, Main.LocalPlayer.chest, Main.screenWidth, Main.screenHeight);
+        long now = Environment.TickCount64;
+        if (lastDebugKey.HasValue && lastDebugKey.Value == key && now < nextDebugSample) return;
+        lastDebugKey = key;
+        nextDebugSample = now + NativeCompactPolicy.PassiveRetryMilliseconds;
+        string context = $"state={state} scope={scope} reason={reason} master={config.Enabled} nativeIntegration={config.NativeIntegration} nativeOrder={config.NativeOrder} chest={Main.LocalPlayer.chest} qotHide={ReadQoTHide()} screen={Main.screenWidth}x{Main.screenHeight}";
+        if (context != lastDebugContext)
+        {
+            lastDebugContext = context;
+            Mod.Logger.Info("[SBM][HUD][COMPACT] native-context " + context);
         }
     }
 
@@ -551,6 +575,9 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         autoRejected.Clear();
         nativeState = "Stopped"; nativeReason = "not-enabled"; nativeScope = NativeHudScope.None;
         lastDebugContext = null;
+        lastDebugKey = null;
+        lastRejectionNotice = null;
+        nextDebugSample = 0;
     }
 
     public override void Unload()

@@ -225,3 +225,23 @@ Check("unknown passive failures stay rejected", !NativeCompactPolicy.RetryPassiv
 Check("passive cooldown not due", !NativeCompactPolicy.PassiveDue(999, NativeCompactPolicy.PassiveRetryMilliseconds));
 Check("passive cooldown due", NativeCompactPolicy.PassiveDue(1000, NativeCompactPolicy.PassiveRetryMilliseconds));
 Console.WriteLine($"Automatic native context and retry policy: {passed}/14 PASS");
+
+passed = 0;
+var orderOptions = options with { NativeOrder = true };
+var orderGroups = BuffGrouping.Build(entries, orderOptions);
+var equipmentVisible = new[] {
+    v[0] with { Native = v[0].Native with { X = 200, Y = 100 } },
+    v[1] with { Native = v[1].Native with { X = 200, Y = 146 } },
+    v[2] with { Native = v[2].Native with { X = 154, Y = 100 } }
+};
+var equipmentCollision = new[] { equipmentVisible[0], equipmentVisible[1] with { Native = equipmentVisible[1].Native with { Y = 100 } }, equipmentVisible[2] };
+var equipmentVeto = new[] { equipmentCollision[0] with { Allowed = false, EmptyHitbox = true }, equipmentCollision[1], equipmentCollision[2] };
+Check("equipment semantic order admits unique grid", NativeVisibilityPlanner.TryPlan(true, equipmentVisible, groups, options, out _, out _, out _) && NativeCompactPolicy.EquipmentGrid(equipmentVisible));
+Check("equipment native order admits same unique grid", NativeVisibilityPlanner.TryPlan(true, equipmentVisible, orderGroups, orderOptions, out _, out _, out _) && NativeCompactPolicy.EquipmentGrid(equipmentVisible));
+Check("equipment semantic order rejects visible collision", !NativeVisibilityPlanner.TryPlan(true, equipmentCollision, groups, options, out _, out _, out var semanticCollision) && semanticCollision == "ambiguous-native-coordinate");
+Check("equipment native order rejects visible collision", !NativeVisibilityPlanner.TryPlan(true, equipmentCollision, orderGroups, orderOptions, out _, out _, out var orderedCollision) && orderedCollision == "ambiguous-native-coordinate");
+Check("equipment native order permits reviewed veto not duplicate suppression", NativeVisibilityPlanner.TryPlan(true, equipmentVeto, orderGroups, orderOptions, out var afterVeto, out _, out _) && afterVeto.Sum(g => g.Children.Length) == 2);
+Check("order toggle in active context re-preflights both ways", NativeCompactPolicy.OrderNeedsPreflight(true, false, true) && NativeCompactPolicy.OrderNeedsPreflight(true, true, false));
+Check("unchanged or initial order does not re-preflight", !NativeCompactPolicy.OrderNeedsPreflight(true, true, true) && !NativeCompactPolicy.OrderNeedsPreflight(true, null, true));
+Check("order toggle cannot bypass existing passive cooldown", !NativeCompactPolicy.OrderNeedsPreflight(false, false, true));
+Console.WriteLine($"Equipment native order and re-preflight: {passed}/8 PASS");

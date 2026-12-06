@@ -472,13 +472,13 @@ Hud: {
 	CompactStarted: 已启用持续紧凑绘制测试，直到手动停止或退出世界。悬停查看，暂不支持展开或取消；再次执行命令恢复原生显示。
 	EquipmentCompactStarted: 已启动装备页面紧凑绘制测试。打开装备 Buff 页面；不安全布局保持原生显示。再次执行命令停止。
 	CompactReadOnlyHint: 悬停查看成员，点击暂不执行操作。
-	NativeStatus: "原生 HUD：{0} / {1} / {2}"
+	NativeStatus: 原生 HUD：{0} / {1} / {2}
 	NativeStateArmed: 等待激活
 	NativeStateActive: 生效中
 	NativeStateSuspended: 已暂停
 	NativeStateRejected: 安全回退
 	NativeStateStopped: 已停止
-	NativeRejected: "已安全恢复原生 HUD：{0}。详情见 client.log 或 /sbmhud native status。"
+	NativeRejected: 已安全恢复原生 HUD：{0}。详情见 client.log 或 /sbmhud native status。
 	NativeRetry: 已请求重试原生集成。请先在配置中开启原生集成和分组。
 	CompactStopped: 已停止紧凑绘制测试。
 	CompactUnavailable: 无法启用紧凑绘制测试。原生 HUD 保持正常，详情见 client.log。

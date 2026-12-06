@@ -44,6 +44,10 @@ internal static class NativeCompactPolicy
     internal static bool RetryCollision(string reason) => reason == "ambiguous-native-coordinate";
     internal static bool RetryPassive(string reason) =>
         RetryCollision(reason) || reason == "master-disabled" || reason == "no-sample" || reason == "context-changed";
+    // A presentation-order change is not permission to bypass a pending
+    // collision cooldown or a latched hard rejection.
+    internal static bool OrderNeedsPreflight(bool ready, bool? previous, bool current) =>
+        ready && previous.HasValue && previous.Value != current;
     internal const long PassiveRetryMilliseconds = 1000;
     internal static bool PassiveDue(long now, long deadline) => now >= deadline;
 
