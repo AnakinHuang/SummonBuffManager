@@ -182,4 +182,9 @@ Check("legacy rejected mark red", Outcome(RuleMark.Rejected, RuleProblem.None, f
 Check("legacy rejected plus unresolved keeps both reasons", B(all, E(0) with { Mark = RuleMark.Rejected }, E(1) with { Problems = RuleProblem.Unresolved }).Single().Problems == (RuleProblem.NotApplied | RuleProblem.Unresolved));
 Check("unresolved member and parent use red badge", B(all, E(0) with { Problems = RuleProblem.Unresolved }).Single().Mark == RuleMark.Rejected && B(all, E(0) with { Problems = RuleProblem.Unresolved }).Single().Children[0].Mark == RuleMark.Rejected);
 Check("mixed successful and unresolved retain genuine independent marks", B(all, E(0) with { Mark = RuleMark.Corrected }, E(1) with { Problems = RuleProblem.Unresolved }).Single().Mark == (RuleMark.Rejected | RuleMark.Corrected));
-Console.WriteLine($"Buff grouping: {passed}/153 PASS");
+var bothParts = RulePresentation.HeadingParts(RuleMark.Rejected, RuleProblem.NotApplied | RuleProblem.Unresolved, K);
+Check("mixed heading has two explicit ordered paint segments", bothParts.Length == 2 && bothParts[0] == ("［RuleRejected", "FF6E6E") && bothParts[1] == (" / RuleUnresolvedShort］", "F0A66E"));
+Check("mixed plus success has identical paint segments", RulePresentation.HeadingParts(RuleMark.Rejected | RuleMark.Corrected, RuleProblem.NotApplied | RuleProblem.Unresolved, K).SequenceEqual(bothParts));
+Check("unresolved only one red paint segment", RulePresentation.HeadingParts(RuleMark.Rejected, RuleProblem.Unresolved, K).SequenceEqual(new[] { ("［RuleUnresolved］", "FF6E6E") }));
+Check("success only one amber paint segment", RulePresentation.HeadingParts(RuleMark.Corrected, RuleProblem.None, K).SequenceEqual(new[] { ("［RuleCorrected］", "F0A66E") }));
+Console.WriteLine($"Buff grouping: {passed}/157 PASS");

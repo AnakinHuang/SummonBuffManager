@@ -254,12 +254,14 @@ require("CustomGroupNames.Caption" in hud_state and "NameTokens.Replace" in grou
 require("string footer = summon ?" in render_state and 'L("StatisticsSlots")' in render_state and "slotLines" not in render_state and "new[] { headings }" in render_state, "Summon occupancy footer and single measured status line")
 
 require("RulePresentation.NormalizeProblems(entry.Mark, entry.Problems)" in grouping and "RulePresentation.NormalizeMark(entry.Mark, entry.Problems)" in render_state and "RulePresentation.NormalizeMark(group.Mark, group.Problems)" in renderer and "RulePresentation.NormalizeMark(mark, problems)" in snapshot, "Single normalized rule presentation for child and aggregate")
-require('RuleProblem.Unresolved =>' in grouping and 'red + "［" + localize("RuleUnresolved")' in grouping and 'amber + " / " + localize("RuleUnresolvedShort")' in grouping, "Problem-only red and mixed failure heading")
+require('RuleProblem.Unresolved =>' in grouping and '("［" + localize("RuleUnresolved") + "］", red)' in grouping and '(" / " + localize("RuleUnresolvedShort") + "］", amber)' in grouping and "RulePresentation.HeadingParts(group.Mark, group.Problems, L)" in render_state and "Utils.DrawBorderString(batch, part.Text" in render_state, "Explicit measured mixed heading paint segments")
 require(all(token in renderer for token in ("Stroke(batch, bounds, outline)", "Stroke(batch, Inset(bounds, 1), Gold * opacity)", "Stroke(batch, Inset(bounds, 2), outline)", "Color.Black * opacity")), "Black gold black icon border within existing cell")
-require("CalamityPrimaryLinks" in snapshot and "reviewedSummonLinks.TryGetValue" in snapshot and "if (count < 0) return \"?/?\";" in read("Common/Hud/SummonRosterCounts.cs") and "new SummonRosterCounts.Counts(player)" in render_state, "Source-reviewed primary proxies and nonnegative roster counts")
+require("CalamityPrimaryLinks" in snapshot and "reviewedSummonLinks.TryGetValue" in snapshot and "TryDirectPrimaryType" in snapshot and "SummonCountPolicy.TryReadDirectCall" in snapshot and "called.DeclaringType != typeof(ModContent)" in snapshot and "getter.Invoke(" not in snapshot and "new SummonRosterCounts.Counts(player)" in render_state, "Source-reviewed primary proxies with metadata-only lookup")
+roster_counts = read("Common/Hud/SummonRosterCounts.cs")
+require("SummonCountPolicy.Format(live, capacity, !verified)" in roster_counts and "projectile.owner != player.whoAmI" in roster_counts and "if (value >= 0) return value" not in roster_counts and "count.Value < 0" in read("Common/Hud/SummonCountPolicy.cs") and "label={reading.Label}" in hud_preview and "schema=III-B.2c-1-r5" in hud_preview, "Live owner count and explicit bounded diagnostics")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "a2f4bf1926815c3754003230f83d708daa0df24e"
+expected_hash = "ecb968e408c598817eb3ccf31b0f901d04fcc832"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():

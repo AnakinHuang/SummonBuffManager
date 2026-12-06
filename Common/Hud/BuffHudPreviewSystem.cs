@@ -196,7 +196,26 @@ internal sealed class BuffHudPreviewSystem : ModSystem
                 $"improveGame={improveGame} calamity={calamity} starsAbove={starsAbove}");
             var groups = BuffSnapshot.Capture(Main.LocalPlayer, config,
                 line => Mod.Logger.Info($"[SBM][HUD][CLASSIFY] session={session} " + line));
-            Mod.Logger.Info($"[SBM][HUD][END] session={session} result=ok groups={groups.Length}");
+            // Explicit diagnostic only. Same production reader/formatter as
+            // the tooltip; includes the loaded assembly identity.
+            var player = Main.LocalPlayer;
+            var counts = new SummonRosterCounts.Counts(player);
+            Mod.Logger.Info($"[SBM][HUD][ROSTER] session={session} schema=III-B.2c-1-r5 modMVID={typeof(BuffHudPreviewSystem).Module.ModuleVersionId}");
+            int rosterLines = 0;
+            foreach (var group in groups)
+                foreach (var entry in group.Children)
+                {
+                    if (entry.Kind != BuffKind.Summon && group.Key.Kind != GroupKind.Summon) continue;
+                    if (rosterLines >= 256) continue;
+                    rosterLines++;
+                    var reading = SummonRosterCounts.Read(player, entry.Type, counts);
+                    string buff = entry.Type < Terraria.ID.BuffID.Count ? Terraria.ID.BuffID.Search.GetName(entry.Type) : ModContent.GetModBuff(entry.Type)?.FullName;
+                    string projectile = reading.Projectile <= 0 ? "unknown" :
+                        reading.Projectile < Terraria.ID.ProjectileID.Count ? Terraria.ID.ProjectileID.Search.GetName(reading.Projectile) :
+                        ModContent.GetModProjectile(reading.Projectile)?.FullName;
+                    Mod.Logger.Info($"[SBM][HUD][ROSTER] session={session} buff={buff} type={entry.Type} projectile={projectile} projectileType={reading.Projectile} source={reading.Source} cache={reading.Cached} live={reading.Live} label={reading.Label}");
+                }
+            Mod.Logger.Info($"[SBM][HUD][END] session={session} result=ok groups={groups.Length} rosterLines={rosterLines}");
             return true;
         }
         catch (Exception ex)

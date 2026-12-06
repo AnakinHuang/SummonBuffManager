@@ -183,7 +183,24 @@ internal sealed class NativeGroupRenderState : UIState
                 new Vector2(x, y), color, 0f, Vector2.Zero, new Vector2(fit));
             y += lineHeight;
         }
-        foreach (string line in head) DrawLine(line, Color.White);
+        // Do not submit adjacent color tags as a single string. Draw the
+        // measured plain segments explicitly, so the native chat renderer
+        // cannot merge/recolor the two independent warning colors.
+        var parts = RulePresentation.HeadingParts(group.Mark, group.Problems, L);
+        if (parts.Length != 0)
+        {
+            float total = 0f;
+            foreach (var part in parts) total += font.MeasureString(part.Text).X;
+            float fit = Math.Min(1f, width / Math.Max(1f, total));
+            float left = x;
+            foreach (var part in parts)
+            {
+                Color tint = part.Hex == "FF6E6E" ? new Color(255, 110, 110) : new Color(240, 166, 110);
+                Utils.DrawBorderString(batch, part.Text, new Vector2(left, y), tint, fit);
+                left += font.MeasureString(part.Text).X * fit;
+            }
+            y += lineHeight;
+        }
         var titleMark = RulePresentation.NormalizeMark(group.Mark, group.Problems);
         Color titleColor = group.IsDebuff || (titleMark & RuleMark.Rejected) != 0
             ? new Color(255, 150, 150)

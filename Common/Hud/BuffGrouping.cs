@@ -43,26 +43,33 @@ internal static class RulePresentation
     internal static RuleMark NormalizeMark(RuleMark mark, RuleProblem problems) =>
         NormalizeProblems(mark, problems) != RuleProblem.None ? mark | RuleMark.Rejected : mark;
 
-    internal static (string Heading, string Explanation) Text(RuleMark mark, RuleProblem problems, Func<string, string> localize)
+    internal static (string Text, string Hex)[] HeadingParts(RuleMark mark, RuleProblem problems, Func<string, string> localize)
     {
-        const string red = "[c/FF6E6E:";
-        const string amber = "[c/F0A66E:";
-        problems = NormalizeProblems(mark, problems);
-        // An independent successful rule may retain an orange badge; any
-        // failure suppresses successful text, even on a mixed group.
-        return problems switch
+        const string red = "FF6E6E", amber = "F0A66E";
+        return NormalizeProblems(mark, problems) switch
         {
             RuleProblem.NotApplied | RuleProblem.Unresolved =>
-                (red + "［" + localize("RuleRejected") + "]" + amber + " / " + localize("RuleUnresolvedShort") + "］]",
-                 localize("RuleBothProblemsBody") + "\n"),
-            RuleProblem.NotApplied =>
-                (red + "［" + localize("RuleRejected") + "］]", localize("RuleRejectedBody") + "\n"),
-            RuleProblem.Unresolved =>
-                (red + "［" + localize("RuleUnresolved") + "］]", localize("RuleUnresolvedBody") + "\n"),
-            _ when (mark & RuleMark.Corrected) != 0 =>
-                (amber + "［" + localize("RuleCorrected") + "］]", localize("RuleCorrectedBody") + "\n"),
-            _ => ("", "")
+                new[] { ("［" + localize("RuleRejected"), red), (" / " + localize("RuleUnresolvedShort") + "］", amber) },
+            RuleProblem.NotApplied => new[] { ("［" + localize("RuleRejected") + "］", red) },
+            RuleProblem.Unresolved => new[] { ("［" + localize("RuleUnresolved") + "］", red) },
+            _ when (mark & RuleMark.Corrected) != 0 => new[] { ("［" + localize("RuleCorrected") + "］", amber) },
+            _ => Array.Empty<(string, string)>()
         };
+    }
+
+    internal static (string Heading, string Explanation) Text(RuleMark mark, RuleProblem problems, Func<string, string> localize)
+    {
+        var parts = HeadingParts(mark, problems, localize);
+        string heading = string.Concat(parts.Select(p => "[c/" + p.Hex + ":" + p.Text + "]"));
+        string key = NormalizeProblems(mark, problems) switch
+        {
+            RuleProblem.NotApplied | RuleProblem.Unresolved => "RuleBothProblemsBody",
+            RuleProblem.NotApplied => "RuleRejectedBody",
+            RuleProblem.Unresolved => "RuleUnresolvedBody",
+            _ when (mark & RuleMark.Corrected) != 0 => "RuleCorrectedBody",
+            _ => ""
+        };
+        return (heading, key.Length == 0 ? "" : localize(key) + "\n");
     }
 }
 

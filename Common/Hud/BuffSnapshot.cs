@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -100,6 +101,7 @@ internal static class BuffSnapshot
     private static Dictionary<int, BuffKind> reviewedDisplay;
     private static Dictionary<int, HashSet<int>> summonItems;
     private static Dictionary<int, int> uniqueSummonLinks, reviewedSummonLinks;
+    private static HashSet<int> directGetterLinks;
     // CalamityModPublic 1a8cebd, Buffs/Summon/<name>.cs: declared
     // MinionProjectileType. Primary projectile proxy, not logical summon count.
     private static readonly Dictionary<string, string> CalamityPrimaryLinks = new(StringComparer.Ordinal)
@@ -132,6 +134,7 @@ internal static class BuffSnapshot
         registeredMounts = calamitySummons = null;
         summonItems = null;
         uniqueSummonLinks = reviewedSummonLinks = null;
+        directGetterLinks = null;
         reviewedDisplay = null;
     }
 
@@ -210,17 +213,70 @@ internal static class BuffSnapshot
                 calamity.Contains(buff.Type) &&
                 ModContent.TryFind<ModProjectile>("CalamityMod", pair.Value, out var projectile))
                 reviewedSummonLinks[buff.Type] = projectile.Type;
+        directGetterLinks = new HashSet<int>();
+        var registeredProjectiles = new Dictionary<Type, int>();
+        foreach (var projectile in ModContent.GetContent<ModProjectile>())
+            if (projectile.Mod.Name == "CalamityMod") registeredProjectiles[projectile.GetType()] = projectile.Type;
+        foreach (int id in calamity)
+        {
+            var buff = ModContent.GetModBuff(id);
+            if (buff != null && TryDirectPrimaryType(buff.GetType(), out var type) &&
+                registeredProjectiles.TryGetValue(type, out int projectile))
+            {
+                reviewedSummonLinks[id] = projectile;
+                directGetterLinks.Add(id);
+            }
+        }
         calamitySummons = calamity;
         registeredMounts = mounts;
     }
 
     // Source-reviewed primary projectile or unambiguous item declaration.
     // This is a display proxy only, never a claim of unique logical ownership.
-    internal static bool TrySummonRosterLink(int buff, out int projectile)
+    // Only inspect the exact straight-line getter body from the reviewed
+    // BaseSummonBuff contract (call ModContent.ProjectileType<T>; ret).
+    // Never invoke a foreign getter, run IL, or infer from arbitrary code.
+    private static bool TryDirectPrimaryType(Type buffType, out Type projectileType)
+    {
+        projectileType = null;
+        try
+        {
+            var getter = buffType.GetProperty("MinionProjectileType",
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.GetGetMethod(true);
+            var il = getter?.GetMethodBody()?.GetILAsByteArray();
+            if (il == null || !SummonCountPolicy.TryReadDirectCall(il, out int token)) return false;
+            var called = getter.Module.ResolveMethod(token, getter.DeclaringType.GetGenericArguments(),
+                getter.GetGenericArguments()) as MethodInfo;
+            if (called == null || called.DeclaringType != typeof(ModContent) ||
+                called.Name != "ProjectileType" || !called.IsStatic || !called.IsGenericMethod ||
+                called.ReturnType != typeof(int) || called.GetParameters().Length != 0) return false;
+            var args = called.GetGenericArguments();
+            if (args.Length != 1 || !typeof(ModProjectile).IsAssignableFrom(args[0])) return false;
+            projectileType = args[0];
+            return true;
+        }
+        catch (Exception)
+        {
+            // Optional metadata discovery is not a gameplay dependency.
+            return false;
+        }
+    }
+
+    internal static bool TrySummonRosterLink(int buff, out int projectile, out string source)
     {
         EnsureContentIndex();
-        return reviewedSummonLinks.TryGetValue(buff, out projectile) ||
-            uniqueSummonLinks.TryGetValue(buff, out projectile);
+        if (reviewedSummonLinks.TryGetValue(buff, out projectile))
+        {
+            source = directGetterLinks.Contains(buff) ? "calamity-direct-getter" : "calamity-reviewed-name";
+            return true;
+        }
+        if (uniqueSummonLinks.TryGetValue(buff, out projectile))
+        {
+            source = "unique-item-declaration";
+            return true;
+        }
+        source = "unmapped";
+        return false;
     }
 
     private static HashSet<int> Resolve(List<BuffDefinition> list)

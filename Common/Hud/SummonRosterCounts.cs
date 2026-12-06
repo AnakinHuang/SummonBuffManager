@@ -1,8 +1,8 @@
 using System;
 using Terraria;
 using Terraria.ID;
-using System.Globalization;
 using System.Collections.Generic;
+using Terraria.ModLoader;
 
 namespace SummonBuffManager.Common.Hud;
 
@@ -31,31 +31,27 @@ internal static class SummonRosterCounts
         _ => 0
     };
 
-    private static string VerifiedRatio(Player player, int type, int count)
+    private static int? VerifiedCapacity(Player player, int type)
     {
         if (!ContentSamples.ProjectilesByType.TryGetValue(type, out var sample) ||
             !sample.minion || sample.sentry || !float.IsFinite(sample.minionSlots) || sample.minionSlots <= 0f)
-            return count.ToString(CultureInfo.CurrentCulture) + "/?";
-        // Source-reviewed simple summon: the displayed denominator is the
-        // theoretical shared-budget capacity at its registered slot cost.
-        // It is not a separate per-type or mod-imposed cap.
-        int capacity = (int)Math.Min(int.MaxValue, Math.Floor((double)player.maxMinions / sample.minionSlots));
-        return count.ToString(CultureInfo.CurrentCulture) + "/" + Math.Max(0, capacity);
+            return null;
+        return (int)Math.Clamp(Math.Floor((double)player.maxMinions / sample.minionSlots), 0, int.MaxValue);
     }
 
-    // Lazy per-roster fallback if the native cache reports a negative
-    // sentinel. A single bounded owner/type scan, not one scan per member.
+    // One bounded live owner/type scan per roster, independent of a stale
+    // or negative native count cache. Only registered types are queried.
     internal sealed class Counts
     {
         private readonly Player player;
         private Dictionary<int, int> active;
         internal Counts(Player player) => this.player = player;
+        internal int? Cached(int type) => type > 0 && type < player.ownedProjectileCounts.Length
+            ? player.ownedProjectileCounts[type] : null;
 
-        internal int Count(int type)
+        internal int? Count(int type)
         {
-            if (type <= 0 || type >= player.ownedProjectileCounts.Length) return -1;
-            int value = player.ownedProjectileCounts[type];
-            if (value >= 0) return value;
+            if (type <= 0 || type >= ProjectileLoader.ProjectileCount) return null;
             if (active == null)
             {
                 active = new Dictionary<int, int>();
@@ -71,14 +67,15 @@ internal static class SummonRosterCounts
         }
     }
 
-    internal static string Label(Player player, int buff, Counts counts)
+    internal readonly record struct Reading(int Projectile, string Source, int? Cached, int? Live, string Label);
+
+    internal static Reading Read(Player player, int buff, Counts counts)
     {
         int type = SimpleVanilla(buff);
         bool verified = type > 0;
+        string source = verified ? "vanilla-simple" : "unmapped";
         if (!verified)
         {
-            // Growing and composite native summons use a reviewed primary
-            // count proxy, not every body segment / counter / attack.
             type = buff switch
             {
                 BuffID.StardustDragonMinion => ProjectileID.StardustDragon2,
@@ -86,12 +83,14 @@ internal static class SummonRosterCounts
                 BuffID.StormTiger => ProjectileID.StormTigerGem,
                 _ => 0
             };
-            if (type == 0 && buff >= BuffID.Count && !BuffSnapshot.TrySummonRosterLink(buff, out type))
-                return "?/?";
+            if (type > 0) source = "vanilla-proxy";
+            else if (buff >= BuffID.Count)
+                BuffSnapshot.TrySummonRosterLink(buff, out type, out source);
         }
-        if (type <= 0 || type >= player.ownedProjectileCounts.Length) return "?/?";
-        int count = counts.Count(type);
-        if (count < 0) return "?/?";
-        return verified ? VerifiedRatio(player, type, count) : "~" + count + "/?";
+        int? live = counts.Count(type);
+        int? capacity = verified ? VerifiedCapacity(player, type) : null;
+        return new(type, source, counts.Cached(type), live, SummonCountPolicy.Format(live, capacity, !verified));
     }
+
+    internal static string Label(Player player, int buff, Counts counts) => Read(player, buff, counts).Label;
 }
