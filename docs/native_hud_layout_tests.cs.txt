@@ -391,3 +391,19 @@ Check("held right button cannot repeat cancellation", !NativeCompactPolicy.CanDi
 Check("all input gate combinations require all four conditions", Enumerable.Range(0, 16).All(mask =>
     NativeCompactPolicy.CanDispatchCancellation((mask & 1) != 0, (mask & 2) != 0, (mask & 4) != 0, (mask & 8) != 0) == (mask == 15)));
 Console.WriteLine($"Native cancellation request policy: {passed}/16 PASS");
+
+passed = 0;
+var owners = new[] { new BuffEntry(5, 11, "ZMod", BuffKind.Summon),
+    new BuffEntry(1, 12, "AMod", BuffKind.Debuff), new BuffEntry(3, 13, "Terraria", BuffKind.Ordinary),
+    new BuffEntry(2, 14, "AMod", BuffKind.Ordinary), new BuffEntry(4, 15, "ZMod", BuffKind.Ordinary) };
+var ownerRows = GroupManagementLayout.Rows(owners, 2, GroupManagementLayout.HasMultipleOwners(owners));
+Check("multiple owner detection", GroupManagementLayout.HasMultipleOwners(owners) && !GroupManagementLayout.HasMultipleOwners(mgMembers));
+Check("owner sections Terraria first and then stable Mod ID", ownerRows.Where(r => r.IsHeader).Select(r => r.Owner).SequenceEqual(new[] { "Terraria", "AMod", "ZMod" }));
+Check("owner sections preserve every member exactly once", ownerRows.SelectMany(r => r.Members).Select(e => e.Slot).OrderBy(x => x).SequenceEqual(owners.Select(e => e.Slot).OrderBy(x => x)));
+Check("owner grouping mixes types but preserves native slot order", ownerRows.Where(r => !r.IsHeader && r.Owner == "AMod").Single().Members.Select(e => e.Slot).SequenceEqual(new[] { 1, 2 }));
+Check("owner headers persist after filtering to one owner", GroupManagementLayout.Rows(owners.Where(e => e.Owner == "ZMod").ToArray(), 1, true).Count(r => r.IsHeader) == 1);
+Check("owner counts and row wrapping match filtered members", GroupManagementLayout.Rows(owners, 1, true).Where(r => r.IsHeader).Sum(r => r.SectionCount) == owners.Length &&
+    GroupManagementLayout.Rows(owners, 1, true).Count(r => !r.IsHeader) == owners.Length);
+Check("no owner header when filter is empty", GroupManagementLayout.Rows(Array.Empty<BuffEntry>(), 2, true).Length == 0);
+Check("single owner still uses semantic sections", GroupManagementLayout.Rows(mgMembers, 2, false).Count(r => r.IsHeader) == 3);
+Console.WriteLine($"Management owner sections: {passed}/8 PASS");

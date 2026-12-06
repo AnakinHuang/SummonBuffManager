@@ -263,6 +263,10 @@ internal sealed class BuffHudPreviewState : UIState
     }
 
     // Mirror LMC's bounded native-color and bilingual-title policy.
+    internal static string OwnerSectionName(string owner) =>
+        string.IsNullOrEmpty(owner) ? L("ManagementUnknown") :
+        Plain(OwnerTitle(owner)).Replace('\r', ' ').Replace('\n', ' ').Trim();
+
     internal static string OwnerTitle(string owner)
     {
         string title = owner == "Terraria" ? L("Terraria") :

@@ -111,7 +111,8 @@ internal sealed class GroupManagementPanel
     private static bool Matches(BuffEntry entry, string query)
     {
         string identity = entry.Type < BuffID.Count ? BuffID.Search.GetName(entry.Type) : ModContent.GetModBuff(entry.Type)?.Name;
-        return GroupManagementLayout.MatchesSearch(query, Lang.GetBuffName(entry.Type), identity, entry.Owner);
+        return GroupManagementLayout.MatchesSearch(query, Lang.GetBuffName(entry.Type), identity,
+            (entry.Owner ?? "") + " " + BuffHudPreviewState.OwnerSectionName(entry.Owner));
     }
 
     // Pixel-rounded ends, black outline and opaque inner fill share the
@@ -220,7 +221,7 @@ internal sealed class GroupManagementPanel
         {
             var filtered = string.IsNullOrWhiteSpace(query) ? group.Children :
                 group.Children.Where(member => Matches(member, query)).ToArray();
-            rows = GroupManagementLayout.Rows(filtered, columns);
+            rows = GroupManagementLayout.Rows(filtered, columns, GroupManagementLayout.HasMultipleOwners(group.Children));
             cachedMembers = (BuffEntry[])group.Children.Clone();
             cachedColumns = columns;
             cachedQuery = query;
@@ -341,8 +342,17 @@ internal sealed class GroupManagementPanel
         if (CanKeepSearch) { ClaimSearch(); Main.instance.HandleIME(); }
         else if (searchFocused) BlurSearch();
         string display = searchFocused ? query + "|" : string.IsNullOrEmpty(query) ? L("ManagementSearch") : query;
-        Text(batch, display, searchBounds.X + 6, searchBounds.Y + 4, searchBounds.Width - 12,
-            string.IsNullOrEmpty(query) && !searchFocused ? Color.Silver : Color.White, 0.76f);
+        bool placeholder = string.IsNullOrEmpty(query) && !searchFocused;
+        int searchX = searchBounds.X + 6, searchWidth = searchBounds.Width - 12;
+        if (placeholder)
+        {
+            float measured = FontAssets.MouseText.Value.MeasureString(display).X;
+            float fit = Math.Min(0.76f, searchWidth / Math.Max(1f, measured));
+            searchX += Math.Max(0, (int)((searchWidth - measured * fit) / 2f));
+        }
+        Text(batch, display, searchX, searchBounds.Y + 4,
+            placeholder ? searchBounds.Right - 6 - searchX : searchWidth,
+            placeholder ? Color.Silver : Color.White, 0.76f);
         if (clear.Contains(mouse) && !searchFocused) UICommon.TooltipMouseText(L("ManagementClearSearch"));
         batch.Draw(pixel, new Rectangle(x, bodyY - 5, panel.Width - 2 * GroupManagementLayout.Margin, 1), gold * background);
         int y = bodyY;
@@ -356,8 +366,9 @@ internal sealed class GroupManagementPanel
             var row = rows[i];
             if (row.IsHeader)
             {
-                Text(batch, Section(row.Kind) + " [" + row.SectionCount + "]", listX, y + 4, listWidth,
-                    row.Kind == BuffKind.Debuff ? new Color(255, 150, 150) : SummonBuffManager.Accent, 0.75f);
+                string section = row.Owner != null ? BuffHudPreviewState.OwnerSectionName(row.Owner) : Section(row.Kind);
+                Text(batch, section + " [" + row.SectionCount + "]", listX, y + 4, listWidth,
+                    row.Owner == null && row.Kind == BuffKind.Debuff ? new Color(255, 150, 150) : SummonBuffManager.Accent, 0.75f);
                 batch.Draw(pixel, new Rectangle(listX, y + row.Height - 3, listWidth, 1), gold * background);
             }
             else
@@ -390,7 +401,7 @@ internal sealed class GroupManagementPanel
             new Color(35, 46, 67) * background);
         int thumbY = track.Y + (maxRow == 0 ? 0 : (int)Math.Round(travel * (double)firstRow / maxRow));
         RoundedThumb(batch, pixel, new Rectangle(track.X + 1, thumbY, track.Width - 2, thumbHeight),
-            Color.Black * background, gold * background);
+            Color.Black * background, Color.White * background);
         batch.Draw(pixel, new Rectangle(x, panel.Bottom - GroupManagementLayout.Bottom,
             panel.Width - 2 * GroupManagementLayout.Margin, 1), gold * background);
         Text(batch, L("ManagementCancelHint"), x, panel.Bottom - 25, panel.Width - 2 * GroupManagementLayout.Margin, Color.White, 0.75f);

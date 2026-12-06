@@ -10,7 +10,7 @@ internal readonly record struct ManagementBounds(int X, int Y, int Width, int He
     internal int Right => X + Width;
     internal int Bottom => Y + Height;
 }
-internal readonly record struct ManagementRow(BuffKind Kind, int SectionCount, BuffEntry[] Members)
+internal readonly record struct ManagementRow(BuffKind Kind, int SectionCount, BuffEntry[] Members, string Owner = null)
 {
     internal bool IsHeader => Members.Length == 0;
     internal int Height => IsHeader ? GroupManagementLayout.SectionHeight : GroupManagementLayout.RowHeight;
@@ -67,10 +67,30 @@ internal static class GroupManagementLayout
 
     internal static int BodyHeight(int height) => Math.Max(0, height - Top - Bottom);
 
-    internal static ManagementRow[] Rows(BuffEntry[] members, int columns)
+    internal static bool HasMultipleOwners(BuffEntry[] members) =>
+        members.Select(e => e.Owner ?? "").Distinct(StringComparer.Ordinal).Take(2).Count() > 1;
+
+    internal static ManagementRow[] Rows(BuffEntry[] members, int columns, bool byOwner = false)
     {
         columns = Math.Max(1, columns);
         var rows = new List<ManagementRow>();
+        if (byOwner)
+        {
+            // Stable internal identity order; Terraria first, then Mod IDs A-Z.
+            // Display names are localized separately, never used as identities.
+            var owners = members.OrderBy(e => e.Slot).GroupBy(e => e.Owner ?? "", StringComparer.Ordinal)
+                .OrderBy(g => g.Key == "Terraria" ? 0 : 1)
+                .ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(g => g.Key, StringComparer.Ordinal);
+            foreach (var owner in owners)
+            {
+                var values = owner.ToArray();
+                rows.Add(new(values[0].Kind, values.Length, Array.Empty<BuffEntry>(), owner.Key));
+                for (int i = 0; i < values.Length; i += columns)
+                    rows.Add(new(values[0].Kind, values.Length, values.Skip(i).Take(columns).ToArray(), owner.Key));
+            }
+            return rows.ToArray();
+        }
         var sections = members.OrderBy(e => e.Slot).GroupBy(e => e.Kind)
             .OrderBy(g => g.Key == BuffKind.Debuff ? int.MaxValue : (int)g.Key).ToArray();
         foreach (var section in sections)
