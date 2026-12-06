@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using MonoMod.RuntimeDetour;
 using Terraria;
 using Terraria.DataStructures;
@@ -22,11 +23,18 @@ internal sealed class NativeFrameProbe : IDisposable
     private delegate int IconOrig(int hover, int slot, int x, int y);
     private delegate int IconDetour(IconOrig orig, int hover, int slot, int x, int y);
 
+    private delegate bool PreOrig(SpriteBatch batch, int type, int slot, ref BuffDrawParams parameters);
+    private delegate bool PreDetour(PreOrig orig, SpriteBatch batch, int type, int slot, ref BuffDrawParams parameters);
+
+    private readonly List<NativeVisibilitySample> visibility = new();
+    private int preCount;
+    private bool allowed;
+
     private readonly Stopwatch timer = Stopwatch.StartNew();
     private readonly List<NativeHudSample> samples = new();
     private readonly List<string> details = new();
     private readonly Action<string> log;
-    private Hook outer, icon;
+    private Hook outer, icon, pre;
     private bool scoped, finished, invalid, hidden, adjusted;
     private int currentSlot = -1, currentType, postCount, missingPost, duplicatePost;
     private BuffDrawParams final;
@@ -44,8 +52,13 @@ internal sealed class NativeFrameProbe : IDisposable
         if (method == null || method.ReturnType != typeof(void) || draw == null ||
             !draw.IsStatic || draw.ReturnType != typeof(int) || active != null)
             throw new InvalidOperationException("Native frame signatures unavailable");
+        var preDraw = typeof(BuffLoader).GetMethod("PreDraw", flags, null,
+            new[] { typeof(SpriteBatch), typeof(int), typeof(int), typeof(BuffDrawParams).MakeByRefType() }, null);
+        if (preDraw == null || !preDraw.IsStatic || preDraw.ReturnType != typeof(bool))
+            throw new InvalidOperationException("Native PreDraw signature unavailable");
         try
         {
+            pre = new Hook(preDraw, (PreDetour)ObservePre);
             icon = new Hook(draw, (IconDetour)ObserveIcon);
             outer = method.IsStatic ? new Hook(method, (StaticDetour)ObserveStatic) :
                 new Hook(method, (InstanceDetour)ObserveInstance);
@@ -101,6 +114,23 @@ internal sealed class NativeFrameProbe : IDisposable
                 hidden ? "empty-hitbox" : adjusted ? "adjusted-draw-params" :
                 !planned ? reason : "candidate-only";
             details.Add($"summary calls={samples.Count} groups={groups.Length} shadow={planned} reason={gate} missingPost={missingPost} duplicatePost={duplicatePost} replacement=false");
+            bool visiblePlanned = false;
+            BuffGroup[] visibleGroups = Array.Empty<BuffGroup>();
+            NativeHudPosition[] visiblePositions = Array.Empty<NativeHudPosition>();
+            string visibleReason = "invalid-call";
+            if (!invalid)
+                visiblePlanned = NativeVisibilityPlanner.TryPlan(config.Enabled, visibility, groups, config.Options,
+                    out visibleGroups, out visiblePositions, out visibleReason);
+            int vetoes = 0, empty = 0;
+            foreach (var item in visibility)
+            {
+                if (item.PreCount == 1 && !item.Allowed) vetoes++;
+                if (item.EmptyHitbox) empty++;
+            }
+            details.Add($"visibility calls={visibility.Count} vetoes={vetoes} empty={empty} groups={visibleGroups.Length} ready={visiblePlanned} reason={visibleReason} replacement=false");
+            if (visiblePlanned)
+                foreach (var p in visiblePositions)
+                    details.Add($"visible-plan group={p.Key.Kind} owner={p.Key.Owner} type={p.Key.Type} at={p.X},{p.Y}");
             if (planned)
                 foreach (var p in positions)
                     details.Add($"plan group={p.Key.Kind} owner={p.Key.Owner} type={p.Key.Type} at={p.X},{p.Y}");
@@ -120,12 +150,20 @@ internal sealed class NativeFrameProbe : IDisposable
         currentSlot = slot;
         currentType = Main.LocalPlayer.buffType[slot];
         postCount = 0;
+        preCount = 0;
+        allowed = false;
         int result;
         try { result = orig(hover, slot, x, y); }
         finally { currentSlot = -1; }
         try
         {
             samples.Add(new(slot, currentType, x, y));
+            bool empty = postCount == 1 && (final.MouseRectangle.Width <= 0 || final.MouseRectangle.Height <= 0);
+            bool geometry = postCount == 1 && (final.Position != new Vector2(x, y) ||
+                final.MouseRectangle.X != x || final.MouseRectangle.Y != y ||
+                final.MouseRectangle.Width != final.SourceRectangle.Width ||
+                final.MouseRectangle.Height != final.SourceRectangle.Height);
+            visibility.Add(new(new(slot, currentType, x, y), preCount, postCount, allowed, empty, geometry));
             if (postCount == 0) missingPost++;
             else if (postCount != 1) duplicatePost++;
             if (postCount == 1)
@@ -135,11 +173,23 @@ internal sealed class NativeFrameProbe : IDisposable
                 if (final.Position != new Vector2(x, y) || hit.X != x || hit.Y != y ||
                     hit.Width != final.SourceRectangle.Width || hit.Height != final.SourceRectangle.Height)
                     adjusted = true;
-                details.Add($"slot={slot} type={currentType} native={x},{y} pos={final.Position.X},{final.Position.Y} hit={hit.X},{hit.Y},{hit.Width},{hit.Height} alpha={final.DrawColor.A} hover={hover}->{result}");
+                details.Add($"slot={slot} type={currentType} native={x},{y} pos={final.Position.X},{final.Position.Y} hit={hit.X},{hit.Y},{hit.Width},{hit.Height} alpha={final.DrawColor.A} hover={hover}->{result} preCount={preCount} allowed={allowed}");
             }
             else details.Add($"slot={slot} type={currentType} native={x},{y} postCount={postCount}");
         }
         catch (Exception) { invalid = true; }
+        return result;
+    }
+
+    private bool ObservePre(PreOrig orig, SpriteBatch batch, int type, int slot, ref BuffDrawParams parameters)
+    {
+        bool result = orig(batch, type, slot, ref parameters);
+        if (scoped && currentSlot == slot)
+        {
+            if (currentType != type) invalid = true;
+            preCount++;
+            allowed = result;
+        }
         return result;
     }
 
@@ -163,6 +213,11 @@ internal sealed class NativeFrameProbe : IDisposable
     {
         if (ReferenceEquals(active, this)) active = null;
         try { outer?.Dispose(); }
-        finally { outer = null; icon?.Dispose(); icon = null; }
+        finally
+        {
+            outer = null;
+            try { icon?.Dispose(); }
+            finally { icon = null; pre?.Dispose(); pre = null; }
+        }
     }
 }

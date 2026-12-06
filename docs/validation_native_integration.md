@@ -10,3 +10,13 @@ Functional baseline b01b77c, accepted 8/8. Shared standard 2c0cc7ff7f37e8f5865bd
 - [ ] Probe mutual exclusion, world transition, native hover/cancel and banner details unchanged.
 
 No suppression, compact native replacement or new input is accepted in this candidate. Candidate-only is not proof of visibility. Use FRAME logs to design the next transactional integration gate.
+
+## III-B.2b-1 accepted
+Maintainer 11/11, 51e3c95. Nine FRAME and four PROBE starts/stops, four full samples, four mutually exclusive transitions, 44.999s timeout. Native input/world regression accepted by maintainer.
+
+## III-B.2b-2a
+- [ ] Static checks and planners 12/12, 118/118, 14/14 plus 12 visibility cases.
+- [ ] Build and exact bilingual HJSON (unchanged).
+- [ ] Frame logs record preCount=1 and allowed for each sampled slot; QoT on/off visibility summaries.
+- [ ] Master-disabled, explicit stop, timeout, world unload and native interaction preserved.
+- [ ] No native replacement, all logs replacement=false. False/empty is a candidate, not proof of no custom draw.

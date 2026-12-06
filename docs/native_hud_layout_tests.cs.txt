@@ -40,3 +40,27 @@ Check("extra native slot", Fail(samples.Append(new NativeHudSample(4, 14, 146, 7
 Check("duplicate group", Fail(samples, groups.Append(groups[0]).ToArray(), "invalid-group"));
 Check("empty group", Fail(samples, new[] { groups[0] with { Children = Array.Empty<BuffEntry>() } }, "invalid-group"));
 Console.WriteLine($"Native HUD shadow layout: {passed}/14 PASS");
+
+passed = 0;
+var v = samples.Select(s => new NativeVisibilitySample(s, 1, 1, true, false, false)).ToArray();
+bool V(NativeVisibilitySample[] s, string expected, bool ready = true, bool enabled = true, BuffGroup[] g = null) =>
+    NativeVisibilityPlanner.TryPlan(enabled, s, g ?? groups, options, out var vg, out var vp, out var reason) == ready &&
+    reason == expected && (ready || (vg.Length == 0 && vp.Length == 0));
+Check("all allowed", V(v, "visible-candidate-only"));
+var hidden = v[0] with { Allowed = false, EmptyHitbox = true };
+var mixed = new[] { hidden, v[1] with { Native = v[1].Native with { X = 32 } }, v[2] };
+Check("hidden coordinate reused", NativeVisibilityPlanner.TryPlan(true, mixed, groups, options,
+    out var visibleGroups, out var visiblePositions, out _) && visibleGroups.Length == 2 &&
+    visibleGroups.Sum(g => g.Children.Length) == 2 && visiblePositions[0].X == 32);
+Check("empty group removed", NativeVisibilityPlanner.TryPlan(true, new[] { v[0], v[1], v[2] with { Allowed = false, EmptyHitbox = true } },
+    groups, options, out var only, out _, out _) && only.Length == 1);
+Check("all hidden candidate", V(v.Select(x => x with { Allowed = false, EmptyHitbox = true }).ToArray(), "all-hidden-candidate"));
+Check("custom veto", V(new[] { v[0] with { Allowed = false }, v[1], v[2] }, "custom-draw-veto", false));
+Check("allowed empty", V(new[] { v[0] with { EmptyHitbox = true }, v[1], v[2] }, "adjusted-visible", false));
+Check("adjusted visible", V(new[] { v[0] with { Adjusted = true }, v[1], v[2] }, "adjusted-visible", false));
+Check("missing pre", V(new[] { v[0] with { PreCount = 0 }, v[1], v[2] }, "callback-mismatch", false));
+Check("duplicate post", V(new[] { v[0] with { PostCount = 2 }, v[1], v[2] }, "callback-mismatch", false));
+Check("missing member", V(v.Take(2).ToArray(), "membership-mismatch", false));
+Check("duplicate visible coordinate", V(new[] { v[0], v[1] with { Native = v[1].Native with { X = 32 } }, v[2] }, "ambiguous-native-coordinate", false));
+Check("master disabled", V(v, "master-disabled", false, false));
+Console.WriteLine($"Native visibility layout: {passed}/12 PASS");

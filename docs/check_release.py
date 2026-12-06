@@ -214,6 +214,10 @@ require(all(token in frame for token in ("DrawInterface_Resources_Buffs", "DrawB
 require("override void PostDraw" in observer and "NativeFrameProbe.ObservePost" in observer and "StartFrameProbe()" in hud_preview and "StopFrameProbe()" in hud_preview, "Passive native post-draw and bounded lifetime")
 require(all(token not in frame + observer for token in ("DelBuff(", "TryRemovingBuff(", "BuffLoader.RightClick(", "SpriteBatch.Begin(", "SpriteBatch.End(")), "Native observation has no cancellation or batch manipulation")
 
+visibility = read("Common/Hud/NativeVisibilityPlanner.cs")
+require("bool result = orig(batch, type, slot, ref parameters);" in frame and "pre?.Dispose()" in frame and "NativeVisibilityPlanner.TryPlan" in frame, "Actual aggregate PreDraw veto observed without modification")
+require(all(token in visibility for token in ("custom-draw-veto", "callback-mismatch", "all-hidden-candidate", "BuffGrouping.Build", "NativeHudLayoutPlanner.TryPlan")), "Visible membership planning and conservative rejection")
+
 standard = root / "docs/development_standard.md"
 expected_hash = "2c0cc7ff7f37e8f5865bdbbe804b5460c3aaa503"
 if not args.source_only or args.final:

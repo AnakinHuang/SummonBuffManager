@@ -23,6 +23,7 @@ with tempfile.TemporaryDirectory(prefix="sbm_native_hud_layout_tests_") as direc
         '</PropertyGroup></Project>\n', encoding="utf-8")
     shutil.copyfile(root / "Common/Hud/BuffGrouping.cs", p / "BuffGrouping.cs")
     shutil.copyfile(root / "Common/Hud/NativeHudLayoutPlanner.cs", p / "NativeHudLayoutPlanner.cs")
+    shutil.copyfile(root / "Common/Hud/NativeVisibilityPlanner.cs", p / "NativeVisibilityPlanner.cs")
     shutil.copyfile(root / "docs/native_hud_layout_tests.cs.txt", p / "Program.cs")
     subprocess.run([dotnet, "run", "--project", str(p / "PlannerTests.csproj"),
                     "--configuration", "Release"], check=True, cwd=p)
