@@ -1,0 +1,16 @@
+# Phase III-B.2a — native pixel renderer staging
+
+Target v4.0.1; functional preflight baseline f308f62; archive 01c2ab8. This is an additive test surface, not production native HUD replacement.
+
+- [ ] Clean HEAD, canonical standard, checker; planners 12/12, 94/94, 14/14.
+- [ ] Build + Reload and bilingual HJSON integrity.
+- [ ] /sbmhud render opens and toggles independently of old preview; original native bar remains unchanged.
+- [ ] 32px icons, 38/50 spacing, gold border, count and custom icon; scroll reaches all groups.
+- [ ] Red/orange single and dual badges, red above orange with 2px gap; individual badges and count color correct.
+- [ ] Group opacity 10/80/100%, warning badges remain legible; LMC can edit supported appearance fields.
+- [ ] Group hover renders bounded native-icon roster, rich title, rule headings and gold ownership footer; long roster reports shown/total.
+- [ ] Summon group shows actual occupied/current slots; no inferred per-summon maximum.
+- [ ] Usage hints default on and can be hidden; bilingual text correct.
+- [ ] Master off closes both previews; unsupported UI contexts, gamepad, world unload and normal native hover/right-click retain original behavior; staging surface cannot cancel a buff.
+
+Production replacement, expanded child interactions and full banner-style tooltip layout remain future gates.

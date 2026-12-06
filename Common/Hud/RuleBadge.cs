@@ -21,7 +21,14 @@ internal sealed class RuleBadge : UIElement
 
     protected override void DrawSelf(SpriteBatch spriteBatch)
     {
-        Rectangle r = GetDimensions().ToRectangle();
+        DrawAt(spriteBatch, GetDimensions().ToRectangle(), fill);
+    }
+
+    internal static void DrawAt(SpriteBatch spriteBatch, Rectangle r, RuleMark mark) =>
+        DrawAt(spriteBatch, r, mark == RuleMark.Rejected ? new Color(185, 72, 72) : SummonBuffManager.Accent);
+
+    private static void DrawAt(SpriteBatch spriteBatch, Rectangle r, Color fill)
+    {
         var pixel = TextureAssets.MagicPixel.Value;
         int x = r.X, y = r.Y;
         spriteBatch.Draw(pixel, new Rectangle(x + 2, y, 10, 14), Outline);

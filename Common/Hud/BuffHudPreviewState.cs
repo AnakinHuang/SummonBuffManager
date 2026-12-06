@@ -118,7 +118,7 @@ internal sealed class BuffHudPreviewState : UIState
     private static string Name(int id) => id > 0 && id < BuffLoader.BuffCount ?
         Plain(Lang.GetBuffName(id)).Replace('\r', ' ').Replace('\n', ' ') : id.ToString();
 
-    private static string GroupName(BuffGroup group) => group.Key.Kind switch
+    internal static string GroupName(BuffGroup group) => group.Key.Kind switch
     {
         GroupKind.Mod => ModLoader.TryGetMod(group.Key.Owner, out Mod mod) ?
             Plain(mod.DisplayName).Replace('\r', ' ').Replace('\n', ' ') : group.Key.Owner,
@@ -174,7 +174,7 @@ internal sealed class BuffHudPreviewState : UIState
         (mark & RuleMark.Rejected) != 0 || debuff ? new Color(255, 150, 150) :
         (mark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
 
-    private static void ShowMarked(string body, RuleMark mark, string footer = null)
+    internal static void ShowMarked(string body, RuleMark mark, string footer = null)
     {
         bool red = (mark & RuleMark.Rejected) != 0;
         bool orange = (mark & RuleMark.Corrected) != 0;
@@ -252,7 +252,7 @@ internal sealed class BuffHudPreviewState : UIState
     }
 
     // Mirror LMC's bounded native-color and bilingual-title policy.
-    private static string OwnerTitle(string owner)
+    internal static string OwnerTitle(string owner)
     {
         string title = owner == "Terraria" ? L("Terraria") :
             ModLoader.TryGetMod(owner, out Mod source) ? source.DisplayName : owner;
@@ -270,7 +270,7 @@ internal sealed class BuffHudPreviewState : UIState
         return title;
     }
 
-    private static string OwnerLine(string owner)
+    internal static string OwnerLine(string owner)
     {
         string title = OwnerTitle(owner);
         foreach (Match boundary in Regex.Matches(title, @"(?<=\]) +(?=\[c/[0-9a-fA-F]{6}:[\u3400-\u9FFF])"))
@@ -286,7 +286,7 @@ internal sealed class BuffHudPreviewState : UIState
         return "[c/E3C989:" + L("Owner") + "] " + title.Replace('[', '［').Replace(']', '］');
     }
 
-    private static bool ShowBuffTooltip(Player player, BuffEntry entry)
+    internal static bool ShowBuffTooltip(Player player, BuffEntry entry)
     {
         int id = entry.Type, slot = entry.Slot;
         if (slot < 0 || slot >= player.buffType.Length || player.buffType[slot] != id ||

@@ -59,6 +59,18 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     public bool NativeOrder;
 
+    [Header("Appearance")]
+    [DefaultValue(80)]
+    [Range(10, 100)]
+    [Increment(1)]
+    [BackgroundColor(101, 70, 50, 224)]
+    [SliderColor(240, 166, 110)]
+    public int GroupOpacity = 80;
+
+    [DefaultValue(true)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool ShowUsageHints = true;
+
     [Header("Rules")]
     [BackgroundColor(101, 70, 50, 224)]
     public List<BuffDefinition> ExcludedBuffs = new();

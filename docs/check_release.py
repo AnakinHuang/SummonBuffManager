@@ -168,7 +168,7 @@ require(re.search(r"\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*
 require(re.search(r"reviewed\s*\[[^\n]+\]\s*=\s*BuffKind\.Unknown\b", snapshot) is None, "No artificial unknown reviewed identity")
 require("Main.GetBuffTooltip(player, id)" in read("Common/Hud/BuffHudPreviewState.cs") and "HudTooltipText.Show" in read("Common/Hud/BuffHudPreviewState.cs"), "Native tooltip and owner presentation")
 hud_state = read("Common/Hud/BuffHudPreviewState.cs")
-require("private static string OwnerTitle(string owner)" in hud_state and "string title = OwnerTitle(owner);" in hud_state and "ShowMarked(OwnerTitle(owner), group.Mark, OwnerLine(owner));" in hud_state and "source.DisplayName" in hud_state and "rgb[^6..]" in hud_state, "Shared native rich mod title in group tooltip and ownership footer")
+require("internal static string OwnerTitle(string owner)" in hud_state and "string title = OwnerTitle(owner);" in hud_state and "ShowMarked(OwnerTitle(owner), group.Mark, OwnerLine(owner));" in hud_state and "source.DisplayName" in hud_state and "rgb[^6..]" in hud_state, "Shared native rich mod title in group tooltip and ownership footer")
 require("LegacyGameInterfaceLayer" in hud_preview and "layers.Insert" in hud_preview and "layer.Active =" not in hud_preview and "layers.Remove" not in hud_preview, "Additive preview only")
 require((root / "docs/test_buff_grouping.py").is_file() and (root / "docs/buff_grouping_tests.cs.txt").is_file(), "Independent grouping fixtures")
 native_probe = read("Common/Hud/NativeBuffProbe.cs")
@@ -188,6 +188,14 @@ require(all(token in stats for token in ("player.slotsMinions", "player.maxMinio
 require(all(token in stats for token in ("Buffs.Requested", "Buffs.Actual", "Buffs.Mode", "RequestedCapacity", "ExactCapacity")), "Requested and actual capacity kept distinct in read-only stats")
 require(hud_preview.count("!ModContent.GetInstance<BuffHudConfig>().Enabled") >= 4 and "PreviewDisabled" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Master switch gates preview open, update, layer and draw")
 require("schema=III-B.1-r2" in hud_preview, "Explicit runtime diagnostic schema")
+
+renderer = read("Common/Hud/NativeGroupRenderer.cs")
+render_state = read("Common/Hud/NativeGroupRenderState.cs")
+require("public int GroupOpacity = 80;" in hud_config and "public bool ShowUsageHints = true;" in hud_config, "Native render appearance defaults")
+require(all(token in renderer for token in ("IconSize = 32", "StepX = 38", "StepY = 50", "RuleBadge.DrawAt", "TextureAssets.Buff", "GroupKind.Individual")), "Native pixel renderer and shared badges")
+require("ToggleRender()" in hud_preview and "new NativeGroupRenderState" in hud_preview and '"render"' in read("Common/Hud/BuffHudPreviewCommand.cs"), "Explicit additive native renderer test")
+require("ShowMarked(body, group.Mark" in render_state and "OwnerLine(owner)" in render_state and "player.slotsMinions" in render_state and "config.ShowUsageHints" in render_state, "Render roster tooltip and native summon slots")
+require(all(token not in renderer + render_state for token in ("TryRemovingBuff(", "DelBuff(", "new Hook(", "BuffLoader.RightClick(")), "Render preview cannot cancel or hook native buffs")
 
 standard = root / "docs/development_standard.md"
 expected_hash = "7259506b78f43885c58e9c9d5d1c44670d4fc23d"

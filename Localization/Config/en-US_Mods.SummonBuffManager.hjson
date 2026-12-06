@@ -128,6 +128,7 @@ Configs: {
 		DisplayName: Buff HUD Grouping (Preview)
 
 		Headers: {
+			Appearance: "[i:289] Appearance"
 			Grouping: "[i:289] Grouping"
 			Rules: "[i:753] Manual Rules"
 			Custom: "[i:289] Custom Group"
@@ -205,6 +206,16 @@ Configs: {
 		NativeOrder: {
 			Label: Native order
 			Tooltip: Use earliest occupied native slot instead of semantic group order.
+		}
+
+		GroupOpacity: {
+			Label: Group opacity (%)
+			Tooltip: Adjust group icon and border opacity, default 80%. Warning badges stay legible.
+		}
+
+		ShowUsageHints: {
+			Label: Show usage hints
+			Tooltip: Show usage hints at the bottom of group hover information, default on.
 		}
 
 		ExcludedBuffs: {
@@ -346,6 +357,9 @@ Diagnostics: {
 }
 
 Hud: {
+	RenderPreviewTitle: Native icon render test
+	RenderPreviewHint: Render preview: hover to inspect members, scroll to browse groups; clicks do not cancel buffs.
+	RenderRosterLimited: "Showing {0} / {1} members."
 	StatisticsRequested: Requested capacity
 	StatisticsRequestedTip: Configured request; change in native Mod Config and reload.
 	StatisticsActual: Actual native capacity

@@ -49,6 +49,20 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         }
     }
 
+    internal void ToggleRender()
+    {
+        if (ui == null || Main.gameMenu || !ModContent.GetInstance<BuffHudConfig>().Enabled)
+            return;
+        try
+        {
+            if (ui.CurrentState is NativeGroupRenderState)
+                Close();
+            else
+                ui.SetState(new NativeGroupRenderState(() => ui.MousePosition));
+        }
+        catch (Exception ex) { FailPreview(ex); }
+    }
+
     internal void Close() => ui?.SetState(null);
 
     private static bool CanPresent() => Main.hasFocus && !Main.gameMenu && !Main.inFancyUI &&

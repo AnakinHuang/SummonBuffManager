@@ -53,6 +53,8 @@ public sealed class BuffHudPreviewCommand : ModCommand
             system.Close();
             caller.Reply(Language.GetTextValue("Mods.SummonBuffManager.Hud.PreviewDisabled"), SummonBuffManager.Accent);
         }
+        else if (args.Length == 1 && args[0].Equals("render", System.StringComparison.OrdinalIgnoreCase))
+            system.ToggleRender();
         else
             system.Toggle();
     }

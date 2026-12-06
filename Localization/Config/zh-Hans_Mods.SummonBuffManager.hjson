@@ -128,6 +128,7 @@ Configs: {
 		DisplayName: Buff HUD 分组（预览）
 
 		Headers: {
+			Appearance: "[i:289] 外观"
 			Grouping: "[i:289] 分组设置"
 			Rules: "[i:753] 手动规则"
 			Custom: "[i:289] 自定义合集"
@@ -204,6 +205,16 @@ Configs: {
 		NativeOrder: {
 			Label: 原生顺序
 			Tooltip: 按最早占用的原生槽位排序，而非固定类别顺序。
+		}
+
+		GroupOpacity: {
+			Label: 合集不透明度 (%)
+			Tooltip: 调节合集图标及边框的不透明度，默认 80%。警示角标保持清晰。
+		}
+
+		ShowUsageHints: {
+			Label: 显示使用提示
+			Tooltip: 在合集悬停信息底部显示使用提示，默认开启。
 		}
 
 		ExcludedBuffs: {
@@ -345,6 +356,9 @@ Diagnostics: {
 }
 
 Hud: {
+	RenderPreviewTitle: 原生图标渲染测试
+	RenderPreviewHint: 渲染预览：悬停查看成员，滚轮浏览合集；点击不会取消 Buff。
+	RenderRosterLimited: "当前显示 {0} / {1} 个成员。"
 	StatisticsRequested: 请求 Buff 容量
 	StatisticsRequestedTip: 配置请求值；请在原生模组设置中修改并重新加载。
 	StatisticsActual: 当前原生容量
