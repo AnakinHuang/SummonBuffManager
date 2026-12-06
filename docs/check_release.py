@@ -185,6 +185,10 @@ stats = read("Common/Hud/BuffStatistics.cs")
 require("GetReadOnlyPanelApiVersion" in compat and "RegisterReadOnlyPanel" in compat and "Main.dedServ" in compat and "GetBuffStatisticsRowsV1" in compat and "GetBuffStatisticsApiVersion" in mod and "GetBuffStatisticsRowsV1" in mod, "Optional versioned LMC statistics panel")
 require(all(token in stats for token in ("player.slotsMinions", "player.maxMinions", "player.numMinions", "Player.MaxBuffs", "Array.Empty<string[]>()")), "Native read-only statistics counters")
 
+require(all(token in stats for token in ("Buffs.Requested", "Buffs.Actual", "Buffs.Mode", "RequestedCapacity", "ExactCapacity")), "Requested and actual capacity kept distinct in read-only stats")
+require(hud_preview.count("!ModContent.GetInstance<BuffHudConfig>().Enabled") >= 4 and "PreviewDisabled" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Master switch gates preview open, update, layer and draw")
+require("schema=III-B.1-r2" in hud_preview, "Explicit runtime diagnostic schema")
+
 standard = root / "docs/development_standard.md"
 expected_hash = "7259506b78f43885c58e9c9d5d1c44670d4fc23d"
 if not args.source_only or args.final:

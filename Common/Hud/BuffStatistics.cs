@@ -3,6 +3,7 @@ using System.Globalization;
 using Terraria;
 using Terraria.Localization;
 using Terraria.ModLoader;
+using SummonBuffManager.Common;
 
 namespace SummonBuffManager.Common.Hud;
 
@@ -25,6 +26,13 @@ internal static class BuffStatistics
         var culture = CultureInfo.CurrentCulture;
         return new[]
         {
+            new[] { "Buffs.Requested", L("StatisticsBuffs"), L("StatisticsRequested"),
+                SummonBuffManager.RequestedCapacity.ToString(culture), L("StatisticsRequestedTip") },
+            new[] { "Buffs.Actual", L("StatisticsBuffs"), L("StatisticsActual"),
+                Player.MaxBuffs.ToString(culture), L("StatisticsActualTip") },
+            new[] { "Buffs.Mode", L("StatisticsBuffs"), L("StatisticsMode"),
+                Language.GetTextValue("Mods.SummonBuffManager.Diagnostics." +
+                    (ModContent.GetInstance<BuffCapacityConfig>().ExactCapacity ? "Exact" : "Native")), L("StatisticsModeTip") },
             new[] { "Buffs.Capacity", L("StatisticsBuffs"), L("StatisticsCapacity"),
                 active.ToString(culture) + " / " + Player.MaxBuffs.ToString(culture), L("StatisticsCapacityTip") },
             new[] { "Summons.Slots", L("StatisticsSummons"), L("StatisticsSlots"),

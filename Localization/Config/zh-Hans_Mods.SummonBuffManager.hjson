@@ -345,6 +345,13 @@ Diagnostics: {
 }
 
 Hud: {
+	StatisticsRequested: 请求 Buff 容量
+	StatisticsRequestedTip: 配置请求值；请在原生模组设置中修改并重新加载。
+	StatisticsActual: 当前原生容量
+	StatisticsActualTip: 实际加载的原生容量；其他模组可能请求更大容量。
+	StatisticsMode: 配置容量模式
+	StatisticsModeTip: 配置的加载阶段容量模式。修改后需要重新加载。
+	PreviewDisabled: Buff 分组已关闭。请启用分组后打开预览。
 	StatisticsTitle: 召唤与Buff统计
 	StatisticsBuffs: Buff
 	StatisticsCapacity: 生效 Buff 槽位

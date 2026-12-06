@@ -48,6 +48,11 @@ public sealed class BuffHudPreviewCommand : ModCommand
         }
         else if (args.Length == 1 && args[0].Equals("stop", System.StringComparison.OrdinalIgnoreCase))
             system.StopProbe();
+        else if (!ModContent.GetInstance<BuffHudConfig>().Enabled)
+        {
+            system.Close();
+            caller.Reply(Language.GetTextValue("Mods.SummonBuffManager.Hud.PreviewDisabled"), SummonBuffManager.Accent);
+        }
         else
             system.Toggle();
     }

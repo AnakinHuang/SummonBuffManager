@@ -15,3 +15,7 @@ This candidate is a shadow adapter only. It never suppresses native drawing or c
 - [ ] Debug off by default, explicit audit/probe bounded, no idle spam; probe disposes after timeout or /sbmhud stop; world transition clears preview.
 
 Subsequent native rendering, group interaction, summon roster, opacity and linked MSL/SBM windows are not yet accepted. Keep Final Checker blocked.
+
+## 257c2ed maintainer report and r2 retest
+
+Reported 5/10 (static checks, all three planners, Build + Reload/HJSON, LMC live statistics, bilingual/standalone/server checks). Remaining audit/probe/master/debug checks open. Uploaded log lacks new SHADOW/MVID format; no claim of runtime shadow acceptance. Retest the original checklist with r2 and also verify requested/actual/configured capacity mode rows, reload-only editing stays native, preview auto-closes and refuses reopening while disabled, independent stats and explicit diagnostics remain available. Capture fresh schema=III-B.1-r2 log entries.

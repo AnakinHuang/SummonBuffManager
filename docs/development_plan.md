@@ -102,3 +102,7 @@ Maintainer requested all four collection mods target v4.0.1 after joint feature 
 - III-B.6: freeze native HUD and cross-mod UI only after local runtime and multiplayer tests. Then synchronize all four standards, metadata, changelogs, release checks and version v4.0.1.
 
 Initial candidate implements a non-mutating native shadow layout planner and enhanced explicit audit, plus the initial versioned LMC read-only native counter provider. No replacement rendering or input interception is enabled; future stages remain gated. Existing Phase III-A grouping and minion planners remain unchanged.
+
+### III-B.1-r2 refinement
+
+Maintainer reports 5/10 on 257c2ed, including 12/12, 94/94, 14/14, Build + Reload, localization, LMC live counters and independent/dedicated-server checks. Uploaded diagnostics contain older Audit/Probe format, no SHADOW or MVID and no disabled grouping snapshot. Nine completed classification dumps each contain 21 groups. Ordinary HUD sample calls/unique coordinates: 86/86, 90/90, 92/92; equipment: 86/25, 94/33, 91/30, 91/30. QoT switch states not established by the file. Keep runtime acceptance open. Explicit diagnostic schema marker added; grouping preview closes and cannot reopen while disabled, but audit/probe/dump and independent read-only statistics remain available. Capacity request, actual and configured mode are read-only rows; never bypass ReloadRequired or server permissions in LMC.

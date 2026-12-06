@@ -8,3 +8,5 @@ Optional client-side Mod.Call API. No compile-time LMC/MSL dependency. Call on t
 - LMC registration uses GetReadOnlyPanelApiVersion == 1 and RegisterReadOnlyPanel in PostSetupContent, visible from SBM config pages as permissions allow. Registration failure does not disable SBM. Unknown calls return null.
 
 This API is an experimental development candidate until runtime acceptance. Consumers must not assume localization, display format or the presence of a specific row in every context. No mutations or cancellation requests are exposed.
+
+Additional V1 rows: Buffs.Requested, Buffs.Actual, Buffs.Mode. Requested and configured mode are configuration values; actual capacity is the loaded native value. Reload-required fields remain excluded from LMC editing. Existing row IDs are unchanged.

@@ -30,6 +30,11 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     {
         if (ui == null || Main.gameMenu)
             return;
+        if (!ModContent.GetInstance<BuffHudConfig>().Enabled)
+        {
+            Close();
+            return;
+        }
         if (ui.CurrentState != null)
             Close();
         else
@@ -94,6 +99,11 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         }
         if (ui?.CurrentState == null)
             return;
+        if (!ModContent.GetInstance<BuffHudConfig>().Enabled)
+        {
+            Close();
+            return;
+        }
         if (Main.gameMenu || Main.inFancyUI || Main.mapFullscreen)
         {
             Close();
@@ -117,6 +127,11 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             layerNames = string.Join(" | ", layers.ConvertAll(layer => layer.Name));
             Mod.Logger.Info("[SBM][HUD][AUDIT] " + layerNames);
         }
+        if (!ModContent.GetInstance<BuffHudConfig>().Enabled)
+        {
+            Close();
+            return;
+        }
         if (ui.CurrentState == null || !CanPresent())
             return;
         int index = layers.FindIndex(layer => layer.Name == "Vanilla: Mouse Text");
@@ -127,6 +142,8 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         }
         layers.Insert(index, new LegacyGameInterfaceLayer("SummonBuffManager: HUD Preview", () =>
         {
+            if (!ModContent.GetInstance<BuffHudConfig>().Enabled)
+                return true;
             try { ui?.Draw(Main.spriteBatch, lastUpdate); }
             catch (Exception ex) { FailPreview(ex); }
             return true;
@@ -197,6 +214,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         {
             const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic |
                 BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly;
+            Mod.Logger.Info("[SBM][HUD][AUDIT] schema=III-B.1-r2; modMVID=" + typeof(BuffHudPreviewSystem).Module.ModuleVersionId);
             Mod.Logger.Info("[SBM][HUD][AUDIT] assembly=" + typeof(Main).Assembly.GetName().Version +
                 "; MVID=" + typeof(Main).Module.ModuleVersionId);
             foreach (string name in new[] { "DrawBuffIcon", "DrawInterface_Resources_Buffs",
@@ -233,6 +251,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         try
         {
             probe = new NativeBuffProbe(message => Mod.Logger.Info(message));
+            Mod.Logger.Info("[SBM][HUD][PROBE] schema=III-B.1-r2; enabled=" + ModContent.GetInstance<BuffHudConfig>().Enabled);
             return true;
         }
         catch (Exception ex)

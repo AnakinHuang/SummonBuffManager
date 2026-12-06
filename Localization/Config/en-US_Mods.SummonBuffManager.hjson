@@ -346,6 +346,13 @@ Diagnostics: {
 }
 
 Hud: {
+	StatisticsRequested: Requested capacity
+	StatisticsRequestedTip: Configured request; change in native Mod Config and reload.
+	StatisticsActual: Actual native capacity
+	StatisticsActualTip: Actual loaded native capacity; other mods may request more.
+	StatisticsMode: Configured capacity mode
+	StatisticsModeTip: Configured load-time capacity mode. Changes require a reload.
+	PreviewDisabled: Buff grouping is disabled. Enable grouping to open the preview.
 	StatisticsTitle: Summon & Buff Statistics
 	StatisticsBuffs: Buffs
 	StatisticsCapacity: Active buff slots
