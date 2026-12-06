@@ -10,11 +10,16 @@ public sealed class BuffHudConfig : ModConfig
 {
     public override ConfigScope Mode => ConfigScope.ClientSide;
 
-    [Header("Grouping")]
+    [Header("General")]
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
     public bool Enabled = true;
 
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool NativeOrder;
+
+    [Header("Grouping")]
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
     public bool GroupTerraria = true;
@@ -22,6 +27,10 @@ public sealed class BuffHudConfig : ModConfig
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
     public bool GroupMods = true;
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool GroupOrdinaryAcrossMods;
 
     [DefaultValue(false)]
     [BackgroundColor(101, 70, 50, 224)]
@@ -41,6 +50,18 @@ public sealed class BuffHudConfig : ModConfig
 
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
+    public bool GroupCompanions = true;
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool SplitCompanions;
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool SplitPets;
+
+    [DefaultValue(true)]
+    [BackgroundColor(101, 70, 50, 224)]
     public bool GroupPets = true;
 
     [DefaultValue(true)]
@@ -55,22 +76,6 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     public bool GroupDebuffs;
 
-    [DefaultValue(false)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool NativeOrder;
-
-    [DefaultValue(false)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool GroupOrdinaryAcrossMods;
-
-    [DefaultValue(false)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool SplitCompanions;
-
-    [DefaultValue(false)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool SplitPets;
-
     [Header("Appearance")]
     [DefaultValue(75)]
     [Range(10, 100)]
@@ -81,15 +86,19 @@ public sealed class BuffHudConfig : ModConfig
 
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
-    public bool ShowUsageHints = true;
-
-    [DefaultValue(true)]
-    [BackgroundColor(101, 70, 50, 224)]
     public bool ShowOuterRuleBadges = true;
 
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
     public bool ShowInnerRuleBadges = true;
+
+    [DefaultValue(true)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool ColorCountersByRule = true;
+
+    [DefaultValue(true)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool ShowUsageHints = true;
 
     [Header("Rules")]
     [BackgroundColor(101, 70, 50, 224)]
@@ -142,5 +151,5 @@ public sealed class BuffHudConfig : ModConfig
     public override void OnChanged() => RuleReviewPending = true;
 
     internal GroupOptions Options => new(Enabled, GroupTerraria, GroupMods, GroupSummons,
-        GroupEquipment, GroupPets, GroupLightPets, GroupMounts, GroupDebuffs, NativeOrder, SplitEquipment, GroupPlaceables, CustomEnabled, GroupOrdinaryAcrossMods, SplitCompanions, SplitPets);
+        GroupEquipment, GroupPets, GroupLightPets, GroupMounts, GroupDebuffs, NativeOrder, SplitEquipment, GroupPlaceables, CustomEnabled, GroupOrdinaryAcrossMods, SplitCompanions, SplitPets, GroupCompanions);
 }

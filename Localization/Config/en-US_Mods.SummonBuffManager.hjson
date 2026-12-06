@@ -128,8 +128,9 @@ Configs: {
 		DisplayName: Buff HUD Grouping (Preview)
 
 		Headers: {
-			Appearance: "[i:289] Appearance"
+			General: "[i:289] General"
 			Grouping: "[i:289] Grouping"
+			Appearance: "[i:289] Appearance"
 			Rules: "[i:753] Manual Rules"
 			Custom: "[i:289] Custom Group"
 			Diagnostics: "[i:3099] Diagnostics"
@@ -144,6 +145,11 @@ Configs: {
 				'''
 		}
 
+		NativeOrder: {
+			Label: Native slot order
+			Tooltip: Use earliest occupied native slot when enabled. Otherwise use semantic bands with debuffs last.
+		}
+
 		GroupTerraria: {
 			Label: Group Terraria buffs
 			Tooltip: Group ordinary recognized vanilla positive buffs.
@@ -152,6 +158,11 @@ Configs: {
 		GroupMods: {
 			Label: Group mod buffs
 			Tooltip: Group ordinary positive buffs by their owning mod.
+		}
+
+		GroupOrdinaryAcrossMods: {
+			Label: Cross-mod ordinary buffs
+			Tooltip: Merge recognized ordinary positive buffs across owners, overriding owner grouping. Default off.
 		}
 
 		GroupSummons: {
@@ -183,19 +194,34 @@ Configs: {
 				'''
 		}
 
+		GroupCompanions: {
+			Label: Group companions
+			Tooltip: Master switch for companion grouping, default on. Subtype and split settings are inactive when off.
+		}
+
+		SplitCompanions: {
+			Label: Separate pets and mounts
+			Tooltip: Requires companion grouping. Turn off to merge enabled companion types.
+		}
+
+		SplitPets: {
+			Label: Further separate pets and light pets
+			Tooltip: Requires companion grouping and pets/mounts split. The setting is retained but inactive when the parent split is off.
+		}
+
 		GroupPets: {
-			Label: Include pets
-			Tooltip: Include recognized pets in Companions.
+			Label: Include regular pets
+			Tooltip: Requires companion grouping. When off, this subtype stays individual. Default on.
 		}
 
 		GroupLightPets: {
 			Label: Include light pets
-			Tooltip: Include recognized light pets in Companions.
+			Tooltip: Requires companion grouping. When off, this subtype stays individual. Default on.
 		}
 
 		GroupMounts: {
 			Label: Include mounts
-			Tooltip: Include recognized mounts in Companions.
+			Tooltip: Requires companion grouping. When off, this subtype stays individual. Default on.
 		}
 
 		GroupDebuffs: {
@@ -203,24 +229,9 @@ Configs: {
 			Tooltip: Group debuffs; otherwise keep them individually visible.
 		}
 
-		NativeOrder: {
-			Label: Native order
-			Tooltip: Use earliest occupied native slot instead of semantic group order.
-		}
-
-		GroupOrdinaryAcrossMods: {
-			Label: Cross-mod ordinary buffs
-			Tooltip: Merge recognized ordinary positive buffs across owners, overriding owner grouping. Default off.
-		}
-
-		SplitCompanions: {
-			Label: Separate pets and mounts
-			Tooltip: Separate the companion group into pets and mounts. Default off.
-		}
-
-		SplitPets: {
-			Label: Separate pets and light pets
-			Tooltip: Requires companion splitting; separate regular and light pets. Default off.
+		GroupOpacity: {
+			Label: Group opacity (%)
+			Tooltip: Adjust group icon and border opacity, default 75%. Warning badges stay legible.
 		}
 
 		ShowOuterRuleBadges: {
@@ -233,9 +244,9 @@ Configs: {
 			Tooltip: Show rule badges on group members. Default on.
 		}
 
-		GroupOpacity: {
-			Label: Group opacity (%)
-			Tooltip: Adjust group icon and border opacity, default 75%. Warning badges stay legible.
+		ColorCountersByRule: {
+			Label: Color counters by rule status
+			Tooltip: Default on. Turn off to use white for member counts and minion slot ratios without changing rule badges.
 		}
 
 		ShowUsageHints: {
@@ -389,7 +400,7 @@ Hud: {
 	Mount: Mounts
 	RenderPreviewTitle: Native icon render test
 	RenderPreviewHint: Render preview: hover to inspect members, scroll to browse groups; clicks do not cancel buffs.
-	RenderRosterLimited: "Showing {0} / {1} members."
+	RenderRosterLimited: Showing {0} / {1} members.
 	StatisticsRequested: Requested capacity
 	StatisticsRequestedTip: Configured request; change in native Mod Config and reload.
 	StatisticsActual: Actual native capacity

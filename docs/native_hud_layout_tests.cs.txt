@@ -21,7 +21,7 @@ bool Fail(NativeHudSample[] s, BuffGroup[] g, string expected, bool enabled = tr
 Check("semantic groups compact to observed positions", NativeHudLayoutPlanner.TryPlan(true, samples, groups,
     out var plan, out var why) && why == "shadow-ready" && plan.Length == 2 &&
     plan[0] == new NativeHudPosition(groups[0].Key, 32, 76) && plan[1].X == 70 &&
-    groups[0].Key.Kind == GroupKind.Debuff);
+    groups[0].Key.Kind == GroupKind.Mod && groups[1].Key.Kind == GroupKind.Debuff);
 Check("native order retained when requested", NativeHudLayoutPlanner.TryPlan(true, samples,
     BuffGrouping.Build(entries, options with { NativeOrder = true }), out var native, out _) &&
     native[0].Key.Kind == GroupKind.Mod);

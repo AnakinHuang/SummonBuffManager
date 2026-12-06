@@ -87,7 +87,7 @@ internal sealed class NativeGroupRenderState : UIState
             var bounds = IconBounds(i, columns);
             var player = Main.LocalPlayer;
             string slots = group.Key.Kind == GroupKind.Summon ? player.slotsMinions.ToString("0.##") + "/" + player.maxMinions : null;
-            NativeGroupRenderer.DrawGroup(batch, group, bounds, opacity, config.ShowOuterRuleBadges, slots);
+            NativeGroupRenderer.DrawGroup(batch, group, bounds, opacity, config.ShowOuterRuleBadges, slots, config.ColorCountersByRule);
             if (bounds.Contains(mouse))
                 hovered = group.Key;
         }

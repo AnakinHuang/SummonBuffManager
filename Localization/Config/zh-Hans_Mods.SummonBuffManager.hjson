@@ -128,8 +128,9 @@ Configs: {
 		DisplayName: Buff HUD 分组（预览）
 
 		Headers: {
-			Appearance: "[i:289] 外观"
+			General: "[i:289] 通用"
 			Grouping: "[i:289] 分组设置"
+			Appearance: "[i:289] 外观"
 			Rules: "[i:753] 手动规则"
 			Custom: "[i:289] 自定义合集"
 			Diagnostics: "[i:3099] 诊断"
@@ -144,6 +145,11 @@ Configs: {
 				'''
 		}
 
+		NativeOrder: {
+			Label: 原生槽位顺序
+			Tooltip: 开启后按最早占用的原生槽位排序。关闭时采用固定语义分段，Debuff 置底。
+		}
+
 		GroupTerraria: {
 			Label: 泰拉瑞亚 Buff 分组
 			Tooltip: 将识别出的普通原版正面 Buff 分组。
@@ -152,6 +158,11 @@ Configs: {
 		GroupMods: {
 			Label: 模组 Buff 分组
 			Tooltip: 将普通正面 Buff 按所属模组分组。
+		}
+
+		GroupOrdinaryAcrossMods: {
+			Label: 跨模组普通 Buff 合集
+			Tooltip: 将已识别的普通正面 Buff 合为一个合集，优先于按来源分组，默认关闭。
 		}
 
 		GroupSummons: {
@@ -182,19 +193,34 @@ Configs: {
 				'''
 		}
 
+		GroupCompanions: {
+			Label: 随从合集
+			Tooltip: 随从分组总开关，默认开启。关闭时不应用下级拆分及包含设置。
+		}
+
+		SplitCompanions: {
+			Label: 拆分宠物与坐骑
+			Tooltip: 需要开启随从合集。关闭时合并所有已启用随从类型。
+		}
+
+		SplitPets: {
+			Label: 进一步拆分普通宠物与光照宠物
+			Tooltip: 需要开启随从合集及宠物与坐骑拆分。关闭上级拆分时保留设置但不生效。
+		}
+
 		GroupPets: {
-			Label: 包含宠物
-			Tooltip: 将识别出的宠物归入随从分组。
+			Label: 包含普通宠物
+			Tooltip: 需要开启随从合集。关闭时该类型独立显示，默认开启。
 		}
 
 		GroupLightPets: {
 			Label: 包含光照宠物
-			Tooltip: 将识别出的光照宠物归入随从分组。
+			Tooltip: 需要开启随从合集。关闭时该类型独立显示，默认开启。
 		}
 
 		GroupMounts: {
 			Label: 包含坐骑
-			Tooltip: 将识别出的坐骑归入随从分组。
+			Tooltip: 需要开启随从合集。关闭时该类型独立显示，默认开启。
 		}
 
 		GroupDebuffs: {
@@ -202,24 +228,9 @@ Configs: {
 			Tooltip: 将 Debuff 分组；关闭时仍单独显示。
 		}
 
-		NativeOrder: {
-			Label: 原生顺序
-			Tooltip: 按最早占用的原生槽位排序，而非固定类别顺序。
-		}
-
-		GroupOrdinaryAcrossMods: {
-			Label: 跨模组普通 Buff 合集
-			Tooltip: 将已识别的普通正面 Buff 合为一个合集，优先于按来源分组，默认关闭。
-		}
-
-		SplitCompanions: {
-			Label: 拆分随从与坐骑
-			Tooltip: 将随从拆为宠物合集和坐骑合集，默认关闭。
-		}
-
-		SplitPets: {
-			Label: 拆分普通宠物与光照宠物
-			Tooltip: 需要开启随从拆分；将宠物合集进一步拆分，默认关闭。
+		GroupOpacity: {
+			Label: 合集不透明度 (%)
+			Tooltip: 调节合集图标及边框的不透明度，默认 75%。警示角标保持清晰。
 		}
 
 		ShowOuterRuleBadges: {
@@ -232,9 +243,9 @@ Configs: {
 			Tooltip: 显示合集中成员的规则角标，默认开启。
 		}
 
-		GroupOpacity: {
-			Label: 合集不透明度 (%)
-			Tooltip: 调节合集图标及边框的不透明度，默认 75%。警示角标保持清晰。
+		ColorCountersByRule: {
+			Label: 数字跟随规则状态变色
+			Tooltip: 默认开启。关闭后合集数量和召唤栏比例均使用白色，不影响警示角标。
 		}
 
 		ShowUsageHints: {
@@ -388,7 +399,7 @@ Hud: {
 	Mount: 坐骑
 	RenderPreviewTitle: 原生图标渲染测试
 	RenderPreviewHint: 渲染预览：悬停查看成员，滚轮浏览合集；点击不会取消 Buff。
-	RenderRosterLimited: "当前显示 {0} / {1} 个成员。"
+	RenderRosterLimited: 当前显示 {0} / {1} 个成员。
 	StatisticsRequested: 请求 Buff 容量
 	StatisticsRequestedTip: 配置请求值；请在原生模组设置中修改并重新加载。
 	StatisticsActual: 当前原生容量

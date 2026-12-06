@@ -40,7 +40,7 @@ internal static class NativeGroupRenderer
             RuleBadge.DrawAt(batch, new Rectangle(x, bounds.Y + (red ? 16 : 0), 14, 14), RuleMark.Corrected, opacity);
     }
 
-    internal static void DrawGroup(SpriteBatch batch, BuffGroup group, Rectangle bounds, float opacity, bool showBadges, string summonSlots = null)
+    internal static void DrawGroup(SpriteBatch batch, BuffGroup group, Rectangle bounds, float opacity, bool showBadges, string summonSlots = null, bool colorCounters = true)
     {
         bool individual = group.Key.Kind == GroupKind.Individual;
         int type = group.Key.Kind == GroupKind.Custom ? group.CustomIcon : group.Children[0].Type;
@@ -53,7 +53,7 @@ internal static class NativeGroupRenderer
             batch.Draw(pixel, new Rectangle(bounds.X, bounds.Bottom - 1, bounds.Width, 1), edge);
             batch.Draw(pixel, new Rectangle(bounds.X, bounds.Y, 1, bounds.Height), edge);
             batch.Draw(pixel, new Rectangle(bounds.Right - 1, bounds.Y, 1, bounds.Height), edge);
-            Color count = (group.Mark & RuleMark.Rejected) != 0 || group.IsDebuff ? new Color(255, 150, 150) :
+            Color count = !colorCounters ? Color.White : (group.Mark & RuleMark.Rejected) != 0 || group.IsDebuff ? new Color(255, 150, 150) :
                 (group.Mark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
             Utils.DrawBorderString(batch, group.Children.Length.ToString(),
                 new Vector2(bounds.X + 1, bounds.Y + 1), count, 0.7f);
@@ -61,7 +61,7 @@ internal static class NativeGroupRenderer
             {
                 float width = FontAssets.MouseText.Value.MeasureString(summonSlots).X;
                 float size = Math.Min(0.65f, (StepX - 2) / Math.Max(1f, width));
-                Utils.DrawBorderString(batch, summonSlots, new Vector2(bounds.X, bounds.Bottom + 1), Color.White, size);
+                Utils.DrawBorderString(batch, summonSlots, new Vector2(bounds.X, bounds.Bottom + 1), count, size);
             }
         }
         if (showBadges)

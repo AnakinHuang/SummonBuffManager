@@ -136,7 +136,7 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
     priority_paths = {priority_header + "." + name for name in ("Policy", "Priority", "Compatibility")}
     require(set(dotted_headers) == single_headers and len(dotted_headers) == len(single_headers),
             f"{lang}: native single-child dotted Headers")
-    require("Configs.BuffHudConfig.Headers" in paths and all("Configs.BuffHudConfig.Headers." + name in paths for name in ("Grouping", "Rules", "Custom", "Diagnostics")), f"{lang}: HUD native sections")
+    require("Configs.BuffHudConfig.Headers" in paths and all("Configs.BuffHudConfig.Headers." + name in paths for name in ("General", "Grouping", "Appearance", "Rules", "Custom", "Diagnostics")), f"{lang}: HUD native sections")
     require(priority_header in paths and priority_paths.issubset(paths),
             f"{lang}: native nested summon priority Headers")
     localized.append(paths)
@@ -200,6 +200,13 @@ require(all(token not in renderer + render_state for token in ("TryRemovingBuff(
 require(all(token in hud_config for token in ("GroupOrdinaryAcrossMods", "SplitCompanions", "SplitPets", "ShowOuterRuleBadges", "ShowInnerRuleBadges")), "Independent grouping and badge controls")
 require("closePending" in hud_preview and "CloseNow()" in hud_preview and "HasPlayer()" in hud_preview, "Deferred preview closure and player lifecycle guard")
 require("opacity * 1.2f" in renderer and "summonSlots" in renderer, "Proportional badges and summon slot counter")
+
+require("public bool GroupCompanions = true;" in hud_config and all("o.Companions && o." + name in grouping for name in ("Pet", "LightPet", "Mount")), "Companion master gates subtype grouping")
+require("public bool ColorCountersByRule = true;" in hud_config and "config.ColorCountersByRule" in render_state and "!colorCounters ? Color.White" in renderer and "count, size);" in renderer, "Shared optional counter colors")
+require("FunctionalRank" in grouping and "group.Children.All(e => e.Owner == \"Terraria\")" in grouping and "if (group.IsDebuff)" in grouping, "Owner-aware semantic bands and final debuffs")
+for lang in ("en-US", "zh-Hans"):
+    loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
+    require('RenderRosterLimited: "' not in loc, f"{lang}: canonical native roster string")
 
 standard = root / "docs/development_standard.md"
 expected_hash = "7259506b78f43885c58e9c9d5d1c44670d4fc23d"
