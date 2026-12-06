@@ -8,13 +8,13 @@ Development milestone **2.0.0** — previous capacity acceptance **20/20 PASS** 
 
 The public abbreviation is SBM; the final internal name is `SummonBuffManager`. The original `/bsmstatus` diagnostic command is retained for compatibility.
 
-- Server-side, reload-required total buff/debuff slots: 44–200, default 200. The public `ExtraPlayerBuffSlots` API requests 156 extra slots at the default. Other larger requests win in native mode.
-- Experimental exact mode (off by default) narrowly detours the loader's capacity selection before downstream setup. This does **not** intercept independent per-tick pruning. Test in a backup/disposable world; do not enable on a production save before verification.
+- Server-side, reload-required total buff/debuff slots: 44–200, default 99. The public `ExtraPlayerBuffSlots` API requests 55 extra slots at the default. Other larger requests win in native mode.
+- Experimental exact mode (on by default in r9; disable to preserve larger native requests) narrowly detours the loader's capacity selection before downstream setup. This does **not** intercept independent per-tick pruning. Test in a backup/disposable world; verify compatibility before using a production save.
 - `/bsmstatus` shows requested and effective capacity, active buff count and native array lengths. No world-time capacity writes, custom network packet, arbitrary buff removal or damage/AI changes.
 - Both-side mod, no external dependencies. LMC can show reload-required settings as unavailable for live editing; this is intentional.
 
-- 服务端配置，状态栏总容量 44–200，默认 200，修改需要重新加载。原生模式保留其他模组请求的更大容量。
-- 实验性强制容量默认关闭，只在加载阶段覆盖汇总值，不接管其他模组主动删除状态的行为。先用备份角色与测试世界验证。
+- 服务端配置，状态栏总容量 44–200，默认 99，修改需要重新加载。原生模式保留其他模组请求的更大容量。
+- 实验性强制容量在 r9 默认开启（关闭则保留其他模组请求的更大容量），只在加载阶段覆盖汇总值，不接管其他模组主动删除状态的行为。先用备份角色与测试世界验证。
 - `/bsmstatus` 查询请求容量、实际容量、已使用数及原生数组长度；不在游戏运行中修改容量、不额外发送数据包、不删除状态、不修改伤害和 AI。
 - 联机双方均需安装；无需额外依赖。LMC 不允许实时编辑需要重载的配置是预期行为。
 

@@ -35,8 +35,8 @@ require((root / ".gitattributes").is_file() and "* text=auto eol=lf" in read(".g
 require(build.get("version") in ("1.0.0", "2.0.0", "3.0.1", "4.0.1"), "Known development/release version")
 config = read("Common/BuffCapacityConfig.cs")
 require("ConfigScope.ServerSide" in config and config.count("[ReloadRequired]") == 2, "Server-side reload settings")
-require("[Range(44, 200)]" in config and "TotalBuffSlots = 200" in config, "Total capacity")
-require("[DefaultValue(false)]" in config and "public bool ExactCapacity;" in config, "Experimental default off")
+require("[Range(44, 200)]" in config and "TotalBuffSlots = CapacityPolicy.Default" in config and "[DefaultValue(CapacityPolicy.Default)]" in config and "internal const int Default = 99;" in read("Common/CapacityPolicy.cs"), "Total capacity and default 99")
+require("[DefaultValue(true)]" in config and "public bool ExactCapacity = true;" in config, "Maintainer-requested exact default on; reload only")
 require("[BackgroundColor(73, 53, 42, 216)]" in config and "[BackgroundColor(101, 70, 50, 224)]" in config and "[SliderColor(240, 166, 110)]" in config, "Series theme")
 require("[BackgroundColor(116, 46, 53)]" in config, "Risk red")
 mod = read("SummonBuffManager.cs")
@@ -202,7 +202,7 @@ require(all(token in hud_config for token in ("GroupOrdinaryAcrossMods", "SplitC
 require("closePending" in hud_preview and "CloseNow()" in hud_preview and "HasPlayer()" in hud_preview, "Deferred preview closure and player lifecycle guard")
 require("opacity * 1.2f" in renderer and "summonSlots" in renderer, "Proportional badges and summon slot counter")
 
-require("public bool GroupCompanions = true;" in hud_config and all(f"BuffKind.{name} => o.Companions ?" in grouping for name in ("Pet", "LightPet", "Mount")) and all(name not in hud_config for name in ("GroupPets", "GroupLightPets", "GroupMounts")), "Companion master gates subtype grouping")
+require("public bool GroupCompanions = true;" in hud_config and all(f"BuffKind.{name} => Companion(entry.Kind)" in grouping for name in ("Pet", "LightPet", "Mount")) and "if (!o.Companions) return individual;" in grouping and "if (!o.SplitCompanions) return Group(GroupKind.Companions);" in grouping and "kind == BuffKind.Mount || o.SplitPets ? individual : Group(GroupKind.Pets)" in grouping and all(name not in hud_config for name in ("GroupPets", "GroupLightPets", "GroupMounts")), "Companion master gates subtype grouping")
 require("public bool ColorCountersByRule = true;" in hud_config and "config.ColorCountersByRule" in render_state and "!colorCounters ? Color.White" in renderer and "DrawSmallCounter(batch, summonSlots, bounds, count" in renderer, "Shared optional counter colors")
 require("FunctionalRank" in grouping and "group.Children.All(e => e.Owner == \"Terraria\")" in grouping and "if (group.IsDebuff)" in grouping, "Owner-aware semantic bands and final debuffs")
 for lang in ("en-US", "zh-Hans"):
@@ -282,11 +282,15 @@ require("SummonCountPolicy.Format(live, capacity, !verified)" in roster_counts a
 group_icons = read("Common/Hud/GroupIcons.cs")
 require(all(token in group_icons for token in ("ItemID.LargeDiamond", "ItemID.LargeSapphire", "ItemID.LargeTopaz", "ItemID.LargeEmerald", "ItemID.LargeAmber", "ItemID.LargeAmethyst", "ItemID.LargeRuby", "ItemID.MechdusaSummon", "UI/Bestiary/Icon_Tags_Shadow", "UI/Bestiary/Icon_Locked", "ModContent.RequestIfExists", "Buff(group.CustomIcon)", "Mod.PlaceholderModIcon")), "Native preset icon mapping and configured custom override")
 require("GroupIcons.TryResolve" in renderer and "GroupIcons.TryResolve" in compact and "GroupIcons.TryResolve" in hud_state and "GroupIcons.Load" in hud_preview and "GroupIcons.Clear();" in hud_preview, "Shared icon selection and precommit asset validation")
-require("position + Vector2.One" in renderer and "DrawSmallCounter(batch, count, cell, Color.White" in render_state and "0.84f, GroupTooltipLayout.Step, rowStep" in render_state, "Thin bounded summon counters only")
+require("position + Vector2.One" in renderer and "DrawSmallCounter(batch, count, cell, Color.White" in render_state and "0.90f, GroupTooltipLayout.Step, rowStep, 0.45f" in render_state, "Thin bounded summon counters only")
+require("GroupIcons.Draw" in renderer and "GroupIcons.Draw" in group_icons and "GroupIconElement(resolved, group.Key.Kind != GroupKind.Individual)" in hud_state and "new Color(23, 34, 56) * opacity" in group_icons and "RoundedIconGeometry.NextBand" in group_icons, "Shared rounded group backing and linked alpha; individuals unchanged")
+require("unknown = Native(\"UI/Bestiary/Icon_Locked\", warn);" in group_icons and 'Native("Buff_Icon"' not in group_icons, "Bestiary Unknown default; explicit native icon wins")
+require("0.80f, StepX, StepY" in renderer and "Color.Black * shadowOpacity" in renderer, "Bounded larger occupancy and lighter member shadow")
+require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh default")
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "6ed0af2b70df0392772372e7f13b6f631a51f611"
+expected_hash = "37fc7ae164ad6515d01b0d15ca99adfaa8ba2d5f"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():

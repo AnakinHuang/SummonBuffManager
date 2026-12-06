@@ -21,18 +21,15 @@ internal static class GroupIcons
 
     private static int PresetItem(GroupKind kind) => kind switch
     {
-        GroupKind.Equipment => ItemID.LargeDiamond,
-        GroupKind.Armor => ItemID.LargeSapphire,
-        GroupKind.Accessory => ItemID.LargeTopaz,
-        GroupKind.Companions => ItemID.MechdusaSummon,
-        // Pets and Pet are mutually exclusive presentations.
-        GroupKind.Pets or GroupKind.Pet => ItemID.LargeEmerald,
-        GroupKind.LightPet => ItemID.LargeAmber,
-        GroupKind.Mount => ItemID.LargeAmethyst,
+        // Merged parents and their split children never coexist.
+        // Reuse those two colors so all simultaneous preset groups are distinct.
+        GroupKind.Equipment or GroupKind.Armor => ItemID.LargeDiamond,
+        GroupKind.Accessory => ItemID.LargeSapphire,
+        GroupKind.Placeable => ItemID.LargeTopaz,
+        GroupKind.Companions or GroupKind.Pets => ItemID.LargeEmerald,
+        GroupKind.Summon => ItemID.LargeAmber,
+        GroupKind.Ordinary => ItemID.LargeAmethyst,
         GroupKind.Debuff => ItemID.LargeRuby,
-        GroupKind.Ordinary => ItemID.CrystalBall,
-        GroupKind.Summon => ItemID.SummoningPotion,
-        GroupKind.Placeable => ItemID.BewitchingTable,
         _ => 0
     };
 
@@ -69,10 +66,12 @@ internal static class GroupIcons
         // Native Bestiary Surface filter: frame 0 in the 16 x 5 atlas.
         forest = Native("UI/Bestiary/Icon_Tags_Shadow", warn);
         presets[GroupKind.Terraria] = Native("Item_" + ItemID.TreeGlobe, warn);
-        // Wiki artwork names are not necessarily runtime paths. Probe once
-        // for the generic Buff icon, otherwise use the native locked-entry icon.
-        unknown = Native("Buff_Icon", warn) ?? Native("UI/Buff_Icon", warn) ??
-            Native("UI/Bestiary/Icon_Locked", warn);
+        // Bestiary Unknown is the common default, not a background texture.
+        unknown = Native("UI/Bestiary/Icon_Locked", warn);
+        if (presets[GroupKind.Companions] == null)
+            presets[GroupKind.Companions] = Native("Item_" + ItemID.MechdusaSummon, warn);
+        if (presets[GroupKind.Debuff] == null)
+            presets[GroupKind.Debuff] = Native("Debuff_Icon", warn) ?? Native("UI/Debuff_Icon", warn);
     }
 
     internal static void Clear()
@@ -112,6 +111,35 @@ internal static class GroupIcons
         }
     }
 
+    // Use the existing rounded geometry with the series panel color.
+    // No PNG, owned texture, batch state changes, or per-frame asset probing.
+    internal static void Draw(SpriteBatch batch, Icon icon, Rectangle bounds, float opacity,
+        bool grouped, int backgroundInset = 0)
+    {
+        if (!icon.Valid) return;
+        if (grouped)
+        {
+            var inner = new Rectangle(bounds.X + backgroundInset, bounds.Y + backgroundInset,
+                bounds.Width - 2 * backgroundInset, bounds.Height - 2 * backgroundInset);
+            if (inner.Width > 0 && inner.Height > 0)
+            {
+                int radius = Math.Max(0, RoundedIconGeometry.Radius(bounds.Width, bounds.Height) - backgroundInset);
+                var pixel = TextureAssets.MagicPixel.Value;
+                Color background = new Color(23, 34, 56) * opacity;
+                for (int y = 0; y < inner.Height;)
+                {
+                    int cut = RoundedIconGeometry.Cut(inner.Width, inner.Height, radius, y);
+                    int next = RoundedIconGeometry.NextBand(inner.Width, inner.Height, radius, y);
+                    int width = inner.Width - 2 * cut;
+                    if (width > 0)
+                        batch.Draw(pixel, new Rectangle(inner.X + cut, inner.Y + y, width, next - y), background);
+                    y = next;
+                }
+            }
+        }
+        icon.Draw(batch, bounds, Color.White * opacity);
+    }
+
     private static Icon Buff(int id) => new(id > 0 && id < BuffLoader.BuffCount &&
         id < TextureAssets.Buff.Length ? TextureAssets.Buff[id] : null);
 
@@ -125,7 +153,7 @@ internal static class GroupIcons
             if (icon.Valid) return true;
             icon = new(unknown);
             if (icon.Valid) return true;
-            // Last-resort safety only if the native generic UI asset is missing.
+            // Last-resort safety only if Bestiary Unknown is unavailable.
             icon = Buff(BuffID.Confused);
             return icon.Valid;
         }
@@ -164,13 +192,18 @@ internal static class GroupIcons
 internal sealed class GroupIconElement : UIElement
 {
     private readonly GroupIcons.Icon icon;
+    private readonly bool grouped;
 
-    internal GroupIconElement(GroupIcons.Icon icon)
+    internal GroupIconElement(GroupIcons.Icon icon, bool grouped)
     {
         this.icon = icon;
+        this.grouped = grouped;
         IgnoresMouseInteraction = true;
     }
 
-    protected override void DrawSelf(SpriteBatch spriteBatch) =>
-        icon.Draw(spriteBatch, GetDimensions().ToRectangle(), Color.White);
+    protected override void DrawSelf(SpriteBatch spriteBatch)
+    {
+        float opacity = grouped ? Math.Clamp(ModContent.GetInstance<BuffHudConfig>().GroupOpacity, 10, 100) / 100f : 1f;
+        GroupIcons.Draw(spriteBatch, icon, GetDimensions().ToRectangle(), opacity, grouped);
+    }
 }

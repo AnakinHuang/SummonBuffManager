@@ -10,7 +10,7 @@ Configs: {
 			Tooltip:
 				'''
 				Total player buff and debuff slots (44–200).
-				Default 200. Requires a mod reload.
+				Default 99. Requires a mod reload.
 				Native mode preserves larger requests from other mods.
 				Does not change accessory or minion slots.
 				'''
@@ -25,7 +25,7 @@ Configs: {
 				Requires reload and matching client/server capacity.
 				May conflict with mods that need more slots or prune buffs.
 				Unsupported loader signatures fail the load explicitly.
-				Default off. No runtime array resizing or buff deletion.
+				Default on. Disable to preserve larger native requests. No runtime array resizing or buff deletion.
 				'''
 		}
 	}
@@ -201,12 +201,12 @@ Configs: {
 
 		SplitCompanions: {
 			Label: Separate pets and mounts
-			Tooltip: Requires companion grouping. Turn off to merge all companion types.
+			Tooltip: Requires companion grouping. Mounts display individually; pets and light pets share one group. Off merges all companion types.
 		}
 
 		SplitPets: {
 			Label: Further separate pets and light pets
-			Tooltip: Requires companion grouping and pets/mounts split. The setting is retained but inactive when the parent split is off.
+			Tooltip: Requires companion grouping and pets/mounts split. Pets, light pets and mounts display individually. Retained but inactive when either parent is off.
 		}
 
 		GroupDebuffs: {
@@ -338,7 +338,7 @@ Configs: {
 			Tooltip:
 				'''
 				Choose any registered buff icon.
-				Select None to use the default native icon. Unavailable icons use the same fallback.
+				Select None to use the native Bestiary Unknown icon. Unavailable icons use the same fallback.
 				'''
 		}
 
@@ -375,7 +375,7 @@ Configs: {
 			Tooltip:
 				'''
 				Choose any registered buff icon.
-				Select None to use the default native icon. Unavailable icons use the same fallback.
+				Select None to use the native Bestiary Unknown icon. Unavailable icons use the same fallback.
 				'''
 		}
 
@@ -412,7 +412,7 @@ Configs: {
 			Tooltip:
 				'''
 				Choose any registered buff icon.
-				Select None to use the default native icon. Unavailable icons use the same fallback.
+				Select None to use the native Bestiary Unknown icon. Unavailable icons use the same fallback.
 				'''
 		}
 

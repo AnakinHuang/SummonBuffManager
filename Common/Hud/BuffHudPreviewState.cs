@@ -143,7 +143,7 @@ internal sealed class BuffHudPreviewState : UIState
         // rows retain their own registered Buff textures.
         UIElement icon = null;
         if (group != null && GroupIcons.TryResolve(group, out var resolved))
-            icon = new GroupIconElement(resolved);
+            icon = new GroupIconElement(resolved, group.Key.Kind != GroupKind.Individual);
         else if (id > 0 && id < TextureAssets.Buff.Length && TextureAssets.Buff[id] != null)
             icon = new RoundedIconElement(TextureAssets.Buff[id]);
         if (icon != null)

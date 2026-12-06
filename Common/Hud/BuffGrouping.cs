@@ -7,7 +7,7 @@ namespace SummonBuffManager.Common.Hud;
 
 // No Terraria dependency. Slots are snapshot identities, not cancellation targets.
 internal enum BuffKind { Ordinary, Debuff, Summon, Equipment, Pet, LightPet, Mount, Banner, Unknown, Armor, Accessory, Placeable }
-internal enum GroupKind { Debuff, Terraria, Mod, Summon, Equipment, Companions, Individual, Armor, Accessory, Placeable, Custom, Ordinary, Pets, Pet, LightPet, Mount }
+internal enum GroupKind { Debuff, Terraria, Mod, Summon, Equipment, Companions, Individual, Armor, Accessory, Placeable, Custom, Ordinary, Pets }
 [Flags]
 internal enum RuleMark { None = 0, Corrected = 1, Rejected = 2 }
 [Flags]
@@ -289,9 +289,14 @@ internal static class BuffGrouping
             entry.Owner == "Terraria" ? (o.Terraria ? Group(GroupKind.Terraria) : individual) :
             (o.Mods ? Group(GroupKind.Mod, entry.Owner) : individual);
 
-        GroupKind Companion(BuffKind kind) => !o.SplitCompanions ? GroupKind.Companions :
-            kind == BuffKind.Mount ? GroupKind.Mount :
-            !o.SplitPets ? GroupKind.Pets : kind == BuffKind.Pet ? GroupKind.Pet : GroupKind.LightPet;
+        // Retain saved child switches, but inactive parents always win.
+        // A fully split companion is a real native individual, not a singleton group.
+        GroupKey Companion(BuffKind kind)
+        {
+            if (!o.Companions) return individual;
+            if (!o.SplitCompanions) return Group(GroupKind.Companions);
+            return kind == BuffKind.Mount || o.SplitPets ? individual : Group(GroupKind.Pets);
+        }
 
         return entry.Kind switch
         {
@@ -301,9 +306,9 @@ internal static class BuffGrouping
             BuffKind.Armor => o.Equipment ? Group(o.SplitEquipment ? GroupKind.Armor : GroupKind.Equipment) : individual,
             BuffKind.Accessory => o.Equipment ? Group(o.SplitEquipment ? GroupKind.Accessory : GroupKind.Equipment) : individual,
             BuffKind.Placeable => o.Placeables ? Group(GroupKind.Placeable) : individual,
-            BuffKind.Pet => o.Companions ? Group(Companion(entry.Kind)) : individual,
-            BuffKind.LightPet => o.Companions ? Group(Companion(entry.Kind)) : individual,
-            BuffKind.Mount => o.Companions ? Group(Companion(entry.Kind)) : individual,
+            BuffKind.Pet => Companion(entry.Kind),
+            BuffKind.LightPet => Companion(entry.Kind),
+            BuffKind.Mount => Companion(entry.Kind),
             BuffKind.Banner => individual,
             BuffKind.Ordinary => o.OrdinaryAcrossMods && !string.IsNullOrEmpty(entry.Owner) ? Group(GroupKind.Ordinary) : Owner(),
             _ => individual
@@ -318,8 +323,7 @@ internal static class BuffGrouping
     {
         GroupKind.Summon => 0, GroupKind.Equipment => 1, GroupKind.Armor => 2,
         GroupKind.Accessory => 3, GroupKind.Placeable => 4, GroupKind.Companions => 5,
-        GroupKind.Pets => 6, GroupKind.Pet => 7, GroupKind.LightPet => 8,
-        GroupKind.Mount => 9, _ => -1
+        GroupKind.Pets => 6, _ => -1
     };
 
     private static int Rank(BuffGroup group)

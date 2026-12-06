@@ -61,15 +61,15 @@ internal static class NativeGroupRenderer
     // Only under-icon summon counters use a single offset shadow instead
     // of the heavy native multi-direction border. Keep header/count/footer style.
     internal static void DrawSmallCounter(SpriteBatch batch, string text, Rectangle cell, Color color,
-        float maximumScale, int stepX, int stepY)
+        float maximumScale, int stepX, int stepY, float shadowOpacity = 0.8f)
     {
         var font = FontAssets.MouseText.Value;
         Vector2 measured = font.MeasureString(text);
         float size = Math.Min(maximumScale, Math.Min((stepX - 2) / Math.Max(1f, measured.X),
-            (stepY - cell.Height - 3) / Math.Max(1f, measured.Y)));
+            (stepY - cell.Height - 2) / Math.Max(1f, measured.Y)));
         if (size <= 0f) return;
-        var position = new Vector2(cell.Center.X - measured.X * size / 2f, cell.Bottom + 2);
-        batch.DrawString(font, text, position + Vector2.One, Color.Black * 0.8f,
+        var position = new Vector2(cell.Center.X - measured.X * size / 2f, cell.Bottom + 1);
+        batch.DrawString(font, text, position + Vector2.One, Color.Black * shadowOpacity,
             0f, Vector2.Zero, size, SpriteEffects.None, 0f);
         batch.DrawString(font, text, position, color, 0f, Vector2.Zero, size, SpriteEffects.None, 0f);
     }
@@ -82,7 +82,7 @@ internal static class NativeGroupRenderer
         bool individual = group.Key.Kind == GroupKind.Individual;
         var mark = RulePresentation.NormalizeMark(group.Mark, group.Problems);
         if (GroupIcons.TryResolve(group, out var icon))
-            icon.Draw(batch, bounds, Color.White * (individual ? 1f : opacity));
+            GroupIcons.Draw(batch, icon, bounds, individual ? 1f : opacity, !individual, 3);
         if (!individual)
         {
             // Three one-pixel rings inside the original 32px icon/hitbox.
@@ -99,7 +99,7 @@ internal static class NativeGroupRenderer
                 new Vector2(bounds.X + 3, bounds.Y + 3), count, 0.7f);
             if (group.Key.Kind == GroupKind.Summon && !string.IsNullOrEmpty(summonSlots))
             {
-                DrawSmallCounter(batch, summonSlots, bounds, count, 0.75f, StepX, StepY);
+                DrawSmallCounter(batch, summonSlots, bounds, count, 0.80f, StepX, StepY);
             }
         }
         if (showBadges)

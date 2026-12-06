@@ -83,3 +83,13 @@ r6 original 12/12 accepted by maintainer; rounded icon gate remains open. Revali
 
 ## III-B.2c-1 r8 final icon and count gate
 r7 maintainer 10/10 (8915fe3), r6 12/12 accepted. Recheck four exact heads, clean, shared standard, Checker, Normalizer 12/12; SBM 273/273, LMC shared geometry 12/12; Build + Reload SBM and exact bilingual HJSON (custom icon help only). Test native forest tree, all equipment/companion split icons, ruby Debuff, ordinary/summon/placeable, genuine Mod icon and fallback, all three custom groups with None and explicitly saved icon including Confused, Compact and both previews. Confirm single-shadow main slot ratio and slightly larger fitted roster labels; bottom footer unchanged; long/fractional counts and UI scaling do not overlap; rounded rings, marks, rich titles, QoT/native interaction and lifecycle retain r7 behavior. No new cancellation, release or freeze until acceptance.
+
+## III-B.2c-1 r9 final functional and visual gate
+
+Maintainer confirmed r8 00eccf9 10/10 (r6 12/12, r7 10/10). Expected r9: 281 SBM pure checks (12/174/14/17/27/12/3/10/12), LMC rounded geometry 12/12, four Normalizers 12/12 each. Verify exact candidate HEADs and eight HJSON blobs after native Build + Reload; do not mark r9 accepted from source review.
+
+- [ ] Fresh server config requests exact 99; /bsmstatus actual/arrays 99, saved explicit 200/off choices retained; reload only, native larger provider and host/guest matching capacity regression on disposable saves.
+- [ ] All eight companion switch combinations, individual keys and native tooltip/draw, native and semantic order, explicit custom/exclusion/manual priority, no duplicate/lost active slot or changes to Equipment split.
+- [ ] Compact and member under-icon counts slightly larger, member shadow lighter; long/fractional/unknown labels fit, footer unchanged.
+- [ ] Native tree, all seven large gems, default Bestiary Unknown and explicit custom icons; no simultaneous duplicate preset gems; backing #172238 and group opacity 10/75/100 in compact, pixel and list; individual/member icon backgrounds unchanged.
+- [ ] Both languages, scales, rule marks, native interactions, QoT fallback and no new exceptions or noticeable performance regression. No III-B.3 cancellation or expansion yet.

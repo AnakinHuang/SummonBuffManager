@@ -199,7 +199,7 @@ internal sealed class NativeGroupRenderState : UIState
                     {
                         string count = SummonRosterCounts.Label(player, entry.Type, summonCounts);
                         NativeGroupRenderer.DrawSmallCounter(batch, count, cell, Color.White,
-                            0.84f, GroupTooltipLayout.Step, rowStep);
+                            0.90f, GroupTooltipLayout.Step, rowStep, 0.45f);
                     }
                 }
                 y = rosterY + ((placement.Count + placement.Columns - 1) / placement.Columns) * rowStep + GroupTooltipLayout.Gap;

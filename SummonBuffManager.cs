@@ -15,7 +15,7 @@ public sealed class SummonBuffManager : Mod
     public override uint ExtraPlayerBuffSlots => CapacityPolicy.Extra(RequestedCapacity);
 
     internal static int RequestedCapacity => CapacityPolicy.Normalize(
-        ModContent.GetInstance<BuffCapacityConfig>()?.TotalBuffSlots ?? CapacityPolicy.Maximum);
+        ModContent.GetInstance<BuffCapacityConfig>()?.TotalBuffSlots ?? CapacityPolicy.Default);
 
     public override void Load()
     {
