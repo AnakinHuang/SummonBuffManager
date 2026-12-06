@@ -162,8 +162,10 @@ Configs: {
 			Label: Quality of Terraria equipment Buff layout compatibility
 			Tooltip:
 				'''
-				Default on. Reuse observed equipment grid cells for reviewed Quality of Terraria versions.
-				Preserves all permitted Buffs and Quality of Terraria visibility settings. Unsupported layouts remain native.
+				Default on. Reuse observed equipment grid cells
+				for reviewed Quality of Terraria versions.
+				Preserves all permitted Buffs and visibility settings.
+				Unsupported layouts remain native.
 				'''
 		}
 

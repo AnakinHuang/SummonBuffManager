@@ -144,8 +144,12 @@ public sealed class BuffHudConfig : ModConfig
     // tML enumerates fields before properties. Keep Custom and Diagnostics
     // together as properties so localized name getters stay in their section.
     private string customGroupName = "", custom2GroupName = "", custom3GroupName = "";
-    private static string LocalizedCustomName(int id) =>
-        Language.GetTextValue("Mods.SummonBuffManager.Hud.Custom", id);
+    private static string LocalizedCustomName(int id)
+    {
+        const string key = "Mods.SummonBuffManager.Hud.Custom";
+        string name = Language.GetTextValue(key, id);
+        return name == key ? "Custom Group " + id : name;
+    }
 
     [Header("Custom")]
     [DefaultValue(false)]
