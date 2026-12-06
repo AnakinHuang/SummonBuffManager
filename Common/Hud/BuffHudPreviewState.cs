@@ -1,4 +1,5 @@
 using System;
+using AnakinsQoL.Internal;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -141,10 +142,7 @@ internal sealed class BuffHudPreviewState : UIState
         // Native asset only, representative icon in this preview.
         if (id > 0 && id < TextureAssets.Buff.Length && TextureAssets.Buff[id] != null)
         {
-            var icon = new UIImage(TextureAssets.Buff[id])
-            {
-                IgnoresMouseInteraction = true, ScaleToFit = true, VAlign = 0.5f
-            };
+            var icon = new RoundedIconElement(TextureAssets.Buff[id]) { VAlign = 0.5f };
             icon.Width.Set(22, 0);
             icon.Height.Set(22, 0);
             // Reserve the icon gutter via symmetric padding so centered

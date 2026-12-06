@@ -1,4 +1,5 @@
 using System;
+using AnakinsQoL.Internal;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -39,10 +40,14 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         float Rotation, Vector2 Origin, float Scale, SpriteEffects Effects, float Depth)
     {
         internal bool IsIcon => Texture != null;
-        internal void Draw(Vector2 delta)
+        internal void Draw(Vector2 delta, bool roundIcon = false)
         {
             if (IsIcon)
-                Batch.Draw(Texture, Position + delta, Source, Color, Rotation, Origin, Scale, Effects, Depth);
+            {
+                if (!roundIcon || !RoundedIcon.TryDrawNative(Batch, Texture, Source, Position + delta,
+                    Color, Rotation, Origin, Scale, Effects, Depth))
+                    Batch.Draw(Texture, Position + delta, Source, Color, Rotation, Origin, Scale, Effects, Depth);
+            }
             else
                 Batch.DrawString(Font, Text, Position + delta, Color, Rotation, Origin, Scale, Effects, Depth);
         }
@@ -356,7 +361,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 var native = samples.First(s => s.Native.Slot == child).Native;
                 var delta = new Vector2(p.X - native.X, p.Y - native.Y);
                 foreach (var command in commands)
-                    if (command.Slot == child) command.Draw(delta);
+                    if (command.Slot == child) command.Draw(delta, roundIcon: true);
                 if (config.ShowOuterRuleBadges)
                     NativeGroupRenderer.DrawMarks(Main.spriteBatch, bounds, group.Mark);
             }

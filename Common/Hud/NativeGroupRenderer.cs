@@ -1,4 +1,5 @@
 using System;
+using AnakinsQoL.Internal;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -23,12 +24,7 @@ internal static class NativeGroupRenderer
             return;
         var texture = TextureAssets.Buff[type].Value;
         if (texture == null || texture.IsDisposed) return;
-        float fit = Math.Min((float)bounds.Width / Math.Max(1, texture.Width),
-            (float)bounds.Height / Math.Max(1, texture.Height));
-        int w = Math.Max(1, (int)(texture.Width * fit));
-        int h = Math.Max(1, (int)(texture.Height * fit));
-        batch.Draw(texture, new Rectangle(bounds.X + (bounds.Width - w) / 2,
-            bounds.Y + (bounds.Height - h) / 2, w, h), Color.White * opacity);
+        RoundedIcon.DrawFit(batch, texture, bounds, Color.White * opacity);
     }
 
     private static UIPanel panelSkin;
@@ -61,13 +57,7 @@ internal static class NativeGroupRenderer
             asset = source.ModIcon;
         var texture = asset?.Value;
         if (texture == null || texture.IsDisposed) return false;
-        float fit = Math.Min((float)bounds.Width / Math.Max(1, texture.Width),
-            (float)bounds.Height / Math.Max(1, texture.Height));
-        int w = Math.Max(1, (int)(texture.Width * fit));
-        int h = Math.Max(1, (int)(texture.Height * fit));
-        batch.Draw(texture, new Rectangle(bounds.X + (bounds.Width - w) / 2,
-            bounds.Y + (bounds.Height - h) / 2, w, h), Color.White * opacity);
-        return true;
+        return RoundedIcon.DrawFit(batch, texture, bounds, Color.White * opacity);
     }
 
     internal static void DrawMarks(SpriteBatch batch, Rectangle bounds, RuleMark mark, float opacity = 1f)
@@ -79,16 +69,6 @@ internal static class NativeGroupRenderer
             RuleBadge.DrawAt(batch, new Rectangle(x, bounds.Y, 14, 14), RuleMark.Rejected, opacity);
         if (orange)
             RuleBadge.DrawAt(batch, new Rectangle(x, bounds.Y + (red ? 16 : 0), 14, 14), RuleMark.Corrected, opacity);
-    }
-
-    private static void Stroke(SpriteBatch batch, Rectangle r, Color color)
-    {
-        var pixel = TextureAssets.MagicPixel.Value;
-        // Disjoint strips: corners do not accumulate opacity.
-        batch.Draw(pixel, new Rectangle(r.X, r.Y, r.Width, 1), color);
-        batch.Draw(pixel, new Rectangle(r.X, r.Bottom - 1, r.Width, 1), color);
-        batch.Draw(pixel, new Rectangle(r.X, r.Y + 1, 1, r.Height - 2), color);
-        batch.Draw(pixel, new Rectangle(r.Right - 1, r.Y + 1, 1, r.Height - 2), color);
     }
 
     private static Rectangle Inset(Rectangle r, int pixels) =>
@@ -106,9 +86,11 @@ internal static class NativeGroupRenderer
             // Three one-pixel rings inside the original 32px icon/hitbox.
             // Black / collection gold / black, all linked to GroupOpacity.
             Color outline = Color.Black * opacity;
-            Stroke(batch, bounds, outline);
-            Stroke(batch, Inset(bounds, 1), Gold * opacity);
-            Stroke(batch, Inset(bounds, 2), outline);
+            int radius = RoundedIconGeometry.Radius(bounds.Width, bounds.Height);
+            var pixel = TextureAssets.MagicPixel.Value;
+            RoundedIcon.DrawRing(batch, pixel, bounds, radius, outline);
+            RoundedIcon.DrawRing(batch, pixel, Inset(bounds, 1), radius - 1, Gold * opacity);
+            RoundedIcon.DrawRing(batch, pixel, Inset(bounds, 2), radius - 2, outline);
             Color count = !colorCounters ? Color.White : (mark & RuleMark.Rejected) != 0 || group.IsDebuff ? new Color(255, 150, 150) :
                 (mark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
             Utils.DrawBorderString(batch, group.Children.Length.ToString(),

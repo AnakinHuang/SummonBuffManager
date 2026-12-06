@@ -263,13 +263,24 @@ require("texture == null || texture.IsDisposed" in renderer and "var mark = Rule
 tooltip_trace = read("Common/Hud/GroupTooltipTrace.cs")
 require("GroupTooltipTrace.Observe(group, path" in render_state and "GroupTooltipTrace.Arm(session" in hud_preview and "GroupTooltipTrace.Clear();" in hud_preview and "Maximum = 24" in tooltip_trace and "Elapsed.TotalSeconds >= 45" in tooltip_trace and "state.Seen.Add(key)" in tooltip_trace, "Bounded actual tooltip-route diagnostics")
 require("if (compactMode) CloseNow();" in hud_preview and hud_preview.count('StopFrameProbe("preview-switch")') == 2 and "if (CompactActive)" in hud_preview, "Exclusive compact and legacy preview ownership")
-require(all(token in renderer for token in ("Stroke(batch, bounds, outline)", "Stroke(batch, Inset(bounds, 1), Gold * opacity)", "Stroke(batch, Inset(bounds, 2), outline)", "Color.Black * opacity")), "Black gold black icon border within existing cell")
+
+# Shared pixel-icon implementation, identical in the two owning mods.
+rounded_raw = (root / "Common/UI/RoundedIconGeometry.cs").read_bytes()
+require(hashlib.sha1(b"blob " + str(len(rounded_raw)).encode() + b"\0" + rounded_raw).hexdigest() == "b51802a587a97bd3bd576927d7fc5a72fcd07aaf", "Shared rounded icon RoundedIconGeometry.cs blob")
+rounded_raw = (root / "Common/UI/RoundedIcon.cs").read_bytes()
+require(hashlib.sha1(b"blob " + str(len(rounded_raw)).encode() + b"\0" + rounded_raw).hexdigest() == "8a7eefa1d4d0cde286b3da78fa39c757a064b4f5", "Shared rounded icon RoundedIcon.cs blob")
+rounded_raw = (root / "docs/rounded_icon_tests.cs.txt").read_bytes()
+require(hashlib.sha1(b"blob " + str(len(rounded_raw)).encode() + b"\0" + rounded_raw).hexdigest() == "a3c36ebe50608b5ff85efd5986c8bde43731909b", "Shared rounded icon rounded_icon_tests.cs.txt blob")
+rounded_raw = (root / "docs/test_rounded_icons.py").read_bytes()
+require(hashlib.sha1(b"blob " + str(len(rounded_raw)).encode() + b"\0" + rounded_raw).hexdigest() == "808127ae3e04f479e83b1b2fad5f70e0b2309d47", "Shared rounded icon test_rounded_icons.py blob")
+require("RoundedIcon.DrawFit(batch, texture, bounds" in renderer and "new RoundedIconElement(TextureAssets.Buff[id])" in hud_state and "command.Draw(delta, roundIcon: true)" in compact and "command.Draw(Vector2.Zero)" in compact and "RoundedIcon.TryDrawNative" in compact, "Scoped rounded group/member/list and committed individual icons")
+require(all(token in renderer for token in ("RoundedIcon.DrawRing(batch, pixel, bounds, radius, outline)", "RoundedIcon.DrawRing(batch, pixel, Inset(bounds, 1), radius - 1, Gold * opacity)", "RoundedIcon.DrawRing(batch, pixel, Inset(bounds, 2), radius - 2, outline)", "Color.Black * opacity")), "Black gold black icon border within existing cell")
 require("CalamityPrimaryLinks" in snapshot and "reviewedSummonLinks.TryGetValue" in snapshot and "TryDirectPrimaryType" in snapshot and "SummonCountPolicy.TryReadDirectCall" in snapshot and "called.DeclaringType != typeof(ModContent)" in snapshot and "getter.Invoke(" not in snapshot and "new SummonRosterCounts.Counts(player)" in render_state, "Source-reviewed primary proxies with metadata-only lookup")
 roster_counts = read("Common/Hud/SummonRosterCounts.cs")
 require("SummonCountPolicy.Format(live, capacity, !verified)" in roster_counts and "projectile.owner != player.whoAmI" in roster_counts and "if (value >= 0) return value" not in roster_counts and "count.Value < 0" in read("Common/Hud/SummonCountPolicy.cs") and "label={reading.Label}" in hud_preview and "schema=III-B.2c-1-r5" in hud_preview, "Live owner count and explicit bounded diagnostics")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "5552a41c224227f6f5e69566d035db3a79c82a1e"
+expected_hash = "177617d9c5c11ff3e08d07250f86ff94e8cd91ef"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
