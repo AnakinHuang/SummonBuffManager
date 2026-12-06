@@ -1,0 +1,168 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Reflection;
+using Microsoft.Xna.Framework;
+using MonoMod.RuntimeDetour;
+using Terraria;
+using Terraria.DataStructures;
+using Terraria.GameInput;
+using Terraria.ModLoader;
+
+namespace SummonBuffManager.Common.Hud;
+
+// Explicit one-frame observation of the actual regular native draw scope.
+// Never replaces a call, changes draw parameters, or dispatches input.
+internal sealed class NativeFrameProbe : IDisposable
+{
+    private delegate void StaticOrig();
+    private delegate void StaticDetour(StaticOrig orig);
+    private delegate void InstanceOrig(Main self);
+    private delegate void InstanceDetour(InstanceOrig orig, Main self);
+    private delegate int IconOrig(int hover, int slot, int x, int y);
+    private delegate int IconDetour(IconOrig orig, int hover, int slot, int x, int y);
+
+    private readonly Stopwatch timer = Stopwatch.StartNew();
+    private readonly List<NativeHudSample> samples = new();
+    private readonly List<string> details = new();
+    private readonly Action<string> log;
+    private Hook outer, icon;
+    private bool scoped, finished, invalid, hidden, adjusted;
+    private int currentSlot = -1, currentType, postCount, missingPost, duplicatePost;
+    private BuffDrawParams final;
+    private static NativeFrameProbe active;
+    internal bool Finished => finished || timer.Elapsed.TotalSeconds >= 45;
+
+    internal NativeFrameProbe(Action<string> log)
+    {
+        this.log = log;
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic |
+            BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly;
+        var method = typeof(Main).GetMethod("DrawInterface_Resources_Buffs", flags, null, Type.EmptyTypes, null);
+        var draw = typeof(Main).GetMethod("DrawBuffIcon", flags, null,
+            new[] { typeof(int), typeof(int), typeof(int), typeof(int) }, null);
+        if (method == null || method.ReturnType != typeof(void) || draw == null ||
+            !draw.IsStatic || draw.ReturnType != typeof(int) || active != null)
+            throw new InvalidOperationException("Native frame signatures unavailable");
+        try
+        {
+            icon = new Hook(draw, (IconDetour)ObserveIcon);
+            outer = method.IsStatic ? new Hook(method, (StaticDetour)ObserveStatic) :
+                new Hook(method, (InstanceDetour)ObserveInstance);
+            active = this;
+        }
+        catch
+        {
+            Dispose();
+            throw;
+        }
+    }
+
+    private static bool Eligible() => !Main.dedServ && !Main.gameMenu && Main.hasFocus &&
+        !Main.playerInventory && !Main.ingameOptionsWindow && !Main.inFancyUI &&
+        !Main.mapFullscreen && !Main.drawingPlayerChat && !PlayerInput.UsingGamepad &&
+        Main.myPlayer >= 0 && Main.myPlayer < Main.maxPlayers &&
+        Main.LocalPlayer != null && Main.LocalPlayer.active;
+
+    private void ObserveStatic(StaticOrig orig)
+    {
+        if (!Begin()) { orig(); return; }
+        try { orig(); }
+        finally { End(); }
+    }
+
+    private void ObserveInstance(InstanceOrig orig, Main self)
+    {
+        if (!Begin()) { orig(self); return; }
+        try { orig(self); }
+        finally { End(); }
+    }
+
+    private bool Begin()
+    {
+        if (finished || scoped || !Eligible()) return false;
+        scoped = true;
+        return true;
+    }
+
+    private void End()
+    {
+        scoped = false;
+        currentSlot = -1;
+        finished = true;
+        try
+        {
+            var config = ModContent.GetInstance<BuffHudConfig>();
+            var groups = BuffSnapshot.Capture(Main.LocalPlayer, config);
+            bool planned = NativeHudLayoutPlanner.TryPlan(config.Enabled, samples, groups,
+                out var positions, out string reason);
+            string gate = !config.Enabled ? "master-disabled" : invalid ? "invalid-call" :
+                missingPost != 0 ? "missing-postdraw" : duplicatePost != 0 ? "duplicate-postdraw" :
+                hidden ? "empty-hitbox" : adjusted ? "adjusted-draw-params" :
+                !planned ? reason : "candidate-only";
+            details.Add($"summary calls={samples.Count} groups={groups.Length} shadow={planned} reason={gate} missingPost={missingPost} duplicatePost={duplicatePost} replacement=false");
+            if (planned)
+                foreach (var p in positions)
+                    details.Add($"plan group={p.Key.Kind} owner={p.Key.Owner} type={p.Key.Type} at={p.X},{p.Y}");
+        }
+        catch (Exception ex) { details.Add("summary reason=unavailable type=" + ex.GetType().Name + " replacement=false"); }
+    }
+
+    private int ObserveIcon(IconOrig orig, int hover, int slot, int x, int y)
+    {
+        if (!scoped || finished) return orig(hover, slot, x, y);
+        if (currentSlot >= 0 || samples.Count >= 256 || slot < 0 ||
+            slot >= Main.LocalPlayer.buffType.Length)
+        {
+            invalid = true;
+            return orig(hover, slot, x, y);
+        }
+        currentSlot = slot;
+        currentType = Main.LocalPlayer.buffType[slot];
+        postCount = 0;
+        int result;
+        try { result = orig(hover, slot, x, y); }
+        finally { currentSlot = -1; }
+        try
+        {
+            samples.Add(new(slot, currentType, x, y));
+            if (postCount == 0) missingPost++;
+            else if (postCount != 1) duplicatePost++;
+            if (postCount == 1)
+            {
+                Rectangle hit = final.MouseRectangle;
+                if (hit.Width <= 0 || hit.Height <= 0) hidden = true;
+                if (final.Position != new Vector2(x, y) || hit.X != x || hit.Y != y ||
+                    hit.Width != final.SourceRectangle.Width || hit.Height != final.SourceRectangle.Height)
+                    adjusted = true;
+                details.Add($"slot={slot} type={currentType} native={x},{y} pos={final.Position.X},{final.Position.Y} hit={hit.X},{hit.Y},{hit.Width},{hit.Height} alpha={final.DrawColor.A} hover={hover}->{result}");
+            }
+            else details.Add($"slot={slot} type={currentType} native={x},{y} postCount={postCount}");
+        }
+        catch (Exception) { invalid = true; }
+        return result;
+    }
+
+    internal static void ObservePost(int type, int slot, BuffDrawParams drawParams)
+    {
+        var probe = active;
+        if (probe == null || !probe.scoped || probe.currentSlot != slot) return;
+        if (probe.currentType != type) { probe.invalid = true; return; }
+        probe.postCount++;
+        probe.final = drawParams;
+    }
+
+    internal void Flush()
+    {
+        foreach (string detail in details)
+            log("[SBM][HUD][FRAME] " + detail);
+        details.Clear();
+    }
+
+    public void Dispose()
+    {
+        if (ReferenceEquals(active, this)) active = null;
+        try { outer?.Dispose(); }
+        finally { outer = null; icon?.Dispose(); icon = null; }
+    }
+}

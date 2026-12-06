@@ -377,6 +377,7 @@ Diagnostics: {
 }
 
 Hud: {
+	FrameStarted: 已启动原生单帧观察。关闭物品栏及聊天框，查看 client.log。
 	Ordinary: 普通 Buff
 	Pets: 宠物合集
 	Pet: 普通宠物

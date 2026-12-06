@@ -378,6 +378,7 @@ Diagnostics: {
 }
 
 Hud: {
+	FrameStarted: Native frame observation armed. Close inventory and chat; see client.log.
 	Ordinary: Ordinary Buffs
 	Pets: Pets
 	Pet: Regular Pets

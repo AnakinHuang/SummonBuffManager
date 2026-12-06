@@ -18,6 +18,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     private GameTime lastUpdate = new();
     private string layerNames = "";
     private NativeBuffProbe probe;
+    private NativeFrameProbe frameProbe;
     private int dumpSequence;
     private bool closePending;
 
@@ -95,6 +96,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     {
         lastUpdate = gameTime;
         if (closePending) CloseNow();
+        if (frameProbe != null && frameProbe.Finished) StopFrameProbe();
         if (probe != null)
         {
             probe.Flush();
@@ -273,6 +275,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
 
     internal bool StartProbe()
     {
+        StopFrameProbe();
         StopProbe();
         if (ui == null || Main.gameMenu)
             return false;
@@ -303,8 +306,37 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         Mod.Logger.Info("[SBM][HUD][PROBE] stopped " + status);
     }
 
+    internal bool StartFrameProbe()
+    {
+        StopFrameProbe();
+        StopProbe();
+        if (!HasPlayer()) return false;
+        try
+        {
+            frameProbe = new NativeFrameProbe(message => Mod.Logger.Info(message));
+            Mod.Logger.Info("[SBM][HUD][FRAME] schema=III-B.2b-1 started");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Mod.Logger.Warn("[SBM][HUD][FRAME] unavailable: " + ex);
+            return false;
+        }
+    }
+
+    internal void StopFrameProbe()
+    {
+        if (frameProbe == null) return;
+        var current = frameProbe;
+        frameProbe = null;
+        try { current.Flush(); }
+        finally { current.Dispose(); }
+        Mod.Logger.Info("[SBM][HUD][FRAME] stopped");
+    }
+
     public override void OnWorldUnload()
     {
+        StopFrameProbe();
         StopProbe();
         CloseNow();
         auditRequested = false;

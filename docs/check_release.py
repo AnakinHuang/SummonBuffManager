@@ -208,6 +208,12 @@ for lang in ("en-US", "zh-Hans"):
     loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
     require('RenderRosterLimited: "' not in loc, f"{lang}: canonical native roster string")
 
+frame = read("Common/Hud/NativeFrameProbe.cs")
+observer = read("Common/Hud/NativeFrameDrawObserver.cs")
+require(all(token in frame for token in ("DrawInterface_Resources_Buffs", "DrawBuffIcon", "MouseRectangle", "replacement=false", "NativeHudLayoutPlanner.TryPlan", "outer?.Dispose()", "icon?.Dispose()", "timer.Elapsed.TotalSeconds >= 45")), "Scoped same-frame native observation")
+require("override void PostDraw" in observer and "NativeFrameProbe.ObservePost" in observer and "StartFrameProbe()" in hud_preview and "StopFrameProbe()" in hud_preview, "Passive native post-draw and bounded lifetime")
+require(all(token not in frame + observer for token in ("DelBuff(", "TryRemovingBuff(", "BuffLoader.RightClick(", "SpriteBatch.Begin(", "SpriteBatch.End(")), "Native observation has no cancellation or batch manipulation")
+
 standard = root / "docs/development_standard.md"
 expected_hash = "2c0cc7ff7f37e8f5865bdbbe804b5460c3aaa503"
 if not args.source_only or args.final:
