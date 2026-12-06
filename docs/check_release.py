@@ -299,7 +299,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "aedd80ed4d7a1ad8de3101363be2f3a82bce878d"
+expected_hash = "b96a92647b34b021dd75c5f3840076dcd680be24"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -328,9 +328,9 @@ for lang in ("en-US", "zh-Hans"):
     require(not re.search(r'^\s*(NativeStatus|NativeRejected):\s*"', read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson"), re.M), f"{lang}: native status serializer-canonical text")
 management = read("Common/Hud/GroupManagementPanel.cs")
 management_layout = read("Common/Hud/GroupManagementLayout.cs")
-require(all(token in compact for token in ("if (automaticMode) management = new GroupManagementPanel(log)", "management?.Toggle(group.Key)", "management?.DrawCommitted", "CloseManagement(reason)", 'CloseManagement("preflight")', 'CloseManagement("dispose")')) and "compact.ReserveManagementInput()" in frame and "compact?.CloseManagement" in frame and "GroupManagementLayout.Rows" in management and "GroupManagementLayout.EndRow" in management and "GroupManagementLayout.TryPlace" in management and "PlayerInput.LockVanillaMouseScroll" in management and "BuffHudPreviewState.ShowBuffTooltip" in management and "GroupKey?" in management and all(token not in management + management_layout for token in ("DelBuff(", "TryRemovingBuff(", "BuffLoader.RightClick(", "new Hook(", "buffType[", "buffTime[")), "Committed automatic management panel, whole rows and read-only input")
+require(all(token in compact for token in ("if (automaticMode) management = new GroupManagementPanel(log)", "management?.Toggle(group.Key)", "management?.DrawCommitted", "CloseManagement(reason)", 'CloseManagement("preflight")', 'CloseManagement("dispose")')) and "compact.ReserveManagementInput()" in frame and "compact?.CloseManagement" in frame and "GroupManagementLayout.Rows" in management and "GroupManagementLayout.EndRow" in management and "GroupManagementLayout.TryPlace" in management and "PlayerInput.LockVanillaMouseScroll" in management and "BuffHudPreviewState.ShowBuffTooltip" in management and "GroupKey?" in management and all(token not in management + management_layout for token in ("DelBuff(", "TryRemovingBuff(", "BuffLoader.RightClick(", "new Hook(", "buffType[", "buffTime[")), "Committed automatic management panel, whole rows and request-only input")
 for lang in ("en-US", "zh-Hans"):
-    require(all(token in read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson") for token in ("CompactManageHint:", "ManagementReadOnly:", "ManagementBanner:", "ManagementUnknown:")), f"{lang}: management localization")
+    require(all(token in read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson") for token in ("CompactManageHint:", "ManagementCancelHint:", "ManagementBanner:", "ManagementUnknown:")), f"{lang}: management localization")
 require("ReviewedQoTEquipmentHook" in compact_policy and "qotLayout == 1 && qotClick == 1" in compact and "QoTLayoutEnabled" in compact and "EquipmentLayoutAccepted(" in visibility and "experimentalEquipment" in visibility and "QoTEquipmentCompatibility = true;" in hud_config and "observedQoTCompatibility" in frame and "qot-layout-reuse=" in compact and "sections.Length > 1" in management_layout and 'new UIAutoScaleTextTextPanel<string>("X", 1f)' in management and "RoundedThumb(batch" in management, "Reviewed QoT coordinate-only reuse and management polish")
 for lang in ("en-US", "zh-Hans"):
     require("QoTEquipmentCompatibility:" in read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson"), f"{lang}: QoT compatibility localization")
@@ -347,6 +347,16 @@ require(hud_config.count("[ColorNoAlpha]") == 3 and hud_config.count('[DefaultVa
 for lang in ("en-US", "zh-Hans"):
     loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
     require(all(f"Custom{suffix}GroupColor:" in loc for suffix in ("", "2", "3")), f"{lang}: custom title palettes")
+cancellation = read("Common/Hud/NativeBuffCancellation.cs")
+require(all(token in cancellation for token in ("BuffLoader.RightClick(type, slot)", "Main.TryRemovingBuff(slot, type)", "Resolve(player, type) != slot", "Main.debuff[type]", "config.NativeIntegration", "NativeCompactPolicy.AutomaticScope", "native-dispatched", "native-veto")), "Native local cancellation authority and callback revalidation")
+require(cancellation.index("BuffLoader.RightClick(type, slot)") < cancellation.index("Resolve(player, type) != slot") < cancellation.index("Main.TryRemovingBuff(slot, type)"), "Native veto and fresh slot precede removal")
+require("NativeBuffCancellation.Request(target, equipmentMode, log)" in compact and "pendingCancellation = PresentHover" in compact and "CanDispatchCancellation(management != null" in compact and "CanDispatchCancellation(true, true, allowInteraction && !searchFocused, right)" in management and "return request && !searchFocused ? hovered : null;" in management and "schema=III-B.3b scope=" in hud_preview, "Committed right-click request only")
+for path in root.rglob("*.cs"):
+    if any(part.lower() in ignored_source_dirs for part in path.relative_to(root).parts[:-1]):
+        continue
+    if path.relative_to(root).as_posix() != "Common/Hud/NativeBuffCancellation.cs":
+        source = path.read_text(encoding="utf-8")
+        require("Main.TryRemovingBuff(" not in source and "BuffLoader.RightClick(" not in source, f"Native cancellation dispatch isolated: {path.name}")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):

@@ -153,8 +153,9 @@ Configs: {
 				'''
 				Automatically group the regular and equipment Buff HUD when
 				reviewed and safe.
-				Default off. Unsupported layouts remain native. Left-click a
-				group to browse its members; no cancellation yet.
+				Default off. Unsupported layouts remain native.
+				Right-click a group to open or close it.
+				Right-click an individual or member to request native removal.
 				'''
 		}
 

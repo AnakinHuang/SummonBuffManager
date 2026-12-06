@@ -210,3 +210,6 @@ d126baf maintainer 18/19, 377/377; center each management row in the list conten
 
 ### III-B.3a-r5
 11200a6 8/9 accepted; center the full list block including track, left/top rows, localized reset defaults and three native title RGB palettes, development experimental layout default true per maintainer; config wrap/standard risk row. 389 expected tests. Verify native and LMC config resets/ordering and rich titles, then proceed to III-B.3b.
+
+### III-B.3b
+57a000b accepted 13/13, 389/389; III-B.3a frozen. Right-click opens/switches/closes production groups and requests native cancellation of one visible member/individual; left click controls only. Same-frame commit, local unique registered type, native debuff guard, native right-click veto, revalidation, native TryRemovingBuff only; no direct state writes or new hook. Manual diagnostics remain read-only. 405 expected tests. LMC color preview swatch right-aligned black-bordered square; native stock editor unchanged. Drop dedicated MSL linkage and draggable diagnostic proposal; retain LMC provider, focus III-B.4 on complex summon counts/performance and III-B.5 on practical APIs/debug only.
