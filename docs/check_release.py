@@ -269,7 +269,7 @@ roster_counts = read("Common/Hud/SummonRosterCounts.cs")
 require("SummonCountPolicy.Format(live, capacity, !verified)" in roster_counts and "projectile.owner != player.whoAmI" in roster_counts and "if (value >= 0) return value" not in roster_counts and "count.Value < 0" in read("Common/Hud/SummonCountPolicy.cs") and "label={reading.Label}" in hud_preview and "schema=III-B.2c-1-r5" in hud_preview, "Live owner count and explicit bounded diagnostics")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "85204a531a42b1f823da97a39ed6508fd62bbda8"
+expected_hash = "5552a41c224227f6f5e69566d035db3a79c82a1e"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
