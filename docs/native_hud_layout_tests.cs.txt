@@ -94,3 +94,18 @@ Check("focused chatting blocks hover", !NativeCompactPolicy.AllowInteraction(tru
 Check("unfocused not chatting blocks hover", !NativeCompactPolicy.AllowInteraction(false, false));
 Check("unfocused chatting blocks hover", !NativeCompactPolicy.AllowInteraction(false, true));
 Console.WriteLine($"Native compact command policy: {passed}/24 PASS");
+
+passed = 0;
+Check("tooltip below compact anchor", GroupTooltipLayout.TryPlan(900, 600, 32, 76, 108, 80, 12, out var below) &&
+    below.Y == 114 && below.Count == 12 && below.X == 32);
+Check("tooltip above lower anchor", GroupTooltipLayout.TryPlan(900, 600, 32, 520, 552, 80, 12, out var above) &&
+    above.Y + above.Height == 514);
+Check("tooltip horizontal clamp", GroupTooltipLayout.TryPlan(900, 600, 890, 76, 108, 80, 12, out var right) &&
+    right.X + right.Width == 896);
+Check("tooltip scaled small viewport", GroupTooltipLayout.TryPlan(320, 300, 32, 40, 72, 60, 200, out var small) &&
+    small.Width == 312 && small.Count < 200 && small.Count > 0 && small.Y + small.Height <= 296);
+Check("tooltip insufficient room", !GroupTooltipLayout.TryPlan(320, 100, 32, 40, 72, 60, 10, out _));
+Check("tooltip narrow viewport", !GroupTooltipLayout.TryPlan(40, 300, 2, 40, 72, 20, 1, out _));
+Check("tooltip no members", !GroupTooltipLayout.TryPlan(900, 600, 32, 76, 108, 80, 0, out _));
+Check("tooltip rejects offscreen anchor", !GroupTooltipLayout.TryPlan(900, 600, 32, 570, 630, 80, 12, out _));
+Console.WriteLine($"Group tooltip layout: {passed}/8 PASS");

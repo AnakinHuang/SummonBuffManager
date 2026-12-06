@@ -177,14 +177,19 @@ internal sealed class BuffHudPreviewState : UIState
 
     internal static void ShowMarked(string body, RuleMark mark, string footer = null)
     {
+        MarkText(mark, out string heading, out string explanation);
+        HudTooltipText.ShowWithHeadings(explanation + body, heading, footer);
+    }
+
+    internal static void MarkText(RuleMark mark, out string heading, out string explanation)
+    {
         bool red = (mark & RuleMark.Rejected) != 0;
         bool orange = (mark & RuleMark.Corrected) != 0;
-        string heading = red ? "[c/FF6E6E:［" + L("RuleRejected") + "］]" : "";
+        heading = red ? "[c/FF6E6E:［" + L("RuleRejected") + "］]" : "";
         if (orange)
             heading += (red ? "\n" : "") + "[c/F0A66E:［" + L("RuleCorrected") + "］]";
-        string explanation = (red ? L("RuleRejectedBody") + "\n" : "") +
+        explanation = (red ? L("RuleRejectedBody") + "\n" : "") +
             (orange ? L("RuleCorrectedBody") + "\n" : "");
-        HudTooltipText.ShowWithHeadings(explanation + body, heading, footer);
     }
 
     private static bool Same(BuffGroup[] a, BuffGroup[] b) =>
@@ -291,12 +296,24 @@ internal sealed class BuffHudPreviewState : UIState
         return "[c/E3C989:" + L("Owner") + "] " + title.Replace('[', '［').Replace(']', '］');
     }
 
-    internal static bool ShowBuffTooltip(Player player, BuffEntry entry)
+    internal static bool ShowBuffTooltip(Player player, BuffEntry entry, bool compact = false)
     {
         int id = entry.Type, slot = entry.Slot;
         if (slot < 0 || slot >= player.buffType.Length || player.buffType[slot] != id ||
             id <= 0 || id >= BuffLoader.BuffCount)
             return false;
+        // Only the committed compact target can request native banner rendering.
+        // Use the exact native hover path, not a reconstructed monster list.
+        if (compact && id == Terraria.ID.BuffID.MonsterBanner)
+        {
+            string bannerName = Lang.GetBuffName(id) ?? "";
+            string bannerTip = Main.GetBuffTooltip(player, id);
+            int rare = Main.meleeBuff[id] ? -10 : 0;
+            BuffLoader.ModifyBuffText(id, ref bannerName, ref bannerTip, ref rare);
+            Main.bannerMouseOver = true;
+            Main.instance.MouseTextHackZoom(bannerName, rare, 0, bannerTip);
+            return true;
+        }
         string name = ChatManager.Regexes.Format.Replace(Lang.GetBuffName(id) ?? "", match =>
         {
             var color = ColorTag.Match(match.Value);
@@ -307,6 +324,11 @@ internal sealed class BuffHudPreviewState : UIState
         // Keep that native path authoritative; the preview must not invent a list.
         string description = id == Terraria.ID.BuffID.MonsterBanner ?
             L("BannerNativeTooltip") : Main.GetBuffTooltip(player, id);
+        if (compact)
+        {
+            int rare = Main.meleeBuff[id] ? -10 : 0;
+            BuffLoader.ModifyBuffText(id, ref name, ref description, ref rare);
+        }
         string identity = id < Terraria.ID.BuffID.Count ? Terraria.ID.BuffID.Search.GetName(id) : ModContent.GetModBuff(id)?.Name;
         string footer = (string.IsNullOrEmpty(identity) ? "" : "[c/E3C989:" + L("ContentIdentity") + "] " + identity + "\n") + OwnerLine(entry.Owner);
         ShowMarked(name + "\n" + description, entry.Mark, footer);

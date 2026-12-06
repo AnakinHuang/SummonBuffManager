@@ -38,3 +38,15 @@ Four prior sessions 1004 compact / 764 fallback frames. Fix actual native hit br
 
 ## III-B.2b-2b-r3 persistent soak
 Run compact manually for at least 5 minutes with QoT OFF and ON, combat, buff changes, chat, focus loss/regain, master off/on, inventory/equipment and return. Chat/focus do not independently disable regular compact drawing, and no compact click/hover while unfocused/chatting; Terraria may omit the entire native layer. No auto-expiry of compact. Empty/unreduced buff membership must not terminate. Regular frame/probe retain 45 s bounds. Verify stop, probe/frame switching, world unload, exact localization, no new exceptions; log schema r3 and stop reason. No expansion/cancellation in this candidate; use backed-up test worlds for next stage. Expected 12/118/14/12/24.
+
+## III-B.2b final acceptance
+7fb430a 16/16 per maintainer, 180/180, exact HJSON. r2/r3 8168 successful compact frames, 48 master-disabled fallback, no reported transaction errors; 1132 hover frames, 1146 blocked native hits. Zero click consumption counters; user confirms no incorrect clicks. Longer-than-five-minute and chat visual observations user-confirmed. World unload twice logged. No full-client-log/performance certification.
+
+## III-B.2c-1 presentation validation
+- [ ] Static checks, 12/118/14/12/24/8 planner cases, exact bilingual HJSON and Build + Reload.
+- [ ] Compact and pixel preview group hover show a single panel, headings, title, roster and optional hints, bottom source footer; no duplicate floating text.
+- [ ] GroupOpacity 10/75/100, border and roster linked, inner/outer badges/counters unchanged, readable text, both languages.
+- [ ] SmallModIcon, genuine full-icon fallback, missing icon fallback; no image allocation or log spam. Wiki category/tree assets not accepted in this gate.
+- [ ] Viewport/UI scale and extreme member counts, count shown/total, no overflow; text-only fallback in insufficient space.
+- [ ] Native MonsterBanner in compact shows native monster icons/details, no stale banner tooltip on other targets or after stop; custom group remains unchanged native member. Ordinary independent dynamic ModifyBuffText, native timers preserved.
+- [ ] QoT ON/OFF, master, old previews, inventory/native equipment, read-only click isolation, world unload all regressions.

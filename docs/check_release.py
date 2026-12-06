@@ -194,7 +194,7 @@ render_state = read("Common/Hud/NativeGroupRenderState.cs")
 require("public int GroupOpacity = 75;" in hud_config and "public bool ShowUsageHints = true;" in hud_config, "Native render appearance defaults")
 require(all(token in renderer for token in ("IconSize = 32", "StepX = 38", "StepY = 50", "RuleBadge.DrawAt", "TextureAssets.Buff", "GroupKind.Individual")), "Native pixel renderer and shared badges")
 require("ToggleRender()" in hud_preview and "new NativeGroupRenderState" in hud_preview and '"render"' in read("Common/Hud/BuffHudPreviewCommand.cs"), "Explicit additive native renderer test")
-require("ShowMarked(body, group.Mark" in render_state and "OwnerLine(owner)" in render_state and "player.slotsMinions" in render_state and "config.ShowUsageHints" in render_state, "Render roster tooltip and native summon slots")
+require("ShowMarked(body" in render_state and "OwnerLine(owner)" in render_state and "player.slotsMinions" in render_state and "config.ShowUsageHints" in render_state, "Render roster tooltip and native summon slots")
 require(all(token not in renderer + render_state for token in ("TryRemovingBuff(", "DelBuff(", "new Hook(", "BuffLoader.RightClick(")), "Render preview cannot cancel or hook native buffs")
 
 require(all(token in hud_config for token in ("GroupOrdinaryAcrossMods", "SplitCompanions", "SplitPets", "ShowOuterRuleBadges", "ShowInnerRuleBadges")), "Independent grouping and badge controls")
@@ -236,6 +236,12 @@ require("compact?.Dispose()" in frame and "compact.Finish" in frame and "StartFr
 require("(!IsCompact && timer.Elapsed.TotalSeconds >= 45)" in frame and "IsCompact || NativeCompactPolicy.AllowInteraction" in frame and "NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat)" in frame and "if (allowInteraction && hovered >= 0)" in compact and "frameProbe?.ReportContext();" in hud_preview and 'StopFrameProbe("probe-switch")' in hud_preview and "contextEvents++ < 32" in frame, "Persistent compact session, separate input eligibility and bounded context diagnostics")
 require('"no-active-buffs"' in compact and 'if (failed || events++ < 32)' in compact and "groups > visible || (groups == 0 && visible > 0)" in compact_policy, "Empty and unreduced frames are not terminal; hard failure is reported")
 require(all(token not in compact for token in ("DelBuff(", "TryRemovingBuff(", "BuffLoader.RightClick(", "new Hook(", "SpriteBatch.Begin(", "SpriteBatch.End(")), "No global batch or native cancellation hook")
+
+tooltip_layout = read("Common/Hud/GroupTooltipLayout.cs")
+require(all(token in render_state for token in ("GroupTooltipLayout.TryPlan", "HudTooltipText.Wrap", "DrawColorCodedStringWithShadow", "NativeGroupRenderer.DrawPanel", "foreach (string line in foot)", "MarkText(group.Mark", "L(hintKey)")), "Unified measured group tooltip with bottom ownership")
+require(all(token in renderer for token in ("source.SmallModIcon", "source.ModIcon", "Mod.PlaceholderModIcon", "DrawOwnerIcon", "new Color(23, 34, 56) * opacity", "Gold * opacity")), "Loader-owned mod icons and linked panel opacity")
+require("compact && id == Terraria.ID.BuffID.MonsterBanner" in hud_state and "Main.bannerMouseOver = true;" in hud_state and "Main.instance.MouseTextHackZoom(bannerName, rare, 0, bannerTip)" in hud_state and "BuffLoader.ModifyBuffText" in hud_state and "compact: true" in compact, "Native banner hover delegation only from committed compact target")
+require(all(token in tooltip_layout for token in ("PreferredWidth = 480", "Space(", "textHeight", "anchorBottom + Gap", "Math.Clamp")), "Pure viewport-bounded tooltip placement")
 
 standard = root / "docs/development_standard.md"
 expected_hash = "2c0cc7ff7f37e8f5865bdbbe804b5460c3aaa503"

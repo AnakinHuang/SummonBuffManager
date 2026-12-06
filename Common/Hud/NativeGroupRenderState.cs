@@ -7,6 +7,8 @@ using Terraria.GameInput;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.UI;
+using Terraria.UI.Chat;
+using System.Collections.Generic;
 
 namespace SummonBuffManager.Common.Hud;
 
@@ -73,8 +75,7 @@ internal sealed class NativeGroupRenderState : UIState
         Layout(out int columns, out int rows);
         var config = ModContent.GetInstance<BuffHudConfig>();
         float opacity = Math.Clamp(config.GroupOpacity, 10, 100) / 100f;
-        var pixel = TextureAssets.MagicPixel.Value;
-        batch.Draw(pixel, panel, new Color(73, 53, 42, 236));
+        NativeGroupRenderer.DrawPanel(batch, panel, opacity);
         Utils.DrawBorderString(batch, L("RenderPreviewTitle") + " (" + groups.Length + ")",
             new Vector2(panel.X + 6, panel.Y + 4), SummonBuffManager.Accent, 0.8f);
         hovered = null;
@@ -110,41 +111,74 @@ internal sealed class NativeGroupRenderState : UIState
         float scale = Math.Max(0.1f, Main.UIScale);
         int w = (int)(Main.screenWidth / scale);
         int h = (int)(Main.screenHeight / scale);
-        int columns = Math.Clamp((w - 28) / NativeGroupRenderer.StepX, 1, 11);
-        int maxRows = Math.Clamp((h - anchor.Height - 60) / 2 / NativeGroupRenderer.StepX, 1, 5);
-        int count = Math.Min(group.Children.Length, columns * maxRows);
-        int rows = (count + columns - 1) / columns;
-        int width = Math.Min(columns, count) * NativeGroupRenderer.StepX + 12;
-        int height = rows * NativeGroupRenderer.StepX + 28;
-        int x = Math.Clamp(anchor.X, 0, Math.Max(0, w - width));
-        int y = anchor.Bottom + height <= h ? anchor.Bottom : Math.Max(0, anchor.Y - height);
-        var pixel = TextureAssets.MagicPixel.Value;
-        batch.Draw(pixel, new Rectangle(x, y, width, height), new Color(73, 53, 42, 246));
-        Utils.DrawBorderString(batch, count + " / " + group.Children.Length,
-            new Vector2(x + 6, y + 3), Color.White, 0.8f);
-        for (int i = 0; i < count; i++)
-        {
-            var entry = group.Children[i];
-            var bounds = new Rectangle(x + 6 + i % columns * NativeGroupRenderer.StepX,
-                y + 24 + i / columns * NativeGroupRenderer.StepX, 32, 32);
-            NativeGroupRenderer.DrawIcon(batch, entry.Type, bounds, 1f);
-            if (config.ShowInnerRuleBadges)
-                NativeGroupRenderer.DrawMarks(batch, bounds, entry.Mark, Math.Min(1f, Math.Clamp(config.GroupOpacity, 10, 100) / 100f * 1.2f));
-        }
+        int width = GroupTooltipLayout.Width(w) - 2 * GroupTooltipLayout.Padding;
+        int space = GroupTooltipLayout.Space(h, anchor.Top, anchor.Bottom);
+        var font = FontAssets.MouseText.Value;
+        int lineHeight = Math.Max(20, (int)Math.Ceiling(font.MeasureString("Ag").Y) + 4);
         bool hasOwner = group.Key.Kind is GroupKind.Mod or GroupKind.Terraria;
         string owner = group.Key.Kind == GroupKind.Terraria ? "Terraria" : group.Key.Owner;
-        string body = hasOwner ? BuffHudPreviewState.OwnerTitle(owner) : BuffHudPreviewState.GroupName(group);
-        body += " (" + group.Children.Length + ")";
+        string title = (hasOwner ? BuffHudPreviewState.OwnerTitle(owner) : BuffHudPreviewState.GroupName(group)) +
+            " (" + group.Children.Length + ")";
+        string body = title;
         if (group.Key.Kind == GroupKind.Summon)
         {
             var player = Main.LocalPlayer;
             body += "\n" + L("StatisticsSlots") + ": " +
                 player.slotsMinions.ToString("0.##") + " / " + player.maxMinions;
         }
-        if (count < group.Children.Length)
-            body += "\n" + Language.GetTextValue("Mods.SummonBuffManager.Hud.RenderRosterLimited", count, group.Children.Length);
-        if (config.ShowUsageHints)
-            body += "\n" + L(hintKey);
-        BuffHudPreviewState.ShowMarked(body, group.Mark, hasOwner ? BuffHudPreviewState.OwnerLine(owner) : null);
+        string footer = hasOwner ? BuffHudPreviewState.OwnerLine(owner) : "";
+        string hint = config.ShowUsageHints ? L(hintKey) : "";
+        BuffHudPreviewState.MarkText(group.Mark, out string headings, out string explanation);
+        // One rectangle, with text and roster sharing an explicit layout budget.
+        // Reserve footer, headings, hint and one line for the shown/total count.
+        int budget = Math.Min(24, (space - 2 * GroupTooltipLayout.Padding -
+            GroupTooltipLayout.Gap - GroupTooltipLayout.Step) / lineHeight);
+        if (width < GroupTooltipLayout.Step || budget < 2)
+        {
+            BuffHudPreviewState.ShowMarked(body + "\n" + Language.GetTextValue("Mods.SummonBuffManager.Hud.RenderRosterLimited", 0, group.Children.Length), group.Mark, footer);
+            return;
+        }
+        string[] Lines(string value, int count) => string.IsNullOrEmpty(value) || count <= 0 ?
+            Array.Empty<string>() : HudTooltipText.Wrap(value, font, width, count).Split('\n');
+        var foot = Lines(footer, Math.Max(0, budget - 2));
+        var head = Lines(headings, Math.Max(0, budget - foot.Length - 2));
+        var hints = Lines(hint, Math.Min(2, Math.Max(0, budget - foot.Length - head.Length - 2)));
+        var main = Lines(explanation + body, budget - foot.Length - head.Length - hints.Length - 1);
+        int textHeight = (head.Length + main.Length + hints.Length + foot.Length + 1) * lineHeight;
+        if (!GroupTooltipLayout.TryPlan(w, h, anchor.X, anchor.Top, anchor.Bottom,
+            textHeight, group.Children.Length, out var layout))
+        {
+            BuffHudPreviewState.ShowMarked(body, group.Mark, footer);
+            return;
+        }
+        float opacity = Math.Clamp(config.GroupOpacity, 10, 100) / 100f;
+        var bounds = new Rectangle(layout.X, layout.Y, layout.Width, layout.Height);
+        NativeGroupRenderer.DrawPanel(batch, bounds, opacity);
+        int x = layout.X + GroupTooltipLayout.Padding;
+        int y = layout.Y + GroupTooltipLayout.Padding;
+        void DrawLine(string line, Color color)
+        {
+            float measured = ChatManager.GetStringSize(font, line, Vector2.One).X;
+            float fit = Math.Min(1f, width / Math.Max(1f, measured));
+            ChatManager.DrawColorCodedStringWithShadow(batch, font, line,
+                new Vector2(x, y), color, 0f, Vector2.Zero, new Vector2(fit));
+            y += lineHeight;
+        }
+        foreach (string line in head) DrawLine(line, Color.White);
+        foreach (string line in main) DrawLine(line, Color.White);
+        DrawLine(layout.Count + " / " + group.Children.Length, Color.White);
+        int rosterY = y;
+        for (int i = 0; i < layout.Count; i++)
+        {
+            var entry = group.Children[i];
+            var cell = new Rectangle(x + i % layout.Columns * GroupTooltipLayout.Step,
+                rosterY + i / layout.Columns * GroupTooltipLayout.Step, NativeGroupRenderer.IconSize, NativeGroupRenderer.IconSize);
+            NativeGroupRenderer.DrawIcon(batch, entry.Type, cell, opacity);
+            if (config.ShowInnerRuleBadges)
+                NativeGroupRenderer.DrawMarks(batch, cell, entry.Mark, Math.Min(1f, opacity * 1.2f));
+        }
+        y = rosterY + ((layout.Count + layout.Columns - 1) / layout.Columns) * GroupTooltipLayout.Step + GroupTooltipLayout.Gap;
+        foreach (string line in hints) DrawLine(line, Color.White);
+        foreach (string line in foot) DrawLine(line, Color.White);
     }
 }

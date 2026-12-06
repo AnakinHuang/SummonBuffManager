@@ -382,7 +382,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             consumedRight++;
         }
         if (group.Key.Kind == GroupKind.Individual)
-            BuffHudPreviewState.ShowBuffTooltip(Main.LocalPlayer, group.Children[0]);
+            BuffHudPreviewState.ShowBuffTooltip(Main.LocalPlayer, group.Children[0], compact: true);
         else
             NativeGroupRenderState.ShowGroupTooltip(Main.spriteBatch, group, config, anchor, "CompactReadOnlyHint");
     }

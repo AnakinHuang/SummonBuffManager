@@ -84,7 +84,7 @@ internal static class HudTooltipText
             yield return (token.Value, false);
     }
 
-    private static string Wrap(string text, DynamicSpriteFont font, int width, int maxLines)
+    internal static string Wrap(string text, DynamicSpriteFont font, int width, int maxLines)
     {
         var lines = new List<string>();
         var line = new StringBuilder();

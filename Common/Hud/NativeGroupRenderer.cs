@@ -29,6 +29,37 @@ internal static class NativeGroupRenderer
             bounds.Y + (bounds.Height - h) / 2, w, h), Color.White * opacity);
     }
 
+    internal static void DrawPanel(SpriteBatch batch, Rectangle bounds, float opacity)
+    {
+        var pixel = TextureAssets.MagicPixel.Value;
+        batch.Draw(pixel, bounds, new Color(23, 34, 56) * opacity);
+        Color edge = Gold * opacity;
+        batch.Draw(pixel, new Rectangle(bounds.X, bounds.Y, bounds.Width, 1), edge);
+        batch.Draw(pixel, new Rectangle(bounds.X, bounds.Bottom - 1, bounds.Width, 1), edge);
+        batch.Draw(pixel, new Rectangle(bounds.X, bounds.Y, 1, bounds.Height), edge);
+        batch.Draw(pixel, new Rectangle(bounds.Right - 1, bounds.Y, 1, bounds.Height), edge);
+    }
+
+    // Same loader-owned small-icon / real full-icon fallback used by LMC.
+    // No file access, image decoding, or texture ownership in the draw path.
+    private static bool DrawOwnerIcon(SpriteBatch batch, BuffGroup group, Rectangle bounds, float opacity)
+    {
+        if (group.Key.Kind != GroupKind.Mod || !ModLoader.TryGetMod(group.Key.Owner, out var source))
+            return false;
+        var asset = source.SmallModIcon;
+        if (asset == null && source.ModIcon != null && !ReferenceEquals(source.ModIcon, Mod.PlaceholderModIcon))
+            asset = source.ModIcon;
+        var texture = asset?.Value;
+        if (texture == null || texture.IsDisposed) return false;
+        float fit = Math.Min((float)bounds.Width / Math.Max(1, texture.Width),
+            (float)bounds.Height / Math.Max(1, texture.Height));
+        int w = Math.Max(1, (int)(texture.Width * fit));
+        int h = Math.Max(1, (int)(texture.Height * fit));
+        batch.Draw(texture, new Rectangle(bounds.X + (bounds.Width - w) / 2,
+            bounds.Y + (bounds.Height - h) / 2, w, h), Color.White * opacity);
+        return true;
+    }
+
     internal static void DrawMarks(SpriteBatch batch, Rectangle bounds, RuleMark mark, float opacity = 1f)
     {
         bool red = (mark & RuleMark.Rejected) != 0;
@@ -44,7 +75,8 @@ internal static class NativeGroupRenderer
     {
         bool individual = group.Key.Kind == GroupKind.Individual;
         int type = group.Key.Kind == GroupKind.Custom ? group.CustomIcon : group.Children[0].Type;
-        DrawIcon(batch, type, bounds, individual ? 1f : opacity);
+        if (!DrawOwnerIcon(batch, group, bounds, opacity))
+            DrawIcon(batch, type, bounds, individual ? 1f : opacity);
         if (!individual)
         {
             var pixel = TextureAssets.MagicPixel.Value;
