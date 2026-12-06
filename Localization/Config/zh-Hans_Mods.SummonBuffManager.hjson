@@ -377,6 +377,9 @@ Diagnostics: {
 }
 
 Hud: {
+	CompactStarted: 已启用 45 秒紧凑绘制测试。悬停或点击时恢复原生显示；再次执行命令停止。
+	CompactStopped: 已停止紧凑绘制测试。
+	CompactUnavailable: 无法启用紧凑绘制测试。原生 HUD 保持正常，详情见 client.log。
 	FrameStarted: 已启动原生单帧观察。关闭物品栏及聊天框，查看 client.log。
 	Ordinary: 普通 Buff
 	Pets: 宠物合集

@@ -218,6 +218,13 @@ visibility = read("Common/Hud/NativeVisibilityPlanner.cs")
 require("bool result = orig(batch, type, slot, ref parameters);" in frame and "pre?.Dispose()" in frame and "NativeVisibilityPlanner.TryPlan" in frame, "Actual aggregate PreDraw veto observed without modification")
 require(all(token in visibility for token in ("custom-draw-veto", "callback-mismatch", "all-hidden-candidate", "BuffGrouping.Build", "NativeHudLayoutPlanner.TryPlan")), "Visible membership planning and conservative rejection")
 
+compact = read("Common/Hud/NativeCompactDrawBuffer.cs")
+compact_policy = read("Common/Hud/NativeCompactPolicy.cs")
+require(all(token in compact for token in ("new ILHook(draw, Edit)", "sites.Length != 2", "Fingerprint(draw, IconHash)", "unreviewed-global:", "unreviewed-buff:", "NativeCompactPolicy.Reject", "command.Draw(Vector2.Zero)", "DrawCompact(config", "hook?.Dispose()")), "Bounded audited local draw transaction and fail-closed compatibility")
+require(all(token in compact_policy for token in ("veto-with-draw", "native-hover", "unexpected-native-draw", "command-membership", "no-compaction")), "Complete command coverage before compact submission")
+require("compact?.Dispose()" in frame and "compact.Finish" in frame and "StartFrameProbe(true)" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Explicit compact mode shares diagnostic lifetime")
+require(all(token not in compact for token in ("DelBuff(", "TryRemovingBuff(", "BuffLoader.RightClick(", "new Hook(", "SpriteBatch.Begin(", "SpriteBatch.End(")), "No global batch or native cancellation hook")
+
 standard = root / "docs/development_standard.md"
 expected_hash = "2c0cc7ff7f37e8f5865bdbbe804b5460c3aaa503"
 if not args.source_only or args.final:

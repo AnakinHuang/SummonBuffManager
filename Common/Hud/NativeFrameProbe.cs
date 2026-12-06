@@ -35,13 +35,16 @@ internal sealed class NativeFrameProbe : IDisposable
     private readonly List<string> details = new();
     private readonly Action<string> log;
     private Hook outer, icon, pre;
+    private NativeCompactDrawBuffer compact;
+    private bool nativeHover;
     private bool scoped, finished, invalid, hidden, adjusted;
     private int currentSlot = -1, currentType, postCount, missingPost, duplicatePost;
     private BuffDrawParams final;
     private static NativeFrameProbe active;
-    internal bool Finished => finished || timer.Elapsed.TotalSeconds >= 45;
+    internal bool Finished => finished || compact?.Failed == true || timer.Elapsed.TotalSeconds >= 45;
+    internal bool IsCompact => compact != null;
 
-    internal NativeFrameProbe(Action<string> log)
+    internal NativeFrameProbe(Action<string> log, bool compactMode = false)
     {
         this.log = log;
         const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic |
@@ -58,6 +61,7 @@ internal sealed class NativeFrameProbe : IDisposable
             throw new InvalidOperationException("Native PreDraw signature unavailable");
         try
         {
+            if (compactMode) compact = new NativeCompactDrawBuffer(draw, method, log);
             pre = new Hook(preDraw, (PreDetour)ObservePre);
             icon = new Hook(draw, (IconDetour)ObserveIcon);
             outer = method.IsStatic ? new Hook(method, (StaticDetour)ObserveStatic) :
@@ -80,28 +84,43 @@ internal sealed class NativeFrameProbe : IDisposable
     private void ObserveStatic(StaticOrig orig)
     {
         if (!Begin()) { orig(); return; }
-        try { orig(); }
-        finally { End(); }
+        bool completed = false;
+        try { orig(); completed = true; }
+        finally { End(completed); }
     }
 
     private void ObserveInstance(InstanceOrig orig, Main self)
     {
         if (!Begin()) { orig(self); return; }
-        try { orig(self); }
-        finally { End(); }
+        bool completed = false;
+        try { orig(self); completed = true; }
+        finally { End(completed); }
     }
 
     private bool Begin()
     {
-        if (finished || scoped || !Eligible()) return false;
+        if (Finished || scoped || !Eligible()) return false;
+        if (compact != null)
+        {
+            if (!compact.Begin()) return false;
+            samples.Clear(); visibility.Clear(); details.Clear();
+            invalid = hidden = adjusted = nativeHover = false;
+            missingPost = duplicatePost = 0;
+        }
         scoped = true;
         return true;
     }
 
-    private void End()
+    private void End(bool completed)
     {
         scoped = false;
         currentSlot = -1;
+        if (compact != null)
+        {
+            if (!completed) { compact.Abort(); finished = true; return; }
+            compact.Finish(!invalid, nativeHover, visibility);
+            return;
+        }
         finished = true;
         try
         {
@@ -148,13 +167,14 @@ internal sealed class NativeFrameProbe : IDisposable
             return orig(hover, slot, x, y);
         }
         currentSlot = slot;
+        compact?.SetSlot(slot);
         currentType = Main.LocalPlayer.buffType[slot];
         postCount = 0;
         preCount = 0;
         allowed = false;
         int result;
         try { result = orig(hover, slot, x, y); }
-        finally { currentSlot = -1; }
+        finally { currentSlot = -1; compact?.SetSlot(-1); }
         try
         {
             samples.Add(new(slot, currentType, x, y));
@@ -164,6 +184,11 @@ internal sealed class NativeFrameProbe : IDisposable
                 final.MouseRectangle.Width != final.SourceRectangle.Width ||
                 final.MouseRectangle.Height != final.SourceRectangle.Height);
             visibility.Add(new(new(slot, currentType, x, y), preCount, postCount, allowed, empty, geometry));
+            if (compact != null)
+            {
+                nativeHover |= result >= 0 || (postCount == 1 && final.MouseRectangle.Contains(Main.mouseX, Main.mouseY));
+                return result;
+            }
             if (postCount == 0) missingPost++;
             else if (postCount != 1) duplicatePost++;
             if (postCount == 1)
@@ -217,7 +242,12 @@ internal sealed class NativeFrameProbe : IDisposable
         {
             outer = null;
             try { icon?.Dispose(); }
-            finally { icon = null; pre?.Dispose(); pre = null; }
+            finally
+            {
+                icon = null;
+                try { pre?.Dispose(); }
+                finally { pre = null; compact?.Dispose(); compact = null; }
+            }
         }
     }
 }

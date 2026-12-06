@@ -64,3 +64,21 @@ Check("missing member", V(v.Take(2).ToArray(), "membership-mismatch", false));
 Check("duplicate visible coordinate", V(new[] { v[0], v[1] with { Native = v[1].Native with { X = 32 } }, v[2] }, "ambiguous-native-coordinate", false));
 Check("master disabled", V(v, "master-disabled", false, false));
 Console.WriteLine($"Native visibility layout: {passed}/12 PASS");
+
+passed = 0;
+var draws = v.Select(x => new NativeDrawCount(x.Native.Slot, 1, 1)).ToArray();
+string R(NativeVisibilitySample[] s, NativeDrawCount[] d, int g = 2, bool valid = true, bool hover = false) =>
+    NativeCompactPolicy.Reject(valid, hover, s, d, g);
+Check("compact complete native commands", R(v, draws) == null);
+Check("compact invalid frame", R(v, draws, valid: false) == "invalid-frame");
+Check("compact preserves native hover", R(v, draws, hover: true) == "native-hover");
+Check("compact missing native icon", R(v, draws.Skip(1).ToArray()) == "unexpected-native-draw");
+Check("compact duplicate icon", R(v, draws.Select((d,i) => i == 0 ? d with { Icons = 2 } : d).ToArray()) == "unexpected-native-draw");
+Check("compact duplicate duration", R(v, draws.Select((d,i) => i == 0 ? d with { Times = 2 } : d).ToArray()) == "unexpected-native-draw");
+Check("compact extra command slot", R(v, draws.Append(new NativeDrawCount(99, 1, 0)).ToArray()) == "command-membership");
+Check("compact hidden duration is not discarded", R(new[] { hidden, v[1], v[2] }, draws.Select((d,i) => i == 0 ? d with { Icons = 0 } : d).ToArray(), 1) == "veto-with-draw");
+Check("compact verified hidden has zero native commands", R(new[] { hidden, v[1], v[2] }, draws.Skip(1).ToArray(), 1) == null);
+Check("compact no actual reduction", R(v, draws, 3) == "no-compaction");
+Check("compact duplicate sample", R(new[] { v[0], v[0], v[2] }, draws) == "command-membership");
+Check("compact missing callback", R(new[] { v[0] with { PreCount = 0 }, v[1], v[2] }, draws) == "callback-mismatch");
+Console.WriteLine($"Native compact command policy: {passed}/12 PASS");

@@ -1,0 +1,328 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Security.Cryptography;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Mono.Cecil;
+using Mono.Cecil.Cil;
+using MonoMod.Cil;
+using MonoMod.RuntimeDetour;
+using ReLogic.Graphics;
+using Terraria;
+using Terraria.GameContent;
+using Terraria.ModLoader;
+
+namespace SummonBuffManager.Common.Hud;
+
+// Experimental bounded draw-only transaction. Only the two audited call sites
+// inside DrawBuffIcon are intercepted. No SpriteBatch global detour, no replay
+// of DrawBuffIcon, and no mutation of native input or player buff arrays.
+internal sealed class NativeCompactDrawBuffer : IDisposable
+{
+    private const string IconHash = "57D548916F3CD5FA0F5D54E5D6C76E3AF8D7CCDC2066B8CBB2015B04208EB47E";
+    private const string OuterHash = "43D2A3482FA90A65C43B38522CD9D7D587DFCC66B7269E0223DDD3A98BFCAAB1";
+    private readonly Action<string> log;
+    private readonly List<DrawCommand> commands = new(256);
+    private readonly Dictionary<int, string> typeGate = new();
+    private readonly string globalGate;
+    private ILHook hook;
+    private bool buffering, failed;
+    private int slot = -1, compactFrames, fallbackFrames, events;
+    private string lastState;
+    internal bool Failed => failed;
+
+    private readonly record struct DrawCommand(int Slot, SpriteBatch Batch, Texture2D Texture,
+        DynamicSpriteFont Font, string Text, Vector2 Position, Rectangle? Source, Color Color,
+        float Rotation, Vector2 Origin, float Scale, SpriteEffects Effects, float Depth)
+    {
+        internal bool IsIcon => Texture != null;
+        internal void Draw(Vector2 delta)
+        {
+            if (IsIcon)
+                Batch.Draw(Texture, Position + delta, Source, Color, Rotation, Origin, Scale, Effects, Depth);
+            else
+                Batch.DrawString(Font, Text, Position + delta, Color, Rotation, Origin, Scale, Effects, Depth);
+        }
+    }
+
+    internal NativeCompactDrawBuffer(MethodInfo draw, MethodInfo outer, Action<string> log)
+    {
+        this.log = log;
+        if (!Fingerprint(draw, IconHash) || !Fingerprint(outer, OuterHash))
+            throw new InvalidOperationException("Unreviewed native IL fingerprint");
+        globalGate = GlobalGate();
+        // Do not install the call-site edit at all for unreviewed global drawing.
+        if (globalGate != null)
+            throw new InvalidOperationException(globalGate);
+        hook = new ILHook(draw, Edit);
+    }
+
+    private static bool Fingerprint(MethodInfo method, string expected)
+    {
+        var il = method.GetMethodBody()?.GetILAsByteArray();
+        return il != null && Convert.ToHexString(SHA256.HashData(il)) == expected;
+    }
+
+    private static bool Overrides(Type type, Type root, string name) =>
+        type.GetMethod(name, BindingFlags.Instance | BindingFlags.Public)?.DeclaringType != root;
+
+    private static string GlobalGate()
+    {
+        foreach (var buff in ModContent.GetContent<GlobalBuff>())
+        {
+            var type = buff.GetType();
+            if (type == typeof(NativeFrameDrawObserver)) continue;
+            bool pre = Overrides(type, typeof(GlobalBuff), "PreDraw");
+            bool post = Overrides(type, typeof(GlobalBuff), "PostDraw");
+            if (!pre && !post) continue;
+            var version = buff.Mod.Version;
+            // Source-reviewed QoT implementation: only clears hitbox/vetoes;
+            // no extra drawing. Narrow candidate contract, not a binary proof.
+            if (pre && !post && buff.Mod.Name == "ImproveGame" &&
+                type.FullName == "ImproveGame.Modules.InfiniteBuff.HideGlobalBuff" &&
+                version.Major == 1 && version.Minor == 8 && version.Build == 3)
+                continue;
+            return "unreviewed-global:" + buff.Mod.Name + "/" + type.FullName;
+        }
+        return null;
+    }
+
+    private string ActiveTypeGate()
+    {
+        foreach (int type in Main.LocalPlayer.buffType)
+        {
+            if (type <= 0) continue;
+            if (!typeGate.TryGetValue(type, out string reason))
+            {
+                var buff = ModContent.GetModBuff(type);
+                reason = buff != null && (Overrides(buff.GetType(), typeof(ModBuff), "PreDraw") ||
+                    Overrides(buff.GetType(), typeof(ModBuff), "PostDraw"))
+                    ? "unreviewed-buff:" + buff.Mod.Name + "/" + buff.Name : null;
+                typeGate[type] = reason;
+            }
+            if (reason != null) return reason;
+        }
+        return null;
+    }
+
+    private static bool Signature(MethodReference m, string owner, string name, bool instance,
+        params string[] parameters) =>
+        m.DeclaringType.FullName == owner && m.Name == name && m.HasThis == instance &&
+        m.ReturnType.FullName == "System.Void" &&
+        m.Parameters.Select(p => p.ParameterType.FullName).SequenceEqual(parameters);
+
+    private void Edit(ILContext il)
+    {
+        const string batch = "Microsoft.Xna.Framework.Graphics.SpriteBatch";
+        const string vec = "Microsoft.Xna.Framework.Vector2";
+        const string color = "Microsoft.Xna.Framework.Color";
+        const string effects = "Microsoft.Xna.Framework.Graphics.SpriteEffects";
+        var sites = il.Body.Instructions.Where(i =>
+            (i.OpCode == OpCodes.Call || i.OpCode == OpCodes.Callvirt) &&
+            i.Operand is MethodReference m &&
+            (m.Name == "Draw" || m.Name == "DrawString")).ToArray();
+        var icons = sites.Where(i => Signature((MethodReference)i.Operand, batch, "Draw", true,
+            "Microsoft.Xna.Framework.Graphics.Texture2D", vec,
+            "System.Nullable`1<Microsoft.Xna.Framework.Rectangle>", color, "System.Single", vec,
+            "System.Single", effects, "System.Single")).ToArray();
+        var times = sites.Where(i => Signature((MethodReference)i.Operand,
+            "ReLogic.Graphics.DynamicSpriteFontExtensionMethods", "DrawString", false,
+            batch, "ReLogic.Graphics.DynamicSpriteFont", "System.String", vec, color,
+            "System.Single", vec, "System.Single", effects, "System.Single")).ToArray();
+        if (sites.Length != 2 || icons.Length != 1 || times.Length != 1)
+            throw new InvalidOperationException("Expected exactly one native icon and one duration call");
+        var cursor = new ILCursor(il);
+        cursor.Goto(icons[0], MoveType.AfterLabel);
+        cursor.EmitDelegate<Action<SpriteBatch, Texture2D, Vector2, Rectangle?, Color, float, Vector2, float, SpriteEffects, float>>(Icon);
+        cursor.Remove();
+        cursor.Goto(times[0], MoveType.AfterLabel);
+        cursor.EmitDelegate<Action<SpriteBatch, DynamicSpriteFont, string, Vector2, Color, float, Vector2, float, SpriteEffects, float>>(Time);
+        cursor.Remove();
+    }
+
+    internal bool Begin()
+    {
+        if (failed) return false;
+        try
+        {
+            var config = ModContent.GetInstance<BuffHudConfig>();
+            string reason = !config.Enabled ? "master-disabled" :
+                Main.mouseLeft || Main.mouseRight ? "native-input" : ActiveTypeGate();
+            if (reason != null) { Report(false, reason, 0, 0); return false; }
+            commands.Clear();
+            slot = -1;
+            buffering = true;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            failed = true;
+            log("[SBM][HUD][COMPACT] gate-exception " + ex);
+            return false;
+        }
+    }
+
+    internal void SetSlot(int value) => slot = value;
+
+    private void Icon(SpriteBatch batch, Texture2D texture, Vector2 position, Rectangle? source,
+        Color color, float rotation, Vector2 origin, float scale, SpriteEffects effects, float depth)
+    {
+        var command = new DrawCommand(slot, batch, texture, null, null, position, source,
+            color, rotation, origin, scale, effects, depth);
+        if (buffering) commands.Add(command);
+        else command.Draw(Vector2.Zero);
+    }
+
+    private void Time(SpriteBatch batch, DynamicSpriteFont font, string text, Vector2 position,
+        Color color, float rotation, Vector2 origin, float scale, SpriteEffects effects, float depth)
+    {
+        var command = new DrawCommand(slot, batch, null, font, text, position, null,
+            color, rotation, origin, scale, effects, depth);
+        if (buffering) commands.Add(command);
+        else command.Draw(Vector2.Zero);
+    }
+
+    internal void Finish(bool valid, bool hover, IReadOnlyList<NativeVisibilitySample> samples)
+    {
+        buffering = false;
+        slot = -1;
+        string reason = "invalid-frame";
+        BuffGroup[] groups = Array.Empty<BuffGroup>();
+        NativeHudPosition[] positions = Array.Empty<NativeHudPosition>();
+        BuffHudConfig config = null;
+        try
+        {
+            config = ModContent.GetInstance<BuffHudConfig>();
+            if (!config.Enabled) reason = "master-disabled";
+            else if (valid && NativeVisibilityPlanner.TryPlan(true, samples,
+                BuffSnapshot.Capture(Main.LocalPlayer, config), config.Options,
+                out groups, out positions, out reason))
+            {
+                var counts = commands.GroupBy(c => c.Slot)
+                    .Select(g => new NativeDrawCount(g.Key, g.Count(c => c.IsIcon), g.Count(c => !c.IsIcon))).ToArray();
+                reason = NativeCompactPolicy.Reject(valid, hover, samples, counts, groups.Length);
+                if (reason == null) reason = CheckAssets(groups, positions);
+            }
+        }
+        catch (Exception ex)
+        {
+            failed = true;
+            reason = "prepare-exception";
+            log("[SBM][HUD][COMPACT] prepare-exception " + ex);
+        }
+
+        // All preparation and rejection takes place BEFORE any draw submission.
+        // If GPU submission itself throws, do not replay into a partly drawn frame.
+        try
+        {
+            if (reason != null)
+            {
+                foreach (var command in commands) command.Draw(Vector2.Zero);
+                Report(false, reason, samples.Count, groups.Length);
+            }
+            else
+            {
+                DrawCompact(config, groups, positions, samples);
+                Report(true, "compact", samples.Count, groups.Length);
+            }
+        }
+        catch (Exception ex)
+        {
+            failed = true;
+            log("[SBM][HUD][COMPACT] submission-exception; next frame native; no replay " + ex);
+        }
+        finally { commands.Clear(); }
+    }
+
+    private string CheckAssets(BuffGroup[] groups, NativeHudPosition[] positions)
+    {
+        if (groups.Length != positions.Length || commands.Any(c => c.Batch != Main.spriteBatch ||
+            (c.IsIcon ? c.Texture.IsDisposed : c.Font == null)))
+            return "invalid-assets";
+        for (int i = 0; i < groups.Length; i++)
+        {
+            var group = groups[i];
+            var p = positions[i];
+            if (group.Key != p.Key) return "plan-mismatch";
+            int width = NativeGroupRenderer.IconSize, height = width;
+            if (group.Key.Kind == GroupKind.Individual)
+            {
+                var icon = commands.First(c => c.IsIcon && c.Slot == group.Children[0].Slot);
+                width = Math.Max(width, icon.Source?.Width ?? icon.Texture.Width);
+                height = Math.Max(height, icon.Source?.Height ?? icon.Texture.Height);
+            }
+            else
+            {
+                int type = group.Key.Kind == GroupKind.Custom ? group.CustomIcon : group.Children[0].Type;
+                if (type <= 0 || type >= TextureAssets.Buff.Length ||
+                    TextureAssets.Buff[type]?.Value == null || TextureAssets.Buff[type].Value.IsDisposed)
+                    return "invalid-group-texture";
+            }
+            // Temporary native-input fallback: no misleading compact hit targets.
+            if (new Rectangle(p.X, p.Y, width, height + 18).Contains(Main.mouseX, Main.mouseY))
+                return "compact-hover";
+        }
+        if (TextureAssets.MagicPixel.Value.IsDisposed || FontAssets.MouseText.Value == null)
+            return "invalid-assets";
+        return null;
+    }
+
+    private void DrawCompact(BuffHudConfig config, BuffGroup[] groups, NativeHudPosition[] positions,
+        IReadOnlyList<NativeVisibilitySample> samples)
+    {
+        float opacity = Math.Clamp(config.GroupOpacity, 10, 100) / 100f;
+        var player = Main.LocalPlayer;
+        string ratio = player.slotsMinions.ToString("0.##") + "/" + player.maxMinions;
+        for (int i = 0; i < groups.Length; i++)
+        {
+            var group = groups[i];
+            var p = positions[i];
+            var bounds = new Rectangle(p.X, p.Y, NativeGroupRenderer.IconSize, NativeGroupRenderer.IconSize);
+            if (group.Key.Kind == GroupKind.Individual)
+            {
+                int child = group.Children[0].Slot;
+                var native = samples.First(s => s.Native.Slot == child).Native;
+                var delta = new Vector2(p.X - native.X, p.Y - native.Y);
+                foreach (var command in commands)
+                    if (command.Slot == child) command.Draw(delta);
+                if (config.ShowOuterRuleBadges)
+                    NativeGroupRenderer.DrawMarks(Main.spriteBatch, bounds, group.Mark);
+            }
+            else
+                NativeGroupRenderer.DrawGroup(Main.spriteBatch, group, bounds, opacity,
+                    config.ShowOuterRuleBadges, ratio, config.ColorCountersByRule);
+        }
+    }
+
+    internal void Abort()
+    {
+        buffering = false;
+        slot = -1;
+        commands.Clear();
+        failed = true;
+    }
+
+    private void Report(bool replacement, string reason, int calls, int groups)
+    {
+        if (replacement) compactFrames++; else fallbackFrames++;
+        string state = replacement + "/" + reason;
+        if (state == lastState) return;
+        lastState = state;
+        if (events++ < 32)
+            log($"[SBM][HUD][COMPACT] replacement={replacement} reason={reason} calls={calls} groups={groups}");
+    }
+
+    public void Dispose()
+    {
+        buffering = false;
+        commands.Clear();
+        try { hook?.Dispose(); }
+        finally
+        {
+            hook = null;
+            log($"[SBM][HUD][COMPACT] totals compactFrames={compactFrames} fallbackFrames={fallbackFrames}");
+        }
+    }
+}

@@ -20,3 +20,13 @@ Maintainer 11/11, 51e3c95. Nine FRAME and four PROBE starts/stops, four full sam
 - [ ] Frame logs record preCount=1 and allowed for each sampled slot; QoT on/off visibility summaries.
 - [ ] Master-disabled, explicit stop, timeout, world unload and native interaction preserved.
 - [ ] No native replacement, all logs replacement=false. False/empty is a candidate, not proof of no custom draw.
+
+## III-B.2b-2b compact transaction candidate
+- [ ] Static checks, pure planners 12/118/14/12 plus compact command policy 12; exact bilingual HJSON; build.
+- [ ] /sbmhud compact on audited native build; true replacement and fewer actual icons in a supported profile, no second native invocation.
+- [ ] QoT OFF/ON, if compatibility gate admits profile: counts and hidden candidate behavior; otherwise exact blocker and native fallback, test reduced profile.
+- [ ] Hover/click native fallback, individual timer/alpha, master off, unsupported contexts unchanged.
+- [ ] Manual stop, 45s timeout, mutual exclusion, world unload while compact active and while Frame Probe armed; no stale hook or window.
+- [ ] No new native input dispatch, no per-frame logs, full COMPACT records; compare original HUD before/after.
+
+This candidate actually submits compact rendering only when all checks pass; it is deliberately not a general-purpose production replacement. Native fallback defers only audited native draw calls, not arbitrary third-party GPU operations. Unknown draw hooks block or are outside the candidate's compatibility contract. Full integration and hover/interaction require additional acceptance.

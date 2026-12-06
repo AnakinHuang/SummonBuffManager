@@ -306,32 +306,35 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         Mod.Logger.Info("[SBM][HUD][PROBE] stopped " + status);
     }
 
-    internal bool StartFrameProbe()
+    internal bool StartFrameProbe(bool compactMode = false)
     {
         StopFrameProbe();
         StopProbe();
         if (!HasPlayer()) return false;
         try
         {
-            frameProbe = new NativeFrameProbe(message => Mod.Logger.Info(message));
-            Mod.Logger.Info("[SBM][HUD][FRAME] schema=III-B.2b-2a started");
+            frameProbe = new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode);
+            Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] schema=III-B.2b-2b started" : "[SBM][HUD][FRAME] schema=III-B.2b-2a started");
             return true;
         }
         catch (Exception ex)
         {
-            Mod.Logger.Warn("[SBM][HUD][FRAME] unavailable: " + ex);
+            Mod.Logger.Warn((compactMode ? "[SBM][HUD][COMPACT]" : "[SBM][HUD][FRAME]") + " unavailable: " + ex);
             return false;
         }
     }
+
+    internal bool CompactActive => frameProbe?.IsCompact == true;
 
     internal void StopFrameProbe()
     {
         if (frameProbe == null) return;
         var current = frameProbe;
         frameProbe = null;
+        bool compactMode = current.IsCompact;
         try { current.Flush(); }
         finally { current.Dispose(); }
-        Mod.Logger.Info("[SBM][HUD][FRAME] stopped");
+        Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] stopped" : "[SBM][HUD][FRAME] stopped");
     }
 
     public override void OnWorldUnload()
