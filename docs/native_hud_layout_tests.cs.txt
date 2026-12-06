@@ -393,17 +393,36 @@ Check("all input gate combinations require all four conditions", Enumerable.Rang
 Console.WriteLine($"Native cancellation request policy: {passed}/16 PASS");
 
 passed = 0;
-var owners = new[] { new BuffEntry(5, 11, "ZMod", BuffKind.Summon),
-    new BuffEntry(1, 12, "AMod", BuffKind.Debuff), new BuffEntry(3, 13, "Terraria", BuffKind.Ordinary),
+var owners = new[] { new BuffEntry(5, 11, "ZMod", BuffKind.Ordinary),
+    new BuffEntry(1, 12, "AMod", BuffKind.Ordinary), new BuffEntry(3, 13, "Terraria", BuffKind.Ordinary),
     new BuffEntry(2, 14, "AMod", BuffKind.Ordinary), new BuffEntry(4, 15, "ZMod", BuffKind.Ordinary) };
 var ownerRows = GroupManagementLayout.Rows(owners, 2, GroupManagementLayout.HasMultipleOwners(owners));
 Check("multiple owner detection", GroupManagementLayout.HasMultipleOwners(owners) && !GroupManagementLayout.HasMultipleOwners(mgMembers));
 Check("owner sections Terraria first and then stable Mod ID", ownerRows.Where(r => r.IsHeader).Select(r => r.Owner).SequenceEqual(new[] { "Terraria", "AMod", "ZMod" }));
 Check("owner sections preserve every member exactly once", ownerRows.SelectMany(r => r.Members).Select(e => e.Slot).OrderBy(x => x).SequenceEqual(owners.Select(e => e.Slot).OrderBy(x => x)));
-Check("owner grouping mixes types but preserves native slot order", ownerRows.Where(r => !r.IsHeader && r.Owner == "AMod").Single().Members.Select(e => e.Slot).SequenceEqual(new[] { 1, 2 }));
+Check("owner grouping preserves native slot order", ownerRows.Where(r => !r.IsHeader && r.Owner == "AMod").Single().Members.Select(e => e.Slot).SequenceEqual(new[] { 1, 2 }));
 Check("owner headers persist after filtering to one owner", GroupManagementLayout.Rows(owners.Where(e => e.Owner == "ZMod").ToArray(), 1, true).Count(r => r.IsHeader) == 1);
 Check("owner counts and row wrapping match filtered members", GroupManagementLayout.Rows(owners, 1, true).Where(r => r.IsHeader).Sum(r => r.SectionCount) == owners.Length &&
     GroupManagementLayout.Rows(owners, 1, true).Count(r => !r.IsHeader) == owners.Length);
 Check("no owner header when filter is empty", GroupManagementLayout.Rows(Array.Empty<BuffEntry>(), 2, true).Length == 0);
 Check("single owner still uses semantic sections", GroupManagementLayout.Rows(mgMembers, 2, false).Count(r => r.IsHeader) == 3);
 Console.WriteLine($"Management owner sections: {passed}/8 PASS");
+
+passed = 0;
+BuffGroup ManagementFixture(GroupKind kind, BuffEntry[] members) =>
+    new(new GroupKey(kind, "", 0, -1), members, 0, false);
+var ordinaryGroup = ManagementFixture(GroupKind.Ordinary, owners);
+var oneOwner = owners.Where(e => e.Owner == "ZMod").ToArray();
+Check("cross-Mod ordinary group alone selects owner sections", GroupManagementLayout.ShouldUseOwnerSections(ordinaryGroup));
+Check("single-owner ordinary group uses semantic rows", !GroupManagementLayout.ShouldUseOwnerSections(ManagementFixture(GroupKind.Ordinary, oneOwner)));
+Check("empty ordinary group uses semantic rows", !GroupManagementLayout.ShouldUseOwnerSections(ManagementFixture(GroupKind.Ordinary, Array.Empty<BuffEntry>())));
+Check("every other group kind rejects owner sections even with ordinary members", Enum.GetValues<GroupKind>().Where(k => k != GroupKind.Ordinary).All(k => !GroupManagementLayout.ShouldUseOwnerSections(ManagementFixture(k, owners))));
+Check("ordinary search retains owner section selected from full membership", GroupManagementLayout.Rows(oneOwner, 2, GroupManagementLayout.ShouldUseOwnerSections(ordinaryGroup)).Where(r => r.IsHeader).Select(r => r.Owner).SequenceEqual(new[] { "ZMod" }));
+var mixedOwners = new[] { new BuffEntry(5, 11, "ZMod", BuffKind.Summon), new BuffEntry(1, 12, "AMod", BuffKind.Debuff),
+    new BuffEntry(3, 13, "Terraria", BuffKind.Ordinary), new BuffEntry(2, 14, "AMod", BuffKind.Ordinary) };
+var mixedCustomRows = GroupManagementLayout.Rows(mixedOwners, 2, GroupManagementLayout.ShouldUseOwnerSections(ManagementFixture(GroupKind.Custom, mixedOwners)));
+Check("cross-Mod mixed custom group restores semantic headers", mixedCustomRows.Where(r => r.IsHeader).Select(r => r.Kind).SequenceEqual(new[] { BuffKind.Ordinary, BuffKind.Summon, BuffKind.Debuff }) && mixedCustomRows.All(r => r.Owner == null));
+var summonOwners = owners.Select(e => e with { Kind = BuffKind.Summon }).ToArray();
+Check("cross-Mod homogeneous summon group omits redundant section", GroupManagementLayout.Rows(summonOwners, 2, GroupManagementLayout.ShouldUseOwnerSections(ManagementFixture(GroupKind.Summon, summonOwners))).All(r => !r.IsHeader && r.Owner == null));
+Check("semantic rows preserve each member and native slot order within type", mixedCustomRows.SelectMany(r => r.Members).Select(e => e.Slot).OrderBy(s => s).SequenceEqual(mixedOwners.Select(e => e.Slot).OrderBy(s => s)) && mixedCustomRows.Where(r => !r.IsHeader && r.Kind == BuffKind.Ordinary).Single().Members.Select(e => e.Slot).SequenceEqual(new[] { 2, 3 }));
+Console.WriteLine($"Management owner section scope: {passed}/8 PASS");

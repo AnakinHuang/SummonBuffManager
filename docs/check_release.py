@@ -299,7 +299,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "b27aa2bfd66a673386f73ef24f4d67ac83dfef57"
+expected_hash = "a9e942c5674abd1693c41cebabb84807ffbb30bb"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -357,7 +357,7 @@ for path in root.rglob("*.cs"):
     if path.relative_to(root).as_posix() != "Common/Hud/NativeBuffCancellation.cs":
         source = path.read_text(encoding="utf-8")
         require("Main.TryRemovingBuff(" not in source and "BuffLoader.RightClick(" not in source, f"Native cancellation dispatch isolated: {path.name}")
-require("HasMultipleOwners(group.Children)" in management and "row.Owner != null" in management and "OwnerSectionName" in hud_state and "bool byOwner = false" in management_layout and "Color.Black * background, Color.White * background" in management and "searchX += Math.Max" in management, "Owner sections, centered placeholder and standard scrollbar")
+require("ShouldUseOwnerSections(group)" in management and "group.Key.Kind == GroupKind.Ordinary && HasMultipleOwners(group.Children)" in management_layout and "row.Owner != null" in management and "OwnerSectionName" in hud_state and "bool byOwner = false" in management_layout and "Color.Black * background, Color.White * background" in management and "searchX += Math.Max" in management, "Owner sections, centered placeholder and standard scrollbar")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):

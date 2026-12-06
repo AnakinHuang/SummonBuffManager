@@ -216,3 +216,6 @@ d126baf maintainer 18/19, 377/377; center each management row in the list conten
 
 ### III-B.3b-r2
 Preflight blocked by two known zh-Hans Tooltip blank-line serializer changes from 57a000b. Canonical source and narrow old-head repair; no normalizer weakening. LMC/MSL right toolbar, LMC numeric slider black outline, SBM owner sections and white scroll thumb, centered placeholder. 413 expected. Cancellation candidate still pending local validation.
+
+### III-B.3b-r3
+Maintainer accepted 6f6ddbf with 21/21 runtime and 413/413 automated checks. Narrow management owner sections to GroupKind.Ordinary with multiple owners, selected from full membership before search. Other groups restore semantic sections, without altering grouping or cancellation. Retain all r2 UI/search/serializer changes. Eight additional pure tests (421 expected); final sign-off pending. III-B.4 remains gated.

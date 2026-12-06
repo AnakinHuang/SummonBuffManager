@@ -138,3 +138,6 @@ Sync 4 repos; SBM 405 expected, LMC rounded 12, normalizers 48, checkers 4. Buil
 
 ### III-B.3b-r2
 Recover precisely reviewed old zh-Hans blank-line change before sync. Build + Reload SBM, LMC and MSL. Verify 413 tests and all eight HJSON; right-align toolbar at default/min/wide widths, opacity left, LMC slider endpoints and drag, common native list scrollbars and white black-edged SBM thumb. Cross-owner sections localized, owner/native slot order, search by localized owner, short/filter rows remain left aligned, right-click correct member. Continue all III-B.3b cancellation tests, including actual multiplayer when available.
+
+### III-B.3b-r3
+Sync four pinned repos and exact standard, run all pure tests (SBM 421 expected, LMC rounded 12, normalizers 48, checkers 4). Rebuild only SBM, verify all eight HJSON unchanged after native serialization. Verify cross-Mod ordinary owner sections and search to one owner; single-owner ordinary, custom mixed and homogeneous, summon, equipment/armor/accessory, placeable, companions/pets and debuff retain semantic sections or no redundant header. Check filtered membership, native slot order, right-click cancellation, UI and manual diagnostic read-only regression; no new hook, gameplay, config or HJSON changes. Preserve r2 acceptance as historical evidence, do not mark r3 accepted before maintainer sign-off.

@@ -70,6 +70,11 @@ internal static class GroupManagementLayout
     internal static bool HasMultipleOwners(BuffEntry[] members) =>
         members.Select(e => e.Owner ?? "").Distinct(StringComparer.Ordinal).Take(2).Count() > 1;
 
+    // Only the dedicated cross-Mod ordinary group uses owner sections.
+    // Select the mode from the full group, never the search-filtered members.
+    internal static bool ShouldUseOwnerSections(BuffGroup group) =>
+        group.Key.Kind == GroupKind.Ordinary && HasMultipleOwners(group.Children);
+
     internal static ManagementRow[] Rows(BuffEntry[] members, int columns, bool byOwner = false)
     {
         columns = Math.Max(1, columns);

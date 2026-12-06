@@ -221,7 +221,7 @@ internal sealed class GroupManagementPanel
         {
             var filtered = string.IsNullOrWhiteSpace(query) ? group.Children :
                 group.Children.Where(member => Matches(member, query)).ToArray();
-            rows = GroupManagementLayout.Rows(filtered, columns, GroupManagementLayout.HasMultipleOwners(group.Children));
+            rows = GroupManagementLayout.Rows(filtered, columns, GroupManagementLayout.ShouldUseOwnerSections(group));
             cachedMembers = (BuffEntry[])group.Children.Clone();
             cachedColumns = columns;
             cachedQuery = query;
