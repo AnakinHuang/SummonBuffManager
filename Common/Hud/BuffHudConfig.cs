@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
+using Microsoft.Xna.Framework;
+using Terraria.Localization;
 using Terraria.ModLoader.Config;
 using Terraria.ID;
 
@@ -23,9 +25,9 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     public bool QoTEquipmentCompatibility = true;
 
-    [DefaultValue(false)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool ExperimentalQoTLayout;
+    [DefaultValue(true)]
+    [BackgroundColor(116, 46, 53)]
+    public bool ExperimentalQoTLayout = true;
 
     [DefaultValue(false)]
     [BackgroundColor(101, 70, 50, 224)]
@@ -139,53 +141,86 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     public List<BuffDefinition> PositiveBuffs = new();
 
+    // tML enumerates fields before properties. Keep Custom and Diagnostics
+    // together as properties so localized name getters stay in their section.
+    private string customGroupName = "", custom2GroupName = "", custom3GroupName = "";
+    private static string LocalizedCustomName(int id) =>
+        Language.GetTextValue("Mods.SummonBuffManager.Hud.Custom", id);
+
     [Header("Custom")]
     [DefaultValue(false)]
     [BackgroundColor(101, 70, 50, 224)]
-    public bool CustomEnabled;
+    public bool CustomEnabled { get; set; }
 
     [BackgroundColor(101, 70, 50, 224)]
-    [DefaultValue(CustomGroupNames.Default1)]
-    public string CustomGroupName = CustomGroupNames.Default1;
+    [DefaultValue("")]
+    public string CustomGroupName
+    {
+        get => CustomGroupNames.EditText(1, customGroupName, LocalizedCustomName(1));
+        set => customGroupName = CustomGroupNames.Stored(1, value);
+    }
 
     [BackgroundColor(101, 70, 50, 224)]
-    public BuffDefinition CustomGroupIcon = new("Terraria", "None");
+    [DefaultValue(typeof(Color), "110, 168, 255, 255")]
+    [ColorNoAlpha]
+    public Color CustomGroupColor { get; set; } = new(110, 168, 255);
 
     [BackgroundColor(101, 70, 50, 224)]
-    public List<BuffDefinition> CustomBuffs = new();
-
-    [DefaultValue(false)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool Custom2Enabled;
+    public BuffDefinition CustomGroupIcon { get; set; } = new("Terraria", "None");
 
     [BackgroundColor(101, 70, 50, 224)]
-    [DefaultValue(CustomGroupNames.Default2)]
-    public string Custom2GroupName = CustomGroupNames.Default2;
-
-    [BackgroundColor(101, 70, 50, 224)]
-    public BuffDefinition Custom2GroupIcon = new("Terraria", "None");
-
-    [BackgroundColor(101, 70, 50, 224)]
-    public List<BuffDefinition> Custom2Buffs = new();
+    public List<BuffDefinition> CustomBuffs { get; set; } = new();
 
     [DefaultValue(false)]
     [BackgroundColor(101, 70, 50, 224)]
-    public bool Custom3Enabled;
+    public bool Custom2Enabled { get; set; }
 
     [BackgroundColor(101, 70, 50, 224)]
-    [DefaultValue(CustomGroupNames.Default3)]
-    public string Custom3GroupName = CustomGroupNames.Default3;
+    [DefaultValue("")]
+    public string Custom2GroupName
+    {
+        get => CustomGroupNames.EditText(2, custom2GroupName, LocalizedCustomName(2));
+        set => custom2GroupName = CustomGroupNames.Stored(2, value);
+    }
 
     [BackgroundColor(101, 70, 50, 224)]
-    public BuffDefinition Custom3GroupIcon = new("Terraria", "None");
+    [DefaultValue(typeof(Color), "133, 214, 140, 255")]
+    [ColorNoAlpha]
+    public Color Custom2GroupColor { get; set; } = new(133, 214, 140);
 
     [BackgroundColor(101, 70, 50, 224)]
-    public List<BuffDefinition> Custom3Buffs = new();
+    public BuffDefinition Custom2GroupIcon { get; set; } = new("Terraria", "None");
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public List<BuffDefinition> Custom2Buffs { get; set; } = new();
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool Custom3Enabled { get; set; }
+
+    [BackgroundColor(101, 70, 50, 224)]
+    [DefaultValue("")]
+    public string Custom3GroupName
+    {
+        get => CustomGroupNames.EditText(3, custom3GroupName, LocalizedCustomName(3));
+        set => custom3GroupName = CustomGroupNames.Stored(3, value);
+    }
+
+    [BackgroundColor(101, 70, 50, 224)]
+    [DefaultValue(typeof(Color), "246, 215, 91, 255")]
+    [ColorNoAlpha]
+    public Color Custom3GroupColor { get; set; } = new(246, 215, 91);
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public BuffDefinition Custom3GroupIcon { get; set; } = new("Terraria", "None");
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public List<BuffDefinition> Custom3Buffs { get; set; } = new();
 
     [Header("Diagnostics")]
     [DefaultValue(false)]
     [BackgroundColor(101, 70, 50, 224)]
-    public bool DebugMode;
+    public bool DebugMode { get; set; }
 
     // The existing UI update consumes this once when content and player are ready.
     // Config loading/saving itself does not scan the content registry.
@@ -197,5 +232,11 @@ public sealed class BuffHudConfig : ModConfig
 
     internal List<BuffDefinition> CustomMembers(int id) => id switch { 2 => Custom2Buffs, 3 => Custom3Buffs, _ => CustomBuffs };
     internal string CustomName(int id) => id switch { 2 => Custom2GroupName, 3 => Custom3GroupName, _ => CustomGroupName };
+    internal string CustomColorHex(int id)
+    {
+        Color color = id switch { 2 => Custom2GroupColor, 3 => Custom3GroupColor, _ => CustomGroupColor };
+        return $"{color.R:X2}{color.G:X2}{color.B:X2}";
+    }
+
     internal BuffDefinition CustomIcon(int id) => id switch { 2 => Custom2GroupIcon, 3 => Custom3GroupIcon, _ => CustomGroupIcon };
 }

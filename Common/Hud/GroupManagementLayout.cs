@@ -59,15 +59,11 @@ internal static class GroupManagementLayout
 
     internal static int Columns(int width) => Math.Max(1, (width - 2 * Margin - ScrollGutter) / Pitch);
     internal const int IconSize = 32;
-    // Center the actual icon footprint (not the pitch cells) inside the
-    // content area, excluding the reserved scrollbar gutter.
-    internal static int CenteredRowInset(int width, int count)
-    {
-        int available = Math.Max(0, width - 2 * Margin - ScrollGutter);
-        if (count <= 0) return 0;
-        int footprint = (count - 1) * Pitch + IconSize;
-        return Math.Max(0, (available - footprint) / 2);
-    }
+    internal const int TrackGap = 8, TrackWidth = 11;
+    internal static int ListContentWidth(int width) => (Columns(width) - 1) * Pitch + IconSize;
+    internal static int ListWidth(int width) => ListContentWidth(width) + TrackGap + TrackWidth;
+    // Center the list including scrollbar; all rows share the left origin.
+    internal static int ListInset(int width) => Math.Max(0, (width - ListWidth(width)) / 2);
 
     internal static int BodyHeight(int height) => Math.Max(0, height - Top - Bottom);
 

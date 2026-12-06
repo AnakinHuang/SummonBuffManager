@@ -548,7 +548,8 @@ internal static class BuffSnapshot
                 int customId = groups[i].Key.Type;
                 int icon = config.CustomIcon(customId)?.Type ?? 0;
                 if (!Valid(icon)) icon = 0; // Empty/invalid definition selects the shared native default.
-                groups[i] = groups[i] with { CustomName = config.CustomName(customId) ?? "", CustomIcon = icon };
+                groups[i] = groups[i] with { CustomName = config.CustomName(customId) ?? "", CustomIcon = icon,
+                    CustomColorHex = config.CustomColorHex(customId) };
             }
         if (diagnostic != null)
             foreach (var group in groups)

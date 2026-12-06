@@ -128,7 +128,7 @@ internal sealed class BuffHudPreviewState : UIState
             Plain(mod.DisplayName).Replace('\r', ' ').Replace('\n', ' ') : group.Key.Owner,
         GroupKind.Individual => Name(group.Children[0].Type),
         GroupKind.Custom => CustomGroupNames.Caption(group.Key.Type, group.CustomName,
-            Language.GetTextValue("Mods.SummonBuffManager.Hud.Custom", group.Key.Type)),
+            Language.GetTextValue("Mods.SummonBuffManager.Hud.Custom", group.Key.Type), group.CustomColorHex),
         _ => L(group.Key.Kind.ToString())
     };
 

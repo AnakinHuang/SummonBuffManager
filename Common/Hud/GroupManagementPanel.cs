@@ -11,6 +11,7 @@ using Terraria.ModLoader.UI;
 using Terraria.ModLoader;
 using Terraria.GameContent.UI.Elements;
 using Terraria.ID;
+using Terraria.UI.Chat;
 
 namespace SummonBuffManager.Common.Hud;
 
@@ -228,11 +229,14 @@ internal sealed class GroupManagementPanel
         maxRow = GroupManagementLayout.MaxFirstRow(rows, bodyHeight);
         firstRow = GroupManagementLayout.ScrollRow(firstRow, 0, maxRow);
         int x = panel.X + GroupManagementLayout.Margin;
+        int listX = panel.X + GroupManagementLayout.ListInset(panel.Width);
+        int listWidth = GroupManagementLayout.ListContentWidth(panel.Width);
         int bodyY = panel.Y + GroupManagementLayout.Top;
         var close = new Rectangle(panel.X + 8, panel.Y + 6, 34, 32);
         var clear = new Rectangle(panel.X + 8, panel.Y + 44, 32, 26);
         searchBounds = new Rectangle(clear.Right + 6, clear.Y, panel.Right - clear.Right - 14, 26);
-        var track = new Rectangle(panel.Right - 19, bodyY, 11, bodyHeight);
+        var track = new Rectangle(listX + listWidth + GroupManagementLayout.TrackGap, bodyY,
+            GroupManagementLayout.TrackWidth, bodyHeight);
         int thumbHeight = Math.Clamp((int)(track.Height * (double)Math.Max(1, rows.Length - maxRow) / Math.Max(1, rows.Length)), 16, track.Height);
         int travel = track.Height - thumbHeight;
         var mouse = new Point(Main.mouseX, Main.mouseY);
@@ -280,9 +284,19 @@ internal sealed class GroupManagementPanel
         NativeGroupRenderer.DrawPanel(batch, panel, background);
         var pixel = TextureAssets.MagicPixel.Value;
         var gold = new Color(227, 201, 137);
-        Text(batch, BuffHudPreviewState.GroupName(group) + " [" + group.Children.Length + "]",
-            close.Right + 8, panel.Y + 12, panel.Right - close.Right - 16,
-            group.IsDebuff ? new Color(255, 150, 150) : SummonBuffManager.Accent);
+        string title = BuffHudPreviewState.GroupName(group) + " [" + group.Children.Length + "]";
+        var titleColor = group.IsDebuff ? new Color(255, 150, 150) : SummonBuffManager.Accent;
+        int titleWidth = panel.Right - close.Right - 16;
+        if (group.Key.Kind == GroupKind.Custom)
+        {
+            var font = FontAssets.MouseText.Value;
+            float measured = ChatManager.GetStringSize(font, title, Vector2.One).X;
+            float fit = Math.Min(0.8f, titleWidth / Math.Max(1f, measured));
+            if (fit > 0f)
+                ChatManager.DrawColorCodedStringWithShadow(batch, font, title,
+                    new Vector2(close.Right + 8, panel.Y + 12), titleColor, 0f, Vector2.Zero, new Vector2(fit));
+        }
+        else Text(batch, title, close.Right + 8, panel.Y + 12, titleWidth, titleColor);
         // Same passive native X button and 34x32 sizing as the List window.
         // Our committed rectangle remains the sole input target.
         closeSkin ??= new UIAutoScaleTextTextPanel<string>("X", 1f) { IgnoresMouseInteraction = true };
@@ -332,27 +346,23 @@ internal sealed class GroupManagementPanel
         BuffEntry? hovered = null;
         var counts = group.Key.Kind == GroupKind.Summon || group.Children.Any(member => member.Kind == BuffKind.Summon)
             ? new SummonRosterCounts.Counts(Main.LocalPlayer) : null;
-        if (rows.Length == 0) Text(batch, L("ManagementNoResults"), x, bodyY + 8,
-            panel.Width - 2 * GroupManagementLayout.Margin - GroupManagementLayout.ScrollGutter, Color.Silver);
+        if (rows.Length == 0) Text(batch, L("ManagementNoResults"), listX, bodyY + 8, listWidth, Color.Silver);
         int end = GroupManagementLayout.EndRow(rows, firstRow, bodyHeight);
         for (int i = firstRow; i < end; i++)
         {
             var row = rows[i];
             if (row.IsHeader)
             {
-                Text(batch, Section(row.Kind) + " [" + row.SectionCount + "]", x, y + 4,
-                    panel.Width - 2 * GroupManagementLayout.Margin - GroupManagementLayout.ScrollGutter,
+                Text(batch, Section(row.Kind) + " [" + row.SectionCount + "]", listX, y + 4, listWidth,
                     row.Kind == BuffKind.Debuff ? new Color(255, 150, 150) : SummonBuffManager.Accent, 0.75f);
-                batch.Draw(pixel, new Rectangle(x, y + row.Height - 3,
-                    panel.Width - 2 * GroupManagementLayout.Margin - GroupManagementLayout.ScrollGutter, 1), gold * background);
+                batch.Draw(pixel, new Rectangle(listX, y + row.Height - 3, listWidth, 1), gold * background);
             }
             else
             {
-                int rowX = x + GroupManagementLayout.CenteredRowInset(panel.Width, row.Members.Length);
                 for (int j = 0; j < row.Members.Length; j++)
                 {
                     var member = row.Members[j];
-                    var cell = new Rectangle(rowX + j * GroupManagementLayout.Pitch, y + 3,
+                    var cell = new Rectangle(listX + j * GroupManagementLayout.Pitch, y + 3,
                         GroupManagementLayout.IconSize, GroupManagementLayout.IconSize);
                     bool over = inside && !searchFocused && cell.Contains(mouse);
                     if (over)

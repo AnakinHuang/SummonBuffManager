@@ -19,7 +19,7 @@ internal readonly record struct GroupOptions(bool Enabled, bool Terraria, bool M
     internal int EnabledCustomMask => (CustomEnabled ? 1 : 0) | (Custom2Enabled ? 2 : 0) | (Custom3Enabled ? 4 : 0);
 }
 internal readonly record struct GroupKey(GroupKind Kind, string Owner, int Type, int Slot);
-internal sealed record BuffGroup(GroupKey Key, BuffEntry[] Children, int Anchor, bool IsDebuff, RuleMark Mark = RuleMark.None, string CustomName = "", int CustomIcon = 0)
+internal sealed record BuffGroup(GroupKey Key, BuffEntry[] Children, int Anchor, bool IsDebuff, RuleMark Mark = RuleMark.None, string CustomName = "", int CustomIcon = 0, string CustomColorHex = "")
 {
     internal RuleProblem Problems
     {
@@ -108,14 +108,45 @@ internal static class CustomGroupNames
     internal static string Default(int id) => id switch { 2 => Default2, 3 => Default3, _ => Default1 };
     private static string Color(int id) => id switch { 2 => "85D68C", 3 => "F6D75B", _ => "6EA8FF" };
     private static readonly Regex NameTokens = new(@"\[c/[0-9a-fA-F]{6}:[^\[\]\r\n]+\]|[\[\]]", RegexOptions.Compiled);
-    internal static string Caption(int id, string saved, string localized)
+    private static readonly Regex ColorTags = new(@"\[c/[0-9a-fA-F]{6}:[^\[\]\r\n]+\]", RegexOptions.Compiled);
+    private static readonly Regex HexColor = new(@"\A[0-9a-fA-F]{6}\z", RegexOptions.Compiled);
+
+    // Empty is the language-neutral stored default. Recognize the legacy
+    // rich English default and both shipped languages' default names.
+    internal static string Stored(int id, string saved)
     {
-        if (string.IsNullOrWhiteSpace(saved) || saved == Default(id) || (id == 1 && saved == "Custom Group"))
-            return "[c/" + Color(id) + ":" + localized + "]";
-        // Preserve complete native color tags, including user-selected red.
-        // Other markup remains literal, never executes custom tag handlers.
-        return NameTokens.Replace(saved.Replace('\r', ' ').Replace('\n', ' ').Trim(),
+        string value = saved?.Trim() ?? "";
+        string en = "Custom Group " + id, zh = "自定义合集" + id;
+        if (value.Length == 0 || value == Default(id) || value == en || value == zh ||
+            value == "[c/" + Color(id) + ":" + zh + "]" ||
+            (id == 1 && value == "Custom Group")) return "";
+        return saved;
+    }
+
+    internal static string EditText(int id, string saved, string localized) =>
+        Stored(id, saved).Length == 0 ? localized : saved;
+
+    internal static string Caption(int id, string saved, string localized, string palette = null)
+    {
+        bool hasPalette = palette != null && HexColor.IsMatch(palette);
+        string hex = hasPalette ? palette.ToUpperInvariant() : Color(id);
+        string Paint(string value) => value.Length == 0 ? "" : "[c/" + hex + ":" + value + "]";
+        if (Stored(id, saved).Length == 0) return Paint(localized);
+
+        // Preserve complete native color tags. Other markup stays literal.
+        string safe = NameTokens.Replace(saved.Replace('\r', ' ').Replace('\n', ' ').Trim(),
             token => token.Value == "[" ? "［" : token.Value == "]" ? "］" : token.Value);
+        if (!hasPalette) return safe;
+        int start = 0;
+        var parts = new List<string>();
+        foreach (Match tag in ColorTags.Matches(safe))
+        {
+            parts.Add(Paint(safe.Substring(start, tag.Index - start)));
+            parts.Add(tag.Value);
+            start = tag.Index + tag.Length;
+        }
+        parts.Add(Paint(safe.Substring(start)));
+        return string.Concat(parts);
     }
 }
 

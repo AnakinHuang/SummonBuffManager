@@ -72,7 +72,7 @@ internal static class NativeVisibilityPlanner
                     reason = "custom-identity-mismatch";
                     return false;
                 }
-                groups[i] = groups[i] with { CustomName = source.CustomName, CustomIcon = source.CustomIcon };
+                groups[i] = groups[i] with { CustomName = source.CustomName, CustomIcon = source.CustomIcon, CustomColorHex = source.CustomColorHex };
             }
         // Validate the raw grid including vetoed calls for known layout
         // changes. Only permitted members and their observed cells are used.
