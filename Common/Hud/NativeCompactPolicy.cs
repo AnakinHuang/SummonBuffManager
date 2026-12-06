@@ -12,6 +12,34 @@ internal static class NativeCompactPolicy
     internal static bool AllowInteraction(bool focused, bool chatting, bool textEntry = false) =>
         focused && !chatting && !textEntry;
 
+    internal const int EquipmentStep = 46, EquipmentCounterHeight = 14;
+
+    internal static bool EquipmentCellFits(int x, int y, int w, int h, int viewportW, int viewportH) =>
+        x >= 0 && y >= 0 && w > 0 && h > 0 && w <= EquipmentStep && h <= EquipmentStep &&
+        w <= viewportW && h <= viewportH && x <= viewportW - w && y <= viewportH - h;
+
+    // Only the observed visible cells participate; never deduplicate permitted
+    // Buffs or infer replacement coordinates for a foreign layout.
+    internal static bool EquipmentGrid(IReadOnlyList<NativeVisibilitySample> samples)
+    {
+        int x = 0, y = 0, top = 0, rows = 0, fullRows = 0;
+        foreach (var s in samples)
+        {
+            if (!s.Allowed) continue;
+            int nx = s.Native.X, ny = s.Native.Y;
+            if (nx < 0 || ny < 0) return false;
+            if (rows == 0) { x = nx; y = top = ny; rows = 1; continue; }
+            if (nx == x && ny == y + EquipmentStep)
+            {
+                if (fullRows != 0 && rows >= fullRows) return false;
+                y = ny; rows++; continue;
+            }
+            if (nx != x - EquipmentStep || ny != top || (fullRows != 0 && rows != fullRows)) return false;
+            fullRows = rows; rows = 1; x = nx; y = ny;
+        }
+        return true;
+    }
+
     internal static string Reject(bool valid, bool hover, IReadOnlyList<NativeVisibilitySample> samples,
         IReadOnlyList<NativeDrawCount> counts, int groups)
     {

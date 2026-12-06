@@ -40,13 +40,13 @@ internal sealed class NativeGroupRenderState : UIState
         columns = Math.Clamp((w - 48) / NativeGroupRenderer.StepX, 1, 11);
         visibleRows = Math.Clamp((h - 120) / (2 * NativeGroupRenderer.StepY), 1, 4);
         int width = columns * NativeGroupRenderer.StepX + 12;
-        int height = visibleRows * NativeGroupRenderer.StepY + 44;
+        int height = visibleRows * NativeGroupRenderer.StepY + 48;
         panel = new Rectangle(Math.Max(0, (w - width) / 2), Math.Max(0, (h - height) / 2), width, height);
         firstRow = Math.Clamp(firstRow, 0, Math.Max(0, (groups.Length + columns - 1) / columns - visibleRows));
     }
 
     private Rectangle IconBounds(int index, int columns) => new(panel.X + 6 +
-        index % columns * NativeGroupRenderer.StepX, panel.Y + 30 +
+        index % columns * NativeGroupRenderer.StepX, panel.Y + 34 +
         index / columns * NativeGroupRenderer.StepY, NativeGroupRenderer.IconSize, NativeGroupRenderer.IconSize);
 
     public override void Update(GameTime gameTime)
@@ -74,9 +74,9 @@ internal sealed class NativeGroupRenderState : UIState
         Layout(out int columns, out int rows);
         var config = ModContent.GetInstance<BuffHudConfig>();
         float opacity = Math.Clamp(config.GroupOpacity, 10, 100) / 100f;
-        NativeGroupRenderer.DrawPanel(batch, panel, opacity);
+        NativeGroupRenderer.DrawPanel(batch, panel, Math.Clamp(config.TooltipOpacity, 10, 100) / 100f);
         Utils.DrawBorderString(batch, L("RenderPreviewTitle") + " (" + groups.Length + ")",
-            new Vector2(panel.X + 6, panel.Y + 4), SummonBuffManager.Accent, 0.8f);
+            new Vector2(panel.X + 6, panel.Y + 8), SummonBuffManager.Accent, 0.8f);
         hovered = null;
         int start = firstRow * columns;
         int count = Math.Min(columns * rows, groups.Length - start);
@@ -87,7 +87,7 @@ internal sealed class NativeGroupRenderState : UIState
             var bounds = IconBounds(i, columns);
             var player = Main.LocalPlayer;
             string slots = group.Key.Kind == GroupKind.Summon ? player.slotsMinions.ToString("0.##") + "/" + player.maxMinions : null;
-            NativeGroupRenderer.DrawGroup(batch, group, bounds, opacity, config.ShowOuterRuleBadges, slots, config.ColorCountersByRule);
+            NativeGroupRenderer.DrawGroup(batch, group, bounds, group.Key.Kind == GroupKind.Individual ? Math.Clamp(config.IndividualOpacity, 10, 100) / 100f : opacity, config.ShowOuterRuleBadges, slots, config.ColorCountersByRule);
             if (bounds.Contains(mouse))
                 hovered = group.Key;
         }
@@ -144,7 +144,8 @@ internal sealed class NativeGroupRenderState : UIState
         string captionHex = RulePresentation.GroupCaptionHex(group.IsDebuff);
         string surface = textOnly ? "list" : hintKey == "CompactReadOnlyHint" ? "compact" : "pixel";
         int headLines = parts.Length == 0 ? 0 : 1;
-        float opacity = Math.Clamp(config.GroupOpacity, 10, 100) / 100f;
+        float opacity = Math.Clamp(config.TooltipOpacity, 10, 100) / 100f;
+        float memberOpacity = Math.Clamp(config.IndividualOpacity, 10, 100) / 100f;
 
         string[] Lines(string value, int count) => string.IsNullOrEmpty(value) || count <= 0 ?
             Array.Empty<string>() : HudTooltipText.Wrap(value, font, width, count).Split('\n');
@@ -156,7 +157,7 @@ internal sealed class NativeGroupRenderState : UIState
         {
             NativeGroupRenderer.DrawPanel(batch, new Rectangle(placement.X, placement.Y, placement.Width, placement.Height), opacity);
             int x = placement.X + GroupTooltipLayout.Padding;
-            int y = placement.Y + GroupTooltipLayout.Padding;
+            int y = placement.Y + GroupTooltipLayout.TopPadding;
             void DrawLine(string line, Color color)
             {
                 float measured = ChatManager.GetStringSize(font, line, Vector2.One).X;
@@ -192,9 +193,9 @@ internal sealed class NativeGroupRenderState : UIState
                     var entry = group.Children[i];
                     var cell = new Rectangle(x + i % placement.Columns * GroupTooltipLayout.Step,
                         rosterY + i / placement.Columns * rowStep, NativeGroupRenderer.IconSize, NativeGroupRenderer.IconSize);
-                    NativeGroupRenderer.DrawIcon(batch, entry.Type, cell, opacity);
+                    NativeGroupRenderer.DrawIcon(batch, entry.Type, cell, memberOpacity);
                     if (config.ShowInnerRuleBadges)
-                        NativeGroupRenderer.DrawMarks(batch, cell, RulePresentation.NormalizeMark(entry.Mark, entry.Problems), Math.Min(1f, opacity * 1.2f));
+                        NativeGroupRenderer.DrawMarks(batch, cell, RulePresentation.NormalizeMark(entry.Mark, entry.Problems), Math.Min(1f, memberOpacity * 1.2f));
                     if (summon)
                     {
                         string count = SummonRosterCounts.Label(player, entry.Type, summonCounts);
@@ -215,7 +216,7 @@ internal sealed class NativeGroupRenderState : UIState
             // Unlike the old native text fallback, this still paints each
             // heading segment independently on the same rounded panel.
             string notice = textOnly ? "" : Limited(0);
-            int lines = Math.Min(24, (h - 2 * GroupTooltipLayout.Margin - 2 * GroupTooltipLayout.Padding) / lineHeight);
+            int lines = Math.Min(24, (h - 2 * GroupTooltipLayout.Margin - GroupTooltipLayout.VerticalPadding) / lineHeight);
             int textRemaining = lines - headLines - titleLines.Length - foot.Length - (notice.Length == 0 ? 0 : 1);
             if (textRemaining >= 0)
             {
@@ -244,7 +245,7 @@ internal sealed class NativeGroupRenderState : UIState
             TextOnly();
             return;
         }
-        int budget = Math.Min(24, (space - 2 * GroupTooltipLayout.Padding -
+        int budget = Math.Min(24, (space - GroupTooltipLayout.VerticalPadding -
             GroupTooltipLayout.Gap - rowStep) / lineHeight);
         int remaining = budget - foot.Length - headLines - titleLines.Length - 1;
         if (width < GroupTooltipLayout.Step || budget < 2 || remaining < 0)

@@ -161,3 +161,21 @@ Check("direct getter rejects extra operations", !SummonCountPolicy.TryReadDirect
 Check("direct getter rejects non-generic token", !SummonCountPolicy.TryReadDirectCall(new byte[] { 0x28, 1, 0, 0, 0x06, 0x2A }, out _));
 Check("direct getter rejects zero row", !SummonCountPolicy.TryReadDirectCall(new byte[] { 0x28, 0, 0, 0, 0x2B, 0x2A }, out _));
 Console.WriteLine($"Summon count policy: {passed}/10 PASS");
+
+passed = 0;
+NativeVisibilitySample E(int slot, int x, int y, bool allowed = true) =>
+    new(new(slot, slot + 1, x, y), 1, 1, allowed, !allowed, !allowed);
+var grid = new[] { E(0, 200, 100), E(1, 200, 146), E(2, 154, 100), E(3, 154, 146), E(4, 108, 100) };
+Check("equipment column-major grid", NativeCompactPolicy.EquipmentGrid(grid));
+Check("equipment hidden duplicate ignored", NativeCompactPolicy.EquipmentGrid(new[] { E(5, 200, 100, false) }.Concat(grid).ToArray()));
+Check("equipment visible duplicate rejected", !NativeCompactPolicy.EquipmentGrid(new[] { E(5, 200, 100) }.Concat(grid).ToArray()));
+Check("equipment wrong pitch rejected", !NativeCompactPolicy.EquipmentGrid(new[] { E(0, 200, 100), E(1, 200, 145) }));
+Check("equipment wrong direction rejected", !NativeCompactPolicy.EquipmentGrid(new[] { E(0, 200, 100), E(1, 246, 100) }));
+Check("equipment short intermediate column rejected", !NativeCompactPolicy.EquipmentGrid(new[] { E(0, 200, 100), E(1, 200, 146), E(2, 154, 100), E(3, 108, 100) }));
+Check("equipment all hidden grid valid", NativeCompactPolicy.EquipmentGrid(new[] { E(0, 200, 100, false) }));
+Check("equipment cell with counter fits", NativeCompactPolicy.EquipmentCellFits(200, 100, 32, 32 + NativeCompactPolicy.EquipmentCounterHeight, 256, 200));
+Check("equipment oversized cell rejected", !NativeCompactPolicy.EquipmentCellFits(200, 100, 32, 50, 256, 200));
+Check("equipment viewport edge rejected", !NativeCompactPolicy.EquipmentCellFits(230, 100, 32, 46, 256, 200));
+Check("equipment negative origin rejected", !NativeCompactPolicy.EquipmentCellFits(-1, 100, 32, 46, 256, 200));
+Check("tooltip optical top included", GroupTooltipLayout.TryPlanTextOnly(900, 600, 32, 76, 108, 80, out var padded) && padded.Height == 100 && GroupTooltipLayout.TopPadding == 12);
+Console.WriteLine($"Equipment geometry and optical padding: {passed}/12 PASS");

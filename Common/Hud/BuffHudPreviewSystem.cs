@@ -351,7 +351,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         try
         {
             frameProbe = new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode, equipmentMode);
-            Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] schema=III-B.2b-2b-r3 started" :
+            Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] schema=III-B.2c-2b scope=" + (equipmentMode ? "equipment" : "regular") + " started" :
                 "[SBM][HUD][FRAME] schema=III-B.2c-2a scope=" + (equipmentMode ? "equipment" : "regular") + " started");
             return true;
         }
@@ -363,6 +363,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     }
 
     internal bool CompactActive => frameProbe?.IsCompact == true;
+    internal bool EquipmentCompactActive => frameProbe?.IsEquipmentCompact == true;
 
     internal void StopFrameProbe(string reason = "manual")
     {

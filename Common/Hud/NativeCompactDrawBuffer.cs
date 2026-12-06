@@ -24,6 +24,8 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
 {
     private const string IconHash = "57D548916F3CD5FA0F5D54E5D6C76E3AF8D7CCDC2066B8CBB2015B04208EB47E";
     private const string OuterHash = "43D2A3482FA90A65C43B38522CD9D7D587DFCC66B7269E0223DDD3A98BFCAAB1";
+    private const string EquipmentHash = "247024D8348DFCE3B8AD1B2C3D821E2BF4BCAA7E95E91A29C4506D3810C3FF38";
+    private readonly bool equipmentMode;
     private readonly Action<string> log;
     private readonly List<DrawCommand> commands = new(256);
     private readonly Dictionary<int, string> typeGate = new();
@@ -40,29 +42,31 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         float Rotation, Vector2 Origin, float Scale, SpriteEffects Effects, float Depth)
     {
         internal bool IsIcon => Texture != null;
-        internal void Draw(Vector2 delta, bool roundIcon = false)
+        internal void Draw(Vector2 delta, bool roundIcon = false, float iconOpacity = 1f)
         {
             if (IsIcon)
             {
+                var tint = Color * iconOpacity;
                 if (!roundIcon || !RoundedIcon.TryDrawNative(Batch, Texture, Source, Position + delta,
-                    Color, Rotation, Origin, Scale, Effects, Depth))
-                    Batch.Draw(Texture, Position + delta, Source, Color, Rotation, Origin, Scale, Effects, Depth);
+                    tint, Rotation, Origin, Scale, Effects, Depth))
+                    Batch.Draw(Texture, Position + delta, Source, tint, Rotation, Origin, Scale, Effects, Depth);
             }
             else
                 Batch.DrawString(Font, Text, Position + delta, Color, Rotation, Origin, Scale, Effects, Depth);
         }
     }
 
-    internal NativeCompactDrawBuffer(MethodInfo draw, MethodInfo outer, MethodInfo preDraw, Action<string> log)
+    internal NativeCompactDrawBuffer(MethodInfo draw, MethodInfo outer, MethodInfo preDraw, Action<string> log, bool equipmentMode = false)
     {
         this.log = log;
-        if (!Fingerprint(draw, IconHash) || !Fingerprint(outer, OuterHash))
+        this.equipmentMode = equipmentMode;
+        if (!Fingerprint(draw, IconHash) || !Fingerprint(outer, equipmentMode ? EquipmentHash : OuterHash))
             throw new InvalidOperationException("Unreviewed native IL fingerprint");
         globalGate = GlobalGate();
         // Do not install the call-site edit at all for unreviewed global drawing.
         if (globalGate != null)
             throw new InvalidOperationException(globalGate);
-        CheckExistingHooks(draw, outer, preDraw);
+        CheckExistingHooks(draw, outer, preDraw, equipmentMode);
         hook = new ILHook(draw, Edit, null, false);
         try { hook.Apply(); }
         catch { hook.Dispose(); hook = null; throw; }
@@ -70,7 +74,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
 
     // Inspect only the concrete native entry points at session start. Other
     // native hooks and dynamic installation during this manual session are not certified.
-    private static void CheckExistingHooks(MethodInfo draw, MethodInfo outer, MethodInfo preDraw)
+    private static void CheckExistingHooks(MethodInfo draw, MethodInfo outer, MethodInfo preDraw, bool equipmentMode)
     {
         const BindingFlags flags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         var post = typeof(BuffLoader).GetMethod("PostDraw", flags);
@@ -87,7 +91,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 var manipulator = il.ManipulatorMethod;
                 bool reviewedOuter = method == outer &&
                     manipulator.DeclaringType?.FullName == "ImproveGame.Modules.InfiniteBuff.HideGlobalBuff" &&
-                    (manipulator.Name == "IL_Main_DrawInterface_Resources_Buffs" || manipulator.Name == "ClickBuff") &&
+                    (manipulator.Name == (equipmentMode ? "IL_Main_DrawInventory" : "IL_Main_DrawInterface_Resources_Buffs") || manipulator.Name == "ClickBuff") &&
                     ModLoader.TryGetMod("ImproveGame", out var qot) &&
                     qot.Version.Major == 1 && qot.Version.Minor == 8 && qot.Version.Build == 3;
                 if (!reviewedOuter)
@@ -264,6 +268,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 var counts = commands.GroupBy(c => c.Slot)
                     .Select(g => new NativeDrawCount(g.Key, g.Count(c => c.IsIcon), g.Count(c => !c.IsIcon))).ToArray();
                 reason = NativeCompactPolicy.Reject(valid, hover, samples, counts, groups.Length);
+                if (reason == null && equipmentMode && !NativeCompactPolicy.EquipmentGrid(samples)) reason = "unreviewed-equipment-grid";
                 if (reason == null) reason = CheckAssets(groups, positions, out hovered, out anchor);
             }
         }
@@ -322,6 +327,20 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 var icon = commands.First(c => c.IsIcon && c.Slot == group.Children[0].Slot);
                 width = Math.Max(width, icon.Source?.Width ?? icon.Texture.Width);
                 height = Math.Max(height, icon.Source?.Height ?? icon.Texture.Height);
+                // Equipment pitch and viewport bounds assume native axis-aligned cells.
+                if (equipmentMode && (icon.Rotation != 0f || icon.Origin != Vector2.Zero ||
+                    icon.Scale != 1f || icon.Effects != SpriteEffects.None ||
+                    width != NativeGroupRenderer.IconSize || height != NativeGroupRenderer.IconSize))
+                    return "unreviewed-equipment-transform";
+                if (equipmentMode)
+                    foreach (var duration in commands.Where(c => c.Slot == group.Children[0].Slot && !c.IsIcon))
+                    {
+                        var size = duration.Font.MeasureString(duration.Text);
+                        if (!float.IsFinite(size.X) || !float.IsFinite(size.Y) || size.X <= 0f || size.Y <= 0f ||
+                            !float.IsFinite(duration.Scale) || duration.Scale <= 0f || duration.Rotation != 0f ||
+                            duration.Effects != SpriteEffects.None)
+                            return "unreviewed-equipment-duration";
+                    }
             }
             else
             {
@@ -331,7 +350,14 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             bool hasLowerCounter = group.Key.Kind == GroupKind.Summon ||
                 (group.Key.Kind == GroupKind.Individual &&
                  commands.Any(c => c.Slot == group.Children[0].Slot && !c.IsIcon));
-            var cell = new Rectangle(p.X, p.Y, width, height + (hasLowerCounter ? 18 : 0));
+            int extra = hasLowerCounter ? (equipmentMode ? NativeCompactPolicy.EquipmentCounterHeight : 18) : 0;
+            var cell = new Rectangle(p.X, p.Y, width, height + extra);
+            if (equipmentMode && !NativeCompactPolicy.EquipmentCellFits(cell.X, cell.Y, cell.Width, cell.Height, Main.screenWidth, Main.screenHeight))
+                return "equipment-cell-out-of-bounds";
+            if (equipmentMode && group.Key.Kind == GroupKind.Summon &&
+                !NativeCompactPolicy.EquipmentCellFits(p.X - 7, p.Y, NativeCompactPolicy.EquipmentStep,
+                    NativeCompactPolicy.EquipmentStep, Main.screenWidth, Main.screenHeight))
+                return "equipment-counter-out-of-bounds";
             if (occupied.Any(other => other.Intersects(cell))) return "overlapping-compact-cells";
             occupied.Add(cell);
             anchor = i == 0 ? cell : Rectangle.Union(anchor, cell);
@@ -346,6 +372,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         IReadOnlyList<NativeVisibilitySample> samples)
     {
         float opacity = Math.Clamp(config.GroupOpacity, 10, 100) / 100f;
+        float individualOpacity = Math.Clamp(config.IndividualOpacity, 10, 100) / 100f;
         var player = Main.LocalPlayer;
         string ratio = player.slotsMinions.ToString("0.##") + "/" + player.maxMinions;
         for (int i = 0; i < groups.Length; i++)
@@ -359,13 +386,28 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 var native = samples.First(s => s.Native.Slot == child).Native;
                 var delta = new Vector2(p.X - native.X, p.Y - native.Y);
                 foreach (var command in commands)
-                    if (command.Slot == child) command.Draw(delta, roundIcon: true);
+                    if (command.Slot == child)
+                    {
+                        if (equipmentMode && !command.IsIcon)
+                        {
+                            var size = command.Font.MeasureString(command.Text);
+                            float fit = Math.Min(command.Scale, Math.Min((NativeGroupRenderer.IconSize - 2) / Math.Max(1f, size.X),
+                                (NativeCompactPolicy.EquipmentCounterHeight - 2) / Math.Max(1f, size.Y)));
+                            if (fit > 0f)
+                                command.Batch.DrawString(command.Font, command.Text,
+                                    new Vector2(bounds.Center.X - size.X * fit / 2f, bounds.Bottom + 1),
+                                    command.Color, 0f, Vector2.Zero, fit, SpriteEffects.None, command.Depth);
+                        }
+                        else command.Draw(delta, roundIcon: true, iconOpacity: individualOpacity);
+                    }
                 if (config.ShowOuterRuleBadges)
-                    NativeGroupRenderer.DrawMarks(Main.spriteBatch, bounds, group.Mark);
+                    NativeGroupRenderer.DrawMarks(Main.spriteBatch, bounds, group.Mark, Math.Min(1f, individualOpacity * 1.2f));
             }
             else
                 NativeGroupRenderer.DrawGroup(Main.spriteBatch, group, bounds, opacity,
-                    config.ShowOuterRuleBadges, ratio, config.ColorCountersByRule);
+                    config.ShowOuterRuleBadges, ratio, config.ColorCountersByRule,
+                    equipmentMode ? NativeCompactPolicy.EquipmentStep : NativeGroupRenderer.StepX,
+                    equipmentMode ? NativeCompactPolicy.EquipmentStep : NativeGroupRenderer.StepY);
         }
     }
 
@@ -405,7 +447,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         if (state == lastState) return;
         lastState = state;
         if (failed || events++ < 32)
-            log($"[SBM][HUD][COMPACT] replacement={replacement} reason={reason} calls={calls} groups={groups}");
+            log($"[SBM][HUD][COMPACT] scope={(equipmentMode ? "equipment" : "regular")} replacement={replacement} reason={reason} calls={calls} groups={groups}");
     }
 
     public void Dispose()
@@ -416,7 +458,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         finally
         {
             hook = null;
-            log($"[SBM][HUD][COMPACT] totals compactFrames={compactFrames} fallbackFrames={fallbackFrames} hoverFrames={hoverFrames} blockedNativeHits={blockedNativeHits} consumedLeft={consumedLeft} consumedRight={consumedRight}");
+            log($"[SBM][HUD][COMPACT] totals scope={(equipmentMode ? "equipment" : "regular")} compactFrames={compactFrames} fallbackFrames={fallbackFrames} hoverFrames={hoverFrames} blockedNativeHits={blockedNativeHits} consumedLeft={consumedLeft} consumedRight={consumedRight}");
         }
     }
 }

@@ -39,6 +39,9 @@ internal sealed class NativeFrameProbe : IDisposable
     private Hook outer, icon, pre;
     private NativeCompactDrawBuffer compact;
     private bool nativeHover;
+    private bool equipmentReady;
+    private string equipmentStopReason, lastEquipmentPreflight;
+    private int equipmentPreflightEvents;
     private bool scoped, finished, invalid, hidden, adjusted;
     private int currentSlot = -1, currentType, postCount, missingPost, duplicatePost;
     private BuffDrawParams final;
@@ -48,15 +51,14 @@ internal sealed class NativeFrameProbe : IDisposable
     internal bool Finished => finished || compact?.Failed == true ||
         (!IsCompact && timer.Elapsed.TotalSeconds >= 45);
     internal string TerminationReason => compact?.Failed == true ? "transaction-failed" :
-        finished ? "completed" : !IsCompact && timer.Elapsed.TotalSeconds >= 45 ? "timeout" : "manual";
+        finished ? equipmentStopReason ?? "completed" : !IsCompact && timer.Elapsed.TotalSeconds >= 45 ? "timeout" : "manual";
     internal bool IsCompact => compact != null;
+    internal bool IsEquipmentCompact => IsCompact && equipmentMode;
 
     internal NativeFrameProbe(Action<string> log, bool compactMode = false, bool equipmentMode = false)
     {
         this.log = log;
         this.equipmentMode = equipmentMode;
-        if (compactMode && equipmentMode)
-            throw new ArgumentException("Equipment observation cannot enable compact drawing");
         const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic |
             BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly;
         var method = typeof(Main).GetMethod(equipmentMode ? "DrawInventory" : "DrawInterface_Resources_Buffs",
@@ -72,7 +74,7 @@ internal sealed class NativeFrameProbe : IDisposable
             throw new InvalidOperationException("Native PreDraw signature unavailable");
         try
         {
-            if (compactMode) compact = new NativeCompactDrawBuffer(draw, method, preDraw, log);
+            if (compactMode) compact = new NativeCompactDrawBuffer(draw, method, preDraw, log, equipmentMode);
             pre = new Hook(preDraw, (PreDetour)ObservePre);
             icon = new Hook(draw, (IconDetour)ObserveIcon);
             outer = method.IsStatic ? new Hook(method, (StaticDetour)ObserveStatic) :
@@ -105,7 +107,7 @@ internal sealed class NativeFrameProbe : IDisposable
         PlayerInput.WritingText || Main.CurrentInputTextTakerOverride != null;
 
     private bool Eligible() => ContextBlock(equipmentMode) == null &&
-        (IsCompact || NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat, TextEntryActive()));
+        ((IsCompact && !equipmentMode) || NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat, TextEntryActive()));
 
     internal void ReportContext()
     {
@@ -115,6 +117,11 @@ internal sealed class NativeFrameProbe : IDisposable
             state = !Main.hasFocus ? "unfocused-no-input" :
                 Main.drawingPlayerChat ? "chat-no-input" :
                 TextEntryActive() ? "typing-no-input" : FrameContext;
+        if (equipmentMode && state != FrameContext)
+        {
+            equipmentReady = false;
+            lastEquipmentPreflight = null;
+        }
         if (state == lastContext) return;
         lastContext = state;
         if (contextEvents++ < 32)
@@ -139,10 +146,17 @@ internal sealed class NativeFrameProbe : IDisposable
 
     private bool Begin()
     {
-        if (Finished || scoped || !Eligible()) return false;
+        if (Finished || scoped) return false;
+        if (!Eligible())
+        {
+            if (equipmentMode) equipmentReady = false;
+            return false;
+        }
         if (compact != null)
         {
-            if (!compact.Begin()) return false;
+            // First frame in each equipment context is entirely native; never
+            // suppress hit tests for a known unsafe coordinate plan.
+            if ((!equipmentMode || equipmentReady) && !compact.Begin()) return false;
             samples.Clear(); visibility.Clear(); details.Clear();
             invalid = hidden = adjusted = nativeHover = false;
             missingPost = duplicatePost = 0;
@@ -158,7 +172,36 @@ internal sealed class NativeFrameProbe : IDisposable
         if (compact != null)
         {
             if (!completed) { compact.Abort(); finished = true; return; }
-            compact.Finish(!invalid, nativeHover, visibility,
+            if (equipmentMode && !equipmentReady)
+            {
+                try
+                {
+                    var config = ModContent.GetInstance<BuffHudConfig>();
+                    string reason = "invalid-frame";
+                    if (!config.Enabled) reason = "master-disabled";
+                    else if (!invalid && ContextBlock(true) == null && NativeVisibilityPlanner.TryPlan(true, visibility,
+                        BuffSnapshot.Capture(Main.LocalPlayer, config), config.Options, out _, out _, out reason))
+                        reason = NativeCompactPolicy.EquipmentGrid(visibility) ? null : "unreviewed-equipment-grid";
+                    equipmentReady = reason == null;
+                    string state = reason ?? "ready";
+                    if (state != lastEquipmentPreflight)
+                    {
+                        lastEquipmentPreflight = state;
+                        if (equipmentPreflightEvents++ < 32 || (reason != null && reason != "master-disabled" && reason != "no-sample"))
+                            log($"[SBM][HUD][COMPACT] scope=equipment preflight={equipmentReady} reason={state} calls={visibility.Count} replacement=false");
+                    }
+                    if (!equipmentReady && reason != "master-disabled" && reason != "no-sample")
+                    { equipmentStopReason = reason; finished = true; }
+                }
+                catch (Exception ex)
+                {
+                    equipmentStopReason = "equipment-preflight-exception";
+                    finished = true;
+                    log("[SBM][HUD][COMPACT] equipment-preflight-exception " + ex);
+                }
+                return;
+            }
+            compact.Finish(!invalid && (!equipmentMode || ContextBlock(true) == null), nativeHover, visibility,
                 NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat, TextEntryActive()));
             return;
         }

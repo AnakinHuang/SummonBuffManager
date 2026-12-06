@@ -72,6 +72,20 @@ public sealed class BuffHudConfig : ModConfig
     [SliderColor(240, 166, 110)]
     public int GroupOpacity = 75;
 
+    [DefaultValue(75)]
+    [Range(10, 100)]
+    [Increment(1)]
+    [BackgroundColor(101, 70, 50, 224)]
+    [SliderColor(240, 166, 110)]
+    public int TooltipOpacity = 75;
+
+    [DefaultValue(100)]
+    [Range(10, 100)]
+    [Increment(1)]
+    [BackgroundColor(101, 70, 50, 224)]
+    [SliderColor(240, 166, 110)]
+    public int IndividualOpacity = 100;
+
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
     public bool ShowOuterRuleBadges = true;

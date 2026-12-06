@@ -215,8 +215,18 @@ Configs: {
 		}
 
 		GroupOpacity: {
-			Label: Group opacity (%)
-			Tooltip: Adjust group icon and border opacity, default 75%. Warning badges stay legible.
+			Label: Group icon opacity (%)
+			Tooltip: Adjust group icon, backing and border opacity, default 75%.
+		}
+
+		TooltipOpacity: {
+			Label: Group tooltip opacity (%)
+			Tooltip: Adjust the group tooltip and pixel preview panel background and border, default 75%. Text stays readable.
+		}
+
+		IndividualOpacity: {
+			Label: Individual Buff icon opacity (%)
+			Tooltip: Adjust individual and group member Buff icons in SBM surfaces, default 100%. Native fallback and timers are unchanged.
 		}
 
 		ShowOuterRuleBadges: {
@@ -452,6 +462,7 @@ Diagnostics: {
 
 Hud: {
 	CompactStarted: Compact drawing test armed until stopped or the world is unloaded. Hover to inspect; expansion and cancellation are not enabled. Repeat the command to restore native rendering.
+	EquipmentCompactStarted: Equipment compact trial armed. Open the equipment Buff page; unsafe layouts stay native. Repeat the command to stop.
 	CompactReadOnlyHint: Compact test: hover to inspect members; clicks are read-only.
 	CompactStopped: Compact drawing test stopped.
 	CompactUnavailable: Compact drawing test unavailable. Original HUD remains active; see client.log.

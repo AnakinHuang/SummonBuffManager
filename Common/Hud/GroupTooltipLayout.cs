@@ -6,7 +6,8 @@ namespace SummonBuffManager.Common.Hud;
 internal readonly record struct GroupTooltipPlacement(int X, int Y, int Width, int Height, int Columns, int Count);
 internal static class GroupTooltipLayout
 {
-    internal const int Padding = 8, Gap = 6, Step = 38, PreferredWidth = 480, Margin = 4;
+    internal const int Padding = 8, TopPadding = 12, VerticalPadding = TopPadding + Padding,
+        Gap = 6, Step = 38, PreferredWidth = 480, Margin = 4;
     internal static int Width(int viewportWidth) => Math.Min(PreferredWidth, Math.Max(0, viewportWidth - 2 * Margin));
     internal static int Space(int viewportHeight, int anchorTop, int anchorBottom) =>
         Math.Max(0, Math.Max(anchorTop - Gap - Margin, viewportHeight - Margin - anchorBottom - Gap));
@@ -20,8 +21,8 @@ internal static class GroupTooltipLayout
         result = default;
         int width = Width(w);
         if (width <= 2 * Padding || textHeight <= 0 ||
-            textHeight > h - 2 * Margin - 2 * Padding || anchorBottom < anchorTop) return false;
-        int height = textHeight + 2 * Padding;
+            textHeight > h - 2 * Margin - VerticalPadding || anchorBottom < anchorTop) return false;
+        int height = textHeight + VerticalPadding;
         int top = Math.Clamp(anchorTop, 0, h);
         int bottom = Math.Clamp(anchorBottom, 0, h);
         int y = bottom + Gap + height <= h - Margin ? bottom + Gap :
@@ -42,9 +43,9 @@ internal static class GroupTooltipLayout
             anchorTop < 0 || anchorBottom < anchorTop || anchorBottom > h) return false;
         int available = Space(h, anchorTop, anchorBottom);
         int rows = Math.Min((members + columns - 1) / columns,
-            (available - 2 * Padding - Gap - textHeight) / rowStep);
+            (available - VerticalPadding - Gap - textHeight) / rowStep);
         if (rows <= 0) return false;
-        int height = 2 * Padding + Gap + textHeight + rows * rowStep;
+        int height = VerticalPadding + Gap + textHeight + rows * rowStep;
         int y = anchorBottom + Gap + height <= h - Margin
             ? anchorBottom + Gap : anchorTop - Gap - height;
         int x = Math.Clamp(anchorX, Margin, w - Margin - width);

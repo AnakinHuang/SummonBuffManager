@@ -203,7 +203,8 @@ internal sealed class GroupIconElement : UIElement
 
     protected override void DrawSelf(SpriteBatch spriteBatch)
     {
-        float opacity = grouped ? Math.Clamp(ModContent.GetInstance<BuffHudConfig>().GroupOpacity, 10, 100) / 100f : 1f;
+        var config = ModContent.GetInstance<BuffHudConfig>();
+        float opacity = Math.Clamp(grouped ? config.GroupOpacity : config.IndividualOpacity, 10, 100) / 100f;
         GroupIcons.Draw(spriteBatch, icon, GetDimensions().ToRectangle(), opacity, grouped);
     }
 }

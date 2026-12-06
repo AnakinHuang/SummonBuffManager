@@ -214,8 +214,18 @@ Configs: {
 		}
 
 		GroupOpacity: {
-			Label: 合集不透明度 (%)
-			Tooltip: 调节合集图标及边框的不透明度，默认 75%。警示角标保持清晰。
+			Label: 合集图标不透明度 (%)
+			Tooltip: 调节合集图标、背景及边框的不透明度，默认 75%。
+		}
+
+		TooltipOpacity: {
+			Label: 合集悬窗不透明度 (%)
+			Tooltip: 调节合集悬窗及像素预览窗口背景和边框，默认 75%。文字保持清晰。
+		}
+
+		IndividualOpacity: {
+			Label: 独立 Buff 图标不透明度 (%)
+			Tooltip: 调节 SBM 界面中独立及合集成员 Buff 图标，默认 100%。原生回退和计时不受影响。
 		}
 
 		ShowOuterRuleBadges: {
@@ -451,6 +461,7 @@ Diagnostics: {
 
 Hud: {
 	CompactStarted: 已启用持续紧凑绘制测试，直到手动停止或退出世界。悬停查看，暂不支持展开或取消；再次执行命令恢复原生显示。
+	EquipmentCompactStarted: 已启动装备页面紧凑绘制测试。打开装备 Buff 页面；不安全布局保持原生显示。再次执行命令停止。
 	CompactReadOnlyHint: 紧凑绘制测试：悬停查看成员，点击暂不执行操作。
 	CompactStopped: 已停止紧凑绘制测试。
 	CompactUnavailable: 无法启用紧凑绘制测试。原生 HUD 保持正常，详情见 client.log。

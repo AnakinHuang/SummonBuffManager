@@ -52,10 +52,12 @@ internal sealed class BuffHudPreviewState : UIState
             TextColor = SummonBuffManager.Accent,
             IgnoresMouseInteraction = true
         };
+        title.Top.Set(4, 0);
         title.Width.Set(-38, 1);
         title.Height.Set(32, 0);
         panel.Append(title);
         var dismiss = new UIAutoScaleTextTextPanel<string>("X", 1f);
+        dismiss.Top.Set(4, 0);
         dismiss.Left.Set(-34, 1);
         dismiss.Width.Set(34, 0);
         dismiss.Height.Set(32, 0);
@@ -65,7 +67,7 @@ internal sealed class BuffHudPreviewState : UIState
         {
             DrawPanel = false, IgnoresMouseInteraction = true
         };
-        hint.Top.Set(35, 0);
+        hint.Top.Set(39, 0);
         hint.Width.Set(0, 1);
         hint.Height.Set(28, 0);
         panel.Append(hint);
@@ -79,15 +81,15 @@ internal sealed class BuffHudPreviewState : UIState
     private UIList MakeList(out UIScrollbar scrollbar, float left, float width)
     {
         var list = new UIList { ListPadding = 4, ManualSortMethod = _ => { } };
-        list.Top.Set(68, 0);
+        list.Top.Set(72, 0);
         list.Left.Set(0, left);
         list.Width.Set(-24, width);
-        list.Height.Set(-68, 1);
+        list.Height.Set(-72, 1);
         panel.Append(list);
         scrollbar = new UIScrollbar();
-        scrollbar.Top.Set(68, 0);
+        scrollbar.Top.Set(72, 0);
         scrollbar.Left.Set(-20, left + width);
-        scrollbar.Height.Set(-68, 1);
+        scrollbar.Height.Set(-72, 1);
         panel.Append(scrollbar);
         list.SetScrollbar(scrollbar);
         return list;
@@ -145,7 +147,7 @@ internal sealed class BuffHudPreviewState : UIState
         if (group != null && GroupIcons.TryResolve(group, out var resolved))
             icon = new GroupIconElement(resolved, group.Key.Kind != GroupKind.Individual);
         else if (id > 0 && id < TextureAssets.Buff.Length && TextureAssets.Buff[id] != null)
-            icon = new RoundedIconElement(TextureAssets.Buff[id]);
+            icon = new GroupIconElement(new GroupIcons.Icon(TextureAssets.Buff[id]), false);
         if (icon != null)
         {
             icon.VAlign = 0.5f;

@@ -46,9 +46,21 @@ public sealed class BuffHudPreviewCommand : ModCommand
             caller.Reply(Language.GetTextValue("Mods.SummonBuffManager.Hud." +
                 (ok ? "DumpComplete" : "CatalogUnavailable")), SummonBuffManager.Accent);
         }
+        else if (args.Length == 2 && args[0].Equals("compact", System.StringComparison.OrdinalIgnoreCase) &&
+            args[1].Equals("equipment", System.StringComparison.OrdinalIgnoreCase))
+        {
+            if (system.EquipmentCompactActive)
+            {
+                system.StopFrameProbe();
+                caller.Reply(Language.GetTextValue("Mods.SummonBuffManager.Hud.CompactStopped"), SummonBuffManager.Accent);
+            }
+            else
+                caller.Reply(Language.GetTextValue("Mods.SummonBuffManager.Hud." +
+                    (system.StartFrameProbe(true, true) ? "EquipmentCompactStarted" : "CompactUnavailable")), SummonBuffManager.Accent);
+        }
         else if (args.Length == 1 && args[0].Equals("compact", System.StringComparison.OrdinalIgnoreCase))
         {
-            if (system.CompactActive)
+            if (system.CompactActive && !system.EquipmentCompactActive)
             {
                 system.StopFrameProbe();
                 caller.Reply(Language.GetTextValue("Mods.SummonBuffManager.Hud.CompactStopped"), SummonBuffManager.Accent);

@@ -77,12 +77,12 @@ internal static class NativeGroupRenderer
     private static Rectangle Inset(Rectangle r, int pixels) =>
         new(r.X + pixels, r.Y + pixels, r.Width - 2 * pixels, r.Height - 2 * pixels);
 
-    internal static void DrawGroup(SpriteBatch batch, BuffGroup group, Rectangle bounds, float opacity, bool showBadges, string summonSlots = null, bool colorCounters = true)
+    internal static void DrawGroup(SpriteBatch batch, BuffGroup group, Rectangle bounds, float opacity, bool showBadges, string summonSlots = null, bool colorCounters = true, int stepX = StepX, int stepY = StepY)
     {
         bool individual = group.Key.Kind == GroupKind.Individual;
         var mark = RulePresentation.NormalizeMark(group.Mark, group.Problems);
         if (GroupIcons.TryResolve(group, out var icon))
-            GroupIcons.Draw(batch, icon, bounds, individual ? 1f : opacity, !individual, 3);
+            GroupIcons.Draw(batch, icon, bounds, opacity, !individual, 3);
         if (!individual)
         {
             // Three one-pixel rings inside the original 32px icon/hitbox.
@@ -99,10 +99,10 @@ internal static class NativeGroupRenderer
                 new Vector2(bounds.X + 3, bounds.Y + 3), count, 0.7f);
             if (group.Key.Kind == GroupKind.Summon && !string.IsNullOrEmpty(summonSlots))
             {
-                DrawSmallCounter(batch, summonSlots, bounds, count, 0.80f, StepX, StepY);
+                DrawSmallCounter(batch, summonSlots, bounds, count, 0.80f, stepX, stepY);
             }
         }
         if (showBadges)
-            DrawMarks(batch, bounds, mark, individual ? 1f : Math.Min(1f, opacity * 1.2f));
+            DrawMarks(batch, bounds, mark, Math.Min(1f, opacity * 1.2f));
     }
 }
