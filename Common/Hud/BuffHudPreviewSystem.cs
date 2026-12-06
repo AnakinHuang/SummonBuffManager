@@ -342,7 +342,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         Mod.Logger.Info("[SBM][HUD][PROBE] stopped " + status);
     }
 
-    internal bool StartFrameProbe(bool compactMode = false)
+    internal bool StartFrameProbe(bool compactMode = false, bool equipmentMode = false)
     {
         StopFrameProbe("probe-switch");
         StopProbe();
@@ -350,8 +350,9 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         if (compactMode) CloseNow();
         try
         {
-            frameProbe = new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode);
-            Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] schema=III-B.2b-2b-r3 started" : "[SBM][HUD][FRAME] schema=III-B.2b-2a started");
+            frameProbe = new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode, equipmentMode);
+            Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] schema=III-B.2b-2b-r3 started" :
+                "[SBM][HUD][FRAME] schema=III-B.2c-2a scope=" + (equipmentMode ? "equipment" : "regular") + " started");
             return true;
         }
         catch (Exception ex)

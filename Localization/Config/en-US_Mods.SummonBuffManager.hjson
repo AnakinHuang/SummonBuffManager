@@ -456,6 +456,7 @@ Hud: {
 	CompactStopped: Compact drawing test stopped.
 	CompactUnavailable: Compact drawing test unavailable. Original HUD remains active; see client.log.
 	FrameStarted: Native frame observation armed. Close inventory and chat; see client.log.
+	EquipmentFrameStarted: Equipment frame observation armed. Close chat and open the equipment Buff page within 45 seconds. Native rendering and input remain unchanged.
 	Ordinary: Ordinary Buffs
 	Pets: Pets
 	Pet: Regular Pets

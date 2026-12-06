@@ -34,6 +34,8 @@ internal sealed class NativeFrameProbe : IDisposable
     private readonly List<NativeHudSample> samples = new();
     private readonly List<string> details = new();
     private readonly Action<string> log;
+    private readonly bool equipmentMode;
+    private string FrameContext => equipmentMode ? "equipment" : "regular";
     private Hook outer, icon, pre;
     private NativeCompactDrawBuffer compact;
     private bool nativeHover;
@@ -49,12 +51,16 @@ internal sealed class NativeFrameProbe : IDisposable
         finished ? "completed" : !IsCompact && timer.Elapsed.TotalSeconds >= 45 ? "timeout" : "manual";
     internal bool IsCompact => compact != null;
 
-    internal NativeFrameProbe(Action<string> log, bool compactMode = false)
+    internal NativeFrameProbe(Action<string> log, bool compactMode = false, bool equipmentMode = false)
     {
         this.log = log;
+        this.equipmentMode = equipmentMode;
+        if (compactMode && equipmentMode)
+            throw new ArgumentException("Equipment observation cannot enable compact drawing");
         const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic |
             BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly;
-        var method = typeof(Main).GetMethod("DrawInterface_Resources_Buffs", flags, null, Type.EmptyTypes, null);
+        var method = typeof(Main).GetMethod(equipmentMode ? "DrawInventory" : "DrawInterface_Resources_Buffs",
+            flags, null, Type.EmptyTypes, null);
         var draw = typeof(Main).GetMethod("DrawBuffIcon", flags, null,
             new[] { typeof(int), typeof(int), typeof(int), typeof(int) }, null);
         if (method == null || method.ReturnType != typeof(void) || draw == null ||
@@ -80,11 +86,15 @@ internal sealed class NativeFrameProbe : IDisposable
         }
     }
 
-    private static string ContextBlock()
+    private static string ContextBlock(bool equipmentMode = false)
     {
         if (Main.dedServ || Main.gameMenu || Main.myPlayer < 0 || Main.myPlayer >= Main.maxPlayers ||
             Main.LocalPlayer == null || !Main.LocalPlayer.active) return "no-player";
-        if (Main.playerInventory) return "inventory";
+        if (equipmentMode)
+        {
+            if (!Main.playerInventory || Main.EquipPage != 2) return "await-equipment";
+        }
+        else if (Main.playerInventory) return "inventory";
         if (Main.ingameOptionsWindow || Main.inFancyUI) return "options";
         if (Main.mapFullscreen) return "fullscreen-map";
         if (PlayerInput.UsingGamepad) return "gamepad";
@@ -94,21 +104,21 @@ internal sealed class NativeFrameProbe : IDisposable
     private static bool TextEntryActive() => Main.editSign || Main.editChest ||
         PlayerInput.WritingText || Main.CurrentInputTextTakerOverride != null;
 
-    private bool Eligible() => ContextBlock() == null &&
+    private bool Eligible() => ContextBlock(equipmentMode) == null &&
         (IsCompact || NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat, TextEntryActive()));
 
     internal void ReportContext()
     {
-        if (!IsCompact || Finished) return;
-        string state = ContextBlock();
+        if ((!IsCompact && !equipmentMode) || Finished) return;
+        string state = ContextBlock(equipmentMode);
         if (state == null)
             state = !Main.hasFocus ? "unfocused-no-input" :
                 Main.drawingPlayerChat ? "chat-no-input" :
-                TextEntryActive() ? "typing-no-input" : "regular";
+                TextEntryActive() ? "typing-no-input" : FrameContext;
         if (state == lastContext) return;
         lastContext = state;
         if (contextEvents++ < 32)
-            log("[SBM][HUD][COMPACT] context=" + state);
+            log((IsCompact ? "[SBM][HUD][COMPACT]" : "[SBM][HUD][FRAME]") + " context=" + state);
     }
 
     private void ObserveStatic(StaticOrig orig)
@@ -153,6 +163,11 @@ internal sealed class NativeFrameProbe : IDisposable
             return;
         }
         finished = true;
+        if (!completed || (equipmentMode && ContextBlock(true) != null))
+        {
+            details.Add($"summary reason={(!completed ? "native-scope-incomplete" : "context-changed")} replacement=false");
+            return;
+        }
         try
         {
             var config = ModContent.GetInstance<BuffHudConfig>();
@@ -171,13 +186,22 @@ internal sealed class NativeFrameProbe : IDisposable
             if (!invalid)
                 visiblePlanned = NativeVisibilityPlanner.TryPlan(config.Enabled, visibility, groups, config.Options,
                     out visibleGroups, out visiblePositions, out visibleReason);
-            int vetoes = 0, empty = 0;
+            int vetoes = 0, empty = 0, eligibleVisible = 0;
+            var rawCells = new HashSet<(int X, int Y)>();
+            var visibleCells = new HashSet<(int X, int Y)>();
             foreach (var item in visibility)
             {
                 if (item.PreCount == 1 && !item.Allowed) vetoes++;
                 if (item.EmptyHitbox) empty++;
+                rawCells.Add((item.Native.X, item.Native.Y));
+                if (item.PreCount == 1 && item.PostCount == 1 && item.Allowed && !item.EmptyHitbox && !item.Adjusted)
+                {
+                    eligibleVisible++;
+                    visibleCells.Add((item.Native.X, item.Native.Y));
+                }
             }
             details.Add($"visibility calls={visibility.Count} vetoes={vetoes} empty={empty} groups={visibleGroups.Length} ready={visiblePlanned} reason={visibleReason} replacement=false");
+            details.Add($"coordinates raw={samples.Count} unique={rawCells.Count} repeated={samples.Count - rawCells.Count} eligibleVisible={eligibleVisible} visibleUnique={visibleCells.Count} visibleRepeated={eligibleVisible - visibleCells.Count} screen={Main.screenWidth}x{Main.screenHeight} replacement=false");
             if (visiblePlanned)
                 foreach (var p in visiblePositions)
                     details.Add($"visible-plan group={p.Key.Kind} owner={p.Key.Owner} type={p.Key.Type} at={p.X},{p.Y}");
@@ -229,9 +253,9 @@ internal sealed class NativeFrameProbe : IDisposable
                 if (final.Position != new Vector2(x, y) || hit.X != x || hit.Y != y ||
                     hit.Width != final.SourceRectangle.Width || hit.Height != final.SourceRectangle.Height)
                     adjusted = true;
-                details.Add($"slot={slot} type={currentType} native={x},{y} pos={final.Position.X},{final.Position.Y} hit={hit.X},{hit.Y},{hit.Width},{hit.Height} alpha={final.DrawColor.A} hover={hover}->{result} preCount={preCount} allowed={allowed}");
+                details.Add($"slot={slot} type={currentType} native={x},{y} pos={final.Position.X},{final.Position.Y} hit={hit.X},{hit.Y},{hit.Width},{hit.Height} alpha={final.DrawColor.A} hover={hover}->{result} preCount={preCount} allowed={allowed} postCount={postCount} empty={empty} adjusted={geometry}");
             }
-            else details.Add($"slot={slot} type={currentType} native={x},{y} postCount={postCount}");
+            else details.Add($"slot={slot} type={currentType} native={x},{y} preCount={preCount} allowed={allowed} postCount={postCount}");
         }
         catch (Exception) { invalid = true; }
         return result;
@@ -261,7 +285,7 @@ internal sealed class NativeFrameProbe : IDisposable
     internal void Flush()
     {
         foreach (string detail in details)
-            log("[SBM][HUD][FRAME] " + detail);
+            log("[SBM][HUD][FRAME] " + (equipmentMode ? "scope=equipment " : "scope=regular ") + detail);
         details.Clear();
     }
 

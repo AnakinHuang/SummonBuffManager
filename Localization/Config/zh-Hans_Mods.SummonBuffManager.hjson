@@ -455,6 +455,7 @@ Hud: {
 	CompactStopped: 已停止紧凑绘制测试。
 	CompactUnavailable: 无法启用紧凑绘制测试。原生 HUD 保持正常，详情见 client.log。
 	FrameStarted: 已启动原生单帧观察。关闭物品栏及聊天框，查看 client.log。
+	EquipmentFrameStarted: 已启动装备页面单帧观察。关闭聊天框并在 45 秒内打开装备 Buff 页面。原生绘制与输入保持不变。
 	Ordinary: 普通 Buff
 	Pets: 宠物合集
 	Pet: 普通宠物

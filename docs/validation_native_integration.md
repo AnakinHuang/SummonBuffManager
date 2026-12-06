@@ -93,3 +93,11 @@ Maintainer confirmed r8 00eccf9 10/10 (r6 12/12, r7 10/10). Expected r9: 281 SBM
 - [ ] Compact and member under-icon counts slightly larger, member shadow lighter; long/fractional/unknown labels fit, footer unchanged.
 - [ ] Native tree, all seven large gems, default Bestiary Unknown and explicit custom icons; no simultaneous duplicate preset gems; backing #172238 and group opacity 10/75/100 in compact, pixel and list; individual/member icon backgrounds unchanged.
 - [ ] Both languages, scales, rule marks, native interactions, QoT fallback and no new exceptions or noticeable performance regression. No III-B.3 cancellation or expansion yet.
+
+## III-B.2c-1 accepted baseline and III-B.2c-2a equipment frame gate
+- Maintainer r9 b5b5f4b 12/12 accepted; exact localization and all four standards/checkers, 281 SBM and 12 LMC rounded cases. Top inset minor deferred to substantive UI integration.
+- [ ] All four exact HEADs, clean, shared standard, checker, normalizer 12/12; SBM 281 and LMC rounded 12; SBM Build + Reload, verify all eight HJSON against candidate (only EquipmentFrameStarted added in both SBM cultures).
+- [ ] /sbmhud audit: installed MVID and DrawInventory/DrawBuffIcon IL signature and fingerprint; original regular /sbmhud frame remains one-shot.
+- [ ] QoT hide OFF then ON with active buffs: /sbmhud frame equipment, close chat, open inventory and select equipment Buff page (EquipPage 2); record actual QoT state for each run. Collect FRAME scope=equipment slot lines, summary, visibility and coordinates, visible-plan or fail-closed reason. No group replacement or input suppression. Repeat regular /sbmhud frame in each state for paired visibility evidence.
+- [ ] SBM master off, equipment frame rejects planning without changing native display; native hover and right-click intact; no interference on other inventory pages, chat/text input, options, map or gamepad; 45-second timeout, stop, probe/compact switch, world unload and no new exceptions. Use backed-up test character if attempting native cancel. Existing regular Compact behavior unchanged.
+- [ ] Export AUDIT/FRAME/COMPACT/PROBE/SHADOW lines and note QoT state, UI scale and observed page. Observed PostDraw is not proof of later third-party callback behavior. No equipment replacement, production auto-enable, or interaction features until separate gates.

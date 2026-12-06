@@ -213,13 +213,19 @@ frame = read("Common/Hud/NativeFrameProbe.cs")
 observer = read("Common/Hud/NativeFrameDrawObserver.cs")
 require(all(token in frame for token in ("DrawInterface_Resources_Buffs", "DrawBuffIcon", "MouseRectangle", "replacement=false", "NativeHudLayoutPlanner.TryPlan", "outer?.Dispose()", "icon?.Dispose()", "timer.Elapsed.TotalSeconds >= 45")), "Scoped same-frame native observation")
 require("override void PostDraw" in observer and "NativeFrameProbe.ObservePost" in observer
-        and "internal bool StartFrameProbe(bool compactMode = false)" in hud_preview
-        and "new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode)" in hud_preview
+        and "internal bool StartFrameProbe(bool compactMode = false, bool equipmentMode = false)" in hud_preview
+        and "new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode, equipmentMode)" in hud_preview
         and "if (frameProbe != null && frameProbe.Finished) StopFrameProbe(frameProbe.TerminationReason);" in hud_preview
         and "finally { current.Dispose(); }" in hud_preview
         and re.search(r'public override void OnWorldUnload\(\)\s*\{\s*StopFrameProbe\("world-unload"\);', hud_preview) is not None
         and "system.StartFrameProbe()" in read("Common/Hud/BuffHudPreviewCommand.cs"),
         "Passive native post-draw and explicit session lifetime")
+require(all(token in frame for token in ('equipmentMode ? "DrawInventory" : "DrawInterface_Resources_Buffs"', "Main.EquipPage != 2", "compactMode && equipmentMode", "ContextBlock(equipmentMode)", "native-scope-incomplete", "visibleRepeated=", "scope=equipment"))
+        and "StartFrameProbe(equipmentMode: true)" in read("Common/Hud/BuffHudPreviewCommand.cs")
+        and "schema=III-B.2c-2a scope=" in hud_preview,
+        "Read-only equipment frame observation with independent context and coordinate evidence")
+for lang in ("en-US", "zh-Hans"):
+    require("EquipmentFrameStarted:" in read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson"), f"{lang}: equipment observation instructions")
 require(all(token not in frame + observer for token in ("DelBuff(", "TryRemovingBuff(", "BuffLoader.RightClick(", "SpriteBatch.Begin(", "SpriteBatch.End(")), "Native observation has no cancellation or batch manipulation")
 
 visibility = read("Common/Hud/NativeVisibilityPlanner.cs")
@@ -290,7 +296,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "37fc7ae164ad6515d01b0d15ca99adfaa8ba2d5f"
+expected_hash = "b48ab3500716f04b782880de1a80548c87d6a39a"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
