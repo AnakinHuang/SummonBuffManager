@@ -61,7 +61,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             {
                 if (CompactActive) StopFrameProbe("preview-switch");
                 if (ModContent.GetInstance<BuffHudConfig>().DebugMode)
-                    Dump();
+                    Dump(includeAccounting: false);
                 ui.SetState(new BuffHudPreviewState(Close, () => ui.MousePosition));
             }
             catch (Exception ex) { FailPreview(ex); }
@@ -223,7 +223,9 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         }, InterfaceScaleType.UI));
     }
 
-    internal bool Dump()
+    internal bool Dump() => Dump(includeAccounting: true);
+
+    private bool Dump(bool includeAccounting)
     {
         if (!HasPlayer())
             return false;
@@ -257,6 +259,9 @@ internal sealed class BuffHudPreviewSystem : ModSystem
                         ModContent.GetModProjectile(reading.Projectile)?.FullName;
                     Mod.Logger.Info($"[SBM][HUD][ROSTER] session={session} buff={buff} type={entry.Type} projectile={projectile} projectileType={reading.Projectile} source={reading.Source} cache={reading.Cached} live={reading.Live} label={reading.Label}");
                 }
+            if (includeAccounting)
+                SummonAccountingDiagnostic.Run(player, config, groups,
+                    line => Mod.Logger.Info($"[SBM][HUD][ACCOUNTING] session={session} " + line));
             Mod.Logger.Info($"[SBM][HUD][END] session={session} result=ok groups={groups.Length} rosterLines={rosterLines}");
             GroupTooltipTrace.Arm(session, message => Mod.Logger.Info(message));
             return true;

@@ -358,6 +358,9 @@ for path in root.rglob("*.cs"):
         source = path.read_text(encoding="utf-8")
         require("Main.TryRemovingBuff(" not in source and "BuffLoader.RightClick(" not in source, f"Native cancellation dispatch isolated: {path.name}")
 require("ShouldUseOwnerSections(group)" in management and "group.Key.Kind == GroupKind.Ordinary && HasMultipleOwners(group.Children)" in management_layout and "row.Owner != null" in management and "OwnerSectionName" in hud_state and "bool byOwner = false" in management_layout and "Color.Black * background, Color.White * background" in management and "searchX += Math.Max" in management, "Owner sections, centered placeholder and standard scrollbar")
+accounting = read("Common/Hud/SummonAccountingDiagnostic.cs")
+require("Dump(includeAccounting: false)" in hud_preview and "internal bool Dump() => Dump(includeAccounting: true);" in hud_preview and "if (includeAccounting)" in hud_preview and "SummonAccountingDiagnostic.Run(player, config, groups" in hud_preview, "Explicit accounting dump only")
+require(all(token in accounting for token in ("projectile.owner != player.whoAmI", "projectile.minionSlots", "player.slotsMinions", "player.maxMinions", "RowLimit = 256", "ReplaySamples = 8", "Stopwatch.GetTimestamp()", "GC.GetAllocatedBytesForCurrentThread()", "mode=synchronous-replay")), "Bounded read-only accounting and replay evidence")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):

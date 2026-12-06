@@ -426,3 +426,23 @@ var summonOwners = owners.Select(e => e with { Kind = BuffKind.Summon }).ToArray
 Check("cross-Mod homogeneous summon group omits redundant section", GroupManagementLayout.Rows(summonOwners, 2, GroupManagementLayout.ShouldUseOwnerSections(ManagementFixture(GroupKind.Summon, summonOwners))).All(r => !r.IsHeader && r.Owner == null));
 Check("semantic rows preserve each member and native slot order within type", mixedCustomRows.SelectMany(r => r.Members).Select(e => e.Slot).OrderBy(s => s).SequenceEqual(mixedOwners.Select(e => e.Slot).OrderBy(s => s)) && mixedCustomRows.Where(r => !r.IsHeader && r.Kind == BuffKind.Ordinary).Single().Members.Select(e => e.Slot).SequenceEqual(new[] { 2, 3 }));
 Console.WriteLine($"Management owner section scope: {passed}/8 PASS");
+
+passed = 0;
+var emptyWeights = new SummonAccountingPolicy.WeightEvidence();
+Check("empty weight evidence", emptyWeights.Count == 0 && emptyWeights.Valid == 0 && emptyWeights.Invalid == 0);
+var weightEvidence = emptyWeights.Add(0.5f).Add(1f).Add(2f);
+Check("fractional and multiple slot weights preserved", weightEvidence.Sum == 3.5 && weightEvidence.Count == 3);
+Check("weight range from actual instances", weightEvidence.Min == 0.5 && weightEvidence.Max == 2);
+var zeroWeight = weightEvidence.Add(0f);
+Check("zero slot retained as an observation", zeroWeight.Valid == 4 && zeroWeight.Min == 0 && zeroWeight.Sum == 3.5);
+var invalidWeight = zeroWeight.Add(-1f).Add(float.NaN).Add(float.PositiveInfinity).Add(float.NegativeInfinity);
+Check("negative and nonfinite excluded from sum", invalidWeight.Invalid == 4 && invalidWeight.Sum == 3.5 && invalidWeight.Valid == 4 && invalidWeight.Count == 8);
+Check("first valid observation after invalid sets range", emptyWeights.Add(float.NaN).Add(2f).Min == 2);
+Check("minion not sentry candidate", SummonAccountingPolicy.SlotCandidate(true, false));
+Check("sentry excluded even with minion flag", !SummonAccountingPolicy.SlotCandidate(true, true));
+Check("nonminion excluded from candidate sum", !SummonAccountingPolicy.SlotCandidate(false, false) && !SummonAccountingPolicy.SlotCandidate(false, true));
+var replayEvidence = new long[] { 2, 4, 6, 8, 10, 12, 14, 16 };
+Check("nearest rank p50 of eight", SummonAccountingPolicy.NearestRank(replayEvidence, 50) == 8);
+Check("nearest rank extremes", SummonAccountingPolicy.NearestRank(replayEvidence, 1) == 2 && SummonAccountingPolicy.NearestRank(replayEvidence, 100) == 16);
+Check("single sample rank", SummonAccountingPolicy.NearestRank(new long[] { 7 }, 50) == 7);
+Console.WriteLine($"Summon accounting evidence: {passed}/12 PASS");
