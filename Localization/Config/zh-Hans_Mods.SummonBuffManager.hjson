@@ -436,7 +436,7 @@ Hud: {
 	RuleUnresolvedBody: 无法确认规则的唯一分类，已保留安全的自动分类。
 	RuleBothProblems: 规则未生效 / 未解析
 	RuleBothProblemsBody: 存在未生效和未解析的规则；请核对优先级、冲突和分类依据。
-	SummonCountHint: 子项为已识别召唤数量；~ 表示关联弹幕估计，? 表示未知。
+	SummonCountHint: 原版简单召唤物上限为共享栏位理论容量；~ 为关联弹幕估计，? 为未知。
 	RuleCorrected: 规则已解析
 	RuleCorrectedBody: 手动显示规则已生效或成功解析。
 	BannerNativeTooltip: 将鼠标悬停于原生旗帜图标，查看所有当前生效的怪物旗帜详情。

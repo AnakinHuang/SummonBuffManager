@@ -153,19 +153,24 @@ internal sealed class NativeGroupRenderState : UIState
             return;
         }
         if (summon) hint = L("SummonCountHint") + (hint.Length > 0 ? "\n" + hint : "");
-        var hints = Lines(hint, Math.Min(3, remaining));
-        var main = Lines(explanation.TrimEnd(), remaining - hints.Length);
+        var main = Lines(explanation.TrimEnd(), remaining);
+        var hints = Lines(hint, Math.Min(3, remaining - main.Length));
         int textHeight = (head.Length + titleLines.Length + main.Length + hints.Length + foot.Length + slotLines.Length) * lineHeight;
         if (!GroupTooltipLayout.TryPlan(w, h, anchor.X, anchor.Top, anchor.Bottom,
-            textHeight + lineHeight, group.Children.Length, out var layout, rowStep))
+            textHeight, group.Children.Length, out var layout, rowStep))
         {
             BuffHudPreviewState.ShowMarked(body + (summon ? "\n" + slots : ""), group.Mark, footer, group.Problems);
             return;
         }
         bool limited = layout.Count < group.Children.Length;
-        if (!limited)
-            GroupTooltipLayout.TryPlan(w, h, anchor.X, anchor.Top, anchor.Bottom,
-                textHeight, group.Children.Length, out layout, rowStep);
+        if (limited && !GroupTooltipLayout.TryPlan(w, h, anchor.X, anchor.Top, anchor.Bottom,
+            textHeight + lineHeight, group.Children.Length, out layout, rowStep))
+        {
+            BuffHudPreviewState.ShowMarked(body + (summon ? "\n" + slots : "") + "\n" +
+                Language.GetTextValue("Mods.SummonBuffManager.Hud.RenderRosterLimited", 0, group.Children.Length),
+                group.Mark, footer, group.Problems);
+            return;
+        }
         float opacity = Math.Clamp(config.GroupOpacity, 10, 100) / 100f;
         var bounds = new Rectangle(layout.X, layout.Y, layout.Width, layout.Height);
         NativeGroupRenderer.DrawPanel(batch, bounds, opacity);

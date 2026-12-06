@@ -99,6 +99,7 @@ internal static class BuffSnapshot
     private static HashSet<int> registeredMounts, calamitySummons;
     private static Dictionary<int, BuffKind> reviewedDisplay;
     private static Dictionary<int, HashSet<int>> summonItems;
+    private static Dictionary<int, int> uniqueSummonLinks;
 
     private static bool Valid(int id) => id > 0 && id < BuffLoader.BuffCount;
     private static bool Has(bool[] flags, int id) => flags != null && id >= 0 && id < flags.Length && flags[id];
@@ -107,6 +108,7 @@ internal static class BuffSnapshot
     {
         registeredMounts = calamitySummons = null;
         summonItems = null;
+        uniqueSummonLinks = null;
         reviewedDisplay = null;
     }
 
@@ -170,6 +172,15 @@ internal static class BuffSnapshot
         foreach (int id in VanillaPlaceables) reviewed[id] = BuffKind.Placeable;
         reviewedDisplay = reviewed;
         summonItems = summons;
+        var useCounts = new Dictionary<int, int>();
+        foreach (var set in summons.Values)
+            foreach (int projectile in set)
+                useCounts[projectile] = useCounts.TryGetValue(projectile, out int uses) ? uses + 1 : 1;
+        uniqueSummonLinks = new Dictionary<int, int>();
+        foreach (var pair in summons)
+            if (pair.Value.Count == 1)
+                foreach (int projectile in pair.Value)
+                    if (useCounts[projectile] == 1) uniqueSummonLinks[pair.Key] = projectile;
         calamitySummons = calamity;
         registeredMounts = mounts;
     }
@@ -179,12 +190,7 @@ internal static class BuffSnapshot
     internal static bool TryUniqueSummonLink(int buff, out int projectile)
     {
         EnsureContentIndex();
-        projectile = 0;
-        if (!summonItems.TryGetValue(buff, out var types) || types.Count != 1) return false;
-        foreach (int type in types) projectile = type;
-        foreach (var pair in summonItems)
-            if (pair.Key != buff && pair.Value.Contains(projectile)) return false;
-        return true;
+        return uniqueSummonLinks.TryGetValue(buff, out projectile);
     }
 
     private static HashSet<int> Resolve(List<BuffDefinition> list)

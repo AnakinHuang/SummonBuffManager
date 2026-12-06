@@ -248,7 +248,7 @@ require("group.Key.Kind == GroupKind.Individual) return group.IsDebuff ? 103 : 1
 require("new UIPanel { IgnoresMouseInteraction = true }" in renderer and "panelSkin.BorderColor = Gold * opacity" in renderer and "NativeGroupRenderer.ClearPanel()" in hud_preview, "Native rounded passive skin")
 require("SummonRosterCounts.Label" in render_state and "rowStep = summon ? 54" in render_state and "if (limited) DrawLine" in render_state and "TryUniqueSummonLink" in read("Common/Hud/SummonRosterCounts.cs"), "Summon-only counters with explicit uncertainty and truncated roster notice")
 standard = root / "docs/development_standard.md"
-expected_hash = "197b59005b30e6c5d268ba774b21c655e848c20e"
+expected_hash = "dd8ef0a2f714d5d6d3f06ce65a35aee0c36c5aa0"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():

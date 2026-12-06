@@ -1,11 +1,12 @@
 using System;
 using Terraria;
 using Terraria.ID;
+using System.Globalization;
 
 namespace SummonBuffManager.Common.Hud;
 
 // Read-only current player counts. Simple vanilla identities cross-checked
-// against SummonersAssociation 1.4; complex/unknown types are not guessed.
+// against SummonersAssociation 1.4; complex types use an explicit reviewed proxy or unknown.
 // Numerator for unverified declared mod link is an observed projectile count,
 // explicitly marked approximate; denominator is unknown, never a fabricated cap.
 internal static class SummonRosterCounts
@@ -29,17 +30,38 @@ internal static class SummonRosterCounts
         _ => 0
     };
 
+    private static string VerifiedRatio(Player player, int type, int count)
+    {
+        if (!ContentSamples.ProjectilesByType.TryGetValue(type, out var sample) ||
+            !sample.minion || sample.sentry || !float.IsFinite(sample.minionSlots) || sample.minionSlots <= 0f)
+            return count.ToString(CultureInfo.CurrentCulture) + "/?";
+        // Source-reviewed simple summon: the displayed denominator is the
+        // theoretical shared-budget capacity at its registered slot cost.
+        // It is not a separate per-type or mod-imposed cap.
+        int capacity = (int)Math.Min(int.MaxValue, Math.Floor((double)player.maxMinions / sample.minionSlots));
+        return count.ToString(CultureInfo.CurrentCulture) + "/" + Math.Max(0, capacity);
+    }
+
     internal static string Label(Player player, int buff)
     {
         int type = SimpleVanilla(buff);
         bool verified = type > 0;
-        if (!verified && buff >= BuffID.Count && !BuffSnapshot.TryUniqueSummonLink(buff, out type))
-            return "?/?";
+        if (!verified)
+        {
+            // Growing and composite native summons use a reviewed primary
+            // count proxy, not every body segment / counter / attack.
+            type = buff switch
+            {
+                BuffID.StardustDragonMinion => ProjectileID.StardustDragon2,
+                BuffID.AbigailMinion => ProjectileID.AbigailCounter,
+                BuffID.StormTiger => ProjectileID.StormTigerGem,
+                _ => 0
+            };
+            if (type == 0 && buff >= BuffID.Count && !BuffSnapshot.TryUniqueSummonLink(buff, out type))
+                return "?/?";
+        }
         if (type <= 0 || type >= player.ownedProjectileCounts.Length) return "?/?";
         int count = player.ownedProjectileCounts[type];
-        // Native simple count is exact for the reviewed primary projectile;
-        // no separate type-specific maximum is exposed. Show shared budget
-        // only in the aggregate header/counter, not as a per-type maximum.
-        return (verified ? "" : "~") + count + "/?";
+        return verified ? VerifiedRatio(player, type, count) : "~" + count + "/?";
     }
 }
