@@ -195,32 +195,17 @@ Configs: {
 
 		GroupCompanions: {
 			Label: 随从合集
-			Tooltip: 随从分组总开关，默认开启。关闭时不应用下级拆分及包含设置。
+			Tooltip: 默认开启，将已识别的普通宠物、光照宠物及坐骑归组。关闭时下级拆分不生效。
 		}
 
 		SplitCompanions: {
 			Label: 拆分宠物与坐骑
-			Tooltip: 需要开启随从合集。关闭时合并所有已启用随从类型。
+			Tooltip: 需要开启随从合集。关闭时合并所有随从类型。
 		}
 
 		SplitPets: {
 			Label: 进一步拆分普通宠物与光照宠物
 			Tooltip: 需要开启随从合集及宠物与坐骑拆分。关闭上级拆分时保留设置但不生效。
-		}
-
-		GroupPets: {
-			Label: 包含普通宠物
-			Tooltip: 需要开启随从合集。关闭时该类型独立显示，默认开启。
-		}
-
-		GroupLightPets: {
-			Label: 包含光照宠物
-			Tooltip: 需要开启随从合集。关闭时该类型独立显示，默认开启。
-		}
-
-		GroupMounts: {
-			Label: 包含坐骑
-			Tooltip: 需要开启随从合集。关闭时该类型独立显示，默认开启。
 		}
 
 		GroupDebuffs: {

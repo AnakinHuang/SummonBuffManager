@@ -60,18 +60,6 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     public bool SplitPets;
 
-    [DefaultValue(true)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool GroupPets = true;
-
-    [DefaultValue(true)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool GroupLightPets = true;
-
-    [DefaultValue(true)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool GroupMounts = true;
-
     [DefaultValue(false)]
     [BackgroundColor(101, 70, 50, 224)]
     public bool GroupDebuffs;
@@ -151,5 +139,5 @@ public sealed class BuffHudConfig : ModConfig
     public override void OnChanged() => RuleReviewPending = true;
 
     internal GroupOptions Options => new(Enabled, GroupTerraria, GroupMods, GroupSummons,
-        GroupEquipment, GroupPets, GroupLightPets, GroupMounts, GroupDebuffs, NativeOrder, SplitEquipment, GroupPlaceables, CustomEnabled, GroupOrdinaryAcrossMods, SplitCompanions, SplitPets, GroupCompanions);
+        GroupEquipment, GroupDebuffs, NativeOrder, SplitEquipment, GroupPlaceables, CustomEnabled, GroupOrdinaryAcrossMods, SplitCompanions, SplitPets, GroupCompanions);
 }

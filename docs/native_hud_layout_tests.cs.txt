@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using SummonBuffManager.Common.Hud;
 
-var options = new GroupOptions(true, true, true, true, true, true, true, true, true, false);
+var options = new GroupOptions(true, true, true, true, true, true, false);
 var entries = new[] { new BuffEntry(0, 11, "A", BuffKind.Ordinary),
     new BuffEntry(2, 12, "A", BuffKind.Ordinary), new BuffEntry(3, 13, "Terraria", BuffKind.Debuff) };
 var groups = BuffGrouping.Build(entries, options);

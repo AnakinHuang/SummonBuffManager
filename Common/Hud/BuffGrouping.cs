@@ -11,7 +11,7 @@ internal enum GroupKind { Debuff, Terraria, Mod, Summon, Equipment, Companions, 
 internal enum RuleMark { None = 0, Corrected = 1, Rejected = 2 }
 internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false, bool InvalidEquipmentRule = false, RuleMark Mark = RuleMark.None, bool Custom = false);
 internal readonly record struct GroupOptions(bool Enabled, bool Terraria, bool Mods, bool Summon,
-    bool Equipment, bool Pet, bool LightPet, bool Mount, bool Debuff, bool NativeOrder, bool SplitEquipment = false, bool Placeables = false, bool CustomEnabled = false, bool OrdinaryAcrossMods = false, bool SplitCompanions = false, bool SplitPets = false, bool Companions = true);
+    bool Equipment, bool Debuff, bool NativeOrder, bool SplitEquipment = false, bool Placeables = false, bool CustomEnabled = false, bool OrdinaryAcrossMods = false, bool SplitCompanions = false, bool SplitPets = false, bool Companions = true);
 internal readonly record struct GroupKey(GroupKind Kind, string Owner, int Type, int Slot);
 internal sealed record BuffGroup(GroupKey Key, BuffEntry[] Children, int Anchor, bool IsDebuff, RuleMark Mark = RuleMark.None, string CustomName = "", int CustomIcon = 0);
 
@@ -167,9 +167,9 @@ internal static class BuffGrouping
             BuffKind.Armor => o.Equipment ? Group(o.SplitEquipment ? GroupKind.Armor : GroupKind.Equipment) : individual,
             BuffKind.Accessory => o.Equipment ? Group(o.SplitEquipment ? GroupKind.Accessory : GroupKind.Equipment) : individual,
             BuffKind.Placeable => o.Placeables ? Group(GroupKind.Placeable) : individual,
-            BuffKind.Pet => o.Companions && o.Pet ? Group(Companion(entry.Kind)) : individual,
-            BuffKind.LightPet => o.Companions && o.LightPet ? Group(Companion(entry.Kind)) : individual,
-            BuffKind.Mount => o.Companions && o.Mount ? Group(Companion(entry.Kind)) : individual,
+            BuffKind.Pet => o.Companions ? Group(Companion(entry.Kind)) : individual,
+            BuffKind.LightPet => o.Companions ? Group(Companion(entry.Kind)) : individual,
+            BuffKind.Mount => o.Companions ? Group(Companion(entry.Kind)) : individual,
             BuffKind.Banner => individual,
             BuffKind.Ordinary => o.OrdinaryAcrossMods && !string.IsNullOrEmpty(entry.Owner) ? Group(GroupKind.Ordinary) : Owner(),
             _ => individual
@@ -189,7 +189,10 @@ internal static class BuffGrouping
 
     private static int Rank(BuffGroup group)
     {
-        if (group.IsDebuff) return group.Key.Kind == GroupKind.Debuff ? 101 : 100;
+        if (group.IsDebuff) return group.Key.Kind switch
+        {
+            GroupKind.Individual => 102, GroupKind.Debuff => 101, _ => 100
+        };
         if (group.Key.Kind == GroupKind.Terraria) return 0;
         int functional = FunctionalRank(group.Key.Kind);
         if (functional >= 0)

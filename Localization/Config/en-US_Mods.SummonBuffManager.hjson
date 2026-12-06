@@ -196,32 +196,17 @@ Configs: {
 
 		GroupCompanions: {
 			Label: Group companions
-			Tooltip: Master switch for companion grouping, default on. Subtype and split settings are inactive when off.
+			Tooltip: Group all recognized pets, light pets and mounts. Default on. Split settings are inactive when off.
 		}
 
 		SplitCompanions: {
 			Label: Separate pets and mounts
-			Tooltip: Requires companion grouping. Turn off to merge enabled companion types.
+			Tooltip: Requires companion grouping. Turn off to merge all companion types.
 		}
 
 		SplitPets: {
 			Label: Further separate pets and light pets
 			Tooltip: Requires companion grouping and pets/mounts split. The setting is retained but inactive when the parent split is off.
-		}
-
-		GroupPets: {
-			Label: Include regular pets
-			Tooltip: Requires companion grouping. When off, this subtype stays individual. Default on.
-		}
-
-		GroupLightPets: {
-			Label: Include light pets
-			Tooltip: Requires companion grouping. When off, this subtype stays individual. Default on.
-		}
-
-		GroupMounts: {
-			Label: Include mounts
-			Tooltip: Requires companion grouping. When off, this subtype stays individual. Default on.
 		}
 
 		GroupDebuffs: {

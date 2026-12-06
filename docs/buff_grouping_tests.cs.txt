@@ -2,8 +2,8 @@ using System;
 using System.Linq;
 using SummonBuffManager.Common.Hud;
 
-var defaults = new GroupOptions(true, true, true, false, false, false, false, false, false, false);
-var all = new GroupOptions(true, true, true, true, true, true, true, true, true, false, CustomEnabled: true);
+var defaults = new GroupOptions(true, true, true, false, false, false, false);
+var all = new GroupOptions(true, true, true, true, true, true, false, CustomEnabled: true);
 int passed = 0;
 void Check(string name, bool condition)
 {
@@ -21,7 +21,7 @@ Check("disabled summon never falls through", B(defaults, E(0, BuffKind.Summon), 
 Check("enabled summon cross owner", B(all, E(0, BuffKind.Summon), E(1, BuffKind.Summon, "A")).Single().Key.Kind == GroupKind.Summon);
 Check("equipment independent", B(all with { Equipment = false }, E(0, BuffKind.Equipment)).Single().Key.Kind == GroupKind.Individual);
 Check("companions shared", B(all, E(0, BuffKind.Pet), E(1, BuffKind.LightPet, "A"), E(2, BuffKind.Mount)).Single().Children.Length == 3);
-Check("companion switches independent", B(all with { LightPet = false }, E(0, BuffKind.Pet), E(1, BuffKind.LightPet)).Length == 2);
+Check("companion master disabled", B(all with { Companions = false }, E(0, BuffKind.Pet), E(1, BuffKind.LightPet)).All(g => g.Key.Kind == GroupKind.Individual));
 Check("debuff grouping opt-in", B(defaults, E(0, BuffKind.Debuff), E(1, BuffKind.Debuff)).Length == 2 && B(all, E(0, BuffKind.Debuff), E(1, BuffKind.Debuff)).Single().Key.Kind == GroupKind.Debuff);
 Check("exclusion wins", B(all, E(0, BuffKind.Debuff, excluded: true)).Single().Key.Kind == GroupKind.Individual);
 Check("unknown stays individual", B(all, E(0, BuffKind.Unknown)).Single().Key.Kind == GroupKind.Individual);
@@ -120,17 +120,19 @@ Check("ordinary override respects master", B(all with { OrdinaryAcrossMods = tru
 Check("split companions pets and mount", B(all with { SplitCompanions = true }, E(0, BuffKind.Pet), E(1, BuffKind.LightPet), E(2, BuffKind.Mount)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Pets, GroupKind.Mount }));
 Check("split pets requires companion split", B(all with { SplitPets = true }, E(0, BuffKind.Pet), E(1, BuffKind.LightPet), E(2, BuffKind.Mount)).Single().Key.Kind == GroupKind.Companions);
 Check("three companion groups", B(all with { SplitCompanions = true, SplitPets = true }, E(0, BuffKind.Pet), E(1, BuffKind.LightPet), E(2, BuffKind.Mount)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Pet, GroupKind.LightPet, GroupKind.Mount }));
-Check("split companion disabled subtype individual", B(all with { SplitCompanions = true, SplitPets = true, LightPet = false }, E(0, BuffKind.LightPet)).Single().Key.Kind == GroupKind.Individual);
+Check("split companion light pet included", B(all with { SplitCompanions = true, SplitPets = true }, E(0, BuffKind.LightPet)).Single().Key.Kind == GroupKind.LightPet);
 Check("split companion custom wins", B(all with { SplitCompanions = true, SplitPets = true }, E(0, BuffKind.Pet) with { Custom = true }).Single().Key.Kind == GroupKind.Custom);
 Check("split companion excluded individual", B(all with { SplitCompanions = true, SplitPets = true }, E(0, BuffKind.Mount, excluded: true)).Single().Key.Kind == GroupKind.Individual);
 Check("new semantic order", B(all with { OrdinaryAcrossMods = true, SplitCompanions = true, SplitPets = true }, E(0, BuffKind.Mount), E(1, BuffKind.Pet), E(2), E(3, BuffKind.Debuff), E(4, BuffKind.LightPet)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Pet, GroupKind.LightPet, GroupKind.Mount, GroupKind.Ordinary, GroupKind.Debuff }));
 Check("new groups retain native order", B(all with { OrdinaryAcrossMods = true, SplitCompanions = true, NativeOrder = true }, E(0, BuffKind.Mount), E(1), E(2, BuffKind.Pet)).Select(g => g.Anchor).SequenceEqual(new[] { 0, 1, 2 }));
 Check("companion master gates all subtypes", B(all with { Companions = false, SplitCompanions = true, SplitPets = true }, E(0, BuffKind.Pet), E(1, BuffKind.LightPet), E(2, BuffKind.Mount)).All(g => g.Key.Kind == GroupKind.Individual));
 Check("companion master does not override explicit custom", B(all with { Companions = false }, E(0, BuffKind.Pet) with { Custom = true }).Single().Key.Kind == GroupKind.Custom);
-Check("companion master preserves inclusion exclusions", B(all with { Companions = true, Mount = false }, E(0, BuffKind.Pet), E(1, BuffKind.Mount)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Companions, GroupKind.Individual }));
+Check("companion master includes all types", B(all with { Companions = true }, E(0, BuffKind.Pet), E(1, BuffKind.LightPet), E(2, BuffKind.Mount)).Single().Children.Length == 3);
 Check("native functional before mod owner and cross-functional after individual", B(all, E(0, BuffKind.Summon, "M"), E(1, BuffKind.Pet), E(2, owner: "A"), E(3, BuffKind.Unknown), E(4)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Terraria, GroupKind.Companions, GroupKind.Mod, GroupKind.Individual, GroupKind.Summon }));
 Check("mixed-owner functional group stays intact in cross band", B(all, E(0, BuffKind.Summon), E(1, BuffKind.Summon, "A"), E(2, BuffKind.Unknown)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Individual, GroupKind.Summon }));
 Check("individuals stable owner then type", B(all, new BuffEntry(0, 9, "z", BuffKind.Unknown), new BuffEntry(1, 8, "A", BuffKind.Unknown), new BuffEntry(2, 3, "A", BuffKind.Unknown)).Select(g => g.Anchor).SequenceEqual(new[] { 2, 1, 0 }));
-Check("mixed custom and individual debuffs last", B(all with { Debuff = false }, E(0, BuffKind.Debuff), E(1), E(2, BuffKind.Debuff) with { Custom = true }, E(3) with { Custom = true }).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Terraria, GroupKind.Individual, GroupKind.Custom }));
+Check("mixed custom and individual debuffs last", B(all with { Debuff = false }, E(0, BuffKind.Debuff), E(1), E(2, BuffKind.Debuff) with { Custom = true }, E(3) with { Custom = true }).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Terraria, GroupKind.Custom, GroupKind.Individual }));
 Check("debuff collection last after mixed custom", B(all, E(0, BuffKind.Debuff), E(1, BuffKind.Debuff) with { Custom = true }, E(2)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Terraria, GroupKind.Custom, GroupKind.Debuff }));
-Console.WriteLine($"Buff grouping: {passed}/116 PASS");
+Check("warning bands mixed then grouped then individual", B(all, E(0, BuffKind.Debuff, excluded: true), E(1, BuffKind.Debuff), E(2, BuffKind.Debuff) with { Custom = true }, E(3) with { Custom = true }).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Custom, GroupKind.Debuff, GroupKind.Individual }));
+Check("warning bands native order override", B(all with { NativeOrder = true }, E(0, BuffKind.Debuff, excluded: true), E(1, BuffKind.Debuff), E(2, BuffKind.Debuff) with { Custom = true }).Select(g => g.Anchor).SequenceEqual(new[] { 0, 1, 2 }));
+Console.WriteLine($"Buff grouping: {passed}/118 PASS");

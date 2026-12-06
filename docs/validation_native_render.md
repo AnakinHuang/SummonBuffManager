@@ -22,3 +22,6 @@ Production replacement, expanded child interactions and full banner-style toolti
 ## r3 targeted acceptance
 
 400c650 maintainer 13/16; lifecycle and native input accepted. Two HJSON quote-only diffs require canonical correction; split and ordering function but requested refinement. Recheck 12/12, 116/116, 14/14, build and exact bilingual serializer integrity, general/grouping/appearance field order in native/LMC, master and nested companion split incl saved flags, optional counter color on/off for both counters, semantic bands and native order, mixed custom/debuff last, previously accepted lifecycle/opacity/rules. No original HUD replacement.
+
+## r4
+Maintainer accepted r3 13/13. Retest removed inclusion fields and legacy config reload, master/split/exclusion semantics, mixed/dedicated/individual warning order, native order, 118 grouping cases, 14 shadow cases, 12 minion cases, exact HJSON and lifecycle. No new production HUD claims.

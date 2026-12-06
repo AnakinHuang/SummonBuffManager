@@ -201,7 +201,7 @@ require(all(token in hud_config for token in ("GroupOrdinaryAcrossMods", "SplitC
 require("closePending" in hud_preview and "CloseNow()" in hud_preview and "HasPlayer()" in hud_preview, "Deferred preview closure and player lifecycle guard")
 require("opacity * 1.2f" in renderer and "summonSlots" in renderer, "Proportional badges and summon slot counter")
 
-require("public bool GroupCompanions = true;" in hud_config and all("o.Companions && o." + name in grouping for name in ("Pet", "LightPet", "Mount")), "Companion master gates subtype grouping")
+require("public bool GroupCompanions = true;" in hud_config and all(f"BuffKind.{name} => o.Companions ?" in grouping for name in ("Pet", "LightPet", "Mount")) and all(name not in hud_config for name in ("GroupPets", "GroupLightPets", "GroupMounts")), "Companion master gates subtype grouping")
 require("public bool ColorCountersByRule = true;" in hud_config and "config.ColorCountersByRule" in render_state and "!colorCounters ? Color.White" in renderer and "count, size);" in renderer, "Shared optional counter colors")
 require("FunctionalRank" in grouping and "group.Children.All(e => e.Owner == \"Terraria\")" in grouping and "if (group.IsDebuff)" in grouping, "Owner-aware semantic bands and final debuffs")
 for lang in ("en-US", "zh-Hans"):
