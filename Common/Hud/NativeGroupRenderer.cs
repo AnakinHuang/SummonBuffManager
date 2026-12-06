@@ -29,18 +29,18 @@ internal static class NativeGroupRenderer
             bounds.Y + (bounds.Height - h) / 2, w, h), Color.White * opacity);
     }
 
-    internal static void DrawMarks(SpriteBatch batch, Rectangle bounds, RuleMark mark)
+    internal static void DrawMarks(SpriteBatch batch, Rectangle bounds, RuleMark mark, float opacity = 1f)
     {
         bool red = (mark & RuleMark.Rejected) != 0;
         bool orange = (mark & RuleMark.Corrected) != 0;
         int x = bounds.Right - 14;
         if (red)
-            RuleBadge.DrawAt(batch, new Rectangle(x, bounds.Y, 14, 14), RuleMark.Rejected);
+            RuleBadge.DrawAt(batch, new Rectangle(x, bounds.Y, 14, 14), RuleMark.Rejected, opacity);
         if (orange)
-            RuleBadge.DrawAt(batch, new Rectangle(x, bounds.Y + (red ? 16 : 0), 14, 14), RuleMark.Corrected);
+            RuleBadge.DrawAt(batch, new Rectangle(x, bounds.Y + (red ? 16 : 0), 14, 14), RuleMark.Corrected, opacity);
     }
 
-    internal static void DrawGroup(SpriteBatch batch, BuffGroup group, Rectangle bounds, float opacity)
+    internal static void DrawGroup(SpriteBatch batch, BuffGroup group, Rectangle bounds, float opacity, bool showBadges, string summonSlots = null)
     {
         bool individual = group.Key.Kind == GroupKind.Individual;
         int type = group.Key.Kind == GroupKind.Custom ? group.CustomIcon : group.Children[0].Type;
@@ -56,8 +56,15 @@ internal static class NativeGroupRenderer
             Color count = (group.Mark & RuleMark.Rejected) != 0 || group.IsDebuff ? new Color(255, 150, 150) :
                 (group.Mark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
             Utils.DrawBorderString(batch, group.Children.Length.ToString(),
-                new Vector2(bounds.X, bounds.Bottom + 1), count, 0.8f);
+                new Vector2(bounds.X + 1, bounds.Y + 1), count, 0.7f);
+            if (group.Key.Kind == GroupKind.Summon && !string.IsNullOrEmpty(summonSlots))
+            {
+                float width = FontAssets.MouseText.Value.MeasureString(summonSlots).X;
+                float size = Math.Min(0.65f, (StepX - 2) / Math.Max(1f, width));
+                Utils.DrawBorderString(batch, summonSlots, new Vector2(bounds.X, bounds.Bottom + 1), Color.White, size);
+            }
         }
-        DrawMarks(batch, bounds, group.Mark);
+        if (showBadges)
+            DrawMarks(batch, bounds, group.Mark, individual ? 1f : Math.Min(1f, opacity * 1.2f));
     }
 }

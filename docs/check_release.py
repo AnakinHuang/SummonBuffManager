@@ -191,11 +191,15 @@ require("schema=III-B.1-r2" in hud_preview, "Explicit runtime diagnostic schema"
 
 renderer = read("Common/Hud/NativeGroupRenderer.cs")
 render_state = read("Common/Hud/NativeGroupRenderState.cs")
-require("public int GroupOpacity = 80;" in hud_config and "public bool ShowUsageHints = true;" in hud_config, "Native render appearance defaults")
+require("public int GroupOpacity = 75;" in hud_config and "public bool ShowUsageHints = true;" in hud_config, "Native render appearance defaults")
 require(all(token in renderer for token in ("IconSize = 32", "StepX = 38", "StepY = 50", "RuleBadge.DrawAt", "TextureAssets.Buff", "GroupKind.Individual")), "Native pixel renderer and shared badges")
 require("ToggleRender()" in hud_preview and "new NativeGroupRenderState" in hud_preview and '"render"' in read("Common/Hud/BuffHudPreviewCommand.cs"), "Explicit additive native renderer test")
 require("ShowMarked(body, group.Mark" in render_state and "OwnerLine(owner)" in render_state and "player.slotsMinions" in render_state and "config.ShowUsageHints" in render_state, "Render roster tooltip and native summon slots")
 require(all(token not in renderer + render_state for token in ("TryRemovingBuff(", "DelBuff(", "new Hook(", "BuffLoader.RightClick(")), "Render preview cannot cancel or hook native buffs")
+
+require(all(token in hud_config for token in ("GroupOrdinaryAcrossMods", "SplitCompanions", "SplitPets", "ShowOuterRuleBadges", "ShowInnerRuleBadges")), "Independent grouping and badge controls")
+require("closePending" in hud_preview and "CloseNow()" in hud_preview and "HasPlayer()" in hud_preview, "Deferred preview closure and player lifecycle guard")
+require("opacity * 1.2f" in renderer and "summonSlots" in renderer, "Proportional badges and summon slot counter")
 
 standard = root / "docs/development_standard.md"
 expected_hash = "7259506b78f43885c58e9c9d5d1c44670d4fc23d"

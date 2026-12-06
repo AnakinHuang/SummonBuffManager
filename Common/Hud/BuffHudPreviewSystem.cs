@@ -19,6 +19,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     private string layerNames = "";
     private NativeBuffProbe probe;
     private int dumpSequence;
+    private bool closePending;
 
     public override void Load()
     {
@@ -28,13 +29,14 @@ internal sealed class BuffHudPreviewSystem : ModSystem
 
     internal void Toggle()
     {
-        if (ui == null || Main.gameMenu)
+        if (ui == null || !HasPlayer())
             return;
         if (!ModContent.GetInstance<BuffHudConfig>().Enabled)
         {
             Close();
             return;
         }
+        if (closePending) CloseNow();
         if (ui.CurrentState != null)
             Close();
         else
@@ -51,10 +53,11 @@ internal sealed class BuffHudPreviewSystem : ModSystem
 
     internal void ToggleRender()
     {
-        if (ui == null || Main.gameMenu || !ModContent.GetInstance<BuffHudConfig>().Enabled)
+        if (ui == null || !HasPlayer() || !ModContent.GetInstance<BuffHudConfig>().Enabled)
             return;
         try
         {
+            if (closePending) CloseNow();
             if (ui.CurrentState is NativeGroupRenderState)
                 Close();
             else
@@ -63,24 +66,35 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         catch (Exception ex) { FailPreview(ex); }
     }
 
-    internal void Close() => ui?.SetState(null);
+    internal void Close() => closePending = true;
 
-    private static bool CanPresent() => Main.hasFocus && !Main.gameMenu && !Main.inFancyUI &&
+    private void CloseNow()
+    {
+        closePending = false;
+        if (ui?.CurrentState != null)
+            ui.SetState(null);
+        HudTooltipText.Clear();
+    }
+
+    private static bool HasPlayer() => !Main.dedServ && !Main.gameMenu && Main.myPlayer >= 0 &&
+        Main.myPlayer < Main.maxPlayers && Main.LocalPlayer != null && Main.LocalPlayer.active;
+
+    private static bool CanPresent() => HasPlayer() && Main.hasFocus && !Main.gameMenu && !Main.inFancyUI &&
         !Main.mapFullscreen && !Main.ingameOptionsWindow && !Main.drawingPlayerChat &&
         !Main.editSign && !Main.editChest && !PlayerInput.WritingText &&
         Main.CurrentInputTextTakerOverride == null && !PlayerInput.UsingGamepad;
 
     private void FailPreview(Exception ex)
     {
-        Mod.Logger.Warn("[SBM][HUD][FALLBACK] reason=preview-exception type=" + ex.GetType().Name);
-        if (ModContent.GetInstance<BuffHudConfig>().DebugMode)
-            Mod.Logger.Error("[SBM][HUD][EXCEPTION] " + ex);
+        if (!closePending)
+            Mod.Logger.Error("[SBM][HUD][EXCEPTION] reason=preview-exception " + ex);
         Close();
     }
 
     public override void UpdateUI(GameTime gameTime)
     {
         lastUpdate = gameTime;
+        if (closePending) CloseNow();
         if (probe != null)
         {
             probe.Flush();
@@ -118,7 +132,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             Close();
             return;
         }
-        if (Main.gameMenu || Main.inFancyUI || Main.mapFullscreen)
+        if (!HasPlayer() || Main.inFancyUI || Main.mapFullscreen)
         {
             Close();
             return;
@@ -146,7 +160,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             Close();
             return;
         }
-        if (ui.CurrentState == null || !CanPresent())
+        if (closePending || ui.CurrentState == null || !CanPresent())
             return;
         int index = layers.FindIndex(layer => layer.Name == "Vanilla: Mouse Text");
         if (index < 0)
@@ -156,7 +170,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         }
         layers.Insert(index, new LegacyGameInterfaceLayer("SummonBuffManager: HUD Preview", () =>
         {
-            if (!ModContent.GetInstance<BuffHudConfig>().Enabled)
+            if (closePending || !CanPresent() || !ModContent.GetInstance<BuffHudConfig>().Enabled)
                 return true;
             try { ui?.Draw(Main.spriteBatch, lastUpdate); }
             catch (Exception ex) { FailPreview(ex); }
@@ -292,7 +306,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     public override void OnWorldUnload()
     {
         StopProbe();
-        Close();
+        CloseNow();
         auditRequested = false;
         layerNames = "";
     }

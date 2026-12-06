@@ -30,6 +30,7 @@ internal sealed class BuffHudPreviewState : UIState
     private BuffGroup[] snapshot = Array.Empty<BuffGroup>();
     private GroupKey? selected, pinned;
     private int refresh;
+    private bool lastOuterBadges, lastInnerBadges;
     private float viewportWidth, viewportHeight;
     private static string L(string key) => Language.GetTextValue("Mods.SummonBuffManager.Hud." + key);
 
@@ -128,7 +129,7 @@ internal sealed class BuffHudPreviewState : UIState
         _ => L(group.Key.Kind.ToString())
     };
 
-    private UIAutoScaleTextTextPanel<string> Row(string label, int id, RuleMark mark = RuleMark.None)
+    private UIAutoScaleTextTextPanel<string> Row(string label, int id, RuleMark mark = RuleMark.None, bool inner = false)
     {
         var row = new UIAutoScaleTextTextPanel<string>(label, 0.78f)
         {
@@ -152,7 +153,7 @@ internal sealed class BuffHudPreviewState : UIState
             row.Append(icon);
             icon.Left.Set(-25, 0);
         }
-        if (mark != RuleMark.None)
+        if (mark != RuleMark.None && (inner ? ModContent.GetInstance<BuffHudConfig>().ShowInnerRuleBadges : ModContent.GetInstance<BuffHudConfig>().ShowOuterRuleBadges))
         {
             row.PaddingLeft = row.PaddingRight = 28;
             bool red = (mark & RuleMark.Rejected) != 0;
@@ -192,7 +193,11 @@ internal sealed class BuffHudPreviewState : UIState
 
     private void Refresh(bool force = false)
     {
-        var next = BuffSnapshot.Capture(Main.LocalPlayer, ModContent.GetInstance<BuffHudConfig>());
+        var config = ModContent.GetInstance<BuffHudConfig>();
+        var next = BuffSnapshot.Capture(Main.LocalPlayer, config);
+        force |= lastOuterBadges != config.ShowOuterRuleBadges || lastInnerBadges != config.ShowInnerRuleBadges;
+        lastOuterBadges = config.ShowOuterRuleBadges;
+        lastInnerBadges = config.ShowInnerRuleBadges;
         if (!force && Same(snapshot, next))
             return;
         snapshot = next;
@@ -229,7 +234,7 @@ internal sealed class BuffHudPreviewState : UIState
             return;
         foreach (BuffEntry entry in group.Children)
         {
-            var row = Row(Name(entry.Type), entry.Type, entry.Mark);
+            var row = Row(Name(entry.Type), entry.Type, entry.Mark, true);
             row.TextColor = RowColor(entry.Mark, entry.Kind == BuffKind.Debuff);
             details.Add(row);
             childRows.Add((entry, row));

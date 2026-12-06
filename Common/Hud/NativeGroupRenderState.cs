@@ -85,7 +85,9 @@ internal sealed class NativeGroupRenderState : UIState
         {
             var group = groups[start + i];
             var bounds = IconBounds(i, columns);
-            NativeGroupRenderer.DrawGroup(batch, group, bounds, opacity);
+            var player = Main.LocalPlayer;
+            string slots = group.Key.Kind == GroupKind.Summon ? player.slotsMinions.ToString("0.##") + "/" + player.maxMinions : null;
+            NativeGroupRenderer.DrawGroup(batch, group, bounds, opacity, config.ShowOuterRuleBadges, slots);
             if (bounds.Contains(mouse))
                 hovered = group.Key;
         }
@@ -125,7 +127,8 @@ internal sealed class NativeGroupRenderState : UIState
             var bounds = new Rectangle(x + 6 + i % columns * NativeGroupRenderer.StepX,
                 y + 24 + i / columns * NativeGroupRenderer.StepX, 32, 32);
             NativeGroupRenderer.DrawIcon(batch, entry.Type, bounds, 1f);
-            NativeGroupRenderer.DrawMarks(batch, bounds, entry.Mark);
+            if (config.ShowInnerRuleBadges)
+                NativeGroupRenderer.DrawMarks(batch, bounds, entry.Mark, Math.Min(1f, Math.Clamp(config.GroupOpacity, 10, 100) / 100f * 1.2f));
         }
         bool hasOwner = group.Key.Kind is GroupKind.Mod or GroupKind.Terraria;
         string owner = group.Key.Kind == GroupKind.Terraria ? "Terraria" : group.Key.Owner;

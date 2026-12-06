@@ -207,9 +207,34 @@ Configs: {
 			Tooltip: 按最早占用的原生槽位排序，而非固定类别顺序。
 		}
 
+		GroupOrdinaryAcrossMods: {
+			Label: 跨模组普通 Buff 合集
+			Tooltip: 将已识别的普通正面 Buff 合为一个合集，优先于按来源分组，默认关闭。
+		}
+
+		SplitCompanions: {
+			Label: 拆分随从与坐骑
+			Tooltip: 将随从拆为宠物合集和坐骑合集，默认关闭。
+		}
+
+		SplitPets: {
+			Label: 拆分普通宠物与光照宠物
+			Tooltip: 需要开启随从拆分；将宠物合集进一步拆分，默认关闭。
+		}
+
+		ShowOuterRuleBadges: {
+			Label: 显示外部规则角标
+			Tooltip: 显示合集及独立 Buff 的外显规则角标，默认开启。
+		}
+
+		ShowInnerRuleBadges: {
+			Label: 显示内部规则角标
+			Tooltip: 显示合集中成员的规则角标，默认开启。
+		}
+
 		GroupOpacity: {
 			Label: 合集不透明度 (%)
-			Tooltip: 调节合集图标及边框的不透明度，默认 80%。警示角标保持清晰。
+			Tooltip: 调节合集图标及边框的不透明度，默认 75%。警示角标保持清晰。
 		}
 
 		ShowUsageHints: {
@@ -356,6 +381,11 @@ Diagnostics: {
 }
 
 Hud: {
+	Ordinary: 普通 Buff
+	Pets: 宠物合集
+	Pet: 普通宠物
+	LightPet: 光照宠物
+	Mount: 坐骑
 	RenderPreviewTitle: 原生图标渲染测试
 	RenderPreviewHint: 渲染预览：悬停查看成员，滚轮浏览合集；点击不会取消 Buff。
 	RenderRosterLimited: "当前显示 {0} / {1} 个成员。"

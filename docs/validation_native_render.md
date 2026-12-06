@@ -14,3 +14,7 @@ Target v4.0.1; functional preflight baseline f308f62; archive 01c2ab8. This is a
 - [ ] Master off closes both previews; unsupported UI contexts, gamepad, world unload and normal native hover/right-click retain original behavior; staging surface cannot cancel a buff.
 
 Production replacement, expanded child interactions and full banner-style tooltip layout remain future gates.
+
+## r2
+
+684fbe6 maintainer 9/10; final lifecycle item interrupted by crash, no fatal exception in supplied client log. Retest master toggles, open/close, world unload/rejoin with both previews, native right-click and no mutation. Verify outer/inner badge switches, 10/75/100 opacity and 12/90/100 badge alpha, top-left count and summon slot ratio, ordinary cross-owner override, merged/split companion modes and custom/exclusion/native order regression. Existing saved values retained. Grouping planner now 108 expected checks. No production native suppression.

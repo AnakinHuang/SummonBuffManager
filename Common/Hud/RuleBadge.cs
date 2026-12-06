@@ -21,21 +21,21 @@ internal sealed class RuleBadge : UIElement
 
     protected override void DrawSelf(SpriteBatch spriteBatch)
     {
-        DrawAt(spriteBatch, GetDimensions().ToRectangle(), fill);
+        DrawAt(spriteBatch, GetDimensions().ToRectangle(), fill * opacity);
     }
 
-    internal static void DrawAt(SpriteBatch spriteBatch, Rectangle r, RuleMark mark) =>
-        DrawAt(spriteBatch, r, mark == RuleMark.Rejected ? new Color(185, 72, 72) : SummonBuffManager.Accent);
+    internal static void DrawAt(SpriteBatch spriteBatch, Rectangle r, RuleMark mark, float opacity = 1f) =>
+        DrawAt(spriteBatch, r, mark == RuleMark.Rejected ? new Color(185, 72, 72) : SummonBuffManager.Accent, opacity);
 
-    private static void DrawAt(SpriteBatch spriteBatch, Rectangle r, Color fill)
+    private static void DrawAt(SpriteBatch spriteBatch, Rectangle r, Color fill, float opacity = 1f)
     {
         var pixel = TextureAssets.MagicPixel.Value;
         int x = r.X, y = r.Y;
-        spriteBatch.Draw(pixel, new Rectangle(x + 2, y, 10, 14), Outline);
-        spriteBatch.Draw(pixel, new Rectangle(x, y + 2, 14, 10), Outline);
-        spriteBatch.Draw(pixel, new Rectangle(x + 3, y + 1, 8, 12), fill);
-        spriteBatch.Draw(pixel, new Rectangle(x + 1, y + 3, 12, 8), fill);
-        spriteBatch.Draw(pixel, new Rectangle(x + 6, y + 3, 2, 5), Symbol);
-        spriteBatch.Draw(pixel, new Rectangle(x + 6, y + 9, 2, 2), Symbol);
+        spriteBatch.Draw(pixel, new Rectangle(x + 2, y, 10, 14), Outline * opacity);
+        spriteBatch.Draw(pixel, new Rectangle(x, y + 2, 14, 10), Outline * opacity);
+        spriteBatch.Draw(pixel, new Rectangle(x + 3, y + 1, 8, 12), fill * opacity);
+        spriteBatch.Draw(pixel, new Rectangle(x + 1, y + 3, 12, 8), fill * opacity);
+        spriteBatch.Draw(pixel, new Rectangle(x + 6, y + 3, 2, 5), Symbol * opacity);
+        spriteBatch.Draw(pixel, new Rectangle(x + 6, y + 9, 2, 2), Symbol * opacity);
     }
 }

@@ -39,17 +39,17 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     public bool GroupPlaceables;
 
-    [DefaultValue(false)]
+    [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
-    public bool GroupPets;
+    public bool GroupPets = true;
 
-    [DefaultValue(false)]
+    [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
-    public bool GroupLightPets;
+    public bool GroupLightPets = true;
 
-    [DefaultValue(false)]
+    [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
-    public bool GroupMounts;
+    public bool GroupMounts = true;
 
     [DefaultValue(false)]
     [BackgroundColor(101, 70, 50, 224)]
@@ -59,17 +59,37 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     public bool NativeOrder;
 
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool GroupOrdinaryAcrossMods;
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool SplitCompanions;
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool SplitPets;
+
     [Header("Appearance")]
-    [DefaultValue(80)]
+    [DefaultValue(75)]
     [Range(10, 100)]
     [Increment(1)]
     [BackgroundColor(101, 70, 50, 224)]
     [SliderColor(240, 166, 110)]
-    public int GroupOpacity = 80;
+    public int GroupOpacity = 75;
 
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
     public bool ShowUsageHints = true;
+
+    [DefaultValue(true)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool ShowOuterRuleBadges = true;
+
+    [DefaultValue(true)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool ShowInnerRuleBadges = true;
 
     [Header("Rules")]
     [BackgroundColor(101, 70, 50, 224)]
@@ -122,5 +142,5 @@ public sealed class BuffHudConfig : ModConfig
     public override void OnChanged() => RuleReviewPending = true;
 
     internal GroupOptions Options => new(Enabled, GroupTerraria, GroupMods, GroupSummons,
-        GroupEquipment, GroupPets, GroupLightPets, GroupMounts, GroupDebuffs, NativeOrder, SplitEquipment, GroupPlaceables, CustomEnabled);
+        GroupEquipment, GroupPets, GroupLightPets, GroupMounts, GroupDebuffs, NativeOrder, SplitEquipment, GroupPlaceables, CustomEnabled, GroupOrdinaryAcrossMods, SplitCompanions, SplitPets);
 }

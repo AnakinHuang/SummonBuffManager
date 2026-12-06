@@ -208,9 +208,34 @@ Configs: {
 			Tooltip: Use earliest occupied native slot instead of semantic group order.
 		}
 
+		GroupOrdinaryAcrossMods: {
+			Label: Cross-mod ordinary buffs
+			Tooltip: Merge recognized ordinary positive buffs across owners, overriding owner grouping. Default off.
+		}
+
+		SplitCompanions: {
+			Label: Separate pets and mounts
+			Tooltip: Separate the companion group into pets and mounts. Default off.
+		}
+
+		SplitPets: {
+			Label: Separate pets and light pets
+			Tooltip: Requires companion splitting; separate regular and light pets. Default off.
+		}
+
+		ShowOuterRuleBadges: {
+			Label: Show outer rule badges
+			Tooltip: Show rule badges on groups and individual icons. Default on.
+		}
+
+		ShowInnerRuleBadges: {
+			Label: Show inner rule badges
+			Tooltip: Show rule badges on group members. Default on.
+		}
+
 		GroupOpacity: {
 			Label: Group opacity (%)
-			Tooltip: Adjust group icon and border opacity, default 80%. Warning badges stay legible.
+			Tooltip: Adjust group icon and border opacity, default 75%. Warning badges stay legible.
 		}
 
 		ShowUsageHints: {
@@ -357,6 +382,11 @@ Diagnostics: {
 }
 
 Hud: {
+	Ordinary: Ordinary Buffs
+	Pets: Pets
+	Pet: Regular Pets
+	LightPet: Light Pets
+	Mount: Mounts
 	RenderPreviewTitle: Native icon render test
 	RenderPreviewHint: Render preview: hover to inspect members, scroll to browse groups; clicks do not cancel buffs.
 	RenderRosterLimited: "Showing {0} / {1} members."
