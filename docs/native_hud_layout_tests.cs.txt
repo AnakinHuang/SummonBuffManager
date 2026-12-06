@@ -204,3 +204,24 @@ Check("missing method metadata rejected", !NativeCompactPolicy.ReviewedEquipment
 Check("normal inventory eligible storage state", NativeCompactPolicy.EquipmentStorageClear(-1));
 Check("chest and custom storage excluded", !NativeCompactPolicy.EquipmentStorageClear(0) && !NativeCompactPolicy.EquipmentStorageClear(-2) && !NativeCompactPolicy.EquipmentStorageClear(-1000));
 Console.WriteLine($"Equipment hook identity and storage policy: {passed}/14 PASS");
+
+passed = 0;
+Check("automatic disabled native", NativeCompactPolicy.AutomaticScope(false, true, false, 0, false, true, -1) == NativeHudScope.None);
+Check("automatic missing player native", NativeCompactPolicy.AutomaticScope(true, false, false, 0, false, true, -1) == NativeHudScope.None);
+Check("automatic regular", NativeCompactPolicy.AutomaticScope(true, true, false, 0, false, true, -1) == NativeHudScope.Regular);
+Check("automatic regular freezes input but renders", NativeCompactPolicy.AutomaticScope(true, true, false, 0, false, false, -1) == NativeHudScope.Regular);
+Check("automatic equipment", NativeCompactPolicy.AutomaticScope(true, true, true, 2, false, true, -1) == NativeHudScope.Equipment);
+Check("automatic other inventory page native", NativeCompactPolicy.AutomaticScope(true, true, true, 1, false, true, -1) == NativeHudScope.None);
+Check("automatic equipment no input native", NativeCompactPolicy.AutomaticScope(true, true, true, 2, false, false, -1) == NativeHudScope.None);
+Check("automatic equipment storage native", NativeCompactPolicy.AutomaticScope(true, true, true, 2, false, true, -3) == NativeHudScope.None);
+Check("automatic options map gamepad native", NativeCompactPolicy.AutomaticScope(true, true, false, 0, true, true, -1) == NativeHudScope.None &&
+    NativeCompactPolicy.AutomaticScope(true, true, true, 2, true, true, -1) == NativeHudScope.None);
+Check("only coordinate collision retryable after restore", NativeCompactPolicy.RetryCollision("ambiguous-native-coordinate") &&
+    !NativeCompactPolicy.RetryCollision("callback-mismatch") && !NativeCompactPolicy.RetryCollision("submission-exception"));
+Check("passive temporary contexts retryable", NativeCompactPolicy.RetryPassive("no-sample") &&
+    NativeCompactPolicy.RetryPassive("master-disabled") && NativeCompactPolicy.RetryPassive("context-changed"));
+Check("unknown passive failures stay rejected", !NativeCompactPolicy.RetryPassive("unreviewed-equipment-grid") &&
+    !NativeCompactPolicy.RetryPassive("membership-mismatch") && !NativeCompactPolicy.RetryPassive(null));
+Check("passive cooldown not due", !NativeCompactPolicy.PassiveDue(999, NativeCompactPolicy.PassiveRetryMilliseconds));
+Check("passive cooldown due", NativeCompactPolicy.PassiveDue(1000, NativeCompactPolicy.PassiveRetryMilliseconds));
+Console.WriteLine($"Automatic native context and retry policy: {passed}/14 PASS");

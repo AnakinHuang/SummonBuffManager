@@ -21,6 +21,11 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     private NativeFrameProbe frameProbe;
     private int dumpSequence;
     private bool closePending;
+    private bool autoRequested, autoOwned, autoSuppressed;
+    private readonly Dictionary<NativeHudScope, string> autoRejected = new();
+    private string nativeState = "Stopped", nativeReason = "not-enabled";
+    private NativeHudScope nativeScope;
+    private string lastDebugContext;
 
     public override void Load()
     {
@@ -106,7 +111,18 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     {
         lastUpdate = gameTime;
         if (closePending) CloseNow();
-        if (frameProbe != null && frameProbe.Finished) StopFrameProbe(frameProbe.TerminationReason);
+        if (frameProbe != null && frameProbe.Finished)
+        {
+            string reason = frameProbe.TerminationReason;
+            bool wasAuto = autoOwned;
+            bool wasCompact = frameProbe.IsCompact;
+            var scope = frameProbe.IsEquipmentCompact ? NativeHudScope.Equipment : NativeHudScope.Regular;
+            if (wasAuto) autoRejected[scope] = reason;
+            StopFrameProbe(reason);
+            if (wasCompact && !wasAuto && HasPlayer())
+                Main.NewText("[SBM] " + Language.GetTextValue("Mods.SummonBuffManager.Hud.NativeRejected", reason), SummonBuffManager.Accent);
+        }
+        UpdateNativeIntegration();
         frameProbe?.ReportContext();
         if (probe != null)
         {
@@ -311,6 +327,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
 
     internal bool StartProbe()
     {
+        autoSuppressed = true;
         StopFrameProbe("probe-switch");
         StopProbe();
         if (ui == null || Main.gameMenu)
@@ -344,14 +361,21 @@ internal sealed class BuffHudPreviewSystem : ModSystem
 
     internal bool StartFrameProbe(bool compactMode = false, bool equipmentMode = false)
     {
+        autoSuppressed = true;
         StopFrameProbe("probe-switch");
         StopProbe();
         if (!HasPlayer()) return false;
         if (compactMode) CloseNow();
+        return InstallFrameProbe(compactMode, equipmentMode, false);
+    }
+
+    private bool InstallFrameProbe(bool compactMode, bool equipmentMode, bool automatic)
+    {
         try
         {
-            frameProbe = new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode, equipmentMode);
-            Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] schema=III-B.2c-2b-r2 scope=" + (equipmentMode ? "equipment" : "regular") + " started" :
+            frameProbe = new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode, equipmentMode, automatic);
+            autoOwned = automatic;
+            Mod.Logger.Info(compactMode ? "[SBM][HUD][COMPACT] schema=III-B.2c-2c scope=" + (equipmentMode ? "equipment" : "regular") + " automatic=" + automatic + " started" :
                 "[SBM][HUD][FRAME] schema=III-B.2c-2a scope=" + (equipmentMode ? "equipment" : "regular") + " started");
             return true;
         }
@@ -363,13 +387,152 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     }
 
     internal bool CompactActive => frameProbe?.IsCompact == true;
-    internal bool EquipmentCompactActive => frameProbe?.IsEquipmentCompact == true;
+    internal bool EquipmentCompactActive => !autoOwned && frameProbe?.IsEquipmentCompact == true;
+    internal bool ManualRegularCompactActive => !autoOwned && CompactActive && !EquipmentCompactActive;
+
+    internal void PauseNativeIntegration()
+    {
+        autoSuppressed = true;
+        StopFrameProbe("manual");
+        StopProbe();
+        if (HasPlayer() && ModContent.GetInstance<BuffHudConfig>().NativeIntegration)
+            PublishNativeStatus("Stopped", NativeHudScope.None, "manual-stop");
+    }
+
+    internal void RetryNativeIntegration()
+    {
+        StopFrameProbe("manual-retry");
+        StopProbe();
+        CloseNow();
+        autoSuppressed = false;
+        autoRejected.Clear();
+        lastDebugContext = null;
+    }
+
+    private void UpdateNativeIntegration()
+    {
+        if (ui == null || !HasPlayer()) return;
+        var config = ModContent.GetInstance<BuffHudConfig>();
+        if (config.NativeIntegration != autoRequested)
+        {
+            autoRequested = config.NativeIntegration;
+            autoSuppressed = false;
+            autoRejected.Clear();
+            lastDebugContext = null;
+        }
+        if (!autoRequested || !config.Enabled)
+        {
+            if (autoOwned) StopFrameProbe("master-disabled");
+            autoRejected.Clear();
+            if (!config.Enabled) autoSuppressed = false;
+            if (autoRequested || nativeState != "Stopped" || nativeReason != "not-enabled")
+                PublishNativeStatus("Stopped", NativeHudScope.None, autoRequested ? "master-disabled" : "not-enabled");
+            return;
+        }
+        if (probe != null || (frameProbe != null && !autoOwned))
+        {
+            PublishNativeStatus("Suspended", NativeHudScope.None, "manual-override");
+            return;
+        }
+        if (autoSuppressed)
+        {
+            PublishNativeStatus("Stopped", NativeHudScope.None, "manual-stop");
+            return;
+        }
+        if (ui.CurrentState != null || closePending)
+        {
+            if (autoOwned) StopFrameProbe("preview-switch");
+            PublishNativeStatus("Suspended", NativeHudScope.None, "preview-open");
+            return;
+        }
+        bool input = NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat,
+            Main.editSign || Main.editChest || PlayerInput.WritingText || Main.CurrentInputTextTakerOverride != null);
+        var scope = NativeCompactPolicy.AutomaticScope(true, true, Main.playerInventory, Main.EquipPage,
+            Main.ingameOptionsWindow || Main.inFancyUI || Main.mapFullscreen || PlayerInput.UsingGamepad,
+            input, Main.LocalPlayer.chest);
+        if (scope == NativeHudScope.None)
+        {
+            // No hook churn while a context is temporarily blocked. The
+            // installed probe independently checks context before each draw.
+            string reason = Main.ingameOptionsWindow || Main.inFancyUI ? "options" :
+                Main.mapFullscreen ? "fullscreen-map" : PlayerInput.UsingGamepad ? "gamepad" :
+                Main.playerInventory && Main.EquipPage != 2 ? "await-equipment" :
+                Main.LocalPlayer.chest != -1 ? "storage-open" : "no-input";
+            PublishNativeStatus("Suspended", NativeHudScope.None, reason);
+            return;
+        }
+        if (autoOwned && frameProbe.IsEquipmentCompact != (scope == NativeHudScope.Equipment))
+            StopFrameProbe("context-switch");
+        if (autoRejected.TryGetValue(scope, out string rejection))
+        {
+            PublishNativeStatus("Rejected", scope, rejection);
+            return;
+        }
+        if (frameProbe == null)
+        {
+            if (!InstallFrameProbe(true, scope == NativeHudScope.Equipment, true))
+            {
+                autoRejected[scope] = "hook-unavailable";
+                PublishNativeStatus("Rejected", scope, "hook-unavailable");
+                return;
+            }
+        }
+        string current = frameProbe.CompactReason;
+        PublishNativeStatus(frameProbe.CompactCommitted ? "Active" :
+            NativeCompactPolicy.RetryCollision(current) ? "Rejected" :
+            current == "no-sample" || current == "no-active-buffs" || current == "master-disabled" ? "Suspended" : "Armed",
+            scope, current);
+    }
+
+    internal string NativeStatus() => Language.GetTextValue("Mods.SummonBuffManager.Hud.NativeStatus",
+        Language.GetTextValue("Mods.SummonBuffManager.Hud.NativeState" + nativeState), nativeScope, nativeReason);
+
+    private void PublishNativeStatus(string state, NativeHudScope scope, string reason)
+    {
+        bool changed = state != nativeState || scope != nativeScope || reason != nativeReason;
+        bool newRejection = state == "Rejected" && changed;
+        nativeState = state;
+        nativeScope = scope;
+        nativeReason = reason;
+        if (changed)
+        {
+            Mod.Logger.Info($"[SBM][HUD][COMPACT] native state={state} scope={scope} reason={reason}");
+            if (newRejection && HasPlayer())
+                Main.NewText("[SBM] " + Language.GetTextValue("Mods.SummonBuffManager.Hud.NativeRejected", reason), SummonBuffManager.Accent);
+        }
+        // Only debug transitions inspect foreign config metadata; never use
+        // the value to authorize a transaction or modify a third-party config.
+        if (changed && ModContent.GetInstance<BuffHudConfig>().DebugMode && HasPlayer())
+        {
+            string context = $"state={state} scope={scope} reason={reason} chest={Main.LocalPlayer.chest} qotHide={ReadQoTHide()} screen={Main.screenWidth}x{Main.screenHeight}";
+            if (context != lastDebugContext)
+            {
+                lastDebugContext = context;
+                Mod.Logger.Info("[SBM][HUD][COMPACT] native-context " + context);
+            }
+        }
+    }
+
+    private static string ReadQoTHide()
+    {
+        try
+        {
+            if (!ModLoader.TryGetMod("ImproveGame", out var mod)) return "not-loaded";
+            if (mod.Version.ToString() != "1.8.3") return "unreviewed-version";
+            var type = mod.Code.GetType("ImproveGame.Common.Configs.UIConfigs");
+            var instance = type?.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
+            var field = type?.GetField("HideNoConsumeBuffs", BindingFlags.Public | BindingFlags.Instance);
+            return instance != null && field?.GetValue(instance) is bool hide ? hide.ToString() : "unavailable";
+        }
+        catch (Exception) { return "unavailable"; }
+    }
 
     internal void StopFrameProbe(string reason = "manual")
     {
         if (frameProbe == null) return;
         var current = frameProbe;
         frameProbe = null;
+        autoOwned = false;
         bool compactMode = current.IsCompact;
         try { current.Flush(); }
         finally { current.Dispose(); }
@@ -384,6 +547,10 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         auditRequested = false;
         layerNames = "";
         GroupTooltipTrace.Clear();
+        autoRequested = autoOwned = autoSuppressed = false;
+        autoRejected.Clear();
+        nativeState = "Stopped"; nativeReason = "not-enabled"; nativeScope = NativeHudScope.None;
+        lastDebugContext = null;
     }
 
     public override void Unload()

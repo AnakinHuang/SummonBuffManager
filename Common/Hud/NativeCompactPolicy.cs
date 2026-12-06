@@ -8,6 +8,8 @@ internal readonly record struct NativeHookIdentity(bool Detour, bool AssemblyMat
 
 // Validate the complete captured command set before sending any replacement draw.
 // No Terraria dependency and no claim that GPU submission can be rolled back.
+internal enum NativeHudScope { None, Regular, Equipment }
+
 internal static class NativeCompactPolicy
 {
     internal static bool AllowNativeHit(bool capturing, bool nativeHit) => !capturing && nativeHit;
@@ -27,6 +29,23 @@ internal static class NativeCompactPolicy
          h.Hash == "1FE113EBE0120EBBB42BC01DF5B451C3CA6C0F9307CFF4D01E2780ABC5F0D530");
 
     internal static bool EquipmentStorageClear(int chest) => chest == -1;
+
+    internal static NativeHudScope AutomaticScope(bool enabled, bool hasPlayer, bool inventory,
+        int page, bool blocked, bool equipmentInput, int chest)
+    {
+        if (!enabled || !hasPlayer || blocked) return NativeHudScope.None;
+        if (!inventory) return NativeHudScope.Regular;
+        return page == 2 && equipmentInput && EquipmentStorageClear(chest)
+            ? NativeHudScope.Equipment : NativeHudScope.None;
+    }
+
+    // Only an observed coordinate collision may be retried after a completed
+    // rollback. Never retry a rejected callback, asset, hook or GPU exception.
+    internal static bool RetryCollision(string reason) => reason == "ambiguous-native-coordinate";
+    internal static bool RetryPassive(string reason) =>
+        RetryCollision(reason) || reason == "master-disabled" || reason == "no-sample" || reason == "context-changed";
+    internal const long PassiveRetryMilliseconds = 1000;
+    internal static bool PassiveDue(long now, long deadline) => now >= deadline;
 
     internal const int EquipmentStep = 46, EquipmentCounterHeight = 14;
 

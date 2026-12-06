@@ -214,13 +214,13 @@ observer = read("Common/Hud/NativeFrameDrawObserver.cs")
 require(all(token in frame for token in ("DrawInterface_Resources_Buffs", "DrawBuffIcon", "MouseRectangle", "replacement=false", "NativeHudLayoutPlanner.TryPlan", "outer?.Dispose()", "icon?.Dispose()", "timer.Elapsed.TotalSeconds >= 45")), "Scoped same-frame native observation")
 require("override void PostDraw" in observer and "NativeFrameProbe.ObservePost" in observer
         and "internal bool StartFrameProbe(bool compactMode = false, bool equipmentMode = false)" in hud_preview
-        and "new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode, equipmentMode)" in hud_preview
-        and "if (frameProbe != null && frameProbe.Finished) StopFrameProbe(frameProbe.TerminationReason);" in hud_preview
+        and "new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode, equipmentMode, automatic)" in hud_preview
+        and "if (frameProbe != null && frameProbe.Finished)" in hud_preview
         and "finally { current.Dispose(); }" in hud_preview
         and re.search(r'public override void OnWorldUnload\(\)\s*\{\s*StopFrameProbe\("world-unload"\);', hud_preview) is not None
         and "system.StartFrameProbe()" in read("Common/Hud/BuffHudPreviewCommand.cs"),
         "Passive native post-draw and explicit session lifetime")
-require(all(token in frame for token in ('equipmentMode ? "DrawInventory" : "DrawInterface_Resources_Buffs"', "Main.EquipPage != 2", "equipmentMode && !equipmentReady", "ContextBlock(equipmentMode)", "native-scope-incomplete", "visibleRepeated=", "scope=equipment"))
+require(all(token in frame for token in ('equipmentMode ? "DrawInventory" : "DrawInterface_Resources_Buffs"', "Main.EquipPage != 2", "NeedsPreflight", "ContextBlock(equipmentMode)", "native-scope-incomplete", "visibleRepeated=", "scope=equipment"))
         and "StartFrameProbe(equipmentMode: true)" in read("Common/Hud/BuffHudPreviewCommand.cs")
         and "schema=III-B.2c-2a scope=" in hud_preview,
         "Read-only equipment frame observation with independent context and coordinate evidence")
@@ -237,7 +237,7 @@ compact_policy = read("Common/Hud/NativeCompactPolicy.cs")
 require(all(token in compact for token in ("new ILHook(draw, Edit, null, false)", "hook.Apply()", "CheckExistingHooks", "unreviewed-detour:", "unreviewed-il:", "overlapping-compact-cells", "sites.Length != 2", "hits.Length != 1", "Fingerprint(draw, IconHash)", "unreviewed-global:", "unreviewed-buff:", "NativeCompactPolicy.Reject", "command.Draw(Vector2.Zero)", "DrawCompact(config", "hook?.Dispose()")), "Bounded audited local draw transaction and fail-closed compatibility")
 require(all(token in compact_policy for token in ("veto-with-draw", "native-hover", "unexpected-native-draw", "command-membership", "invalid-group-count")), "Complete command coverage before compact submission")
 require(all(token in compact for token in ("cursor.Goto(hits[0], MoveType.After)", "EmitDelegate<Func<bool, bool>>(NativeHit)", "NativeCompactPolicy.AllowNativeHit(buffering, hit)", "cell.Contains(mouse)", "PresentHover(groups[hovered]", "Main.LocalPlayer.mouseInterface = true", "Main.mouseLeftRelease = false", "Main.mouseRightRelease = false", "ShowGroupTooltip", "hoverFrames=", "blockedNativeHits=")) and "nativeHover |= result >= 0;" in frame and "nativeHover |= result >= 0 ||" not in frame, "Scoped native hit suppression and same-frame compact target ownership")
-require('"native-input"' not in compact and '"compact-hover"' not in compact and 'if (reason != "master-disabled") failed = true;' in compact and "AllowNativeHit(bool capturing, bool nativeHit) => !capturing && nativeHit" in compact_policy, "No pointer-triggered layout fallback; actual rejection ends trial")
+require('"native-input"' not in compact and '"compact-hover"' not in compact and 'if (reason != "master-disabled") failed = true;' in compact and "AllowNativeHit(bool capturing, bool nativeHit) => !capturing && nativeHit" in compact_policy, "No pointer-triggered layout fallback; manual rejection ends trial")
 require("internal static void ShowGroupTooltip" in render_state and "L(hintKey)" in render_state, "Reuse frozen roster with contextual usage hint")
 require("compact?.Dispose()" in frame and "compact.Finish" in frame and "StartFrameProbe(true)" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Explicit compact mode shares diagnostic disposal")
 require("(!IsCompact && timer.Elapsed.TotalSeconds >= 45)" in frame and "(IsCompact && !equipmentMode) || NativeCompactPolicy.AllowInteraction" in frame and "NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat, TextEntryActive())" in frame and "if (allowInteraction && hovered >= 0)" in compact and "frameProbe?.ReportContext();" in hud_preview and 'StopFrameProbe("probe-switch")' in hud_preview and "contextEvents++ < 32" in frame, "Persistent compact session, separate input eligibility and bounded context diagnostics")
@@ -268,7 +268,7 @@ require("TextEntryActive()" in frame and "PlayerInput.WritingText" in frame and 
 require("texture == null || texture.IsDisposed" in renderer and "var mark = RulePresentation.NormalizeMark(group.Mark, group.Problems);" in renderer, "Guard optional roster texture and reuse aggregate mark")
 tooltip_trace = read("Common/Hud/GroupTooltipTrace.cs")
 require("GroupTooltipTrace.Observe(group, path" in render_state and "GroupTooltipTrace.Arm(session" in hud_preview and "GroupTooltipTrace.Clear();" in hud_preview and "Maximum = 24" in tooltip_trace and "Elapsed.TotalSeconds >= 45" in tooltip_trace and "state.Seen.Add(key)" in tooltip_trace, "Bounded actual tooltip-route diagnostics")
-require("if (compactMode) CloseNow();" in hud_preview and hud_preview.count('StopFrameProbe("preview-switch")') == 2 and "if (CompactActive)" in hud_preview, "Exclusive compact and legacy preview ownership")
+require("if (compactMode) CloseNow();" in hud_preview and hud_preview.count('StopFrameProbe("preview-switch")') == 3 and "if (CompactActive)" in hud_preview, "Exclusive compact and legacy preview ownership")
 
 # Shared pixel-icon implementation, identical in the two owning mods.
 rounded_raw = (root / "Common/UI/RoundedIconGeometry.cs").read_bytes()
@@ -292,14 +292,14 @@ require("position + Vector2.One" in renderer and "DrawSmallCounter(batch, count,
 require("GroupIcons.Draw" in renderer and "GroupIcons.Draw" in group_icons and "GroupIconElement(resolved, group.Key.Kind != GroupKind.Individual)" in hud_state and "new Color(23, 34, 56) * opacity" in group_icons and "RoundedIconGeometry.NextBand" in group_icons, "Shared rounded group backing and independent individual alpha")
 require("unknown = Native(\"UI/Bestiary/Icon_Locked\", warn);" in group_icons and 'Native("Buff_Icon"' not in group_icons, "Bestiary Unknown default; explicit native icon wins")
 require("0.80f, stepX, stepY" in renderer and "Color.Black * shadowOpacity" in renderer, "Bounded larger occupancy and lighter member shadow")
-require(all(token in compact for token in ("EquipmentHash", "IL_Main_DrawInventory", "EquipmentGrid(samples)", "EquipmentCellFits", "EquipmentCounterHeight", "unreviewed-equipment-transform", "unreviewed-equipment-duration", "iconOpacity: individualOpacity")) and "equipmentMode && !equipmentReady" in frame and "equipmentPreflightEvents++ < 32" in frame and "StartFrameProbe(true, true)" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Independent equipment transaction and passive preflight")
+require(all(token in compact for token in ("EquipmentHash", "IL_Main_DrawInventory", "EquipmentGrid(samples)", "EquipmentCellFits", "EquipmentCounterHeight", "unreviewed-equipment-transform", "unreviewed-equipment-duration", "iconOpacity: individualOpacity")) and "NeedsPreflight" in frame and "equipmentPreflightEvents++ < 32" in frame and "StartFrameProbe(true, true)" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Independent equipment transaction and passive preflight")
 require(all(token in hud_config for token in ("public int GroupOpacity = 75;", "public int TooltipOpacity = 75;", "public int IndividualOpacity = 100;")) and "config.TooltipOpacity" in render_state and "config.IndividualOpacity" in render_state and "config.IndividualOpacity" in group_icons and "GroupTooltipLayout.TopPadding" in render_state and "VerticalPadding" in tooltip_layout, "Three alpha controls and optical top inset")
 require(all(token in compact for token in ("NativeCompactPolicy.ReviewedEquipmentHook(identity)", "mod.Code == assembly", "method.Module.ModuleVersionId", "method.MetadataToken", "SHA256.HashData(bytes)", "if (rejected != null) throw", "kind=detour reviewed=", "kind=il reviewed=")) and all(token in compact_policy for token in ("0.8.7.6", "0.6.6.5", "b3fdca8f-29bf-49f3-baef-2cd0311c2c49", "5b69f4ff-4cfc-4de5-ba85-ac28aab903c0", "0x0600023E", "0x0600002F", "h.AssemblyMatches", "chest == -1")) and "equipmentMode && method == outer" in compact and "IsEquipmentCompact && !NativeCompactPolicy.EquipmentStorageClear(Main.LocalPlayer.chest)" in frame and "SessionContextBlock() == null" in frame, "Exact equipment hook allowlist, full diagnostics and storage isolation")
 require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh default")
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "75c9f23c88fbc70ff11eadbfa387d729b5f13d4b"
+expected_hash = "11c2882871e8bc4d0e77a13e645562e01a04e216"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -320,6 +320,9 @@ if args.final:
         if p.is_file():
             raw = p.read_bytes()
             require(raw.startswith(b"\x89PNG\r\n\x1a\n") and struct.unpack(">II", raw[16:24]) == dims, "PNG size: " + name)
+require(re.search(r"\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*public bool NativeIntegration;", hud_config) is not None and all(token in hud_preview for token in ("UpdateNativeIntegration();", "NativeCompactPolicy.AutomaticScope", "autoRejected.TryGetValue", 'StopFrameProbe("context-switch")', "autoOwned = automatic", "PauseNativeIntegration()", "RetryNativeIntegration()", "ReadQoTHide()", "native-context", "NativeStatus()")) and "automaticMode && compact.RecoverCollision()" in frame and "NativeCompactPolicy.PassiveDue" in frame and "collisionRestored = NativeCompactPolicy.RetryCollision(reason)" in compact and 'reason == "ambiguous-native-coordinate"' in compact_policy and "PassiveRetryMilliseconds = 1000" in compact_policy, "Opt-in automatic scoped ownership, passive collision recovery and status")
+for lang in ("en-US", "zh-Hans"):
+    require(all(token in read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson") for token in ("NativeIntegration:", "NativeStatus:", "NativeStateArmed:", "NativeStateActive:", "NativeStateSuspended:", "NativeStateRejected:", "NativeStateStopped:", "NativeRejected:", "NativeRetry:")), f"{lang}: automatic integration status and control")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):

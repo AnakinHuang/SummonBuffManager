@@ -34,7 +34,7 @@ internal sealed class NativeFrameProbe : IDisposable
     private readonly List<NativeHudSample> samples = new();
     private readonly List<string> details = new();
     private readonly Action<string> log;
-    private readonly bool equipmentMode;
+    private readonly bool equipmentMode, automaticMode;
     private string FrameContext => equipmentMode ? "equipment" : "regular";
     private Hook outer, icon, pre;
     private NativeCompactDrawBuffer compact;
@@ -42,6 +42,10 @@ internal sealed class NativeFrameProbe : IDisposable
     private bool equipmentReady;
     private string equipmentStopReason, lastEquipmentPreflight;
     private int equipmentPreflightEvents;
+    private long nextPreflight;
+    private bool NeedsPreflight => (equipmentMode || automaticMode) && !equipmentReady;
+    internal string CompactReason => NeedsPreflight ? lastEquipmentPreflight ?? "preflight" : compact?.LastReason ?? "preflight";
+    internal bool CompactCommitted => !NeedsPreflight && compact?.LastReason == "compact" && !Finished;
     private bool scoped, finished, invalid, hidden, adjusted;
     private int currentSlot = -1, currentType, postCount, missingPost, duplicatePost;
     private BuffDrawParams final;
@@ -50,15 +54,16 @@ internal sealed class NativeFrameProbe : IDisposable
     private int contextEvents;
     internal bool Finished => finished || compact?.Failed == true ||
         (!IsCompact && timer.Elapsed.TotalSeconds >= 45);
-    internal string TerminationReason => compact?.Failed == true ? "transaction-failed" :
+    internal string TerminationReason => compact?.Failed == true ? compact.LastReason ?? "transaction-failed" :
         finished ? equipmentStopReason ?? "completed" : !IsCompact && timer.Elapsed.TotalSeconds >= 45 ? "timeout" : "manual";
     internal bool IsCompact => compact != null;
     internal bool IsEquipmentCompact => IsCompact && equipmentMode;
 
-    internal NativeFrameProbe(Action<string> log, bool compactMode = false, bool equipmentMode = false)
+    internal NativeFrameProbe(Action<string> log, bool compactMode = false, bool equipmentMode = false, bool automaticMode = false)
     {
         this.log = log;
         this.equipmentMode = equipmentMode;
+        this.automaticMode = automaticMode;
         const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic |
             BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly;
         var method = typeof(Main).GetMethod(equipmentMode ? "DrawInventory" : "DrawInterface_Resources_Buffs",
@@ -111,6 +116,11 @@ internal sealed class NativeFrameProbe : IDisposable
     // Passive frame observation and Regular Compact remain unchanged.
     private string SessionContextBlock()
     {
+        if (automaticMode)
+        {
+            var config = ModContent.GetInstance<BuffHudConfig>();
+            if (!config.Enabled || !config.NativeIntegration) return "master-disabled";
+        }
         string block = ContextBlock(equipmentMode);
         if (block == null && IsEquipmentCompact && !NativeCompactPolicy.EquipmentStorageClear(Main.LocalPlayer.chest))
             return "storage-open";
@@ -128,11 +138,8 @@ internal sealed class NativeFrameProbe : IDisposable
             state = !Main.hasFocus ? "unfocused-no-input" :
                 Main.drawingPlayerChat ? "chat-no-input" :
                 TextEntryActive() ? "typing-no-input" : FrameContext;
-        if (equipmentMode && state != FrameContext)
-        {
-            equipmentReady = false;
-            lastEquipmentPreflight = null;
-        }
+        if ((equipmentMode || automaticMode) && !Eligible())
+            ResetPreflight();
         if (state == lastContext) return;
         lastContext = state;
         if (contextEvents++ < 32)
@@ -155,19 +162,31 @@ internal sealed class NativeFrameProbe : IDisposable
         finally { End(completed); }
     }
 
+    private void ResetPreflight()
+    {
+        if (equipmentReady) compact?.ResetForPreflight();
+        equipmentReady = false;
+        lastEquipmentPreflight = null;
+        nextPreflight = 0;
+    }
+
     private bool Begin()
     {
         if (Finished || scoped) return false;
         if (!Eligible())
         {
-            if (equipmentMode) equipmentReady = false;
+            if (equipmentMode || automaticMode) ResetPreflight();
             return false;
         }
         if (compact != null)
         {
             // First frame in each equipment context is entirely native; never
             // suppress hit tests for a known unsafe coordinate plan.
-            if ((!equipmentMode || equipmentReady) && !compact.Begin()) return false;
+            if (NeedsPreflight)
+            {
+                if (automaticMode && !NativeCompactPolicy.PassiveDue(timer.ElapsedMilliseconds, nextPreflight)) return false;
+            }
+            else if (!compact.Begin()) return false;
             samples.Clear(); visibility.Clear(); details.Clear();
             invalid = hidden = adjusted = nativeHover = false;
             missingPost = duplicatePost = 0;
@@ -183,25 +202,29 @@ internal sealed class NativeFrameProbe : IDisposable
         if (compact != null)
         {
             if (!completed) { compact.Abort(); finished = true; return; }
-            if (equipmentMode && !equipmentReady)
+            if (NeedsPreflight)
             {
                 try
                 {
                     var config = ModContent.GetInstance<BuffHudConfig>();
                     string reason = "invalid-frame";
-                    if (!config.Enabled) reason = "master-disabled";
+                    if (!config.Enabled || (automaticMode && !config.NativeIntegration)) reason = "master-disabled";
+                    else if (automaticMode && !Eligible()) reason = "context-changed";
                     else if (!invalid && SessionContextBlock() == null && NativeVisibilityPlanner.TryPlan(true, visibility,
                         BuffSnapshot.Capture(Main.LocalPlayer, config), config.Options, out _, out _, out reason))
-                        reason = NativeCompactPolicy.EquipmentGrid(visibility) ? null : "unreviewed-equipment-grid";
+                        reason = !equipmentMode || NativeCompactPolicy.EquipmentGrid(visibility) ? null : "unreviewed-equipment-grid";
                     equipmentReady = reason == null;
                     string state = reason ?? "ready";
                     if (state != lastEquipmentPreflight)
                     {
                         lastEquipmentPreflight = state;
-                        if (equipmentPreflightEvents++ < 32 || (reason != null && reason != "master-disabled" && reason != "no-sample"))
-                            log($"[SBM][HUD][COMPACT] scope=equipment preflight={equipmentReady} reason={state} calls={visibility.Count} replacement=false");
+                        if (equipmentPreflightEvents++ < 32 || (reason != null && !NativeCompactPolicy.RetryPassive(reason)))
+                            log($"[SBM][HUD][COMPACT] scope={FrameContext} preflight={equipmentReady} reason={state} calls={visibility.Count} replacement=false");
                     }
-                    if (!equipmentReady && reason != "master-disabled" && reason != "no-sample")
+                    if (equipmentReady) compact.ResetForPreflight();
+                    else if (automaticMode && NativeCompactPolicy.RetryPassive(reason))
+                        nextPreflight = timer.ElapsedMilliseconds + NativeCompactPolicy.PassiveRetryMilliseconds;
+                    else if (reason != "master-disabled" && reason != "no-sample")
                     { equipmentStopReason = reason; finished = true; }
                 }
                 catch (Exception ex)
@@ -212,8 +235,17 @@ internal sealed class NativeFrameProbe : IDisposable
                 }
                 return;
             }
-            compact.Finish(!invalid && (!equipmentMode || SessionContextBlock() == null), nativeHover, visibility,
+            compact.Finish(!invalid && (!(equipmentMode || automaticMode) || SessionContextBlock() == null) &&
+                (!automaticMode || Eligible()), nativeHover, visibility,
                 NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat, TextEntryActive()));
+            if (automaticMode && compact.RecoverCollision())
+            {
+                // Captured native commands were restored successfully. Return
+                // to passive native frames, not another buffering transaction.
+                equipmentReady = false;
+                lastEquipmentPreflight = "ambiguous-native-coordinate";
+                nextPreflight = timer.ElapsedMilliseconds + NativeCompactPolicy.PassiveRetryMilliseconds;
+            }
             return;
         }
         finished = true;

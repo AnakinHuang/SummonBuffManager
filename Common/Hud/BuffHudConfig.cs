@@ -17,6 +17,10 @@ public sealed class BuffHudConfig : ModConfig
 
     [DefaultValue(false)]
     [BackgroundColor(101, 70, 50, 224)]
+    public bool NativeIntegration;
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
     public bool NativeOrder;
 
     [Header("Grouping")]

@@ -125,7 +125,7 @@ Configs: {
 	}
 
 	BuffHudConfig: {
-		DisplayName: Buff HUD Grouping (Preview)
+		DisplayName: Buff HUD Grouping
 
 		Headers: {
 			General: "[i:289] General"
@@ -137,11 +137,20 @@ Configs: {
 		}
 
 		Enabled: {
-			Label: Enable grouping preview
+			Label: Enable grouping
 			Tooltip:
 				'''
-				Enable grouping in the read-only preview.
-				Native Buff HUD is unchanged. Default on.
+				Master switch for grouped previews and native integration. Default on.
+				Off restores native rendering and input.
+				'''
+		}
+
+		NativeIntegration: {
+			Label: Enable native HUD integration
+			Tooltip:
+				'''
+				Automatically group the regular and equipment Buff HUD when reviewed and safe.
+				Default off; unsupported layouts remain native. Hover only; no cancellation yet.
 				'''
 		}
 
@@ -463,7 +472,15 @@ Diagnostics: {
 Hud: {
 	CompactStarted: Compact drawing test armed until stopped or the world is unloaded. Hover to inspect; expansion and cancellation are not enabled. Repeat the command to restore native rendering.
 	EquipmentCompactStarted: Equipment compact trial armed. Open the equipment Buff page; unsafe layouts stay native. Repeat the command to stop.
-	CompactReadOnlyHint: Compact test: hover to inspect members; clicks are read-only.
+	CompactReadOnlyHint: Hover to inspect members; clicks are read-only.
+	NativeStatus: "Native HUD: {0} / {1} / {2}"
+	NativeStateArmed: Armed
+	NativeStateActive: Active
+	NativeStateSuspended: Suspended
+	NativeStateRejected: Rejected
+	NativeStateStopped: Stopped
+	NativeRejected: "Native HUD safely restored: {0}. See client.log or /sbmhud native status."
+	NativeRetry: Native integration retry requested. Enable native integration and grouping in config first.
 	CompactStopped: Compact drawing test stopped.
 	CompactUnavailable: Compact drawing test unavailable. Original HUD remains active; see client.log.
 	FrameStarted: Native frame observation armed. Close inventory and chat; see client.log.
@@ -494,7 +511,7 @@ Hud: {
 	StatisticsCountTip: Native current minion count; individual summon maximums may be unknown.
 	Title: Buff HUD Grouping Preview
 	Hint: Hover to inspect / click to pin / native buff bar unchanged
-	Command: Toggle the read-only buff grouping preview; audit logs native interfaces.
+	Command: Toggle the read-only buff grouping preview; native status and native retry manage automatic integration.
 	Audit: Native HUD audit requested; see client.log.
 	ProbeStarted: Observe ordinary HUD and the inventory buff page with active buffs. Stops after both are sampled or 45 seconds.
 	ProbeUnavailable: Native observation unavailable. Original HUD remains active.

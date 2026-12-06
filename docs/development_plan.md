@@ -187,3 +187,6 @@ Two disjoint diagnostic exports: first 8 starts/stops, 3 dual-context sessions, 
 
 ### III-B.2c-2b-r2 exact installed hook compatibility
 76294ce logs: 3541 Regular compact / 0 fallback; Equipment blocked five times by ZenithArmor detour, with HighFPSSupport IL also registered. Maintainer ZIP identifies ZenithArmor 0.8.7.6 and HighFPSSupport 0.6.6.5. Admit only exact equipment outer identity after static IL review; no third-party mutation, storage-open suspension, full hook identity diagnostics, re-preflight on context exit. 14 additional pure identity/storage checks (307 expected total). Existing QoT collision policy and alpha unchanged. Real equipment transaction still pending.
+
+### III-B.2c-2c automatic integration (candidate)
+aebfb4c core accepted with screenshots; 10/12 independently corroborated, storage subtype and exact QoT OFF conditions carried forward. Default-off NativeIntegration (Enabled remains default true) automatically selects regular/equipment under independent context guards and a single installed scoped probe. Native passive recovery after coordinate collision, hard failures latch by scope; no new third-party admission. Explicit diagnostics override until retry or reset. New bilingual status and debug context read-only, 14 additional pure tests (321 expected). No cancellation or default-on rollout. Pending maintainer validation.

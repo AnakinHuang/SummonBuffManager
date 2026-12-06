@@ -36,6 +36,21 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     private int hoverFrames, blockedNativeHits, consumedLeft, consumedRight;
     private string lastState;
     internal bool Failed => failed;
+    internal string LastReason { get; private set; }
+    private bool collisionRestored;
+    internal void ResetForPreflight()
+    {
+        lastState = null;
+        LastReason = null;
+    }
+    internal bool RecoverCollision()
+    {
+        if (!failed || !collisionRestored || !NativeCompactPolicy.RetryCollision(LastReason)) return false;
+        collisionRestored = false;
+        failed = false;
+        ResetForPreflight();
+        return true;
+    }
 
     private readonly record struct DrawCommand(int Slot, SpriteBatch Batch, Texture2D Texture,
         DynamicSpriteFont Font, string Text, Vector2 Position, Rectangle? Source, Color Color,
@@ -247,6 +262,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     internal bool Begin()
     {
         if (failed) return false;
+        collisionRestored = false;
         try
         {
             var config = ModContent.GetInstance<BuffHudConfig>();
@@ -266,6 +282,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         catch (Exception ex)
         {
             failed = true;
+            LastReason = "gate-exception";
             log("[SBM][HUD][COMPACT] gate-exception " + ex);
             return false;
         }
@@ -334,6 +351,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 // continually switching layouts. The next frame is native.
                 if (reason != "master-disabled") failed = true;
                 Report(false, reason, samples.Count, groups.Length);
+                collisionRestored = NativeCompactPolicy.RetryCollision(reason);
             }
             else
             {
@@ -345,6 +363,8 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         catch (Exception ex)
         {
             failed = true;
+            collisionRestored = false;
+            LastReason = "submission-exception";
             log("[SBM][HUD][COMPACT] submission-exception; next frame native; no replay " + ex);
         }
         finally { commands.Clear(); }
@@ -481,11 +501,14 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         buffering = false;
         slot = -1;
         commands.Clear();
+        collisionRestored = false;
+        LastReason = "native-scope-incomplete";
         failed = true;
     }
 
     private void Report(bool replacement, string reason, int calls, int groups)
     {
+        LastReason = reason;
         if (replacement) compactFrames++; else fallbackFrames++;
         string state = replacement + "/" + reason;
         if (state == lastState) return;
