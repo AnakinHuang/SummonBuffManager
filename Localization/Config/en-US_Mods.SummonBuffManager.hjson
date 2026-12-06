@@ -150,7 +150,7 @@ Configs: {
 			Tooltip:
 				'''
 				Automatically group the regular and equipment Buff HUD when reviewed and safe.
-				Default off; unsupported layouts remain native. Hover only; no cancellation yet.
+				Default off; unsupported layouts remain native. Left-click a group to browse its members; no cancellation yet.
 				'''
 		}
 
