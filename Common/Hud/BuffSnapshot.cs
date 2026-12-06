@@ -174,6 +174,19 @@ internal static class BuffSnapshot
         registeredMounts = mounts;
     }
 
+    // Expose the existing declared association only when exactly one
+    // registered buff owns this projectile type. No gameplay hook invocation.
+    internal static bool TryUniqueSummonLink(int buff, out int projectile)
+    {
+        EnsureContentIndex();
+        projectile = 0;
+        if (!summonItems.TryGetValue(buff, out var types) || types.Count != 1) return false;
+        foreach (int type in types) projectile = type;
+        foreach (var pair in summonItems)
+            if (pair.Key != buff && pair.Value.Contains(projectile)) return false;
+        return true;
+    }
+
     private static HashSet<int> Resolve(List<BuffDefinition> list)
     {
         var result = new HashSet<int>();
@@ -395,8 +408,11 @@ internal static class BuffSnapshot
             var mark = invalidEquipment ? RuleMark.Rejected : decision.Mark;
             if (config.Enabled && excluded && !(config.CustomEnabled && custom))
                 mark |= RuleMark.Corrected;
+            var problems = config.Enabled ? BuffClassification.Problems(decision, invalidEquipment,
+                excluded && config.CustomEnabled && custom) : RuleProblem.None;
+            if ((problems & RuleProblem.NotApplied) != 0) mark |= RuleMark.Rejected;
             entries.Add(new BuffEntry(slot, id, owner ?? "", decision.Kind, excluded,
-                invalidEquipment, mark, custom));
+                invalidEquipment, mark, custom, problems));
 
             if (diagnostic != null)
             {
@@ -407,7 +423,7 @@ internal static class BuffSnapshot
                     $"itemLink={linked} ownedLink={ownedLink} " +
                     $"ownerVersion={modBuff?.Mod.Version} clr={modBuff?.GetType().FullName} " +
                     $"improveInfinite={(improveFlags == null ? "unknown" : Has(improveFlags, id).ToString())} " +
-                    $"reviewedDisplay={reviewed} manualCount={manualCount} excluded={rules.Excluded.Contains(id)} invalidEquipmentRule={invalidEquipment} ruleMark={mark} custom={custom} customEnabled={config.CustomEnabled} " +
+                    $"reviewedDisplay={reviewed} manualCount={manualCount} excluded={rules.Excluded.Contains(id)} invalidEquipmentRule={invalidEquipment} ruleMark={mark} problems={problems} custom={custom} customEnabled={config.CustomEnabled} " +
                     $"kind={decision.Kind} reason={decision.Reason} ticks={player.buffTime[slot]}");
             }
         }

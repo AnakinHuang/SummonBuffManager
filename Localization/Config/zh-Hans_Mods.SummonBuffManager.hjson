@@ -431,7 +431,12 @@ Hud: {
 	Custom: 自定义合集
 	CustomHint: 仅改变显示分组。请查看各成员的原生状态及详情。
 	RuleRejected: 规则未生效
-	RuleRejectedBody: 规则未生效，已恢复自动分类。请核对冲突或无法解析的规则。
+	RuleRejectedBody: 规则未生效；请核对互斥或被更高优先级覆盖的设置。
+	RuleUnresolved: 规则未解析
+	RuleUnresolvedBody: 无法确认规则的唯一分类，已保留安全的自动分类。
+	RuleBothProblems: 规则未生效 / 未解析
+	RuleBothProblemsBody: 存在未生效和未解析的规则；请核对优先级、冲突和分类依据。
+	SummonCountHint: 子项为已识别召唤数量；~ 表示关联弹幕估计，? 表示未知。
 	RuleCorrected: 规则已解析
 	RuleCorrectedBody: 手动显示规则已生效或成功解析。
 	BannerNativeTooltip: 将鼠标悬停于原生旗帜图标，查看所有当前生效的怪物旗帜详情。

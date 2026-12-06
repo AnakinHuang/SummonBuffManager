@@ -432,7 +432,12 @@ Hud: {
 	Custom: Custom Group
 	CustomHint: Explicit display grouping only. Inspect each member for its native status and details.
 	RuleRejected: Rule Rejected
-	RuleRejectedBody: Rule rejected; automatic classification restored. Review conflicting or unsupported rules.
+	RuleRejectedBody: A rule was not applied; review conflicting or higher-priority settings.
+	RuleUnresolved: Rule Unresolved
+	RuleUnresolvedBody: The rule could not be resolved to a unique category; safe automatic classification was retained.
+	RuleBothProblems: Rule Not Applied / Unresolved
+	RuleBothProblemsBody: Some rules were not applied and others could not be resolved; review precedence, conflicts and classification evidence.
+	SummonCountHint: Member counts use identified summons; ~ denotes linked projectile estimate, ? denotes unknown.
 	RuleCorrected: Rule Resolved
 	RuleCorrectedBody: A manual display rule was applied or resolved.
 	BannerNativeTooltip: Hover over the original banner icon to view all active monster banner details.

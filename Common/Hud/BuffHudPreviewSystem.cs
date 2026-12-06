@@ -352,6 +352,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         OnWorldUnload();
         ui = null;
         BuffSnapshot.ClearContentIndex();
+        NativeGroupRenderer.ClearPanel();
         HudTooltipText.Clear();
         dumpSequence = 0;
     }

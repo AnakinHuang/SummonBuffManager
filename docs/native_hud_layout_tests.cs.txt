@@ -109,3 +109,11 @@ Check("tooltip narrow viewport", !GroupTooltipLayout.TryPlan(40, 300, 2, 40, 72,
 Check("tooltip no members", !GroupTooltipLayout.TryPlan(900, 600, 32, 76, 108, 80, 0, out _));
 Check("tooltip rejects offscreen anchor", !GroupTooltipLayout.TryPlan(900, 600, 32, 570, 630, 80, 12, out _));
 Console.WriteLine($"Group tooltip layout: {passed}/8 PASS");
+
+passed = 0;
+Check("summon roster reserves counter height", GroupTooltipLayout.TryPlan(900, 600, 32, 76, 108, 80, 12, out var counted, 54) &&
+    counted.Height == below.Height + 32);
+Check("summon roster fits viewport with fewer cells", GroupTooltipLayout.TryPlan(320, 300, 32, 40, 72, 60, 200, out var tall, 54) &&
+    tall.Count <= small.Count && tall.Y + tall.Height <= 296);
+Check("reject row step smaller than icon cell", !GroupTooltipLayout.TryPlan(900, 600, 32, 76, 108, 80, 12, out _, 20));
+Console.WriteLine($"Summon roster layout: {passed}/3 PASS");

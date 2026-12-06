@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameContent;
+using Terraria.GameContent.UI.Elements;
 using Terraria.ModLoader;
 
 namespace SummonBuffManager.Common.Hud;
@@ -29,15 +30,23 @@ internal static class NativeGroupRenderer
             bounds.Y + (bounds.Height - h) / 2, w, h), Color.White * opacity);
     }
 
+    private static UIPanel panelSkin;
+    internal static void ClearPanel() => panelSkin = null;
+
     internal static void DrawPanel(SpriteBatch batch, Rectangle bounds, float opacity)
     {
-        var pixel = TextureAssets.MagicPixel.Value;
-        batch.Draw(pixel, bounds, new Color(23, 34, 56) * opacity);
-        Color edge = Gold * opacity;
-        batch.Draw(pixel, new Rectangle(bounds.X, bounds.Y, bounds.Width, 1), edge);
-        batch.Draw(pixel, new Rectangle(bounds.X, bounds.Bottom - 1, bounds.Width, 1), edge);
-        batch.Draw(pixel, new Rectangle(bounds.X, bounds.Y, 1, bounds.Height), edge);
-        batch.Draw(pixel, new Rectangle(bounds.Right - 1, bounds.Y, 1, bounds.Height), edge);
+        // Native rounded UIPanel nine-slice, same skin as MSL/LMC.
+        // Passive, no UI parent or new input target; reuse one element.
+        panelSkin ??= new UIPanel { IgnoresMouseInteraction = true };
+        panelSkin.SetPadding(0);
+        panelSkin.Left.Set(bounds.X, 0);
+        panelSkin.Top.Set(bounds.Y, 0);
+        panelSkin.Width.Set(bounds.Width, 0);
+        panelSkin.Height.Set(bounds.Height, 0);
+        panelSkin.BackgroundColor = new Color(23, 34, 56) * opacity;
+        panelSkin.BorderColor = Gold * opacity;
+        panelSkin.Recalculate();
+        panelSkin.Draw(batch);
     }
 
     // Same loader-owned small-icon / real full-icon fallback used by LMC.
@@ -92,8 +101,8 @@ internal static class NativeGroupRenderer
             if (group.Key.Kind == GroupKind.Summon && !string.IsNullOrEmpty(summonSlots))
             {
                 float width = FontAssets.MouseText.Value.MeasureString(summonSlots).X;
-                float size = Math.Min(0.65f, (StepX - 2) / Math.Max(1f, width));
-                Utils.DrawBorderString(batch, summonSlots, new Vector2(bounds.X, bounds.Bottom + 1), count, size);
+                float size = Math.Min(0.75f, (StepX - 2) / Math.Max(1f, width));
+                Utils.DrawBorderString(batch, summonSlots, new Vector2(bounds.X, bounds.Bottom + 2), count, size);
             }
         }
         if (showBadges)

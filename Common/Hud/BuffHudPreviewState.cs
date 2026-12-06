@@ -175,21 +175,39 @@ internal sealed class BuffHudPreviewState : UIState
         (mark & RuleMark.Rejected) != 0 || debuff ? new Color(255, 150, 150) :
         (mark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
 
-    internal static void ShowMarked(string body, RuleMark mark, string footer = null)
+    internal static void ShowMarked(string body, RuleMark mark, string footer = null, RuleProblem problems = RuleProblem.None)
     {
-        MarkText(mark, out string heading, out string explanation);
+        MarkText(mark, out string heading, out string explanation, problems);
         HudTooltipText.ShowWithHeadings(explanation + body, heading, footer);
     }
 
-    internal static void MarkText(RuleMark mark, out string heading, out string explanation)
+    internal static void MarkText(RuleMark mark, out string heading, out string explanation, RuleProblem problems = RuleProblem.None)
     {
-        bool red = (mark & RuleMark.Rejected) != 0;
-        bool orange = (mark & RuleMark.Corrected) != 0;
-        heading = red ? "[c/FF6E6E:［" + L("RuleRejected") + "］]" : "";
-        if (orange)
-            heading += (red ? "\n" : "") + "[c/F0A66E:［" + L("RuleCorrected") + "］]";
-        explanation = (red ? L("RuleRejectedBody") + "\n" : "") +
-            (orange ? L("RuleCorrectedBody") + "\n" : "");
+        if (problems == RuleProblem.None && (mark & RuleMark.Rejected) != 0)
+            problems = RuleProblem.NotApplied;
+        heading = "";
+        explanation = "";
+        switch (problems)
+        {
+            case RuleProblem.NotApplied | RuleProblem.Unresolved:
+                // Three complete adjacent tags, not nested colors or stacked headings.
+                heading = "[c/FF6E6E:［][c/F0A66E:" + L("RuleBothProblems") + "][c/FF6E6E:］]";
+                explanation = L("RuleBothProblemsBody") + "\n";
+                return;
+            case RuleProblem.NotApplied:
+                heading = "[c/FF6E6E:［" + L("RuleRejected") + "］]";
+                explanation = L("RuleRejectedBody") + "\n";
+                return;
+            case RuleProblem.Unresolved:
+                heading = "[c/F0A66E:［" + L("RuleUnresolved") + "］]";
+                explanation = L("RuleUnresolvedBody") + "\n";
+                return;
+        }
+        if ((mark & RuleMark.Corrected) != 0)
+        {
+            heading = "[c/F0A66E:［" + L("RuleCorrected") + "］]";
+            explanation = L("RuleCorrectedBody") + "\n";
+        }
     }
 
     private static bool Same(BuffGroup[] a, BuffGroup[] b) =>
@@ -331,7 +349,7 @@ internal sealed class BuffHudPreviewState : UIState
         }
         string identity = id < Terraria.ID.BuffID.Count ? Terraria.ID.BuffID.Search.GetName(id) : ModContent.GetModBuff(id)?.Name;
         string footer = (string.IsNullOrEmpty(identity) ? "" : "[c/E3C989:" + L("ContentIdentity") + "] " + identity + "\n") + OwnerLine(entry.Owner);
-        ShowMarked(name + "\n" + description, entry.Mark, footer);
+        ShowMarked(name + "\n" + description, entry.Mark, footer, entry.Problems);
         return true;
     }
 
@@ -355,10 +373,10 @@ internal sealed class BuffHudPreviewState : UIState
             else if (group.Key.Kind == GroupKind.Mod || group.Key.Kind == GroupKind.Terraria)
             {
                 string owner = group.Key.Kind == GroupKind.Terraria ? "Terraria" : group.Key.Owner;
-                ShowMarked(OwnerTitle(owner), group.Mark, OwnerLine(owner));
+                ShowMarked(OwnerTitle(owner), group.Mark, OwnerLine(owner), group.Problems);
             }
             else
-                ShowMarked(GroupName(group) + (group.Key.Kind == GroupKind.Custom ? "\n" + L("CustomHint") : ""), group.Mark);
+                ShowMarked(GroupName(group) + (group.Key.Kind == GroupKind.Custom ? "\n" + L("CustomHint") : ""), group.Mark, problems: group.Problems);
             return;
         }
     }

@@ -168,7 +168,7 @@ require(re.search(r"\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*
 require(re.search(r"reviewed\s*\[[^\n]+\]\s*=\s*BuffKind\.Unknown\b", snapshot) is None, "No artificial unknown reviewed identity")
 require("Main.GetBuffTooltip(player, id)" in read("Common/Hud/BuffHudPreviewState.cs") and "HudTooltipText.Show" in read("Common/Hud/BuffHudPreviewState.cs"), "Native tooltip and owner presentation")
 hud_state = read("Common/Hud/BuffHudPreviewState.cs")
-require("internal static string OwnerTitle(string owner)" in hud_state and "string title = OwnerTitle(owner);" in hud_state and "ShowMarked(OwnerTitle(owner), group.Mark, OwnerLine(owner));" in hud_state and "source.DisplayName" in hud_state and "rgb[^6..]" in hud_state, "Shared native rich mod title in group tooltip and ownership footer")
+require("internal static string OwnerTitle(string owner)" in hud_state and "string title = OwnerTitle(owner);" in hud_state and "ShowMarked(OwnerTitle(owner), group.Mark, OwnerLine(owner), group.Problems);" in hud_state and "source.DisplayName" in hud_state and "rgb[^6..]" in hud_state, "Shared native rich mod title in group tooltip and ownership footer")
 require("LegacyGameInterfaceLayer" in hud_preview and "layers.Insert" in hud_preview and "layer.Active =" not in hud_preview and "layers.Remove" not in hud_preview, "Additive preview only")
 require((root / "docs/test_buff_grouping.py").is_file() and (root / "docs/buff_grouping_tests.cs.txt").is_file(), "Independent grouping fixtures")
 native_probe = read("Common/Hud/NativeBuffProbe.cs")
@@ -243,6 +243,10 @@ require(all(token in renderer for token in ("source.SmallModIcon", "source.ModIc
 require("compact && id == Terraria.ID.BuffID.MonsterBanner" in hud_state and "Main.bannerMouseOver = true;" in hud_state and "Main.instance.MouseTextHackZoom(bannerName, rare, 0, bannerTip)" in hud_state and "BuffLoader.ModifyBuffText" in hud_state and "compact: true" in compact, "Native banner hover delegation only from committed compact target")
 require(all(token in tooltip_layout for token in ("PreferredWidth = 480", "Space(", "textHeight", "anchorBottom + Gap", "Math.Clamp")), "Pure viewport-bounded tooltip placement")
 
+require("RuleProblem Problems" in grouping and "RuleBothProblems" in hud_state and "RuleUnresolved" in hud_state and "group.Problems" in render_state and "entry.Problems" in hud_state, "Independent problem status and combined heading")
+require("group.Key.Kind == GroupKind.Individual) return group.IsDebuff ? 103 : 102" in grouping, "All groups before independent entries")
+require("new UIPanel { IgnoresMouseInteraction = true }" in renderer and "panelSkin.BorderColor = Gold * opacity" in renderer and "NativeGroupRenderer.ClearPanel()" in hud_preview, "Native rounded passive skin")
+require("SummonRosterCounts.Label" in render_state and "rowStep = summon ? 54" in render_state and "if (limited) DrawLine" in render_state and "TryUniqueSummonLink" in read("Common/Hud/SummonRosterCounts.cs"), "Summon-only counters with explicit uncertainty and truncated roster notice")
 standard = root / "docs/development_standard.md"
 expected_hash = "197b59005b30e6c5d268ba774b21c655e848c20e"
 if not args.source_only or args.final:

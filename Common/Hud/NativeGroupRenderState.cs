@@ -117,24 +117,23 @@ internal sealed class NativeGroupRenderState : UIState
         bool hasOwner = group.Key.Kind is GroupKind.Mod or GroupKind.Terraria;
         string owner = group.Key.Kind == GroupKind.Terraria ? "Terraria" : group.Key.Owner;
         string title = (hasOwner ? BuffHudPreviewState.OwnerTitle(owner) : BuffHudPreviewState.GroupName(group)) +
-            " (" + group.Children.Length + ")";
+            " [" + group.Children.Length + "]";
         string body = title;
-        if (group.Key.Kind == GroupKind.Summon)
-        {
-            var player = Main.LocalPlayer;
-            body += "\n" + L("StatisticsSlots") + ": " +
-                player.slotsMinions.ToString("0.##") + " / " + player.maxMinions;
-        }
+        bool summon = group.Key.Kind == GroupKind.Summon;
+        int rowStep = summon ? 54 : GroupTooltipLayout.Step;
+        var player = Main.LocalPlayer;
+        string slots = summon ? L("StatisticsSlots") + ": " +
+            player.slotsMinions.ToString("0.##") + " / " + player.maxMinions : "";
         string footer = hasOwner ? BuffHudPreviewState.OwnerLine(owner) : "";
         string hint = config.ShowUsageHints ? L(hintKey) : "";
-        BuffHudPreviewState.MarkText(group.Mark, out string headings, out string explanation);
+        BuffHudPreviewState.MarkText(group.Mark, out string headings, out string explanation, group.Problems);
         // One rectangle, with text and roster sharing an explicit layout budget.
         // Reserve footer, headings, hint and one line for the shown/total count.
         int budget = Math.Min(24, (space - 2 * GroupTooltipLayout.Padding -
-            GroupTooltipLayout.Gap - GroupTooltipLayout.Step) / lineHeight);
+            GroupTooltipLayout.Gap - rowStep) / lineHeight);
         if (width < GroupTooltipLayout.Step || budget < 2)
         {
-            BuffHudPreviewState.ShowMarked(body + "\n" + Language.GetTextValue("Mods.SummonBuffManager.Hud.RenderRosterLimited", 0, group.Children.Length), group.Mark, footer);
+            BuffHudPreviewState.ShowMarked(body + "\n" + Language.GetTextValue("Mods.SummonBuffManager.Hud.RenderRosterLimited", 0, group.Children.Length), group.Mark, footer, group.Problems);
             return;
         }
         string[] Lines(string value, int count) => string.IsNullOrEmpty(value) || count <= 0 ?
@@ -144,21 +143,29 @@ internal sealed class NativeGroupRenderState : UIState
         var foot = Lines(footer, 24);
         var head = Lines(headings, 24);
         var titleLines = Lines(body, 24);
-        int remaining = budget - foot.Length - head.Length - titleLines.Length - 1;
+        var slotLines = Lines(slots, 2);
+        // Reserve one line only for a genuinely truncated roster; normal
+        // non-summon groups never display a redundant shown/total line.
+        int remaining = budget - foot.Length - head.Length - titleLines.Length - slotLines.Length - 1;
         if (remaining < 0)
         {
-            BuffHudPreviewState.ShowMarked(body, group.Mark, footer);
+            BuffHudPreviewState.ShowMarked(body + (summon ? "\n" + slots : ""), group.Mark, footer, group.Problems);
             return;
         }
-        var hints = Lines(hint, Math.Min(2, remaining));
+        if (summon) hint = L("SummonCountHint") + (hint.Length > 0 ? "\n" + hint : "");
+        var hints = Lines(hint, Math.Min(3, remaining));
         var main = Lines(explanation.TrimEnd(), remaining - hints.Length);
-        int textHeight = (head.Length + titleLines.Length + main.Length + hints.Length + foot.Length + 1) * lineHeight;
+        int textHeight = (head.Length + titleLines.Length + main.Length + hints.Length + foot.Length + slotLines.Length) * lineHeight;
         if (!GroupTooltipLayout.TryPlan(w, h, anchor.X, anchor.Top, anchor.Bottom,
-            textHeight, group.Children.Length, out var layout))
+            textHeight + lineHeight, group.Children.Length, out var layout, rowStep))
         {
-            BuffHudPreviewState.ShowMarked(body, group.Mark, footer);
+            BuffHudPreviewState.ShowMarked(body + (summon ? "\n" + slots : ""), group.Mark, footer, group.Problems);
             return;
         }
+        bool limited = layout.Count < group.Children.Length;
+        if (!limited)
+            GroupTooltipLayout.TryPlan(w, h, anchor.X, anchor.Top, anchor.Bottom,
+                textHeight, group.Children.Length, out layout, rowStep);
         float opacity = Math.Clamp(config.GroupOpacity, 10, 100) / 100f;
         var bounds = new Rectangle(layout.X, layout.Y, layout.Width, layout.Height);
         NativeGroupRenderer.DrawPanel(batch, bounds, opacity);
@@ -178,18 +185,26 @@ internal sealed class NativeGroupRenderState : UIState
             : (group.Mark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
         foreach (string line in titleLines) DrawLine(line, titleColor);
         foreach (string line in main) DrawLine(line, Color.White);
-        DrawLine(layout.Count + " / " + group.Children.Length, Color.White);
+        foreach (string line in slotLines) DrawLine(line, Color.White);
+        if (limited) DrawLine(Language.GetTextValue("Mods.SummonBuffManager.Hud.RenderRosterLimited", layout.Count, group.Children.Length), Color.White);
         int rosterY = y;
         for (int i = 0; i < layout.Count; i++)
         {
             var entry = group.Children[i];
             var cell = new Rectangle(x + i % layout.Columns * GroupTooltipLayout.Step,
-                rosterY + i / layout.Columns * GroupTooltipLayout.Step, NativeGroupRenderer.IconSize, NativeGroupRenderer.IconSize);
+                rosterY + i / layout.Columns * rowStep, NativeGroupRenderer.IconSize, NativeGroupRenderer.IconSize);
             NativeGroupRenderer.DrawIcon(batch, entry.Type, cell, opacity);
             if (config.ShowInnerRuleBadges)
                 NativeGroupRenderer.DrawMarks(batch, cell, entry.Mark, Math.Min(1f, opacity * 1.2f));
+            if (summon)
+            {
+                string count = SummonRosterCounts.Label(player, entry.Type);
+                float measured = font.MeasureString(count).X;
+                float fit = Math.Min(0.78f, (GroupTooltipLayout.Step - 2) / Math.Max(1f, measured));
+                Utils.DrawBorderString(batch, count, new Vector2(cell.X + (GroupTooltipLayout.Step - measured * fit) / 2, cell.Bottom + 2), Color.White, fit);
+            }
         }
-        y = rosterY + ((layout.Count + layout.Columns - 1) / layout.Columns) * GroupTooltipLayout.Step + GroupTooltipLayout.Gap;
+        y = rosterY + ((layout.Count + layout.Columns - 1) / layout.Columns) * rowStep + GroupTooltipLayout.Gap;
         foreach (string line in hints) DrawLine(line, Color.White);
         foreach (string line in foot) DrawLine(line, Color.White);
     }

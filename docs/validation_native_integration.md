@@ -50,3 +50,6 @@ Run compact manually for at least 5 minutes with QoT OFF and ON, combat, buff ch
 - [ ] Viewport/UI scale and extreme member counts, count shown/total, no overflow; text-only fallback in insufficient space.
 - [ ] Native MonsterBanner in compact shows native monster icons/details, no stale banner tooltip on other targets or after stop; custom group remains unchanged native member. Ordinary independent dynamic ModifyBuffText, native timers preserved.
 - [ ] QoT ON/OFF, master, old previews, inventory/native equipment, read-only click isolation, world unload all regressions.
+
+## III-B.2c-1 r2
+Prior ceb1ce0 14/14, 188/188 accepted. Validate rounded native panel at 10/75/100, all four warning combinations and success-only heading, no stacked problem lines, all group ordering stable then individuals, NativeOrder/master off preserved, normal title bracket and no redundant line, truncated notice retained, summon shared occupancy and per-child labels with ?/~ uncertainty, row bounds across scale, compact/preview/flag/other contexts unchanged. Expected 12/124/14/12/24/8/3 (197 total). No cancellation or comprehensive summon-specific max assertion.

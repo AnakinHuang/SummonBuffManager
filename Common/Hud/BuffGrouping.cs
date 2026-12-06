@@ -9,11 +9,24 @@ internal enum BuffKind { Ordinary, Debuff, Summon, Equipment, Pet, LightPet, Mou
 internal enum GroupKind { Debuff, Terraria, Mod, Summon, Equipment, Companions, Individual, Armor, Accessory, Placeable, Custom, Ordinary, Pets, Pet, LightPet, Mount }
 [Flags]
 internal enum RuleMark { None = 0, Corrected = 1, Rejected = 2 }
-internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false, bool InvalidEquipmentRule = false, RuleMark Mark = RuleMark.None, bool Custom = false);
+[Flags]
+internal enum RuleProblem { None = 0, NotApplied = 1, Unresolved = 2 }
+internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false, bool InvalidEquipmentRule = false, RuleMark Mark = RuleMark.None, bool Custom = false, RuleProblem Problems = RuleProblem.None);
 internal readonly record struct GroupOptions(bool Enabled, bool Terraria, bool Mods, bool Summon,
     bool Equipment, bool Debuff, bool NativeOrder, bool SplitEquipment = false, bool Placeables = false, bool CustomEnabled = false, bool OrdinaryAcrossMods = false, bool SplitCompanions = false, bool SplitPets = false, bool Companions = true);
 internal readonly record struct GroupKey(GroupKind Kind, string Owner, int Type, int Slot);
-internal sealed record BuffGroup(GroupKey Key, BuffEntry[] Children, int Anchor, bool IsDebuff, RuleMark Mark = RuleMark.None, string CustomName = "", int CustomIcon = 0);
+internal sealed record BuffGroup(GroupKey Key, BuffEntry[] Children, int Anchor, bool IsDebuff, RuleMark Mark = RuleMark.None, string CustomName = "", int CustomIcon = 0)
+{
+    internal RuleProblem Problems
+    {
+        get
+        {
+            RuleProblem flags = RuleProblem.None;
+            foreach (var entry in Children) flags |= entry.Problems;
+            return flags;
+        }
+    }
+}
 
 // Evidence and policy are kept separate from Terraria metadata and drawing.
 internal readonly record struct BuffEvidence(bool Known, bool Banner, bool NativeDebuff,
@@ -34,6 +47,17 @@ internal static class BuffClassification
             gear ? BuffKind.Equipment : mount ? BuffKind.Mount : armor ? BuffKind.Armor :
             accessory ? BuffKind.Accessory : BuffKind.Placeable;
         return (count, kind);
+    }
+
+    // Independent presentation problem bits; do not change classification or
+    // the existing aggregate badge marks/cancellation authority.
+    internal static RuleProblem Problems(BuffDecision decision, bool invalidEquipment, bool exclusionOverridden)
+    {
+        RuleProblem result = exclusionOverridden ? RuleProblem.NotApplied : RuleProblem.None;
+        if (decision.Mark == RuleMark.Rejected || invalidEquipment)
+            result |= decision.Reason is "unknown-identity" or "manual-conflict" or "equipment-rule-needs-subtype"
+                ? RuleProblem.Unresolved : RuleProblem.NotApplied;
+        return result;
     }
 
     internal static bool IsEquipmentRuleIssue(BuffDecision d) =>
@@ -177,7 +201,8 @@ internal static class BuffGrouping
     }
 
     // Stable semantic bands; functional groups with only native members precede owner groups.
-    // Cross-owner-capable groups containing mod content follow individual positive buffs.
+    // Cross-owner-capable groups containing mod content retain their existing group band.
+    // All standalone entries follow all groups; positive then warning entries.
     // A mixed custom group with a semantic debuff stays in the final warning band.
     private static int FunctionalRank(GroupKind kind) => kind switch
     {
@@ -189,17 +214,15 @@ internal static class BuffGrouping
 
     private static int Rank(BuffGroup group)
     {
-        if (group.IsDebuff) return group.Key.Kind switch
-        {
-            GroupKind.Individual => 102, GroupKind.Debuff => 101, _ => 100
-        };
+        if (group.Key.Kind == GroupKind.Individual) return group.IsDebuff ? 103 : 102;
+        if (group.IsDebuff) return group.Key.Kind == GroupKind.Debuff ? 101 : 100;
         if (group.Key.Kind == GroupKind.Terraria) return 0;
         int functional = FunctionalRank(group.Key.Kind);
         if (functional >= 0)
             return (group.Children.All(e => e.Owner == "Terraria") ? 1 : 41) + functional;
         return group.Key.Kind switch
         {
-            GroupKind.Mod => 20, GroupKind.Individual => 30,
+            GroupKind.Mod => 20,
             GroupKind.Ordinary => 40, GroupKind.Custom => 60, _ => 70
         };
     }
