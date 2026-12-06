@@ -66,7 +66,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         // Do not install the call-site edit at all for unreviewed global drawing.
         if (globalGate != null)
             throw new InvalidOperationException(globalGate);
-        CheckExistingHooks(draw, outer, preDraw, equipmentMode);
+        CheckExistingHooks(draw, outer, preDraw, equipmentMode, log);
         hook = new ILHook(draw, Edit, null, false);
         try { hook.Apply(); }
         catch { hook.Dispose(); hook = null; throw; }
@@ -74,17 +74,26 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
 
     // Inspect only the concrete native entry points at session start. Other
     // native hooks and dynamic installation during this manual session are not certified.
-    private static void CheckExistingHooks(MethodInfo draw, MethodInfo outer, MethodInfo preDraw, bool equipmentMode)
+    private static void CheckExistingHooks(MethodInfo draw, MethodInfo outer, MethodInfo preDraw, bool equipmentMode, Action<string> log)
     {
         const BindingFlags flags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         var post = typeof(BuffLoader).GetMethod("PostDraw", flags);
         if (post == null) throw new InvalidOperationException("Native PostDraw missing");
+        string rejected = null;
         foreach (var method in new[] { draw, outer, preDraw, post })
         {
             var info = DetourManager.GetDetourInfo(method);
             foreach (var detour in info.Detours)
-                if (detour.IsApplied)
-                    throw new InvalidOperationException("unreviewed-detour:" + method.Name + "/" + detour.Entry);
+            {
+                if (!detour.IsApplied) continue;
+                var entry = detour.Entry;
+                var identity = HookIdentity(entry, true, "ZenithArmor");
+                bool reviewed = equipmentMode && method == outer && NativeCompactPolicy.ReviewedEquipmentHook(identity);
+                string description = DescribeHook(entry, identity);
+                if (equipmentMode || !reviewed)
+                    log($"[SBM][HUD][COMPACT] hook target={method.Name} kind=detour reviewed={reviewed} {description}");
+                if (!reviewed) rejected ??= "unreviewed-detour:" + method.Name + "/" + description;
+            }
             foreach (var il in info.ILHooks)
             {
                 if (!il.IsApplied) continue;
@@ -94,10 +103,45 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                     (manipulator.Name == (equipmentMode ? "IL_Main_DrawInventory" : "IL_Main_DrawInterface_Resources_Buffs") || manipulator.Name == "ClickBuff") &&
                     ModLoader.TryGetMod("ImproveGame", out var qot) &&
                     qot.Version.Major == 1 && qot.Version.Minor == 8 && qot.Version.Build == 3;
-                if (!reviewedOuter)
-                    throw new InvalidOperationException("unreviewed-il:" + method.Name + "/" + manipulator);
+                var identity = HookIdentity(manipulator, false, "HighFPSSupport");
+                bool reviewed = reviewedOuter || (equipmentMode && method == outer &&
+                    NativeCompactPolicy.ReviewedEquipmentHook(identity));
+                string description = DescribeHook(manipulator, identity);
+                if (equipmentMode || !reviewed)
+                    log($"[SBM][HUD][COMPACT] hook target={method.Name} kind=il reviewed={reviewed} {description}");
+                if (!reviewed) rejected ??= "unreviewed-il:" + method.Name + "/" + description;
             }
         }
+        // Report all existing hooks before rejecting; never install the icon
+        // transaction when any unreviewed entry remains.
+        if (rejected != null) throw new InvalidOperationException(rejected);
+    }
+
+    private static NativeHookIdentity HookIdentity(MethodBase method, bool detour, string expectedMod)
+    {
+        try
+        {
+            if (method == null) return default;
+            var assembly = method.DeclaringType?.Assembly;
+            bool matches = ModLoader.TryGetMod(expectedMod, out var mod) && assembly != null && mod.Code == assembly;
+            var bytes = method.GetMethodBody()?.GetILAsByteArray();
+            return new NativeHookIdentity(detour, matches, assembly?.GetName().Name,
+                matches ? mod.Version.ToString() : null, method.DeclaringType?.FullName, method.Name,
+                method.Module.ModuleVersionId.ToString("D"), method.MetadataToken,
+                bytes == null ? null : Convert.ToHexString(SHA256.HashData(bytes)));
+        }
+        catch (Exception) { return default; }
+    }
+
+    private static string DescribeHook(MethodBase method, NativeHookIdentity identity)
+    {
+        string assembly = method?.DeclaringType?.Assembly.GetName().Name ?? "unknown";
+        string version = identity.Version;
+        if (version == null && ModLoader.TryGetMod(assembly, out var mod) &&
+            mod.Code == method?.DeclaringType?.Assembly)
+            version = mod.Version.ToString();
+        return $"assembly={assembly} version={version ?? "unknown"} type={method?.DeclaringType?.FullName ?? "unknown"} " +
+            $"method={method?.Name ?? "unknown"} mvid={identity.Mvid ?? "unknown"} token=0x{identity.Token:X8} il={identity.Hash ?? "unknown"}";
     }
 
     private static bool Fingerprint(MethodInfo method, string expected)

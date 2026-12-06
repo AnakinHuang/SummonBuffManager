@@ -106,13 +106,24 @@ internal sealed class NativeFrameProbe : IDisposable
     private static bool TextEntryActive() => Main.editSign || Main.editChest ||
         PlayerInput.WritingText || Main.CurrentInputTextTakerOverride != null;
 
-    private bool Eligible() => ContextBlock(equipmentMode) == null &&
+    // The reviewed ZenithArmor outer can draw/consume inventory input when its
+    // custom chest is open. Conservatively suspend compact for any storage.
+    // Passive frame observation and Regular Compact remain unchanged.
+    private string SessionContextBlock()
+    {
+        string block = ContextBlock(equipmentMode);
+        if (block == null && IsEquipmentCompact && !NativeCompactPolicy.EquipmentStorageClear(Main.LocalPlayer.chest))
+            return "storage-open";
+        return block;
+    }
+
+    private bool Eligible() => SessionContextBlock() == null &&
         ((IsCompact && !equipmentMode) || NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat, TextEntryActive()));
 
     internal void ReportContext()
     {
         if ((!IsCompact && !equipmentMode) || Finished) return;
-        string state = ContextBlock(equipmentMode);
+        string state = SessionContextBlock();
         if (state == null)
             state = !Main.hasFocus ? "unfocused-no-input" :
                 Main.drawingPlayerChat ? "chat-no-input" :
@@ -179,7 +190,7 @@ internal sealed class NativeFrameProbe : IDisposable
                     var config = ModContent.GetInstance<BuffHudConfig>();
                     string reason = "invalid-frame";
                     if (!config.Enabled) reason = "master-disabled";
-                    else if (!invalid && ContextBlock(true) == null && NativeVisibilityPlanner.TryPlan(true, visibility,
+                    else if (!invalid && SessionContextBlock() == null && NativeVisibilityPlanner.TryPlan(true, visibility,
                         BuffSnapshot.Capture(Main.LocalPlayer, config), config.Options, out _, out _, out reason))
                         reason = NativeCompactPolicy.EquipmentGrid(visibility) ? null : "unreviewed-equipment-grid";
                     equipmentReady = reason == null;
@@ -201,7 +212,7 @@ internal sealed class NativeFrameProbe : IDisposable
                 }
                 return;
             }
-            compact.Finish(!invalid && (!equipmentMode || ContextBlock(true) == null), nativeHover, visibility,
+            compact.Finish(!invalid && (!equipmentMode || SessionContextBlock() == null), nativeHover, visibility,
                 NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat, TextEntryActive()));
             return;
         }

@@ -294,11 +294,12 @@ require("unknown = Native(\"UI/Bestiary/Icon_Locked\", warn);" in group_icons an
 require("0.80f, stepX, stepY" in renderer and "Color.Black * shadowOpacity" in renderer, "Bounded larger occupancy and lighter member shadow")
 require(all(token in compact for token in ("EquipmentHash", "IL_Main_DrawInventory", "EquipmentGrid(samples)", "EquipmentCellFits", "EquipmentCounterHeight", "unreviewed-equipment-transform", "unreviewed-equipment-duration", "iconOpacity: individualOpacity")) and "equipmentMode && !equipmentReady" in frame and "equipmentPreflightEvents++ < 32" in frame and "StartFrameProbe(true, true)" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Independent equipment transaction and passive preflight")
 require(all(token in hud_config for token in ("public int GroupOpacity = 75;", "public int TooltipOpacity = 75;", "public int IndividualOpacity = 100;")) and "config.TooltipOpacity" in render_state and "config.IndividualOpacity" in render_state and "config.IndividualOpacity" in group_icons and "GroupTooltipLayout.TopPadding" in render_state and "VerticalPadding" in tooltip_layout, "Three alpha controls and optical top inset")
+require(all(token in compact for token in ("NativeCompactPolicy.ReviewedEquipmentHook(identity)", "mod.Code == assembly", "method.Module.ModuleVersionId", "method.MetadataToken", "SHA256.HashData(bytes)", "if (rejected != null) throw", "kind=detour reviewed=", "kind=il reviewed=")) and all(token in compact_policy for token in ("0.8.7.6", "0.6.6.5", "b3fdca8f-29bf-49f3-baef-2cd0311c2c49", "5b69f4ff-4cfc-4de5-ba85-ac28aab903c0", "0x0600023E", "0x0600002F", "h.AssemblyMatches", "chest == -1")) and "equipmentMode && method == outer" in compact and "IsEquipmentCompact && !NativeCompactPolicy.EquipmentStorageClear(Main.LocalPlayer.chest)" in frame and "SessionContextBlock() == null" in frame, "Exact equipment hook allowlist, full diagnostics and storage isolation")
 require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh default")
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "0b1549e174909d6de92437d5b8b3f5469f130756"
+expected_hash = "75c9f23c88fbc70ff11eadbfa387d729b5f13d4b"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():

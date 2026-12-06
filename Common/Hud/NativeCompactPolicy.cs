@@ -3,6 +3,8 @@ using System.Collections.Generic;
 namespace SummonBuffManager.Common.Hud;
 
 internal readonly record struct NativeDrawCount(int Slot, int Icons, int Times);
+internal readonly record struct NativeHookIdentity(bool Detour, bool AssemblyMatches,
+    string Mod, string Version, string Type, string Method, string Mvid, int Token, string Hash);
 
 // Validate the complete captured command set before sending any replacement draw.
 // No Terraria dependency and no claim that GPU submission can be rolled back.
@@ -11,6 +13,20 @@ internal static class NativeCompactPolicy
     internal static bool AllowNativeHit(bool capturing, bool nativeHit) => !capturing && nativeHit;
     internal static bool AllowInteraction(bool focused, bool chatting, bool textEntry = false) =>
         focused && !chatting && !textEntry;
+
+    // Exact installed-binary identities, reviewed from the maintainer's IL export.
+    // No name-only or version-range admission; only the equipment outer may use this gate.
+    internal static bool ReviewedEquipmentHook(NativeHookIdentity h) => h.AssemblyMatches &&
+        (h.Detour && h.Mod == "ZenithArmor" && h.Version == "0.8.7.6" &&
+         h.Type == "ZenithArmor.Content.Items.BrokenHero.HeroArmorBag" && h.Method == "On_Main_DrawInventory" &&
+         h.Mvid == "b3fdca8f-29bf-49f3-baef-2cd0311c2c49" && h.Token == 0x0600023E &&
+         h.Hash == "F2CDC8C9FA7EB56E21E1E07C9CD05E39B0A8E5812C93263EE58F182418175DE0" ||
+         !h.Detour && h.Mod == "HighFPSSupport" && h.Version == "0.6.6.5" &&
+         h.Type == "HighFPSSupport.TickRateModifier" && h.Method == "PatchDrawInventory" &&
+         h.Mvid == "5b69f4ff-4cfc-4de5-ba85-ac28aab903c0" && h.Token == 0x0600002F &&
+         h.Hash == "1FE113EBE0120EBBB42BC01DF5B451C3CA6C0F9307CFF4D01E2780ABC5F0D530");
+
+    internal static bool EquipmentStorageClear(int chest) => chest == -1;
 
     internal const int EquipmentStep = 46, EquipmentCounterHeight = 14;
 

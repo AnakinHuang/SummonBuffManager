@@ -179,3 +179,28 @@ Check("equipment viewport edge rejected", !NativeCompactPolicy.EquipmentCellFits
 Check("equipment negative origin rejected", !NativeCompactPolicy.EquipmentCellFits(-1, 100, 32, 46, 256, 200));
 Check("tooltip optical top included", GroupTooltipLayout.TryPlanTextOnly(900, 600, 32, 76, 108, 80, out var padded) && padded.Height == 100 && GroupTooltipLayout.TopPadding == 12);
 Console.WriteLine($"Equipment geometry and optical padding: {passed}/12 PASS");
+
+passed = 0;
+var zen = new NativeHookIdentity(true, true, "ZenithArmor", "0.8.7.6",
+    "ZenithArmor.Content.Items.BrokenHero.HeroArmorBag", "On_Main_DrawInventory",
+    "b3fdca8f-29bf-49f3-baef-2cd0311c2c49", 0x0600023E,
+    "F2CDC8C9FA7EB56E21E1E07C9CD05E39B0A8E5812C93263EE58F182418175DE0");
+var fps = new NativeHookIdentity(false, true, "HighFPSSupport", "0.6.6.5",
+    "HighFPSSupport.TickRateModifier", "PatchDrawInventory",
+    "5b69f4ff-4cfc-4de5-ba85-ac28aab903c0", 0x0600002F,
+    "1FE113EBE0120EBBB42BC01DF5B451C3CA6C0F9307CFF4D01E2780ABC5F0D530");
+Check("reviewed ZenithArmor detour", NativeCompactPolicy.ReviewedEquipmentHook(zen));
+Check("reviewed HighFPSSupport IL", NativeCompactPolicy.ReviewedEquipmentHook(fps));
+Check("wrong hook kind rejected", !NativeCompactPolicy.ReviewedEquipmentHook(zen with { Detour = false }));
+Check("foreign assembly rejected", !NativeCompactPolicy.ReviewedEquipmentHook(fps with { AssemblyMatches = false }));
+Check("wrong mod rejected", !NativeCompactPolicy.ReviewedEquipmentHook(zen with { Mod = "Other" }));
+Check("different version rejected", !NativeCompactPolicy.ReviewedEquipmentHook(zen with { Version = "0.8.7.5" }));
+Check("different type rejected", !NativeCompactPolicy.ReviewedEquipmentHook(fps with { Type = "Other.Type" }));
+Check("different method rejected", !NativeCompactPolicy.ReviewedEquipmentHook(fps with { Method = "Other" }));
+Check("different MVID rejected", !NativeCompactPolicy.ReviewedEquipmentHook(fps with { Mvid = Guid.Empty.ToString() }));
+Check("different metadata token rejected", !NativeCompactPolicy.ReviewedEquipmentHook(zen with { Token = 0 }));
+Check("different IL hash rejected", !NativeCompactPolicy.ReviewedEquipmentHook(fps with { Hash = "unknown" }));
+Check("missing method metadata rejected", !NativeCompactPolicy.ReviewedEquipmentHook(default));
+Check("normal inventory eligible storage state", NativeCompactPolicy.EquipmentStorageClear(-1));
+Check("chest and custom storage excluded", !NativeCompactPolicy.EquipmentStorageClear(0) && !NativeCompactPolicy.EquipmentStorageClear(-2) && !NativeCompactPolicy.EquipmentStorageClear(-1000));
+Console.WriteLine($"Equipment hook identity and storage policy: {passed}/14 PASS");
