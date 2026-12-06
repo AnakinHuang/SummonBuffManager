@@ -2,6 +2,7 @@ using System;
 using AnakinsQoL.Internal;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Graphics;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.GameContent.UI.Elements;
@@ -46,20 +47,6 @@ internal static class NativeGroupRenderer
         panelSkin.Draw(batch);
     }
 
-    // Same loader-owned small-icon / real full-icon fallback used by LMC.
-    // No file access, image decoding, or texture ownership in the draw path.
-    private static bool DrawOwnerIcon(SpriteBatch batch, BuffGroup group, Rectangle bounds, float opacity)
-    {
-        if (group.Key.Kind != GroupKind.Mod || !ModLoader.TryGetMod(group.Key.Owner, out var source))
-            return false;
-        var asset = source.SmallModIcon;
-        if (asset == null && source.ModIcon != null && !ReferenceEquals(source.ModIcon, Mod.PlaceholderModIcon))
-            asset = source.ModIcon;
-        var texture = asset?.Value;
-        if (texture == null || texture.IsDisposed) return false;
-        return RoundedIcon.DrawFit(batch, texture, bounds, Color.White * opacity);
-    }
-
     internal static void DrawMarks(SpriteBatch batch, Rectangle bounds, RuleMark mark, float opacity = 1f)
     {
         bool red = (mark & RuleMark.Rejected) != 0;
@@ -71,6 +58,22 @@ internal static class NativeGroupRenderer
             RuleBadge.DrawAt(batch, new Rectangle(x, bounds.Y + (red ? 16 : 0), 14, 14), RuleMark.Corrected, opacity);
     }
 
+    // Only under-icon summon counters use a single offset shadow instead
+    // of the heavy native multi-direction border. Keep header/count/footer style.
+    internal static void DrawSmallCounter(SpriteBatch batch, string text, Rectangle cell, Color color,
+        float maximumScale, int stepX, int stepY)
+    {
+        var font = FontAssets.MouseText.Value;
+        Vector2 measured = font.MeasureString(text);
+        float size = Math.Min(maximumScale, Math.Min((stepX - 2) / Math.Max(1f, measured.X),
+            (stepY - cell.Height - 3) / Math.Max(1f, measured.Y)));
+        if (size <= 0f) return;
+        var position = new Vector2(cell.Center.X - measured.X * size / 2f, cell.Bottom + 2);
+        batch.DrawString(font, text, position + Vector2.One, Color.Black * 0.8f,
+            0f, Vector2.Zero, size, SpriteEffects.None, 0f);
+        batch.DrawString(font, text, position, color, 0f, Vector2.Zero, size, SpriteEffects.None, 0f);
+    }
+
     private static Rectangle Inset(Rectangle r, int pixels) =>
         new(r.X + pixels, r.Y + pixels, r.Width - 2 * pixels, r.Height - 2 * pixels);
 
@@ -78,9 +81,8 @@ internal static class NativeGroupRenderer
     {
         bool individual = group.Key.Kind == GroupKind.Individual;
         var mark = RulePresentation.NormalizeMark(group.Mark, group.Problems);
-        int type = group.Key.Kind == GroupKind.Custom ? group.CustomIcon : group.Children[0].Type;
-        if (!DrawOwnerIcon(batch, group, bounds, opacity))
-            DrawIcon(batch, type, bounds, individual ? 1f : opacity);
+        if (GroupIcons.TryResolve(group, out var icon))
+            icon.Draw(batch, bounds, Color.White * (individual ? 1f : opacity));
         if (!individual)
         {
             // Three one-pixel rings inside the original 32px icon/hitbox.
@@ -97,9 +99,7 @@ internal static class NativeGroupRenderer
                 new Vector2(bounds.X + 3, bounds.Y + 3), count, 0.7f);
             if (group.Key.Kind == GroupKind.Summon && !string.IsNullOrEmpty(summonSlots))
             {
-                float width = FontAssets.MouseText.Value.MeasureString(summonSlots).X;
-                float size = Math.Min(0.75f, (StepX - 2) / Math.Max(1f, width));
-                Utils.DrawBorderString(batch, summonSlots, new Vector2(bounds.X, bounds.Bottom + 2), count, size);
+                DrawSmallCounter(batch, summonSlots, bounds, count, 0.75f, StepX, StepY);
             }
         }
         if (showBadges)

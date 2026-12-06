@@ -325,9 +325,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             }
             else
             {
-                int type = group.Key.Kind == GroupKind.Custom ? group.CustomIcon : group.Children[0].Type;
-                if (type <= 0 || type >= TextureAssets.Buff.Length ||
-                    TextureAssets.Buff[type]?.Value == null || TextureAssets.Buff[type].Value.IsDisposed)
+                if (!GroupIcons.TryResolve(group, out _))
                     return "invalid-group-texture";
             }
             bool hasLowerCounter = group.Key.Kind == GroupKind.Summon ||

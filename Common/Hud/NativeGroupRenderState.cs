@@ -198,9 +198,8 @@ internal sealed class NativeGroupRenderState : UIState
                     if (summon)
                     {
                         string count = SummonRosterCounts.Label(player, entry.Type, summonCounts);
-                        float measured = font.MeasureString(count).X;
-                        float fit = Math.Min(0.78f, (GroupTooltipLayout.Step - 2) / Math.Max(1f, measured));
-                        Utils.DrawBorderString(batch, count, new Vector2(cell.X + (GroupTooltipLayout.Step - measured * fit) / 2, cell.Bottom + 2), Color.White, fit);
+                        NativeGroupRenderer.DrawSmallCounter(batch, count, cell, Color.White,
+                            0.84f, GroupTooltipLayout.Step, rowStep);
                     }
                 }
                 y = rosterY + ((placement.Count + placement.Columns - 1) / placement.Columns) * rowStep + GroupTooltipLayout.Gap;

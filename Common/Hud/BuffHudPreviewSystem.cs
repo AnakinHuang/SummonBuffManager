@@ -28,6 +28,12 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             ui = new UserInterface();
     }
 
+    public override void PostSetupContent()
+    {
+        if (!Main.dedServ)
+            GroupIcons.Load(message => Mod.Logger.Warn("[SBM][HUD] " + message));
+    }
+
     internal void Toggle()
     {
         if (ui == null || !HasPlayer())
@@ -384,6 +390,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         ui = null;
         BuffSnapshot.ClearContentIndex();
         NativeGroupRenderer.ClearPanel();
+        GroupIcons.Clear();
         HudTooltipText.Clear();
         dumpSequence = 0;
     }

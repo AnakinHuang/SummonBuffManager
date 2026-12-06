@@ -123,7 +123,7 @@ public sealed class BuffHudConfig : ModConfig
     public string CustomGroupName = CustomGroupNames.Default1;
 
     [BackgroundColor(101, 70, 50, 224)]
-    public BuffDefinition CustomGroupIcon = new("Terraria", "Confused");
+    public BuffDefinition CustomGroupIcon = new("Terraria", "None");
 
     [BackgroundColor(101, 70, 50, 224)]
     public List<BuffDefinition> CustomBuffs = new();
@@ -137,7 +137,7 @@ public sealed class BuffHudConfig : ModConfig
     public string Custom2GroupName = CustomGroupNames.Default2;
 
     [BackgroundColor(101, 70, 50, 224)]
-    public BuffDefinition Custom2GroupIcon = new("Terraria", "Confused");
+    public BuffDefinition Custom2GroupIcon = new("Terraria", "None");
 
     [BackgroundColor(101, 70, 50, 224)]
     public List<BuffDefinition> Custom2Buffs = new();
@@ -151,7 +151,7 @@ public sealed class BuffHudConfig : ModConfig
     public string Custom3GroupName = CustomGroupNames.Default3;
 
     [BackgroundColor(101, 70, 50, 224)]
-    public BuffDefinition Custom3GroupIcon = new("Terraria", "Confused");
+    public BuffDefinition Custom3GroupIcon = new("Terraria", "None");
 
     [BackgroundColor(101, 70, 50, 224)]
     public List<BuffDefinition> Custom3Buffs = new();

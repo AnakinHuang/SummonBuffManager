@@ -338,7 +338,7 @@ Configs: {
 			Tooltip:
 				'''
 				Choose any registered buff icon.
-				Default and fallback: Confused.
+				Select None to use the default native icon. Unavailable icons use the same fallback.
 				'''
 		}
 
@@ -375,7 +375,7 @@ Configs: {
 			Tooltip:
 				'''
 				Choose any registered buff icon.
-				Default and fallback: Confused.
+				Select None to use the default native icon. Unavailable icons use the same fallback.
 				'''
 		}
 
@@ -412,7 +412,7 @@ Configs: {
 			Tooltip:
 				'''
 				Choose any registered buff icon.
-				Default and fallback: Confused.
+				Select None to use the default native icon. Unavailable icons use the same fallback.
 				'''
 		}
 

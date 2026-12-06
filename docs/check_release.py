@@ -158,7 +158,7 @@ grouping = read("Common/Hud/BuffGrouping.cs")
 require("BuffKind.Equipment => individual" in grouping and "manual-equipment-resolved" in grouping and "equipment-rule-needs-subtype" in grouping, "Equipment merge is presentation only; no generic third category")
 require("ManualRuleIssues(config)" in hud_preview and "RuleReviewPending" in hud_config and "ShowMarked" in read("Common/Hud/BuffHudPreviewState.cs"), "Invalid equipment rule feedback")
 require("BannerNativeTooltip" in read("Common/Hud/BuffHudPreviewState.cs"), "Native banner detail fallback")
-require(re.search(r'\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*public bool CustomEnabled;', hud_config) is not None and 'new("Terraria", "Confused")' in hud_config and "BuffID.Confused" in snapshot, "Opt-in custom defaults and fallback")
+require(re.search(r'\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*public bool CustomEnabled;', hud_config) is not None and hud_config.count('new("Terraria", "None")') == 3 and "if (!Valid(icon)) icon = 0;" in snapshot, "Opt-in custom defaults and fallback")
 require("customDefinition=" in snapshot and "nativeSlotActive=" in snapshot and "mark={group.Mark}" in snapshot, "Explicit diagnostic evidence of custom membership")
 require("Classify(e with { ManualCount = 0 })" in grouping and "RuleMark.Rejected" in grouping and "RuleMark.Corrected" in grouping, "Rejected rule automatic fallback and correction state")
 require("List<BuffDefinition> CustomBuffs" in hud_config and "BuffDefinition CustomGroupIcon" in hud_config and "GroupKind.Custom" in grouping and "public bool CustomEnabled;" in hud_config, "Explicit opt-in custom presentation group")
@@ -203,7 +203,7 @@ require("closePending" in hud_preview and "CloseNow()" in hud_preview and "HasPl
 require("opacity * 1.2f" in renderer and "summonSlots" in renderer, "Proportional badges and summon slot counter")
 
 require("public bool GroupCompanions = true;" in hud_config and all(f"BuffKind.{name} => o.Companions ?" in grouping for name in ("Pet", "LightPet", "Mount")) and all(name not in hud_config for name in ("GroupPets", "GroupLightPets", "GroupMounts")), "Companion master gates subtype grouping")
-require("public bool ColorCountersByRule = true;" in hud_config and "config.ColorCountersByRule" in render_state and "!colorCounters ? Color.White" in renderer and "count, size);" in renderer, "Shared optional counter colors")
+require("public bool ColorCountersByRule = true;" in hud_config and "config.ColorCountersByRule" in render_state and "!colorCounters ? Color.White" in renderer and "DrawSmallCounter(batch, summonSlots, bounds, count" in renderer, "Shared optional counter colors")
 require("FunctionalRank" in grouping and "group.Children.All(e => e.Owner == \"Terraria\")" in grouping and "if (group.IsDebuff)" in grouping, "Owner-aware semantic bands and final debuffs")
 for lang in ("en-US", "zh-Hans"):
     loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
@@ -240,7 +240,7 @@ require(all(token not in compact for token in ("DelBuff(", "TryRemovingBuff(", "
 
 tooltip_layout = read("Common/Hud/GroupTooltipLayout.cs")
 require(all(token in render_state for token in ("GroupTooltipLayout.TryPlan", "HudTooltipText.Wrap", "DrawColorCodedStringWithShadow", "NativeGroupRenderer.DrawPanel", "foreach (string line in foot)", "RulePresentation.HeadingParts(group.Mark, problems, L)", "L(hintKey)")), "Unified measured group tooltip with bottom ownership")
-require(all(token in renderer for token in ("source.SmallModIcon", "source.ModIcon", "Mod.PlaceholderModIcon", "DrawOwnerIcon", "new Color(23, 34, 56) * opacity", "Gold * opacity")), "Loader-owned mod icons and linked panel opacity")
+require(all(token in read("Common/Hud/GroupIcons.cs") for token in ("source.SmallModIcon", "source.ModIcon", "Mod.PlaceholderModIcon")) and all(token in renderer for token in ("new Color(23, 34, 56) * opacity", "Gold * opacity")), "Loader-owned mod icons and linked panel opacity")
 require("compact && id == Terraria.ID.BuffID.MonsterBanner" in hud_state and "Main.bannerMouseOver = true;" in hud_state and "Main.instance.MouseTextHackZoom(bannerName, rare, 0, bannerTip)" in hud_state and "BuffLoader.ModifyBuffText" in hud_state and "compact: true" in compact, "Native banner hover delegation only from committed compact target")
 require(all(token in tooltip_layout for token in ("PreferredWidth = 480", "Space(", "textHeight", "anchorBottom + Gap", "Math.Clamp")), "Pure viewport-bounded tooltip placement")
 
@@ -279,8 +279,14 @@ require("CalamityPrimaryLinks" in snapshot and "reviewedSummonLinks.TryGetValue"
 roster_counts = read("Common/Hud/SummonRosterCounts.cs")
 require("SummonCountPolicy.Format(live, capacity, !verified)" in roster_counts and "projectile.owner != player.whoAmI" in roster_counts and "if (value >= 0) return value" not in roster_counts and "count.Value < 0" in read("Common/Hud/SummonCountPolicy.cs") and "label={reading.Label}" in hud_preview and "schema=III-B.2c-1-r5" in hud_preview, "Live owner count and explicit bounded diagnostics")
 
+group_icons = read("Common/Hud/GroupIcons.cs")
+require(all(token in group_icons for token in ("ItemID.LargeDiamond", "ItemID.LargeSapphire", "ItemID.LargeTopaz", "ItemID.LargeEmerald", "ItemID.LargeAmber", "ItemID.LargeAmethyst", "ItemID.LargeRuby", "ItemID.MechdusaSummon", "UI/Bestiary/Icon_Tags_Shadow", "UI/Bestiary/Icon_Locked", "ModContent.RequestIfExists", "Buff(group.CustomIcon)", "Mod.PlaceholderModIcon")), "Native preset icon mapping and configured custom override")
+require("GroupIcons.TryResolve" in renderer and "GroupIcons.TryResolve" in compact and "GroupIcons.TryResolve" in hud_state and "GroupIcons.Load" in hud_preview and "GroupIcons.Clear();" in hud_preview, "Shared icon selection and precommit asset validation")
+require("position + Vector2.One" in renderer and "DrawSmallCounter(batch, count, cell, Color.White" in render_state and "0.84f, GroupTooltipLayout.Step, rowStep" in render_state, "Thin bounded summon counters only")
+require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
+
 standard = root / "docs/development_standard.md"
-expected_hash = "177617d9c5c11ff3e08d07250f86ff94e8cd91ef"
+expected_hash = "6ed0af2b70df0392772372e7f13b6f631a51f611"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():

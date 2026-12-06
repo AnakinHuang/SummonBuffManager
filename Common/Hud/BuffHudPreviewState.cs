@@ -130,7 +130,7 @@ internal sealed class BuffHudPreviewState : UIState
         _ => L(group.Key.Kind.ToString())
     };
 
-    private UIAutoScaleTextTextPanel<string> Row(string label, int id, RuleMark mark = RuleMark.None, bool inner = false)
+    private UIAutoScaleTextTextPanel<string> Row(string label, int id, RuleMark mark = RuleMark.None, bool inner = false, BuffGroup group = null)
     {
         var row = new UIAutoScaleTextTextPanel<string>(label, 0.78f)
         {
@@ -139,10 +139,16 @@ internal sealed class BuffHudPreviewState : UIState
         row.SetPadding(5);
         row.Width.Set(0, 1);
         row.Height.Set(38, 0);
-        // Native asset only, representative icon in this preview.
-        if (id > 0 && id < TextureAssets.Buff.Length && TextureAssets.Buff[id] != null)
+        // Same resolved group asset as the compact/pixel renderers; child
+        // rows retain their own registered Buff textures.
+        UIElement icon = null;
+        if (group != null && GroupIcons.TryResolve(group, out var resolved))
+            icon = new GroupIconElement(resolved);
+        else if (id > 0 && id < TextureAssets.Buff.Length && TextureAssets.Buff[id] != null)
+            icon = new RoundedIconElement(TextureAssets.Buff[id]);
+        if (icon != null)
         {
-            var icon = new RoundedIconElement(TextureAssets.Buff[id]) { VAlign = 0.5f };
+            icon.VAlign = 0.5f;
             icon.Width.Set(22, 0);
             icon.Height.Set(22, 0);
             // Reserve the icon gutter via symmetric padding so centered
@@ -208,7 +214,8 @@ internal sealed class BuffHudPreviewState : UIState
         foreach (BuffGroup group in snapshot)
         {
             GroupKey key = group.Key;
-            var row = Row(GroupName(group) + " (" + group.Children.Length + ")", group.Key.Kind == GroupKind.Custom ? group.CustomIcon : group.Children[0].Type, RulePresentation.NormalizeMark(group.Mark, group.Problems));
+            var row = Row(GroupName(group) + " (" + group.Children.Length + ")", 0,
+                RulePresentation.NormalizeMark(group.Mark, group.Problems), group: group);
             row.TextColor = RowColor(RulePresentation.NormalizeMark(group.Mark, group.Problems), group.IsDebuff);
             row.OnLeftClick += (_, _) =>
             {
