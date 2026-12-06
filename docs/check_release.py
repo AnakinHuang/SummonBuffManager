@@ -246,7 +246,7 @@ require(all(token in tooltip_layout for token in ("PreferredWidth = 480", "Space
 require("RuleProblem Problems" in grouping and "RuleUnresolvedShort" in grouping and "RuleBothProblemsBody" in grouping and "RuleUnresolved" in grouping and "RulePresentation.Text(mark, problems, L)" in hud_state and "group.Problems" in render_state and "entry.Problems" in hud_state, "Independent problem status and combined heading")
 require("group.Key.Kind == GroupKind.Individual) return group.IsDebuff ? 103 : 102" in grouping, "All groups before independent entries")
 require("new UIPanel { IgnoresMouseInteraction = true }" in renderer and "panelSkin.BorderColor = Gold * opacity" in renderer and "NativeGroupRenderer.ClearPanel()" in hud_preview, "Native rounded passive skin")
-require("SummonRosterCounts.Label" in render_state and "rowStep = summon ? 54" in render_state and "if (limited) DrawLine" in render_state and "TryUniqueSummonLink" in read("Common/Hud/SummonRosterCounts.cs"), "Summon-only counters with explicit uncertainty and truncated roster notice")
+require("SummonRosterCounts.Label" in render_state and "rowStep = summon ? 54" in render_state and "if (limited) DrawLine" in render_state and "TrySummonRosterLink" in read("Common/Hud/SummonRosterCounts.cs"), "Summon-only counters with explicit uncertainty and truncated roster notice")
 require(all(f"public bool Custom{suffix}Enabled;" in hud_config and f"List<BuffDefinition> Custom{suffix}Buffs" in hud_config and f"BuffDefinition Custom{suffix}GroupIcon" in hud_config for suffix in ("", "2", "3")), "Three independent opt-in custom groups")
 require("EnabledCustomMask" in grouping and "CustomGroupPolicy.OverridesRule" in grouping and "CustomGroupPolicy.OverridesRule" in snapshot and "a.Key.Type.CompareTo(b.Key.Type)" in grouping and "new GroupKey(GroupKind.Custom, \"\", custom, -1)" in grouping, "Deterministic first enabled custom precedence and numbered identity")
 require("custom.TryGetValue(groups[i].Key" in visibility and "customId = groups[i].Key.Type" in snapshot, "Per-custom visible metadata isolation")
@@ -259,7 +259,7 @@ require(all(token in renderer for token in ("Stroke(batch, bounds, outline)", "S
 require("CalamityPrimaryLinks" in snapshot and "reviewedSummonLinks.TryGetValue" in snapshot and "if (count < 0) return \"?/?\";" in read("Common/Hud/SummonRosterCounts.cs") and "new SummonRosterCounts.Counts(player)" in render_state, "Source-reviewed primary proxies and nonnegative roster counts")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "41344e9f10d2289dbd0269fb9c7f64d8ff7f7e49"
+expected_hash = "a2f4bf1926815c3754003230f83d708daa0df24e"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():

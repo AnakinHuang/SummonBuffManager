@@ -61,3 +61,9 @@ Prior ceb1ce0 14/14, 188/188 accepted. Validate rounded native panel at 10/75/10
 - [ ] Enable three with distinct icons, names and active native members; group 1/2/3 priority on overlap, fallback when disabling winner, no duplicates, enabled conflict warning, exclusion/manual priority, custom semantic debuff red styling, no empty groups, NativeOrder/master off unchanged.
 - [ ] QoT hide first/all members of any one custom group; remaining groups retain own identity/icon/name. Live config edits and both previews.
 - [ ] Mixed warning two-color single heading, suppress success text; summon total only bottom footer (including text fallback), per-child ratios and outer counter unchanged.
+
+## III-B.2c-1-r4 combined gate
+- [ ] Previous r2/r3 checks plus 12/153/14/14/24/8/3 = 228 pure planner cases, four repository standard/checker, exact HJSON and target Build + Reload.
+- [ ] All 8 outcome combinations in both languages; red-only child/parent stays red, unresolved-only red, red/amber single mixed heading only for both failures, genuine orange success only; independent success badge survives mixed states but success title/description suppressed. Check exclusion, conflicting manual categories, custom overlaps, hidden members, both previews and optional counter color.
+- [ ] Three one-pixel black/gold/black outer group icon rings, at 10/75/100% and common UI scale, no change to 32px footprint, spacing/hitbox or independent native texture; rounded tooltip skin unchanged.
+- [ ] Known vanilla counts and source-reviewed Calamity primary proxy values change with actual summons; no negative numeral; unknown mapping remains ?/?, proxy ~N/?, no false type-specific max. Compare actual owner/projectile count, not logical slots for composites. No errors/log spam or regression.

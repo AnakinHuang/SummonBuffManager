@@ -8,7 +8,7 @@ namespace SummonBuffManager.Common.Hud;
 
 // Read-only current player counts. Simple vanilla identities cross-checked
 // against SummonersAssociation 1.4; complex types use an explicit reviewed proxy or unknown.
-// Numerator for unverified declared mod link is an observed projectile count,
+// Numerator for source-reviewed primary or declared mod link is an observed projectile count,
 // explicitly marked approximate; denominator is unknown, never a fabricated cap.
 internal static class SummonRosterCounts
 {
@@ -86,7 +86,7 @@ internal static class SummonRosterCounts
                 BuffID.StormTiger => ProjectileID.StormTigerGem,
                 _ => 0
             };
-            if (type == 0 && buff >= BuffID.Count && !BuffSnapshot.TryUniqueSummonLink(buff, out type))
+            if (type == 0 && buff >= BuffID.Count && !BuffSnapshot.TrySummonRosterLink(buff, out type))
                 return "?/?";
         }
         if (type <= 0 || type >= player.ownedProjectileCounts.Length) return "?/?";

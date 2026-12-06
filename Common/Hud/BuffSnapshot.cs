@@ -214,9 +214,9 @@ internal static class BuffSnapshot
         registeredMounts = mounts;
     }
 
-    // Expose the existing declared association only when exactly one
-    // registered buff owns this projectile type. No gameplay hook invocation.
-    internal static bool TryUniqueSummonLink(int buff, out int projectile)
+    // Source-reviewed primary projectile or unambiguous item declaration.
+    // This is a display proxy only, never a claim of unique logical ownership.
+    internal static bool TrySummonRosterLink(int buff, out int projectile)
     {
         EnsureContentIndex();
         return reviewedSummonLinks.TryGetValue(buff, out projectile) ||
