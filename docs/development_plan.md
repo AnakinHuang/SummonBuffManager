@@ -199,3 +199,5 @@ III-B.2c-2c-r2 f6230ca accepted 17/17 by maintainer. QoT scroll concept reviewed
 
 ### III-B.3a-r2
 becd832 maintainer 14/15, 345/345 and HJSON exact; core management accepted, focus/chat Equipment discontinuity to correct. Separate render/input qualification in compact scopes; QoT 1.8.3 exact outer identities, default-on reviewed coordinate reuse (opt-out strict) uses only unique actual cells, all permitted membership preserved, sufficient destinations required. Unknown hard failures native. Homogeneous section title removed, native left X, black scrollbar outlines. Expected 361 tests. III-B.3b cancellation still deferred until this candidate passes.
+
+- III-B.3a-r2 follow-up: use full localized Quality of Terraria / 更好的体验 display names; preserve internal config IDs. Retain observed unique-cell reuse instead of reserved conflict markers; revisit bounded extension only with real evidence of insufficient cells or foreign control occupation. No runtime change; same 361 tests.

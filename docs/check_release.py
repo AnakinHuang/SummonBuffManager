@@ -299,7 +299,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "77d34be65ad231373e62ec721038da5c32ffdc2b"
+expected_hash = "1e4c91757b76250b73d7dafa3afd94e8ef47f3a4"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -334,6 +334,9 @@ for lang in ("en-US", "zh-Hans"):
 require("ReviewedQoTEquipmentHook" in compact_policy and "qotLayout == 1 && qotClick == 1" in compact and "QoTLayoutEnabled" in compact and "visible.Count == samples.Count" in visibility and "EquipmentGrid(samples, true)" in visibility and "QoTEquipmentCompatibility = true;" in hud_config and "observedQoTCompatibility" in frame and "qot-layout-reuse=" in compact and "sections.Length > 1" in management_layout and 'new UIAutoScaleTextTextPanel<string>("X", 1f)' in management and "track.Width - 4" in management, "Reviewed QoT coordinate-only reuse and management polish")
 for lang in ("en-US", "zh-Hans"):
     require("QoTEquipmentCompatibility:" in read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson"), f"{lang}: QoT compatibility localization")
+for lang, full_name in (("en-US", "Quality of Terraria"), ("zh-Hans", "更好的体验")):
+    localization_text = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
+    require(full_name in localization_text and not re.search(r'(?<![A-Za-z0-9_])QoT(?![A-Za-z0-9_])', localization_text), f"{lang}: full Quality of Terraria display name, no player-visible abbreviation")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):
