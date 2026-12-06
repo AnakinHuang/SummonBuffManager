@@ -12,7 +12,7 @@ internal enum GroupKind { Debuff, Terraria, Mod, Summon, Equipment, Companions, 
 internal enum RuleMark { None = 0, Corrected = 1, Rejected = 2 }
 [Flags]
 internal enum RuleProblem { None = 0, NotApplied = 1, Unresolved = 2 }
-internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false, bool InvalidEquipmentRule = false, RuleMark Mark = RuleMark.None, int CustomMask = 0, RuleProblem Problems = RuleProblem.None);
+internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false, bool InvalidEquipmentRule = false, RuleMark Mark = RuleMark.None, int CustomMask = 0, RuleProblem Problems = RuleProblem.None, bool ManualCategoryResolved = false);
 internal readonly record struct GroupOptions(bool Enabled, bool Terraria, bool Mods, bool Summon,
     bool Equipment, bool Debuff, bool NativeOrder, bool SplitEquipment = false, bool Placeables = false, bool CustomEnabled = false, bool OrdinaryAcrossMods = false, bool SplitCompanions = false, bool SplitPets = false, bool Companions = true, bool Custom2Enabled = false, bool Custom3Enabled = false)
 {
@@ -42,6 +42,25 @@ internal static class RulePresentation
 
     internal static RuleMark NormalizeMark(RuleMark mark, RuleProblem problems) =>
         NormalizeProblems(mark, problems) != RuleProblem.None ? mark | RuleMark.Rejected : mark;
+
+    // Classification success and display placement are different decisions.
+    // A valid lower-priority typed rule may still lose its requested group.
+    internal static bool PlacementMasked(BuffEntry entry, GroupOptions options) =>
+        options.Enabled && entry.ManualCategoryResolved &&
+        (CustomGroupPolicy.Selected(entry.CustomMask, options) != 0 || entry.Excluded);
+
+    internal static BuffEntry ResolveEntry(BuffEntry entry, GroupOptions options)
+    {
+        var problems = NormalizeProblems(entry.Mark, entry.Problems);
+        if (CustomGroupPolicy.OverridesRule(entry.CustomMask, entry.Excluded, options) ||
+            PlacementMasked(entry, options))
+            problems |= RuleProblem.NotApplied;
+        return entry with { Problems = problems, Mark = NormalizeMark(entry.Mark, problems) };
+    }
+
+    // Group tooltip names have their own identity palette, not the status
+    // heading or optional counter tint. Semantic debuffs remain red.
+    internal static string GroupCaptionHex(bool semanticDebuff) => semanticDebuff ? "FF9696" : "FFFFFF";
 
     internal static (string Text, string Hex)[] HeadingParts(RuleMark mark, RuleProblem problems, Func<string, string> localize)
     {
@@ -229,10 +248,7 @@ internal static class BuffGrouping
         {
             // Normalize each entry before aggregation, so a legacy rejected
             // mark cannot lose its reason when another entry is unresolved.
-            var problems = RulePresentation.NormalizeProblems(entry.Mark, entry.Problems);
-            if (CustomGroupPolicy.OverridesRule(entry.CustomMask, entry.Excluded, options))
-                problems |= RuleProblem.NotApplied;
-            var member = entry with { Problems = problems, Mark = RulePresentation.NormalizeMark(entry.Mark, problems) };
+            var member = RulePresentation.ResolveEntry(entry, options);
             // Unique effects retain their identity when native slots compact.
             // Ambiguous duplicate instances remain distinct by snapshot slot.
             GroupKey key = Key(entry, options, duplicateTypes.Contains((entry.Owner, entry.Type)));

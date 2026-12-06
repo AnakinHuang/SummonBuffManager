@@ -187,4 +187,20 @@ Check("mixed heading has two explicit ordered paint segments", bothParts.Length 
 Check("mixed plus success has identical paint segments", RulePresentation.HeadingParts(RuleMark.Rejected | RuleMark.Corrected, RuleProblem.NotApplied | RuleProblem.Unresolved, K).SequenceEqual(bothParts));
 Check("unresolved only one red paint segment", RulePresentation.HeadingParts(RuleMark.Rejected, RuleProblem.Unresolved, K).SequenceEqual(new[] { ("［RuleUnresolved］", "FF6E6E") }));
 Check("success only one amber paint segment", RulePresentation.HeadingParts(RuleMark.Corrected, RuleProblem.None, K).SequenceEqual(new[] { ("［RuleCorrected］", "F0A66E") }));
-Console.WriteLine($"Buff grouping: {passed}/157 PASS");
+// Replay the actual r5 diagnostic case: valid accessory classification
+// in Custom 1, and an unresolved generic equipment rule on a summon.
+var divingDecision = BuffClassification.Decide(evidence with { NativeDebuff = true, ManualCount = 1, ManualKind = BuffKind.Equipment, ReviewedDisplay = BuffKind.Accessory });
+var poleDecision = BuffClassification.Decide(evidence with { Summon = true, ManualCount = 1, ManualKind = BuffKind.Equipment, ReviewedDisplay = null });
+var diving = E(0, divingDecision.Kind, "CalamityMod") with { CustomMask = 1, Mark = divingDecision.Mark, ManualCategoryResolved = divingDecision.Mark == RuleMark.Corrected };
+var pole = E(1, poleDecision.Kind, "CalamityMod") with { CustomMask = 1, Mark = poleDecision.Mark, Problems = BuffClassification.Problems(poleDecision, true, false) };
+var replay = B(three, diving, pole).Single();
+Check("r5 observed custom case contains both independent problem reasons", replay.Problems == (RuleProblem.NotApplied | RuleProblem.Unresolved) && replay.Mark == (RuleMark.Corrected | RuleMark.Rejected));
+Check("r5 observed custom case has real mixed heading", RulePresentation.Text(replay.Mark, replay.Problems, K).Heading == bothHeading);
+Check("masked semantic classification remains accepted but placement is not applied", replay.Children[0].Kind == BuffKind.Accessory && replay.Children[0].Mark == (RuleMark.Corrected | RuleMark.Rejected) && replay.Children[0].Problems == RuleProblem.NotApplied);
+Check("unresolved typed rule is not falsely called a resolved placement", replay.Children[1].Problems == RuleProblem.Unresolved && replay.Children[1].Mark == RuleMark.Rejected);
+Check("disabled custom restores valid manual placement", B(three with { CustomEnabled = false }, diving).Single().Problems == RuleProblem.None);
+Check("exclusion masks valid manual placement but does not change kind", B(three, diving with { CustomMask = 0, Excluded = true }).Single().Children[0].Kind == BuffKind.Accessory && B(three, diving with { CustomMask = 0, Excluded = true }).Single().Problems == RuleProblem.NotApplied);
+Check("plain custom membership does not create a rule warning", B(three, E(0) with { CustomMask = 1 }).Single().Problems == RuleProblem.None);
+Check("same-options visibility normalization idempotent", replay.Children.All(e => RulePresentation.ResolveEntry(e, three) == e));
+Check("group identity palette independent of rule warning", RulePresentation.GroupCaptionHex(false) == "FFFFFF" && RulePresentation.GroupCaptionHex(true) == "FF9696");
+Console.WriteLine($"Buff grouping: {passed}/166 PASS");

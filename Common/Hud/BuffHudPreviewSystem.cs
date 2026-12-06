@@ -44,6 +44,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         {
             try
             {
+                if (CompactActive) StopFrameProbe("preview-switch");
                 if (ModContent.GetInstance<BuffHudConfig>().DebugMode)
                     Dump();
                 ui.SetState(new BuffHudPreviewState(Close, () => ui.MousePosition));
@@ -62,7 +63,10 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             if (ui.CurrentState is NativeGroupRenderState)
                 Close();
             else
+            {
+                if (CompactActive) StopFrameProbe("preview-switch");
                 ui.SetState(new NativeGroupRenderState(() => ui.MousePosition));
+            }
         }
         catch (Exception ex) { FailPreview(ex); }
     }
@@ -163,6 +167,11 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             Close();
             return;
         }
+        if (CompactActive)
+        {
+            if (ui.CurrentState != null) Close();
+            return;
+        }
         if (closePending || ui.CurrentState == null || !CanPresent())
             return;
         int index = layers.FindIndex(layer => layer.Name == "Vanilla: Mouse Text");
@@ -216,6 +225,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
                     Mod.Logger.Info($"[SBM][HUD][ROSTER] session={session} buff={buff} type={entry.Type} projectile={projectile} projectileType={reading.Projectile} source={reading.Source} cache={reading.Cached} live={reading.Live} label={reading.Label}");
                 }
             Mod.Logger.Info($"[SBM][HUD][END] session={session} result=ok groups={groups.Length} rosterLines={rosterLines}");
+            GroupTooltipTrace.Arm(session, message => Mod.Logger.Info(message));
             return true;
         }
         catch (Exception ex)
@@ -331,6 +341,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         StopFrameProbe("probe-switch");
         StopProbe();
         if (!HasPlayer()) return false;
+        if (compactMode) CloseNow();
         try
         {
             frameProbe = new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode);
@@ -364,6 +375,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         CloseNow();
         auditRequested = false;
         layerNames = "";
+        GroupTooltipTrace.Clear();
     }
 
     public override void Unload()

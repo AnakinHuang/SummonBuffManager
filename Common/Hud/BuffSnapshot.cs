@@ -508,11 +508,10 @@ internal static class BuffSnapshot
             var mark = invalidEquipment ? decision.Mark | RuleMark.Rejected : decision.Mark;
             if (config.Enabled && excluded && customWinner == 0)
                 mark |= RuleMark.Corrected;
-            var problems = config.Enabled ? BuffClassification.Problems(decision, invalidEquipment,
-                CustomGroupPolicy.OverridesRule(customMask, excluded, options)) : RuleProblem.None;
-            mark = RulePresentation.NormalizeMark(mark, problems);
-            entries.Add(new BuffEntry(slot, id, owner ?? "", decision.Kind, excluded,
-                invalidEquipment, mark, customMask, problems));
+            var problems = config.Enabled ? BuffClassification.Problems(decision, invalidEquipment, false) : RuleProblem.None;
+            var entry = RulePresentation.ResolveEntry(new BuffEntry(slot, id, owner ?? "", decision.Kind, excluded,
+                invalidEquipment, mark, customMask, problems, decision.Mark == RuleMark.Corrected), options);
+            entries.Add(entry);
 
             if (diagnostic != null)
             {
@@ -523,7 +522,7 @@ internal static class BuffSnapshot
                     $"itemLink={linked} ownedLink={ownedLink} " +
                     $"ownerVersion={modBuff?.Mod.Version} clr={modBuff?.GetType().FullName} " +
                     $"improveInfinite={(improveFlags == null ? "unknown" : Has(improveFlags, id).ToString())} " +
-                    $"reviewedDisplay={reviewed} manualCount={manualCount} excluded={rules.Excluded.Contains(id)} invalidEquipmentRule={invalidEquipment} ruleMark={mark} problems={problems} customMask={customMask} customWinner={customWinner} enabledCustomMask={options.EnabledCustomMask} " +
+                    $"reviewedDisplay={reviewed} manualCount={manualCount} excluded={rules.Excluded.Contains(id)} invalidEquipmentRule={invalidEquipment} ruleMark={entry.Mark} problems={entry.Problems} categoryResolved={entry.ManualCategoryResolved} placementMasked={RulePresentation.PlacementMasked(entry, options)} customMask={customMask} customWinner={customWinner} enabledCustomMask={options.EnabledCustomMask} " +
                     $"kind={decision.Kind} reason={decision.Reason} ticks={player.buffTime[slot]}");
             }
         }
@@ -549,7 +548,7 @@ internal static class BuffSnapshot
         if (diagnostic != null)
             foreach (var group in groups)
                 diagnostic($"group={group.Key.Kind} owner={group.Key.Owner} customId={(group.Key.Kind == GroupKind.Custom ? group.Key.Type : 0)} anchor={group.Anchor} " +
-                    $"count={group.Children.Length} mark={group.Mark} members={string.Join(",", group.Children.Select(e => StableKey(e.Type)))}");
+                    $"count={group.Children.Length} mark={group.Mark} problems={group.Problems} members={string.Join(",", group.Children.Select(e => StableKey(e.Type)))}");
         return groups;
     }
 }

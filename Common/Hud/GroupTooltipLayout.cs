@@ -11,6 +11,27 @@ internal static class GroupTooltipLayout
     internal static int Space(int viewportHeight, int anchorTop, int anchorBottom) =>
         Math.Max(0, Math.Max(anchorTop - Gap - Margin, viewportHeight - Margin - anchorBottom - Gap));
 
+    // Roster unavailable or legacy list hover: retain the same typed heading
+    // and identity drawing on a viewport-bounded text-only native panel.
+    // If neither side fits, overlap the anchor rather than lose status colors.
+    internal static bool TryPlanTextOnly(int w, int h, int anchorX, int anchorTop, int anchorBottom,
+        int textHeight, out GroupTooltipPlacement result)
+    {
+        result = default;
+        int width = Width(w);
+        if (width <= 2 * Padding || textHeight <= 0 ||
+            textHeight > h - 2 * Margin - 2 * Padding || anchorBottom < anchorTop) return false;
+        int height = textHeight + 2 * Padding;
+        int top = Math.Clamp(anchorTop, 0, h);
+        int bottom = Math.Clamp(anchorBottom, 0, h);
+        int y = bottom + Gap + height <= h - Margin ? bottom + Gap :
+            top - Gap - height >= Margin ? top - Gap - height :
+            Math.Clamp(bottom + Gap, Margin, h - Margin - height);
+        int x = Math.Clamp(anchorX, Margin, w - Margin - width);
+        result = new(x, y, width, height, 0, 0);
+        return true;
+    }
+
     internal static bool TryPlan(int w, int h, int anchorX, int anchorTop, int anchorBottom,
         int textHeight, int members, out GroupTooltipPlacement result, int rowStep = Step)
     {

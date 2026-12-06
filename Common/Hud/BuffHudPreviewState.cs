@@ -346,13 +346,10 @@ internal sealed class BuffHudPreviewState : UIState
                 return;
             if (group.Key.Kind == GroupKind.Individual)
                 ShowBuffTooltip(player, group.Children[0]);
-            else if (group.Key.Kind == GroupKind.Mod || group.Key.Kind == GroupKind.Terraria)
-            {
-                string owner = group.Key.Kind == GroupKind.Terraria ? "Terraria" : group.Key.Owner;
-                ShowMarked(OwnerTitle(owner), group.Mark, OwnerLine(owner), group.Problems);
-            }
             else
-                ShowMarked(GroupName(group) + (group.Key.Kind == GroupKind.Custom ? "\n" + L("CustomHint") : ""), group.Mark, problems: group.Problems);
+                NativeGroupRenderState.ShowGroupTooltip(spriteBatch, group,
+                    ModContent.GetInstance<BuffHudConfig>(), pair.Row.GetDimensions().ToRectangle(),
+                    "RenderPreviewHint", textOnly: true);
             return;
         }
     }

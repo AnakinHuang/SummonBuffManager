@@ -73,7 +73,21 @@ Check("hidden first custom does not leak metadata", NativeVisibilityPlanner.TryP
     out var customRemaining, out _, out _) && customRemaining.Select(g => g.Key.Type).SequenceEqual(new[] { 2, 3 }) &&
     customRemaining.Select(g => g.CustomName).SequenceEqual(new[] { "Group 2", "Group 3" }) &&
     customRemaining.Select(g => g.CustomIcon).SequenceEqual(new[] { 102, 103 }));
-Console.WriteLine($"Native visibility layout: {passed}/14 PASS");
+// Reproduce the r5 observed custom membership, then hide either member.
+var ruleOptions = options with { CustomEnabled = true };
+var ruleEntries = new[] {
+    new BuffEntry(0, 11, "CalamityMod", BuffKind.Accessory, Mark: RuleMark.Corrected, CustomMask: 1, ManualCategoryResolved: true),
+    new BuffEntry(2, 12, "CalamityMod", BuffKind.Summon, Mark: RuleMark.Rejected, CustomMask: 1, Problems: RuleProblem.Unresolved)
+};
+var ruleGroups = BuffGrouping.Build(ruleEntries, ruleOptions);
+var ruleSamples = new[] {
+    new NativeVisibilitySample(samples[0], 1, 1, true, false, false),
+    new NativeVisibilitySample(samples[1], 1, 1, true, false, false)
+};
+Check("visible real mixed outcome", NativeVisibilityPlanner.TryPlan(true, ruleSamples, ruleGroups, ruleOptions, out var mixedVisible, out _, out _) && mixedVisible.Single().Problems == (RuleProblem.NotApplied | RuleProblem.Unresolved));
+Check("hidden unresolved child removes unresolved status", NativeVisibilityPlanner.TryPlan(true, new[] { ruleSamples[0], ruleSamples[1] with { Allowed = false, EmptyHitbox = true } }, ruleGroups, ruleOptions, out var appliedVisible, out _, out _) && appliedVisible.Single().Problems == RuleProblem.NotApplied);
+Check("hidden masked category removes placement problem", NativeVisibilityPlanner.TryPlan(true, new[] { ruleSamples[0] with { Allowed = false, EmptyHitbox = true }, ruleSamples[1] }, ruleGroups, ruleOptions, out var unresolvedVisible, out _, out _) && unresolvedVisible.Single().Problems == RuleProblem.Unresolved && unresolvedVisible.Single().Mark == RuleMark.Rejected);
+Console.WriteLine($"Native visibility layout: {passed}/17 PASS");
 
 passed = 0;
 var draws = v.Select(x => new NativeDrawCount(x.Native.Slot, 1, 1)).ToArray();
@@ -118,7 +132,11 @@ Check("tooltip insufficient room", !GroupTooltipLayout.TryPlan(320, 100, 32, 40,
 Check("tooltip narrow viewport", !GroupTooltipLayout.TryPlan(40, 300, 2, 40, 72, 20, 1, out _));
 Check("tooltip no members", !GroupTooltipLayout.TryPlan(900, 600, 32, 76, 108, 80, 0, out _));
 Check("tooltip rejects offscreen anchor", !GroupTooltipLayout.TryPlan(900, 600, 32, 570, 630, 80, 12, out _));
-Console.WriteLine($"Group tooltip layout: {passed}/8 PASS");
+Check("text-only below anchor", GroupTooltipLayout.TryPlanTextOnly(900, 600, 32, 76, 108, 80, out var textBelow) && textBelow.Y == 114 && textBelow.Count == 0);
+Check("text-only above lower anchor", GroupTooltipLayout.TryPlanTextOnly(900, 600, 32, 520, 552, 80, out var textAbove) && textAbove.Y + textAbove.Height == 514);
+Check("text-only crowded anchor remains bounded", GroupTooltipLayout.TryPlanTextOnly(320, 300, 400, 8, 290, 120, out var textCrowded) && textCrowded.X == 4 && textCrowded.Y >= 4 && textCrowded.Y + textCrowded.Height <= 296);
+Check("text-only rejects impossible viewport", !GroupTooltipLayout.TryPlanTextOnly(40, 30, 0, 0, 5, 80, out _));
+Console.WriteLine($"Group tooltip layout: {passed}/12 PASS");
 
 passed = 0;
 Check("summon roster reserves counter height", GroupTooltipLayout.TryPlan(900, 600, 32, 76, 108, 80, 12, out var counted, 54) &&

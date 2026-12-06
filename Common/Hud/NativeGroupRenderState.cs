@@ -104,21 +104,31 @@ internal sealed class NativeGroupRenderState : UIState
         ShowGroupTooltip(batch, selected, config, panel, "RenderPreviewHint");
     }
 
+    private static Color PaintColor(string hex) => hex switch
+    {
+        "FF6E6E" => new Color(255, 110, 110),
+        "F0A66E" => SummonBuffManager.Accent,
+        "FF9696" => new Color(255, 150, 150),
+        _ => Color.White
+    };
+
+    // All group surfaces use the same content, measured heading segments
+    // and identity palette. The text-only mode is also the constrained
+    // viewport fallback; no separate legacy warning renderer.
     internal static void ShowGroupTooltip(SpriteBatch batch, BuffGroup group, BuffHudConfig config,
-        Rectangle anchor, string hintKey)
+        Rectangle anchor, string hintKey, bool textOnly = false)
     {
         float scale = Math.Max(0.1f, Main.UIScale);
         int w = (int)(Main.screenWidth / scale);
         int h = (int)(Main.screenHeight / scale);
-        int width = GroupTooltipLayout.Width(w) - 2 * GroupTooltipLayout.Padding;
+        int width = Math.Max(1, GroupTooltipLayout.Width(w) - 2 * GroupTooltipLayout.Padding);
         int space = GroupTooltipLayout.Space(h, anchor.Top, anchor.Bottom);
         var font = FontAssets.MouseText.Value;
         int lineHeight = Math.Max(20, (int)Math.Ceiling(font.MeasureString("Ag").Y) + 4);
         bool hasOwner = group.Key.Kind is GroupKind.Mod or GroupKind.Terraria;
         string owner = group.Key.Kind == GroupKind.Terraria ? "Terraria" : group.Key.Owner;
-        string title = (hasOwner ? BuffHudPreviewState.OwnerTitle(owner) : BuffHudPreviewState.GroupName(group)) +
+        string body = (hasOwner ? BuffHudPreviewState.OwnerTitle(owner) : BuffHudPreviewState.GroupName(group)) +
             " [" + group.Children.Length + "]";
-        string body = title;
         bool summon = group.Key.Kind == GroupKind.Summon;
         int rowStep = summon ? 54 : GroupTooltipLayout.Step;
         var player = Main.LocalPlayer;
@@ -126,108 +136,139 @@ internal sealed class NativeGroupRenderState : UIState
             player.slotsMinions.ToString("0.##") + " / " + player.maxMinions :
             hasOwner ? BuffHudPreviewState.OwnerLine(owner) : "";
         string hint = config.ShowUsageHints ? L(hintKey) : "";
-        BuffHudPreviewState.MarkText(group.Mark, out string headings, out string explanation, group.Problems);
-        // One rectangle, with text and roster sharing an explicit layout budget.
-        // Reserve footer, headings, hint and one line for the shown/total count.
-        int budget = Math.Min(24, (space - 2 * GroupTooltipLayout.Padding -
-            GroupTooltipLayout.Gap - rowStep) / lineHeight);
-        if (width < GroupTooltipLayout.Step || budget < 2)
-        {
-            BuffHudPreviewState.ShowMarked(body + "\n" + Language.GetTextValue("Mods.SummonBuffManager.Hud.RenderRosterLimited", 0, group.Children.Length), group.Mark, footer, group.Problems);
-            return;
-        }
+        if (textOnly && group.Key.Kind == GroupKind.Custom && config.ShowUsageHints) hint = L("CustomHint");
+        if (textOnly && group.Key.Kind != GroupKind.Custom) hint = "";
+        var parts = RulePresentation.HeadingParts(group.Mark, group.Problems, L);
+        var (headings, explanation) = RulePresentation.Text(group.Mark, group.Problems, L);
+        string captionHex = RulePresentation.GroupCaptionHex(group.IsDebuff);
+        string surface = textOnly ? "list" : hintKey == "CompactReadOnlyHint" ? "compact" : "pixel";
+        int headLines = parts.Length == 0 ? 0 : 1;
+        float opacity = Math.Clamp(config.GroupOpacity, 10, 100) / 100f;
+
         string[] Lines(string value, int count) => string.IsNullOrEmpty(value) || count <= 0 ?
             Array.Empty<string>() : HudTooltipText.Wrap(value, font, width, count).Split('\n');
-        // Never replace complete warning headings or the ownership footer
-        // with ellipses merely to make space for a roster.
         var foot = Lines(footer, 24);
-        var head = string.IsNullOrEmpty(headings) ? Array.Empty<string>() : new[] { headings };
         var titleLines = Lines(body, 24);
-        // Reserve one line only for a genuinely truncated roster; normal
-        // non-summon groups never display a redundant shown/total line.
-        int remaining = budget - foot.Length - head.Length - titleLines.Length - 1;
-        if (remaining < 0)
+        string Limited(int count) => Language.GetTextValue("Mods.SummonBuffManager.Hud.RenderRosterLimited", count, group.Children.Length);
+
+        void Paint(GroupTooltipPlacement layout, string[] main, string[] hints, string notice, bool roster, string path)
         {
-            BuffHudPreviewState.ShowMarked(body, group.Mark, footer, group.Problems);
+            NativeGroupRenderer.DrawPanel(batch, new Rectangle(layout.X, layout.Y, layout.Width, layout.Height), opacity);
+            int x = layout.X + GroupTooltipLayout.Padding;
+            int y = layout.Y + GroupTooltipLayout.Padding;
+            void DrawLine(string line, Color color)
+            {
+                float measured = ChatManager.GetStringSize(font, line, Vector2.One).X;
+                float fit = Math.Min(1f, width / Math.Max(1f, measured));
+                ChatManager.DrawColorCodedStringWithShadow(batch, font, line,
+                    new Vector2(x, y), color, 0f, Vector2.Zero, new Vector2(fit));
+                y += lineHeight;
+            }
+            // Exactly one measured heading, explicit RGB independent of the
+            // group's name and its rich-text or warning-counter palette.
+            if (parts.Length != 0)
+            {
+                float total = 0f;
+                foreach (var part in parts) total += font.MeasureString(part.Text).X;
+                float fit = Math.Min(1f, width / Math.Max(1f, total));
+                float left = x;
+                foreach (var part in parts)
+                {
+                    Utils.DrawBorderString(batch, part.Text, new Vector2(left, y), PaintColor(part.Hex), fit);
+                    left += font.MeasureString(part.Text).X * fit;
+                }
+                y += lineHeight;
+            }
+            foreach (string line in titleLines) DrawLine(line, PaintColor(captionHex));
+            foreach (string line in main) DrawLine(line, Color.White);
+            if (!string.IsNullOrEmpty(notice)) DrawLine(notice, Color.White);
+            if (roster)
+            {
+                int rosterY = y;
+                var summonCounts = summon ? new SummonRosterCounts.Counts(player) : null;
+                for (int i = 0; i < layout.Count; i++)
+                {
+                    var entry = group.Children[i];
+                    var cell = new Rectangle(x + i % layout.Columns * GroupTooltipLayout.Step,
+                        rosterY + i / layout.Columns * rowStep, NativeGroupRenderer.IconSize, NativeGroupRenderer.IconSize);
+                    NativeGroupRenderer.DrawIcon(batch, entry.Type, cell, opacity);
+                    if (config.ShowInnerRuleBadges)
+                        NativeGroupRenderer.DrawMarks(batch, cell, RulePresentation.NormalizeMark(entry.Mark, entry.Problems), Math.Min(1f, opacity * 1.2f));
+                    if (summon)
+                    {
+                        string count = SummonRosterCounts.Label(player, entry.Type, summonCounts);
+                        float measured = font.MeasureString(count).X;
+                        float fit = Math.Min(0.78f, (GroupTooltipLayout.Step - 2) / Math.Max(1f, measured));
+                        Utils.DrawBorderString(batch, count, new Vector2(cell.X + (GroupTooltipLayout.Step - measured * fit) / 2, cell.Bottom + 2), Color.White, fit);
+                    }
+                }
+                y = rosterY + ((layout.Count + layout.Columns - 1) / layout.Columns) * rowStep + GroupTooltipLayout.Gap;
+            }
+            foreach (string line in hints) DrawLine(line, Color.White);
+            foreach (string line in foot) DrawLine(line, Color.White);
+            GroupTooltipTrace.Observe(group, path, captionHex, parts, layout.Count);
+        }
+
+        void TextOnly()
+        {
+            // Reserve the heading, identity and footer, then fit the rest.
+            // Unlike the old native text fallback, this still paints each
+            // heading segment independently on the same rounded panel.
+            string notice = textOnly ? "" : Limited(0);
+            int lines = Math.Min(24, (h - 2 * GroupTooltipLayout.Margin - 2 * GroupTooltipLayout.Padding) / lineHeight);
+            int remaining = lines - headLines - titleLines.Length - foot.Length - (notice.Length == 0 ? 0 : 1);
+            if (remaining >= 0)
+            {
+                var main = Lines(explanation.TrimEnd(), remaining);
+                var hints = Lines(hint, Math.Min(3, remaining - main.Length));
+                int height = (headLines + titleLines.Length + main.Length + hints.Length + foot.Length + (notice.Length == 0 ? 0 : 1)) * lineHeight;
+                if (GroupTooltipLayout.TryPlanTextOnly(w, h, anchor.X, anchor.Top, anchor.Bottom, height, out var layout))
+                {
+                    Paint(layout, main, hints, notice, false, surface + "-text");
+                    return;
+                }
+            }
+            // Last resort only when the text panel itself cannot fit. The
+            // trace distinguishes native text submission from explicit paint.
+            string nativeTitle = captionHex == "FFFFFF" ? body :
+                "[c/" + captionHex + ":" + body.Replace('[', '［').Replace(']', '］') + "]";
+            // Preserve existing rich identity tags, never wrap them in a
+            // nested color tag. Native fallback cannot promise pixel tint.
+            if (body.Contains("[c/")) nativeTitle = body;
+            HudTooltipText.ShowWithHeadings(nativeTitle + "\n" + explanation + notice, headings, footer);
+            GroupTooltipTrace.Observe(group, surface + "-native-fallback", captionHex, parts, 0);
+        }
+
+        if (textOnly)
+        {
+            TextOnly();
+            return;
+        }
+        int budget = Math.Min(24, (space - 2 * GroupTooltipLayout.Padding -
+            GroupTooltipLayout.Gap - rowStep) / lineHeight);
+        int remaining = budget - foot.Length - headLines - titleLines.Length - 1;
+        if (width < GroupTooltipLayout.Step || budget < 2 || remaining < 0)
+        {
+            TextOnly();
             return;
         }
         if (summon) hint = L("SummonCountHint") + (hint.Length > 0 ? "\n" + hint : "");
         var main = Lines(explanation.TrimEnd(), remaining);
         var hints = Lines(hint, Math.Min(3, remaining - main.Length));
-        int textHeight = (head.Length + titleLines.Length + main.Length + hints.Length + foot.Length) * lineHeight;
+        int textHeight = (headLines + titleLines.Length + main.Length + hints.Length + foot.Length) * lineHeight;
         if (!GroupTooltipLayout.TryPlan(w, h, anchor.X, anchor.Top, anchor.Bottom,
             textHeight, group.Children.Length, out var layout, rowStep))
         {
-            BuffHudPreviewState.ShowMarked(body, group.Mark, footer, group.Problems);
+            TextOnly();
             return;
         }
         bool limited = layout.Count < group.Children.Length;
         if (limited && !GroupTooltipLayout.TryPlan(w, h, anchor.X, anchor.Top, anchor.Bottom,
             textHeight + lineHeight, group.Children.Length, out layout, rowStep))
         {
-            BuffHudPreviewState.ShowMarked(body + "\n" +
-                Language.GetTextValue("Mods.SummonBuffManager.Hud.RenderRosterLimited", 0, group.Children.Length),
-                group.Mark, footer, group.Problems);
+            TextOnly();
             return;
         }
-        float opacity = Math.Clamp(config.GroupOpacity, 10, 100) / 100f;
-        var bounds = new Rectangle(layout.X, layout.Y, layout.Width, layout.Height);
-        NativeGroupRenderer.DrawPanel(batch, bounds, opacity);
-        int x = layout.X + GroupTooltipLayout.Padding;
-        int y = layout.Y + GroupTooltipLayout.Padding;
-        void DrawLine(string line, Color color)
-        {
-            float measured = ChatManager.GetStringSize(font, line, Vector2.One).X;
-            float fit = Math.Min(1f, width / Math.Max(1f, measured));
-            ChatManager.DrawColorCodedStringWithShadow(batch, font, line,
-                new Vector2(x, y), color, 0f, Vector2.Zero, new Vector2(fit));
-            y += lineHeight;
-        }
-        // Do not submit adjacent color tags as a single string. Draw the
-        // measured plain segments explicitly, so the native chat renderer
-        // cannot merge/recolor the two independent warning colors.
-        var parts = RulePresentation.HeadingParts(group.Mark, group.Problems, L);
-        if (parts.Length != 0)
-        {
-            float total = 0f;
-            foreach (var part in parts) total += font.MeasureString(part.Text).X;
-            float fit = Math.Min(1f, width / Math.Max(1f, total));
-            float left = x;
-            foreach (var part in parts)
-            {
-                Color tint = part.Hex == "FF6E6E" ? new Color(255, 110, 110) : new Color(240, 166, 110);
-                Utils.DrawBorderString(batch, part.Text, new Vector2(left, y), tint, fit);
-                left += font.MeasureString(part.Text).X * fit;
-            }
-            y += lineHeight;
-        }
-        var titleMark = RulePresentation.NormalizeMark(group.Mark, group.Problems);
-        Color titleColor = group.IsDebuff || (titleMark & RuleMark.Rejected) != 0
-            ? new Color(255, 150, 150)
-            : (titleMark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
-        foreach (string line in titleLines) DrawLine(line, titleColor);
-        foreach (string line in main) DrawLine(line, Color.White);
-        if (limited) DrawLine(Language.GetTextValue("Mods.SummonBuffManager.Hud.RenderRosterLimited", layout.Count, group.Children.Length), Color.White);
-        int rosterY = y;
-        var summonCounts = summon ? new SummonRosterCounts.Counts(player) : null;
-        for (int i = 0; i < layout.Count; i++)
-        {
-            var entry = group.Children[i];
-            var cell = new Rectangle(x + i % layout.Columns * GroupTooltipLayout.Step,
-                rosterY + i / layout.Columns * rowStep, NativeGroupRenderer.IconSize, NativeGroupRenderer.IconSize);
-            NativeGroupRenderer.DrawIcon(batch, entry.Type, cell, opacity);
-            if (config.ShowInnerRuleBadges)
-                NativeGroupRenderer.DrawMarks(batch, cell, RulePresentation.NormalizeMark(entry.Mark, entry.Problems), Math.Min(1f, opacity * 1.2f));
-            if (summon)
-            {
-                string count = SummonRosterCounts.Label(player, entry.Type, summonCounts);
-                float measured = font.MeasureString(count).X;
-                float fit = Math.Min(0.78f, (GroupTooltipLayout.Step - 2) / Math.Max(1f, measured));
-                Utils.DrawBorderString(batch, count, new Vector2(cell.X + (GroupTooltipLayout.Step - measured * fit) / 2, cell.Bottom + 2), Color.White, fit);
-            }
-        }
-        y = rosterY + ((layout.Count + layout.Columns - 1) / layout.Columns) * rowStep + GroupTooltipLayout.Gap;
-        foreach (string line in hints) DrawLine(line, Color.White);
-        foreach (string line in foot) DrawLine(line, Color.White);
+        Paint(layout, main, hints, limited ? Limited(layout.Count) : "", true, surface + "-roster");
     }
 }
