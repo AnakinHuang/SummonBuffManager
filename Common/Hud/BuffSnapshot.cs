@@ -342,7 +342,9 @@ internal static class BuffSnapshot
             var (count, kind) = rules.Category(id);
             var decision = BuffClassification.Decide(new BuffEvidence(
                 RegisteredOwner(id) != null && NativeClass(id) != "Unknown", id == BuffID.MonsterBanner,
-                Has(Main.debuff, id), false, Has(Main.vanityPet, id), Has(Main.lightPet, id),
+                Has(Main.debuff, id), calamitySummons.Contains(id) ||
+                (VanillaSummons.Contains(id) && !Has(Main.vanityPet, id) && !Has(Main.lightPet, id)),
+                Has(Main.vanityPet, id), Has(Main.lightPet, id),
                 RegistryMount(id), count, kind, Reviewed(id)));
             if (decision.Mark == RuleMark.Rejected ||
                 (rules.HasEquipment(id) && decision.Kind is not (BuffKind.Armor or BuffKind.Accessory)))
@@ -509,12 +511,15 @@ internal static class BuffSnapshot
             if (config.Enabled && excluded && customWinner == 0)
                 mark |= RuleMark.Corrected;
             var problems = config.Enabled ? BuffClassification.Problems(decision, invalidEquipment, false) : RuleProblem.None;
-            var entry = RulePresentation.ResolveEntry(new BuffEntry(slot, id, owner ?? "", decision.Kind, excluded,
-                invalidEquipment, mark, customMask, problems, decision.Mark == RuleMark.Corrected), options);
+            var entry = new BuffEntry(slot, id, owner ?? "", decision.Kind, excluded,
+                invalidEquipment, mark, customMask, problems, decision.Mark == RuleMark.Corrected);
             entries.Add(entry);
 
             if (diagnostic != null)
             {
+                // Report the same effective entry as Build; avoid resolving
+                // it twice in the ordinary per-frame capture path.
+                entry = RulePresentation.ResolveEntry(entry, options);
                 string name = known ? Lang.GetBuffName(id) : "";
                 diagnostic($"slot={slot} id={id} key={StableKey(id)} name=\"{Safe(name)}\" " +
                     $"owner={Safe(owner)} nativeClass={NativeClass(id)} debuff={nativeDebuff} noTime={noTime} noSave={noSave} pet={pet} lightPet={light} " +

@@ -91,8 +91,11 @@ internal sealed class NativeFrameProbe : IDisposable
         return null;
     }
 
+    private static bool TextEntryActive() => Main.editSign || Main.editChest ||
+        PlayerInput.WritingText || Main.CurrentInputTextTakerOverride != null;
+
     private bool Eligible() => ContextBlock() == null &&
-        (IsCompact || NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat));
+        (IsCompact || NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat, TextEntryActive()));
 
     internal void ReportContext()
     {
@@ -100,7 +103,8 @@ internal sealed class NativeFrameProbe : IDisposable
         string state = ContextBlock();
         if (state == null)
             state = !Main.hasFocus ? "unfocused-no-input" :
-                Main.drawingPlayerChat ? "chat-no-input" : "regular";
+                Main.drawingPlayerChat ? "chat-no-input" :
+                TextEntryActive() ? "typing-no-input" : "regular";
         if (state == lastContext) return;
         lastContext = state;
         if (contextEvents++ < 32)
@@ -145,7 +149,7 @@ internal sealed class NativeFrameProbe : IDisposable
         {
             if (!completed) { compact.Abort(); finished = true; return; }
             compact.Finish(!invalid, nativeHover, visibility,
-                NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat));
+                NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat, TextEntryActive()));
             return;
         }
         finished = true;

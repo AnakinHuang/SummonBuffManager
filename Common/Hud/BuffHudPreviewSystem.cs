@@ -192,7 +192,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
 
     internal bool Dump()
     {
-        if (Main.dedServ || Main.gameMenu)
+        if (!HasPlayer())
             return false;
         int session = ++dumpSequence;
         try

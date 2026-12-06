@@ -9,7 +9,8 @@ internal readonly record struct NativeDrawCount(int Slot, int Icons, int Times);
 internal static class NativeCompactPolicy
 {
     internal static bool AllowNativeHit(bool capturing, bool nativeHit) => !capturing && nativeHit;
-    internal static bool AllowInteraction(bool focused, bool chatting) => focused && !chatting;
+    internal static bool AllowInteraction(bool focused, bool chatting, bool textEntry = false) =>
+        focused && !chatting && !textEntry;
 
     internal static string Reject(bool valid, bool hover, IReadOnlyList<NativeVisibilitySample> samples,
         IReadOnlyList<NativeDrawCount> counts, int groups)

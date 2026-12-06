@@ -138,8 +138,9 @@ internal sealed class NativeGroupRenderState : UIState
         string hint = config.ShowUsageHints && !string.IsNullOrEmpty(hintKey) ? L(hintKey) : "";
         if (textOnly && group.Key.Kind == GroupKind.Custom && config.ShowUsageHints) hint = L("CustomHint");
         if (textOnly && group.Key.Kind != GroupKind.Custom) hint = "";
-        var parts = RulePresentation.HeadingParts(group.Mark, group.Problems, L);
-        string explanation = RulePresentation.Explanation(group.Mark, group.Problems, L);
+        var problems = group.Problems;
+        var parts = RulePresentation.HeadingParts(group.Mark, problems, L);
+        string explanation = RulePresentation.Explanation(group.Mark, problems, L);
         string captionHex = RulePresentation.GroupCaptionHex(group.IsDebuff);
         string surface = textOnly ? "list" : hintKey == "CompactReadOnlyHint" ? "compact" : "pixel";
         int headLines = parts.Length == 0 ? 0 : 1;

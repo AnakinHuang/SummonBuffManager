@@ -117,7 +117,10 @@ Check("focused not chatting accepts hover", NativeCompactPolicy.AllowInteraction
 Check("focused chatting blocks hover", !NativeCompactPolicy.AllowInteraction(true, true));
 Check("unfocused not chatting blocks hover", !NativeCompactPolicy.AllowInteraction(false, false));
 Check("unfocused chatting blocks hover", !NativeCompactPolicy.AllowInteraction(false, true));
-Console.WriteLine($"Native compact command policy: {passed}/24 PASS");
+Check("focused text editor blocks compact input", !NativeCompactPolicy.AllowInteraction(true, false, true));
+Check("chat plus text editor blocks compact input", !NativeCompactPolicy.AllowInteraction(true, true, true));
+Check("closed text editor restores compact input", NativeCompactPolicy.AllowInteraction(true, false, false));
+Console.WriteLine($"Native compact command policy: {passed}/27 PASS");
 
 passed = 0;
 Check("tooltip below compact anchor", GroupTooltipLayout.TryPlan(900, 600, 32, 76, 108, 80, 12, out var below) &&

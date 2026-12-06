@@ -22,6 +22,7 @@ internal static class NativeGroupRenderer
             TextureAssets.Buff[type] == null)
             return;
         var texture = TextureAssets.Buff[type].Value;
+        if (texture == null || texture.IsDisposed) return;
         float fit = Math.Min((float)bounds.Width / Math.Max(1, texture.Width),
             (float)bounds.Height / Math.Max(1, texture.Height));
         int w = Math.Max(1, (int)(texture.Width * fit));
@@ -96,6 +97,7 @@ internal static class NativeGroupRenderer
     internal static void DrawGroup(SpriteBatch batch, BuffGroup group, Rectangle bounds, float opacity, bool showBadges, string summonSlots = null, bool colorCounters = true)
     {
         bool individual = group.Key.Kind == GroupKind.Individual;
+        var mark = RulePresentation.NormalizeMark(group.Mark, group.Problems);
         int type = group.Key.Kind == GroupKind.Custom ? group.CustomIcon : group.Children[0].Type;
         if (!DrawOwnerIcon(batch, group, bounds, opacity))
             DrawIcon(batch, type, bounds, individual ? 1f : opacity);
@@ -107,7 +109,6 @@ internal static class NativeGroupRenderer
             Stroke(batch, bounds, outline);
             Stroke(batch, Inset(bounds, 1), Gold * opacity);
             Stroke(batch, Inset(bounds, 2), outline);
-            var mark = RulePresentation.NormalizeMark(group.Mark, group.Problems);
             Color count = !colorCounters ? Color.White : (mark & RuleMark.Rejected) != 0 || group.IsDebuff ? new Color(255, 150, 150) :
                 (mark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
             Utils.DrawBorderString(batch, group.Children.Length.ToString(),
@@ -120,6 +121,6 @@ internal static class NativeGroupRenderer
             }
         }
         if (showBadges)
-            DrawMarks(batch, bounds, RulePresentation.NormalizeMark(group.Mark, group.Problems), individual ? 1f : Math.Min(1f, opacity * 1.2f));
+            DrawMarks(batch, bounds, mark, individual ? 1f : Math.Min(1f, opacity * 1.2f));
     }
 }
