@@ -47,7 +47,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         }
     }
 
-    internal NativeCompactDrawBuffer(MethodInfo draw, MethodInfo outer, Action<string> log)
+    internal NativeCompactDrawBuffer(MethodInfo draw, MethodInfo outer, MethodInfo preDraw, Action<string> log)
     {
         this.log = log;
         if (!Fingerprint(draw, IconHash) || !Fingerprint(outer, OuterHash))
@@ -56,7 +56,38 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         // Do not install the call-site edit at all for unreviewed global drawing.
         if (globalGate != null)
             throw new InvalidOperationException(globalGate);
-        hook = new ILHook(draw, Edit);
+        CheckExistingHooks(draw, outer, preDraw);
+        hook = new ILHook(draw, Edit, null, false);
+        try { hook.Apply(); }
+        catch { hook.Dispose(); hook = null; throw; }
+    }
+
+    // Inspect only the concrete native entry points at session start. Other
+    // native hooks and dynamic installation during this short trial are not certified.
+    private static void CheckExistingHooks(MethodInfo draw, MethodInfo outer, MethodInfo preDraw)
+    {
+        const BindingFlags flags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+        var post = typeof(BuffLoader).GetMethod("PostDraw", flags);
+        if (post == null) throw new InvalidOperationException("Native PostDraw missing");
+        foreach (var method in new[] { draw, outer, preDraw, post })
+        {
+            var info = DetourManager.GetDetourInfo(method);
+            foreach (var detour in info.Detours)
+                if (detour.IsApplied)
+                    throw new InvalidOperationException("unreviewed-detour:" + method.Name + "/" + detour.Entry);
+            foreach (var il in info.ILHooks)
+            {
+                if (!il.IsApplied) continue;
+                var manipulator = il.ManipulatorMethod;
+                bool reviewedOuter = method == outer &&
+                    manipulator.DeclaringType?.FullName == "ImproveGame.Modules.InfiniteBuff.HideGlobalBuff" &&
+                    (manipulator.Name == "IL_Main_DrawInterface_Resources_Buffs" || manipulator.Name == "ClickBuff") &&
+                    ModLoader.TryGetMod("ImproveGame", out var qot) &&
+                    qot.Version.Major == 1 && qot.Version.Minor == 8 && qot.Version.Build == 3;
+                if (!reviewedOuter)
+                    throw new InvalidOperationException("unreviewed-il:" + method.Name + "/" + manipulator);
+            }
+        }
     }
 
     private static bool Fingerprint(MethodInfo method, string expected)
@@ -241,6 +272,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         if (groups.Length != positions.Length || commands.Any(c => c.Batch != Main.spriteBatch ||
             (c.IsIcon ? c.Texture.IsDisposed : c.Font == null)))
             return "invalid-assets";
+        var occupied = new List<Rectangle>(groups.Length);
         for (int i = 0; i < groups.Length; i++)
         {
             var group = groups[i];
@@ -260,6 +292,9 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                     TextureAssets.Buff[type]?.Value == null || TextureAssets.Buff[type].Value.IsDisposed)
                     return "invalid-group-texture";
             }
+            var cell = new Rectangle(p.X, p.Y, width, height);
+            if (occupied.Any(other => other.Intersects(cell))) return "overlapping-compact-cells";
+            occupied.Add(cell);
             // Temporary native-input fallback: no misleading compact hit targets.
             if (new Rectangle(p.X, p.Y, width, height + 18).Contains(Main.mouseX, Main.mouseY))
                 return "compact-hover";

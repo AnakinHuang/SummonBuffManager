@@ -30,3 +30,5 @@ Maintainer 11/11, 51e3c95. Nine FRAME and four PROBE starts/stops, four full sam
 - [ ] No new native input dispatch, no per-frame logs, full COMPACT records; compare original HUD before/after.
 
 This candidate actually submits compact rendering only when all checks pass; it is deliberately not a general-purpose production replacement. Native fallback defers only audited native draw calls, not arbitrary third-party GPU operations. Unknown draw hooks block or are outside the candidate's compatibility contract. Full integration and hover/interaction require additional acceptance.
+
+Compact startup also checks existing managed/IL hooks on four entry points. Expected rejection reason unreviewed-detour or unreviewed-il for unknown hooks. A full profile can be rejected even though previous probes passed; test reduced profile without removing mods from an existing character/world. Use a separate test player/world/profile.

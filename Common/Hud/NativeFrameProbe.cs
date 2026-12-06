@@ -61,7 +61,7 @@ internal sealed class NativeFrameProbe : IDisposable
             throw new InvalidOperationException("Native PreDraw signature unavailable");
         try
         {
-            if (compactMode) compact = new NativeCompactDrawBuffer(draw, method, log);
+            if (compactMode) compact = new NativeCompactDrawBuffer(draw, method, preDraw, log);
             pre = new Hook(preDraw, (PreDetour)ObservePre);
             icon = new Hook(draw, (IconDetour)ObserveIcon);
             outer = method.IsStatic ? new Hook(method, (StaticDetour)ObserveStatic) :
