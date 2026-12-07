@@ -243,3 +243,6 @@ Maintainer r4 6/15, static/Build + Reload and ON/ON/OFF/dependency accepted; rem
 
 ### III-B.4a-r6 — final UI and catalog refinements
 r5 16/21, 12019 compact frames and five expected context-change fallbacks. Maintainer approved all 82 Workshop IDs. Scoped paired text palette API, rounded shared control frame, semantic achievement atlas icons and native Junimo fallback for 1.4.5-only achievement. Four additional catalog tests (481 expected). Build + Reload LMC and SBM; no gameplay or release changes; two intentional SBM tooltip HJSON edits. Visual acceptance pending.
+
+### III-B.4a-r7
+7/19 r6 accepted; final ordered achievement chains, centered text with left input/right swatch. 10 new pure cases (491 expected), no HJSON or gameplay change. Build LMC and SBM; visual sign-off pending.

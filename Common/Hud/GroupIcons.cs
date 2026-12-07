@@ -96,27 +96,30 @@ internal static class GroupIcons
         presets[GroupKind.Terraria] = Native("Item_" + ItemID.TreeGlobe, warn);
         // Bestiary Unknown is the common default, not a background texture.
         unknown = Native("UI/Bestiary/Icon_Locked", warn);
-        if (presets[GroupKind.Companions] == null)
-            presets[GroupKind.Companions] = Native("Item_" + ItemID.MechdusaSummon, warn);
         var achievements = Native("UI/Achievements", warn);
         var everything = Zenith(Native("UI/IconEverythingAnimated", warn));
         semantic[SemanticGroupIcon.World] = everything.Valid ? everything : new(Native("UI/IconEverything", warn));
-        semantic[SemanticGroupIcon.Equipment] = Achievement(achievements, "DIE_TO_DEAD_MANS_CHEST", warn);
-        semantic[SemanticGroupIcon.Armor] = Achievement(achievements, "MATCHING_ATTIRE", warn);
-        semantic[SemanticGroupIcon.Accessory] = Achievement(achievements, "GET_TERRASPARK_BOOTS", warn);
-        semantic[SemanticGroupIcon.Companions] = Achievement(achievements, "PET_THE_PET", warn);
-        // Interdimensional Recycling is a 1.4.5 achievement; use the
-        // related Junimo pet item on the current 1.4.4 runtime.
-        semantic[SemanticGroupIcon.Pets] = new(Native("Item_" + ItemID.JunimoPetItem, warn));
-        semantic[SemanticGroupIcon.Debuff] = Achievement(achievements, "GO_LAVA_FISHING", warn);
-        semantic[SemanticGroupIcon.Summon] = new(Native("Item_" + ItemID.SlimeStaff, warn));
+        foreach (SemanticGroupIcon kind in Enum.GetValues<SemanticGroupIcon>())
+        {
+            if (GroupIconPolicy.AchievementKeys(kind).Length == 0) continue;
+            string chosen = null;
+            Icon resolved = GroupIconPolicy.FirstAvailable(kind, key =>
+            {
+                Icon candidate = Achievement(achievements, key, warn);
+                if (candidate.Valid) chosen = key;
+                return candidate;
+            }, candidate => candidate.Valid);
+            semantic[kind] = resolved;
+            if (resolved.Valid)
+                ModContent.GetInstance<SummonBuffManager>().Logger.Info($"[SBM][HUD] semantic-icon={kind} achievement={chosen}");
+        }
         semantic[SemanticGroupIcon.Placeable] = new(Native("Item_" + ItemID.BewitchingTable, warn));
         // The blue/green/yellow defaults match the three title palettes.
         customGems[1] = new(presets[GroupKind.Accessory]);
         customGems[2] = new(presets[GroupKind.Pets]);
         customGems[3] = new(presets[GroupKind.Placeable]);
         foreach (var pair in semantic)
-            if (!pair.Value.Valid) warn?.Invoke("Semantic group icon unavailable: " + pair.Key + "; using existing fallback.");
+            if (!pair.Value.Valid) warn?.Invoke("Semantic group icon unavailable: " + pair.Key + "; using corresponding large gem fallback.");
         foreach (var pair in customGems)
             if (!pair.Value.Valid) warn?.Invoke("Custom gem icon unavailable: " + pair.Key + "; using existing fallback.");
     }

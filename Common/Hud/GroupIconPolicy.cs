@@ -19,6 +19,29 @@ internal static class GroupIconPolicy
         _ => SemanticGroupIcon.None
     };
 
+    internal static string[] AchievementKeys(SemanticGroupIcon icon) => icon switch
+    {
+        SemanticGroupIcon.Equipment => new[] { "SLAYER_OF_WORLDS" },
+        SemanticGroupIcon.Armor => new[] { "MATCHING_ATTIRE" },
+        SemanticGroupIcon.Accessory => new[] { "GET_TERRASPARK_BOOTS" },
+        SemanticGroupIcon.Summon => new[] { "YOU_AND_WHAT_ARMY" },
+        SemanticGroupIcon.Companions => new[] { "ALL_TOWN_SLIMES", "INTERDIMENSIONAL_RECYCLING", "PET_THE_PET" },
+        SemanticGroupIcon.Pets => new[] { "INTERDIMENSIONAL_RECYCLING", "PET_THE_PET" },
+        SemanticGroupIcon.Debuff => new[] { "LUCKY_BREAK" },
+        _ => System.Array.Empty<string>()
+    };
+
+    // Only evaluated during content load; invalid atlas frames do not win.
+    internal static T FirstAvailable<T>(SemanticGroupIcon icon, System.Func<string, T> resolve, System.Func<T, bool> valid)
+    {
+        foreach (string key in AchievementKeys(icon))
+        {
+            T candidate = resolve(key);
+            if (valid(candidate)) return candidate;
+        }
+        return default;
+    }
+
     internal static int CustomGemIndex(int id) => id is >= 1 and <= 3 ? id : 0;
 
     // First native variation, sixteen frames, six game updates per frame.

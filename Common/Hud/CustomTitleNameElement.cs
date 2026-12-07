@@ -90,8 +90,9 @@ public sealed class CustomTitleNameElement : ConfigElement<string>
                 focused ? new Color(226, 192, 110) : new Color(96, 111, 138),
                 new Color(24, 30, 42));
             bounds.Inflate(-ConfigControlFrame.Border, -ConfigControlFrame.Border);
-            var position = new Vector2(bounds.X + 6, bounds.Y + 4);
             float width = bounds.Width - 12;
+            if (width <= 0) return;
+            var font = FontAssets.MouseText.Value;
             Color palette = owner.config.CustomColor(owner.id);
             if (focused)
             {
@@ -105,14 +106,19 @@ public sealed class CustomTitleNameElement : ConfigElement<string>
                 while (display.Length > 1 && FontAssets.MouseText.Value.MeasureString(display).X > width)
                     display = display.Substring(char.IsHighSurrogate(display[0]) &&
                         char.IsLowSurrogate(display[1]) ? 2 : 1);
-                Utils.DrawBorderString(spriteBatch, display, position, new Color(palette.R, palette.G, palette.B));
+                Vector2 size = font.MeasureString(display);
+                float scale = size.X > width ? width / size.X : 1f;
+                var position = new Vector2(bounds.Center.X - size.X * scale / 2f,
+                    bounds.Center.Y - size.Y * scale / 2f);
+                Utils.DrawBorderString(spriteBatch, display, position, new Color(palette.R, palette.G, palette.B), scale);
             }
             else
             {
                 string caption = owner.config.CustomCaption(owner.id, owner.Value);
-                var font = FontAssets.MouseText.Value;
-                float measured = ChatManager.GetStringSize(font, caption, Vector2.One).X;
-                float scale = measured > width ? width / measured : 1f;
+                Vector2 size = ChatManager.GetStringSize(font, caption, Vector2.One);
+                float scale = size.X > width ? width / size.X : 1f;
+                var position = new Vector2(bounds.Center.X - size.X * scale / 2f,
+                    bounds.Center.Y - size.Y * scale / 2f);
                 ChatManager.DrawColorCodedStringWithShadow(spriteBatch, font, caption, position,
                     Color.White, 0f, Vector2.Zero, new Vector2(scale));
             }

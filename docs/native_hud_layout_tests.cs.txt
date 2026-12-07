@@ -513,3 +513,16 @@ Check("approved installed and additional choice IDs", NativeCompactPolicy.Truste
 Check("canonical reviewed aliases retain numeric identity", NativeCompactPolicy.TrustedCatalogOwner("ImproveGame", 0) && NativeCompactPolicy.TrustedCatalogOwner("QoT", 2797518634UL) && NativeCompactPolicy.TrustedCatalogOwner("ZenithArmor", 0) && NativeCompactPolicy.TrustedCatalogOwner("HighFPSSupport", 0));
 Check("approved catalog still fails closed for unknown owner", !NativeCompactPolicy.TrustedCatalogOwner("CalamityMod", 0) && !NativeCompactPolicy.TrustedCatalogOwner("Unknown", 9999999999UL));
 Console.WriteLine($"Maintainer approved catalog: {passed}/4 PASS");
+
+passed = 0;
+Check("equipment and summon keys", GroupIconPolicy.AchievementKeys(SemanticGroupIcon.Equipment).SequenceEqual(new[] { "SLAYER_OF_WORLDS" }) && GroupIconPolicy.AchievementKeys(SemanticGroupIcon.Summon).SequenceEqual(new[] { "YOU_AND_WHAT_ARMY" }));
+Check("companion ordered chain", GroupIconPolicy.AchievementKeys(SemanticGroupIcon.Companions).SequenceEqual(new[] { "ALL_TOWN_SLIMES", "INTERDIMENSIONAL_RECYCLING", "PET_THE_PET" }));
+Check("pet ordered chain", GroupIconPolicy.AchievementKeys(SemanticGroupIcon.Pets).SequenceEqual(new[] { "INTERDIMENSIONAL_RECYCLING", "PET_THE_PET" }));
+Check("debuff key", GroupIconPolicy.AchievementKeys(SemanticGroupIcon.Debuff).SequenceEqual(new[] { "LUCKY_BREAK" }));
+Check("armor and accessory unchanged", GroupIconPolicy.AchievementKeys(SemanticGroupIcon.Armor).SequenceEqual(new[] { "MATCHING_ATTIRE" }) && GroupIconPolicy.AchievementKeys(SemanticGroupIcon.Accessory).SequenceEqual(new[] { "GET_TERRASPARK_BOOTS" }));
+Check("primary wins", GroupIconPolicy.FirstAvailable(SemanticGroupIcon.Companions, key => key, key => key != null) == "ALL_TOWN_SLIMES");
+Check("missing primary falls to secondary", GroupIconPolicy.FirstAvailable(SemanticGroupIcon.Companions, key => key, key => key != "ALL_TOWN_SLIMES") == "INTERDIMENSIONAL_RECYCLING");
+Check("missing recycling falls to petty", GroupIconPolicy.FirstAvailable(SemanticGroupIcon.Pets, key => key, key => key == "PET_THE_PET") == "PET_THE_PET");
+Check("no available achievement returns default for gem", GroupIconPolicy.FirstAvailable(SemanticGroupIcon.Pets, key => key, key => false) == null);
+Check("other categories unchanged", GroupIconPolicy.AchievementKeys(SemanticGroupIcon.World).Length == 0 && GroupIconPolicy.AchievementKeys(SemanticGroupIcon.Placeable).Length == 0 && GroupIconPolicy.AchievementKeys(SemanticGroupIcon.None).Length == 0);
+Console.WriteLine($"Ordered native achievement fallback: {passed}/10 PASS");
