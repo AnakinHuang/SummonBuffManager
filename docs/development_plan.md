@@ -249,3 +249,6 @@ r5 16/21, 12019 compact frames and five expected context-change fallbacks. Maint
 
 ### III-B.4a-r8 — final minor refinements
 r7 maintainer 22/23. Fix native name/RGB optical spacing, actual paged catalog on both settings surfaces, fixed ordinary/equipment-first semantic order. Eight grouping and eight catalog tests added (507 SBM expected). LMC and SBM Build + Reload; two intentional SBM HJSON tooltip changes. No new gameplay changes; sign-off pending.
+
+### III-B.4b-1 — resume mainline: offline temporal analysis and bounded production profiling
+Maintainer requested combining r8 with next mainline acceptance. Historical r3 trace reopened and checked: 3557 samples, 993 rows, no drops, continuous aggregate counts; six repeated isolated pairs (three observations each), one single, seven ambiguous and 27 unmatched clusters. Kifrosse9 and three simultaneous Buff onsets remain unresolved by timing alone. Offline analyzer and 13 Python cases; no automatic live mapping or count/slot semantic change. Opt-in 45/60s production snapshot and roster-member profile (eight new pure C# cases; 515 SBM expected), independent of replay and entry trace, no permanent hooks/logging or speculative optimization. Next use measured paths and source-backed semantics to select count correction and optimization work. Keep Phase III-B.5/6 deferred.
