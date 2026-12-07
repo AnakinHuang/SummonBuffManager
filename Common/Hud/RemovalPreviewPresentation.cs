@@ -94,15 +94,15 @@ internal static class RemovalPreviewPresentation
     // Read-only staging list, dynamic without rebuilding rows each refresh.
     internal sealed class ListBadge : UIElement
     {
-        private readonly int type;
+        private readonly int buffId;
         private readonly bool inner;
         private readonly BuffGroup group;
-        internal ListBadge(int type, bool inner, BuffGroup group) { this.type = type; this.inner = inner; this.group = group; }
+        internal ListBadge(int buffId, bool inner, BuffGroup group) { this.buffId = buffId; this.inner = inner; this.group = group; }
         protected override void DrawSelf(SpriteBatch batch)
         {
             var config = ModContent.GetInstance<BuffHudConfig>();
             var snapshot = Current(Main.LocalPlayer);
-            bool show = inner ? config.ShowSummonRemovalBadges && snapshot != null && snapshot.TryFreed(type, out _) :
+            bool show = inner ? config.ShowSummonRemovalBadges && snapshot != null && snapshot.TryFreed(buffId, out _) :
                 group != null && ShowOuter(config, group, snapshot);
             if (show)
             {

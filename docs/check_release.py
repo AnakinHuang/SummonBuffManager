@@ -76,6 +76,7 @@ read_fixtures = (
     "p.owner == 2", "p.active != false", "p.type >= 0",
     "p.ai[0] <= 3", "p.Kill();", "var x = p.maxMinions;",
     "p.activeCount = 0;", "p.type => 1", "p.owner is 2",
+    "this.buffId = buffId;",
 )
 for sample in write_fixtures:
     require(state_write.search(sample) is not None, f"State guard missed write fixture: {sample}")
@@ -261,7 +262,7 @@ require(all(f"public bool Custom{suffix}Enabled {{ get; set; }}" in hud_config a
 require("EnabledCustomMask" in grouping and "CustomGroupPolicy.OverridesRule" in grouping and "RulePresentation.ResolveEntry(entry, options)" in snapshot and "a.Key.Type.CompareTo(b.Key.Type)" in grouping and "new GroupKey(GroupKind.Custom, \"\", custom, -1)" in grouping, "Deterministic first enabled custom precedence and numbered identity")
 require("custom.TryGetValue(groups[i].Key" in visibility and "customId = groups[i].Key.Type" in snapshot, "Per-custom visible metadata isolation")
 require("CustomGroupNames.Caption" in hud_state and "NameTokens.Replace" in grouping and all(color in grouping for color in ("6EA8FF", "85D68C", "F6D75B")), "Bounded native color names and localized defaults")
-require("string footer = summon ?" in render_state and 'L("StatisticsSlots")' in render_state and "slotLines" not in render_state and "int headLines = parts.Length == 0 ? 0 : 1;" in render_state, "Summon occupancy footer and single measured status line")
+require("string footer = summon ?" in render_state and 'L("StatisticsSlots")' in render_state and "slotLines" not in render_state and "int headLines = (parts.Length == 0 ? 0 : 1) + (removalHeading ? 1 : 0);" in render_state and "if (removalHeading) DrawLine(RemovalPreviewPresentation.Heading" in render_state and render_state.index("if (parts.Length != 0)") < render_state.index("if (removalHeading) DrawLine(RemovalPreviewPresentation.Heading") < render_state.index("foreach (string line in titleLines) DrawLine"), "Summon occupancy footer and independently measured rule/removal headings")
 
 require("NormalizeProblems(entry.Mark, entry.Problems)" in grouping and "RulePresentation.ResolveEntry(entry, options)" in grouping and "RulePresentation.NormalizeMark(entry.Mark, entry.Problems)" in render_state and "RulePresentation.NormalizeMark(group.Mark, group.Problems)" in renderer and "RulePresentation.ResolveEntry(entry, options)" in snapshot, "Single normalized rule presentation for child and aggregate")
 require('RuleProblem.Unresolved =>' in grouping and '("［" + localize("RuleUnresolved") + "］", red)' in grouping and '(" / " + localize("RuleUnresolvedShort") + "］", amber)' in grouping and "RulePresentation.HeadingParts(group.Mark, problems, L)" in render_state and "Utils.DrawBorderString(batch, part.Text" in render_state, "Explicit measured mixed heading paint segments")
