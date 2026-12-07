@@ -279,14 +279,27 @@ internal static class BuffSnapshot
         return false;
     }
 
+    // Private shared empty set is never mutated; nonempty rules are resolved
+    // fresh on every capture, including in-place config edits and reloads.
+    private static readonly HashSet<int> EmptyRuleSet = new();
     private static HashSet<int> Resolve(List<BuffDefinition> list)
     {
-        var result = new HashSet<int>();
+        HashSet<int> result = null;
         if (list != null)
             foreach (BuffDefinition definition in list)
-                if (definition != null && Valid(definition.Type))
-                    result.Add(definition.Type);
-        return result;
+                if (definition != null)
+                {
+                    int id = definition.Type;
+                    if (Valid(id)) (result ??= new HashSet<int>()).Add(id);
+                }
+        return result ?? EmptyRuleSet;
+    }
+
+    private static bool AnyOwned(HashSet<int> candidates, int[] counts)
+    {
+        foreach (int p in candidates)
+            if (p >= 0 && p < counts.Length && counts[p] > 0) return true;
+        return false;
     }
 
     // Resolve generic equipment rules only through already verified subtype
@@ -504,8 +517,7 @@ internal static class BuffSnapshot
             bool linked = summonItems.TryGetValue(id, out var candidates);
             // Declared buff/item/projectile relation plus a current owned
             // count. A static minion template alone is not sufficient.
-            bool ownedLink = linked && candidates.Any(p => p >= 0 &&
-                p < player.ownedProjectileCounts.Length && player.ownedProjectileCounts[p] > 0);
+            bool ownedLink = linked && AnyOwned(candidates, player.ownedProjectileCounts);
             var (manualCount, manualKind) = rules.Category(id);
             BuffKind? reviewed = Reviewed(id);
             var decision = BuffClassification.Decide(new BuffEvidence(known, id == BuffID.MonsterBanner,

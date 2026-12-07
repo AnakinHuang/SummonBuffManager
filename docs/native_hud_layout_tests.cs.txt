@@ -40,6 +40,7 @@ Check("missing slot", Fail(samples.Take(2).ToArray(), groups, "membership-mismat
 Check("extra native slot", Fail(samples.Append(new NativeHudSample(4, 14, 146, 76)).ToArray(), groups, "membership-mismatch"));
 Check("duplicate group", Fail(samples, groups.Append(groups[0]).ToArray(), "invalid-group"));
 Check("empty group", Fail(samples, new[] { groups[0] with { Children = Array.Empty<BuffEntry>() } }, "invalid-group"));
+if (passed != 14) throw new Exception($"Unexpected Native HUD shadow layout count: {passed}/14.");
 Console.WriteLine($"Native HUD shadow layout: {passed}/14 PASS");
 
 passed = 0;
@@ -90,6 +91,7 @@ var ruleSamples = new[] {
 Check("visible real mixed outcome", NativeVisibilityPlanner.TryPlan(true, ruleSamples, ruleGroups, ruleOptions, out var mixedVisible, out _, out _) && mixedVisible.Single().Problems == (RuleProblem.NotApplied | RuleProblem.Unresolved));
 Check("hidden unresolved child removes unresolved status", NativeVisibilityPlanner.TryPlan(true, new[] { ruleSamples[0], ruleSamples[1] with { Allowed = false, EmptyHitbox = true } }, ruleGroups, ruleOptions, out var appliedVisible, out _, out _) && appliedVisible.Single().Problems == RuleProblem.NotApplied);
 Check("hidden masked category removes placement problem", NativeVisibilityPlanner.TryPlan(true, new[] { ruleSamples[0] with { Allowed = false, EmptyHitbox = true }, ruleSamples[1] }, ruleGroups, ruleOptions, out var unresolvedVisible, out _, out _) && unresolvedVisible.Single().Problems == RuleProblem.Unresolved && unresolvedVisible.Single().Mark == RuleMark.Rejected);
+if (passed != 17) throw new Exception($"Unexpected Native visibility layout count: {passed}/17.");
 Console.WriteLine($"Native visibility layout: {passed}/17 PASS");
 
 passed = 0;
@@ -123,6 +125,7 @@ Check("unfocused chatting blocks hover", !NativeCompactPolicy.AllowInteraction(f
 Check("focused text editor blocks compact input", !NativeCompactPolicy.AllowInteraction(true, false, true));
 Check("chat plus text editor blocks compact input", !NativeCompactPolicy.AllowInteraction(true, true, true));
 Check("closed text editor restores compact input", NativeCompactPolicy.AllowInteraction(true, false, false));
+if (passed != 27) throw new Exception($"Unexpected Native compact command policy count: {passed}/27.");
 Console.WriteLine($"Native compact command policy: {passed}/27 PASS");
 
 passed = 0;
@@ -142,6 +145,7 @@ Check("text-only below anchor", GroupTooltipLayout.TryPlanTextOnly(900, 600, 32,
 Check("text-only above lower anchor", GroupTooltipLayout.TryPlanTextOnly(900, 600, 32, 520, 552, 80, out var textAbove) && textAbove.Y + textAbove.Height == 514);
 Check("text-only crowded anchor remains bounded", GroupTooltipLayout.TryPlanTextOnly(320, 300, 400, 8, 290, 120, out var textCrowded) && textCrowded.X == 4 && textCrowded.Y >= 4 && textCrowded.Y + textCrowded.Height <= 296);
 Check("text-only rejects impossible viewport", !GroupTooltipLayout.TryPlanTextOnly(40, 30, 0, 0, 5, 80, out _));
+if (passed != 12) throw new Exception($"Unexpected Group tooltip layout count: {passed}/12.");
 Console.WriteLine($"Group tooltip layout: {passed}/12 PASS");
 
 passed = 0;
@@ -150,6 +154,7 @@ Check("summon roster reserves counter height", GroupTooltipLayout.TryPlan(900, 6
 Check("summon roster fits viewport with fewer cells", GroupTooltipLayout.TryPlan(320, 300, 32, 40, 72, 60, 200, out var tall, 54) &&
     tall.Count <= small.Count && tall.Y + tall.Height <= 296);
 Check("reject row step smaller than icon cell", !GroupTooltipLayout.TryPlan(900, 600, 32, 76, 108, 80, 12, out _, 20));
+if (passed != 3) throw new Exception($"Unexpected Summon roster layout count: {passed}/3.");
 Console.WriteLine($"Summon roster layout: {passed}/3 PASS");
 
 passed = 0;
@@ -163,6 +168,7 @@ Check("direct getter exact generic call", SummonCountPolicy.TryReadDirectCall(ne
 Check("direct getter rejects extra operations", !SummonCountPolicy.TryReadDirectCall(new byte[] { 0x00, 0x28, 1, 0, 0, 0x2B, 0x2A }, out _));
 Check("direct getter rejects non-generic token", !SummonCountPolicy.TryReadDirectCall(new byte[] { 0x28, 1, 0, 0, 0x06, 0x2A }, out _));
 Check("direct getter rejects zero row", !SummonCountPolicy.TryReadDirectCall(new byte[] { 0x28, 0, 0, 0, 0x2B, 0x2A }, out _));
+if (passed != 10) throw new Exception($"Unexpected Summon count policy count: {passed}/10.");
 Console.WriteLine($"Summon count policy: {passed}/10 PASS");
 
 passed = 0;
@@ -181,6 +187,7 @@ Check("equipment oversized cell rejected", !NativeCompactPolicy.EquipmentCellFit
 Check("equipment viewport edge rejected", !NativeCompactPolicy.EquipmentCellFits(230, 100, 32, 46, 256, 200));
 Check("equipment negative origin rejected", !NativeCompactPolicy.EquipmentCellFits(-1, 100, 32, 46, 256, 200));
 Check("tooltip optical top included", GroupTooltipLayout.TryPlanTextOnly(900, 600, 32, 76, 108, 80, out var padded) && padded.Height == 100 && GroupTooltipLayout.TopPadding == 12);
+if (passed != 12) throw new Exception($"Unexpected Equipment geometry and optical padding count: {passed}/12.");
 Console.WriteLine($"Equipment geometry and optical padding: {passed}/12 PASS");
 
 passed = 0;
@@ -206,6 +213,7 @@ Check("different IL hash rejected", !NativeCompactPolicy.ReviewedEquipmentHook(f
 Check("missing method metadata rejected", !NativeCompactPolicy.ReviewedEquipmentHook(default));
 Check("normal inventory eligible storage state", NativeCompactPolicy.EquipmentStorageClear(-1));
 Check("ordinary chest and vanilla banks admitted, custom storage excluded", NativeCompactPolicy.EquipmentStorageClear(0) && NativeCompactPolicy.EquipmentStorageClear(-2) && !NativeCompactPolicy.EquipmentStorageClear(-1000));
+if (passed != 14) throw new Exception($"Unexpected Equipment hook identity and storage policy count: {passed}/14.");
 Console.WriteLine($"Equipment hook identity and storage policy: {passed}/14 PASS");
 
 passed = 0;
@@ -227,6 +235,7 @@ Check("unknown passive failures stay rejected", !NativeCompactPolicy.RetryPassiv
     !NativeCompactPolicy.RetryPassive("membership-mismatch") && !NativeCompactPolicy.RetryPassive(null));
 Check("passive cooldown not due", !NativeCompactPolicy.PassiveDue(999, NativeCompactPolicy.PassiveRetryMilliseconds));
 Check("passive cooldown due", NativeCompactPolicy.PassiveDue(1000, NativeCompactPolicy.PassiveRetryMilliseconds));
+if (passed != 14) throw new Exception($"Unexpected Automatic native context and retry policy count: {passed}/14.");
 Console.WriteLine($"Automatic native context and retry policy: {passed}/14 PASS");
 
 passed = 0;
@@ -247,6 +256,7 @@ Check("equipment native order permits reviewed veto not duplicate suppression", 
 Check("order toggle in active context re-preflights both ways", NativeCompactPolicy.OrderNeedsPreflight(true, false, true) && NativeCompactPolicy.OrderNeedsPreflight(true, true, false));
 Check("unchanged or initial order does not re-preflight", !NativeCompactPolicy.OrderNeedsPreflight(true, true, true) && !NativeCompactPolicy.OrderNeedsPreflight(true, null, true));
 Check("order toggle cannot bypass existing passive cooldown", !NativeCompactPolicy.OrderNeedsPreflight(false, false, true));
+if (passed != 8) throw new Exception($"Unexpected Equipment native order and re-preflight count: {passed}/8.");
 Console.WriteLine($"Equipment native order and re-preflight: {passed}/8 PASS");
 
 passed = 0;
@@ -270,6 +280,7 @@ Check("management no partial row or hitbox", GroupManagementLayout.EndRow(mgRows
 Check("management maximum scroll fits tail", GroupManagementLayout.MaxFirstRow(mgRows, 84) == mgRows.Length - 2);
 Check("management scroll clamps both ends", GroupManagementLayout.ScrollRow(0, -1, 3) == 0 && GroupManagementLayout.ScrollRow(3, 1, 3) == 3);
 Check("management scrollbar maps extremes", GroupManagementLayout.TrackRow(-2, 100, 5) == 0 && GroupManagementLayout.TrackRow(102, 100, 5) == 5);
+if (passed != 16) throw new Exception($"Unexpected Group management section layout count: {passed}/16.");
 Console.WriteLine($"Group management section layout: {passed}/16 PASS");
 
 passed = 0;
@@ -317,6 +328,7 @@ Check("single section omits redundant heading", GroupManagementLayout.Rows(mgMem
 Check("chat focus and typing block input only", !NativeCompactPolicy.AllowInteraction(false, false) &&
     !NativeCompactPolicy.AllowInteraction(true, true) && !NativeCompactPolicy.AllowInteraction(true, false, true) &&
     NativeCompactPolicy.AutomaticScope(true, true, true, 2, false, -1) == NativeHudScope.Equipment);
+if (passed != 16) throw new Exception($"Unexpected Reviewed QoT layout and management polish count: {passed}/16.");
 Console.WriteLine($"Reviewed QoT layout and management polish: {passed}/16 PASS");
 
 passed = 0;
@@ -350,6 +362,7 @@ Check("search case insensitive identity and owner", GroupManagementLayout.Matche
 Check("search all terms required", !GroupManagementLayout.MatchesSearch("minion missing", "召唤物", "MinionBuff", "CalamityMod"));
 Check("search row reserves header and member height", GroupManagementLayout.BodyHeight(GroupManagementLayout.MinHeight) >=
     GroupManagementLayout.SectionHeight + GroupManagementLayout.RowHeight);
+if (passed != 16) throw new Exception($"Unexpected Equipment recovery, storage and management search count: {passed}/16.");
 Console.WriteLine($"Equipment recovery, storage and management search: {passed}/16 PASS");
 
 passed = 0;
@@ -368,6 +381,7 @@ Check("management all valid widths have balanced outer margins and full cell cap
         return inset >= GroupManagementLayout.Margin && remainder >= inset && remainder - inset <= 1 &&
             GroupManagementLayout.ListContentWidth(w) == (GroupManagementLayout.Columns(w) - 1) * GroupManagementLayout.Pitch + GroupManagementLayout.IconSize;
     }));
+if (passed != 4) throw new Exception($"Unexpected Management centered list block count: {passed}/4.");
 Console.WriteLine($"Management centered list block: {passed}/4 PASS");
 
 passed = 0;
@@ -391,6 +405,7 @@ Check("focus chat or search ownership blocks cancellation", !NativeCompactPolicy
 Check("held right button cannot repeat cancellation", !NativeCompactPolicy.CanDispatchCancellation(true, true, true, false));
 Check("all input gate combinations require all four conditions", Enumerable.Range(0, 16).All(mask =>
     NativeCompactPolicy.CanDispatchCancellation((mask & 1) != 0, (mask & 2) != 0, (mask & 4) != 0, (mask & 8) != 0) == (mask == 15)));
+if (passed != 16) throw new Exception($"Unexpected Native cancellation request policy count: {passed}/16.");
 Console.WriteLine($"Native cancellation request policy: {passed}/16 PASS");
 
 passed = 0;
@@ -407,6 +422,7 @@ Check("owner counts and row wrapping match filtered members", GroupManagementLay
     GroupManagementLayout.Rows(owners, 1, true).Count(r => !r.IsHeader) == owners.Length);
 Check("no owner header when filter is empty", GroupManagementLayout.Rows(Array.Empty<BuffEntry>(), 2, true).Length == 0);
 Check("single owner still uses semantic sections", GroupManagementLayout.Rows(mgMembers, 2, false).Count(r => r.IsHeader) == 3);
+if (passed != 8) throw new Exception($"Unexpected Management owner sections count: {passed}/8.");
 Console.WriteLine($"Management owner sections: {passed}/8 PASS");
 
 passed = 0;
@@ -426,6 +442,7 @@ Check("cross-Mod mixed custom group restores semantic headers", mixedCustomRows.
 var summonOwners = owners.Select(e => e with { Kind = BuffKind.Summon }).ToArray();
 Check("cross-Mod homogeneous summon group omits redundant section", GroupManagementLayout.Rows(summonOwners, 2, GroupManagementLayout.ShouldUseOwnerSections(ManagementFixture(GroupKind.Summon, summonOwners))).All(r => !r.IsHeader && r.Owner == null));
 Check("semantic rows preserve each member and native slot order within type", mixedCustomRows.SelectMany(r => r.Members).Select(e => e.Slot).OrderBy(s => s).SequenceEqual(mixedOwners.Select(e => e.Slot).OrderBy(s => s)) && mixedCustomRows.Where(r => !r.IsHeader && r.Kind == BuffKind.Ordinary).Single().Members.Select(e => e.Slot).SequenceEqual(new[] { 2, 3 }));
+if (passed != 8) throw new Exception($"Unexpected Management owner section scope count: {passed}/8.");
 Console.WriteLine($"Management owner section scope: {passed}/8 PASS");
 
 passed = 0;
@@ -446,6 +463,7 @@ var replayEvidence = new long[] { 2, 4, 6, 8, 10, 12, 14, 16 };
 Check("nearest rank p50 of eight", SummonAccountingPolicy.NearestRank(replayEvidence, 50) == 8);
 Check("nearest rank extremes", SummonAccountingPolicy.NearestRank(replayEvidence, 1) == 2 && SummonAccountingPolicy.NearestRank(replayEvidence, 100) == 16);
 Check("single sample rank", SummonAccountingPolicy.NearestRank(new long[] { 7 }, 50) == 7);
+if (passed != 12) throw new Exception($"Unexpected Summon accounting evidence count: {passed}/12.");
 Console.WriteLine($"Summon accounting evidence: {passed}/12 PASS");
 
 passed = 0;
@@ -457,6 +475,7 @@ Check("entry trace 60 seconds before limit", !SummonEntryTracePolicy.Expired(599
 Check("entry trace 60 seconds limit", SummonEntryTracePolicy.Expired(60000, 60, 100));
 Check("entry trace sample limit", SummonEntryTracePolicy.Expired(1, 60, SummonEntryTracePolicy.SampleLimit));
 Check("entry trace row limit", SummonEntryTracePolicy.CanRecord(4095) && !SummonEntryTracePolicy.CanRecord(4096));
+if (passed != 8) throw new Exception($"Unexpected Summon entry trace bounds count: {passed}/8.");
 Console.WriteLine($"Summon entry trace bounds: {passed}/8 PASS");
 
 passed = 0;
@@ -473,6 +492,7 @@ Check("QoT named regular outer only", NativeCompactPolicy.NamedOuterHook(namedQo
 Check("QoT named click hook in both scopes", NativeCompactPolicy.NamedOuterHook(namedQot with { Method = "ClickBuff" }, false) && NativeCompactPolicy.NamedOuterHook(namedQot with { Method = "ClickBuff" }, true));
 Check("equipment primary toggle controls layout", NativeCompactPolicy.EquipmentLayoutAllowed(true, true) && !NativeCompactPolicy.EquipmentLayoutAllowed(true, false) && !NativeCompactPolicy.EquipmentLayoutAllowed(false, true));
 Check("experimental subordinate to primary and equipment scope", NativeCompactPolicy.ExperimentalEquipmentAllowed(true, true, true) && !NativeCompactPolicy.ExperimentalEquipmentAllowed(true, false, true) && !NativeCompactPolicy.ExperimentalEquipmentAllowed(false, true, true) && !NativeCompactPolicy.ExperimentalEquipmentAllowed(true, true, false));
+if (passed != 12) throw new Exception($"Unexpected Named hook allowlist and compatibility hierarchy count: {passed}/12.");
 Console.WriteLine($"Named hook allowlist and compatibility hierarchy: {passed}/12 PASS");
 
 passed = 0;
@@ -488,6 +508,7 @@ Check("catalog off rejects unreviewed owner", !NativeCompactPolicy.AdmitOuterHoo
 Check("catalog trusted outer may change method", NativeCompactPolicy.AdmitOuterHook(false, true, fps with { Method = "Other" }, true, true));
 Check("generic equipment layout independent of named hook", NativeCompactPolicy.EquipmentLayoutAllowed(true, true) && !NativeCompactPolicy.EquipmentLayoutAllowed(false, true));
 Check("generic experimental subordinate to compatibility", !NativeCompactPolicy.ExperimentalEquipmentAllowed(true, false, true) && NativeCompactPolicy.ExperimentalEquipmentAllowed(true, true, true));
+if (passed != 12) throw new Exception($"Unexpected Trusted catalog and independent equipment policy count: {passed}/12.");
 Console.WriteLine($"Trusted catalog and independent equipment policy: {passed}/12 PASS");
 
 passed = 0;
@@ -495,6 +516,7 @@ Check("layout config can retry rejected observed geometry", NativeCompactPolicy.
 Check("layout config can retry viewport and overlap", NativeCompactPolicy.LayoutRejectionCanRetry("equipment-cell-out-of-bounds") && NativeCompactPolicy.LayoutRejectionCanRetry("equipment-counter-out-of-bounds") && NativeCompactPolicy.LayoutRejectionCanRetry("overlapping-compact-cells"));
 Check("layout config never clears callback asset or membership rejection", !NativeCompactPolicy.LayoutRejectionCanRetry("callback-mismatch") && !NativeCompactPolicy.LayoutRejectionCanRetry("missing-asset") && !NativeCompactPolicy.LayoutRejectionCanRetry("membership-mismatch"));
 Check("layout config never clears hook or submission rejection", !NativeCompactPolicy.LayoutRejectionCanRetry("unreviewed-hook") && !NativeCompactPolicy.LayoutRejectionCanRetry("submission-exception") && !NativeCompactPolicy.LayoutRejectionCanRetry(null));
+if (passed != 4) throw new Exception($"Unexpected Layout settings rejection recovery count: {passed}/4.");
 Console.WriteLine($"Layout settings rejection recovery: {passed}/4 PASS");
 
 passed = 0;
@@ -506,6 +528,7 @@ Check("native mod custom and individual paths independent", GroupIconPolicy.Sema
 Check("gem mode restores existing preset path", Enum.GetValues<GroupKind>().All(k => GroupIconPolicy.Semantic(k, true) == SemanticGroupIcon.None));
 Check("three numbered custom gems and invalid fallback", GroupIconPolicy.CustomGemIndex(1) == 1 && GroupIconPolicy.CustomGemIndex(2) == 2 && GroupIconPolicy.CustomGemIndex(3) == 3 && GroupIconPolicy.CustomGemIndex(0) == 0 && GroupIconPolicy.CustomGemIndex(4) == 0);
 Check("zenith phase bounded and wraps", GroupIconPolicy.ZenithFrame(0) == 0 && GroupIconPolicy.ZenithFrame(5) == 0 && GroupIconPolicy.ZenithFrame(6) == 1 && GroupIconPolicy.ZenithFrame(95) == 15 && GroupIconPolicy.ZenithFrame(96) == 0 && GroupIconPolicy.ZenithFrame(ulong.MaxValue) < 16);
+if (passed != 8) throw new Exception($"Unexpected Semantic and gem icon policy count: {passed}/8.");
 Console.WriteLine($"Semantic and gem icon policy: {passed}/8 PASS");
 
 passed = 0;
@@ -513,6 +536,7 @@ Check("maintainer catalog all 82 unique Workshop IDs", NativeCompactPolicy.Trust
 Check("approved installed and additional choice IDs", NativeCompactPolicy.TrustedCatalogOwner("CalamityMod", 2824688072UL) && NativeCompactPolicy.TrustedCatalogOwner("DialogueTweak", 2563815443UL) && NativeCompactPolicy.TrustedCatalogOwner("ExampleMod", 2615761271UL));
 Check("canonical reviewed aliases retain numeric identity", NativeCompactPolicy.TrustedCatalogOwner("ImproveGame", 0) && NativeCompactPolicy.TrustedCatalogOwner("QoT", 2797518634UL) && NativeCompactPolicy.TrustedCatalogOwner("ZenithArmor", 0) && NativeCompactPolicy.TrustedCatalogOwner("HighFPSSupport", 0));
 Check("approved catalog still fails closed for unknown owner", !NativeCompactPolicy.TrustedCatalogOwner("CalamityMod", 0) && !NativeCompactPolicy.TrustedCatalogOwner("Unknown", 9999999999UL));
+if (passed != 4) throw new Exception($"Unexpected Maintainer approved catalog count: {passed}/4.");
 Console.WriteLine($"Maintainer approved catalog: {passed}/4 PASS");
 
 passed = 0;
@@ -526,6 +550,7 @@ Check("missing primary falls to secondary", GroupIconPolicy.FirstAvailable(Seman
 Check("missing recycling falls to petty", GroupIconPolicy.FirstAvailable(SemanticGroupIcon.Pets, key => key, key => key == "PET_THE_PET") == "PET_THE_PET");
 Check("no available achievement returns default for gem", GroupIconPolicy.FirstAvailable(SemanticGroupIcon.Pets, key => key, key => false) == null);
 Check("other categories unchanged", GroupIconPolicy.AchievementKeys(SemanticGroupIcon.World).Length == 0 && GroupIconPolicy.AchievementKeys(SemanticGroupIcon.Placeable).Length == 0 && GroupIconPolicy.AchievementKeys(SemanticGroupIcon.None).Length == 0);
+if (passed != 10) throw new Exception($"Unexpected Ordered native achievement fallback count: {passed}/10.");
 Console.WriteLine($"Ordered native achievement fallback: {passed}/10 PASS");
 
 passed = 0;
@@ -547,6 +572,7 @@ var r8Mutable = new[] { "original", "second" };
 var r8Isolated = new TooltipCatalogPage(r8Mutable);
 r8Mutable[0] = "changed";
 Check("catalog copy isolated from source mutation", r8Isolated.Text.Contains("original") && !r8Isolated.Text.Contains("changed"));
+if (passed != 8) throw new Exception($"Unexpected Paged tooltip catalog count: {passed}/8.");
 Console.WriteLine($"Paged tooltip catalog: {passed}/8 PASS");
 
 passed = 0;
@@ -567,11 +593,35 @@ var negativeSeries = new HudRuntimeProfileSeries(2);
 negativeSeries.Add(-1, 1);
 negativeSeries.Add(1, -1);
 Check("production profile rejects invalid samples", negativeSeries.Count == 0);
+if (passed != 8) throw new Exception($"Unexpected Bounded production profiling count: {passed}/8.");
 Console.WriteLine($"Bounded production profiling: {passed}/8 PASS");
 
 passed = 0;
-Check("native name matches nominal LMC bands", NativeCustomEditorLayout.HeaderHeight == 36 && NativeCustomEditorLayout.InputBandHeight == 26 && NativeCustomEditorLayout.BottomInset == 8);
+Check("native name matches nominal LMC bands", NativeCustomEditorLayout.HeaderHeight == 40 && NativeCustomEditorLayout.InputBandHeight == 26 && NativeCustomEditorLayout.BottomInset == 4);
 Check("native name uses common scale", NativeCustomEditorLayout.TextScale == 0.76f);
 Check("native name minimum band", NativeCustomEditorLayout.RequiredNameHeight(20, 2) == 26);
 Check("native name expands for tall glyph metrics", NativeCustomEditorLayout.RequiredNameHeight(40, 2) == 41);
+if (passed != 4) throw new Exception($"Unexpected Compact native editor metrics count: {passed}/4.");
 Console.WriteLine($"Compact native editor metrics: {passed}/4 PASS");
+
+passed = 0;
+var north = new SummonCountPolicy.Observation().Add(true, .5f, 1f);
+var balanced = north.Add(true, .5f, 0f);
+var single = new SummonCountPolicy.Observation().Add(true, 1f, 0f);
+var fox = new SummonCountPolicy.Observation().Add(true, 9f, 0f);
+Check("paired poles one logical unit", SummonCountPolicy.PolePairs(balanced) == 1);
+Check("paired poles multiple units", SummonCountPolicy.PolePairs(balanced.Add(true, .5f, 1f).Add(true, .5f, 0f)) == 2);
+Check("unbalanced poles fail closed", SummonCountPolicy.PolePairs(north.Add(true, .5f, 1f)) == null);
+Check("invalid polarity fails closed", SummonCountPolicy.PolePairs(north.Add(true, .5f, 2f)) == null);
+Check("changed slot weight fails closed", SummonCountPolicy.PolePairs(north.Add(true, 1f, 0f)) == null);
+Check("ineligible projectile fails closed", SummonCountPolicy.PolePairs(north.Add(false, .5f, 0f)) == null);
+Check("complete lilies pair is one", SummonCountPolicy.LilyPair(single, single) == 1);
+Check("missing lily partner rejected", SummonCountPolicy.LilyPair(single, default) == null);
+Check("duplicate lily partner rejected", SummonCountPolicy.LilyPair(single.Add(true, 1f, 0f), single) == null);
+Check("nine-slot fox is one logical unit", SummonCountPolicy.FoxTier(fox, 9, 1) == 1);
+Check("stale or competing fox tier rejected", SummonCountPolicy.FoxTier(default, 1, 1) == null && SummonCountPolicy.FoxTier(fox, 9, 2) == null);
+Check("wrong fox weight and invalid tier rejected", SummonCountPolicy.FoxTier(fox, 8, 1) == null && SummonCountPolicy.FoxTier(fox, 10, 1) == null);
+Check("non-finite weight rejected", SummonCountPolicy.FoxTier(new SummonCountPolicy.Observation().Add(true, float.NaN, 0f), 9, 1) == null);
+Check("logical count with unknown capacity", SummonCountPolicy.Format(1, null, false) == "1/?");
+if (passed != 14) throw new Exception($"Unexpected Reviewed complex summon shapes count: {passed}/14.");
+Console.WriteLine($"Reviewed complex summon shapes: {passed}/14 PASS");

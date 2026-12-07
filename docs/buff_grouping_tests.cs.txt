@@ -245,5 +245,6 @@ Check("no ordinary leaves no reserved gap", Kinds(orderOptions, ordered.Where(e 
 Check("no equipment leaves no reserved gap", Kinds(orderOptions, ordered.Where(e => e.Kind != BuffKind.Armor && e.Kind != BuffKind.Accessory).ToArray()).Take(2).SequenceEqual(new[] { GroupKind.Terraria, GroupKind.Summon }));
 Check("functional ranks independent of owner changes", Kinds(orderOptions, ordered).Take(5).SequenceEqual(Kinds(orderOptions, ordered.Select(e => e.Kind == BuffKind.Ordinary ? e : e with { Owner = e.Owner == "Terraria" ? "B" : "Terraria" }).ToArray()).Take(5)));
 Check("native order still wins over semantic bands", B(orderOptions with { NativeOrder = true }, ordered).Select(g => g.Anchor).SequenceEqual(B(orderOptions with { NativeOrder = true }, ordered).Select(g => g.Anchor).OrderBy(x => x)));
-Console.WriteLine($"Buff grouping: {passed}/190 PASS");
-if (passed != 182) throw new Exception("Unexpected grouping test count.");
+const int expected = 190;
+if (passed != expected) throw new Exception($"Unexpected grouping test count: {passed}/{expected}.");
+Console.WriteLine($"Buff grouping: {passed}/{expected} PASS");

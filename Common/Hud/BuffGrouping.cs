@@ -276,28 +276,41 @@ internal static class BuffGrouping
 {
     internal static BuffGroup[] Build(IEnumerable<BuffEntry> source, GroupOptions options)
     {
-        var groups = new Dictionary<GroupKey, List<BuffEntry>>();
+        // Stable slot ordering (including first-wins duplicate slots), with
+        // no LINQ GroupBy objects or per-group delegate/iterator allocations.
+        var valid = new List<BuffEntry>();
         var seen = new HashSet<int>();
-        var valid = source.OrderBy(e => e.Slot)
-            .Where(e => e.Slot >= 0 && e.Type > 0 && seen.Add(e.Slot)).ToArray();
-        var duplicateTypes = valid.GroupBy(e => (e.Owner, e.Type))
-            .Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
+        // The input may be arbitrary or lazy; OrderBy preserves equal-slot order.
+        foreach (var entry in source.OrderBy(e => e.Slot))
+            if (entry.Slot >= 0 && entry.Type > 0 && seen.Add(entry.Slot))
+                valid.Add(entry);
+        var identities = new HashSet<(string, int)>();
+        var duplicateTypes = new HashSet<(string, int)>();
+        foreach (var entry in valid)
+            if (!identities.Add((entry.Owner, entry.Type)))
+                duplicateTypes.Add((entry.Owner, entry.Type));
+        var groups = new Dictionary<GroupKey, List<BuffEntry>>();
         foreach (BuffEntry entry in valid)
         {
-            // Normalize each entry before aggregation, so a legacy rejected
-            // mark cannot lose its reason when another entry is unresolved.
             var member = RulePresentation.ResolveEntry(entry, options);
-            // Unique effects retain their identity when native slots compact.
-            // Ambiguous duplicate instances remain distinct by snapshot slot.
             GroupKey key = Key(entry, options, duplicateTypes.Contains((entry.Owner, entry.Type)));
             if (!groups.TryGetValue(key, out var children))
                 groups.Add(key, children = new List<BuffEntry>());
             children.Add(member);
         }
-
-        var result = groups.Select(pair => new BuffGroup(pair.Key, pair.Value.ToArray(),
-            pair.Value[0].Slot, pair.Value.Any(e => e.Kind == BuffKind.Debuff),
-            pair.Value.Aggregate(RuleMark.None, (mark, entry) => mark | entry.Mark))).ToArray();
+        var result = new BuffGroup[groups.Count];
+        int index = 0;
+        foreach (var pair in groups)
+        {
+            bool debuff = false;
+            RuleMark mark = RuleMark.None;
+            foreach (var entry in pair.Value)
+            {
+                debuff |= entry.Kind == BuffKind.Debuff;
+                mark = mark | entry.Mark;
+            }
+            result[index++] = new BuffGroup(pair.Key, pair.Value.ToArray(), pair.Value[0].Slot, debuff, mark);
+        }
         Array.Sort(result, (a, b) => Compare(a, b, options));
         return result;
     }

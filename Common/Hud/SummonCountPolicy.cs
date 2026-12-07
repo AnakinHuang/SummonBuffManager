@@ -15,6 +15,31 @@ internal static class SummonCountPolicy
         return number + (approximate ? "*" : "") + "/" + limit;
     }
 
+    // Exact logical units are reported only for reviewed complete shapes.
+    // A partial pair or changed projectile weight must not be rounded.
+    internal readonly record struct Observation(int Count, int Eligible, float MinWeight, float MaxWeight, int North, int South)
+    {
+        internal Observation Add(bool eligible, float weight, float role)
+        {
+            if (!eligible || !float.IsFinite(weight) || weight <= 0f)
+                return this with { Count = Count + 1 };
+            return new(Count + 1, Eligible + 1,
+                Eligible == 0 ? weight : Math.Min(MinWeight, weight),
+                Eligible == 0 ? weight : Math.Max(MaxWeight, weight),
+                North + (role == 1f ? 1 : 0), South + (role == 0f ? 1 : 0));
+        }
+        internal bool Shape(float weight) => Count > 0 && Count == Eligible &&
+            MinWeight == weight && MaxWeight == weight;
+    }
+
+    internal static int? PolePairs(Observation value) =>
+        value.Shape(0.5f) && value.North == value.South && value.North + value.South == value.Count
+            ? value.North : null;
+    internal static int? LilyPair(Observation elster, Observation ariane) =>
+        elster.Count == 1 && ariane.Count == 1 && elster.Shape(1f) && ariane.Shape(1f) ? 1 : null;
+    internal static int? FoxTier(Observation value, int tier, int totalTierEntities) =>
+        tier >= 1 && tier <= 9 && value.Count == 1 && totalTierEntities == 1 && value.Shape(tier) ? 1 : null;
+
     internal static bool TryReadDirectCall(byte[] il, out int token)
     {
         token = 0;
