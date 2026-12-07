@@ -442,7 +442,7 @@ internal sealed class GroupManagementPanel
                     if (config.ShowInnerRuleBadges)
                         NativeGroupRenderer.DrawMarks(batch, cell, RulePresentation.NormalizeMark(member.Mark, member.Problems), Math.Min(1f, opacity * 1.2f));
                     if (member.Kind == BuffKind.Summon || group.Key.Kind == GroupKind.Summon)
-                        NativeGroupRenderer.DrawSmallCounter(batch, SummonRosterCounts.Label(Main.LocalPlayer, member.Type, counts),
+                        NativeGroupRenderer.DrawSummonCounter(batch, SummonRosterCounts.Label(Main.LocalPlayer, member.Type, counts),
                             cell, Color.White, 0.9f, GroupManagementLayout.Pitch, GroupManagementLayout.RowHeight, 0.45f);
                 }
             }

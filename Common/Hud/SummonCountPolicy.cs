@@ -15,6 +15,10 @@ internal static class SummonCountPolicy
         return number + (approximate ? "*" : "") + "/" + limit;
     }
 
+    // Presentation only: preserve raw diagnostic labels and exact/proxy semantics.
+    internal static string DisplayLabel(string raw) =>
+        string.IsNullOrEmpty(raw) || raw == "?/?" ? "" : raw.Replace('?', '-');
+
     // Explicitly reviewed 2.2.2 source plus the documented 2.2.3/2.2.4
     // Providence-only hotfixes. This is not a range or a future-version grant.
     internal static bool CalamityVersion(string version) =>

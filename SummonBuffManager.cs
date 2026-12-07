@@ -77,9 +77,12 @@ public sealed class SummonBuffManager : Mod
     public override object Call(params object[] args)
     {
         if (args is { Length: 1 } && args[0] is "GetStatusBuffApiVersion") return 1;
+        if (args is { Length: >= 1 } && args[0] is "RegisterStatusBuffV1")
+            return StatusPlacement.TryParse(args, out var placement, out bool useStatusPanel) &&
+                args[1] is Mod owner && args[2] is int registeredType &&
+                StatusBuffRegistry.Register(owner, registeredType, placement, useStatusPanel);
         if (args is { Length: 3 } && args[1] is Mod source && args[2] is int type)
         {
-            if (args[0] is "RegisterStatusBuffV1") return StatusBuffRegistry.Register(source, type);
             if (args[0] is "UnregisterStatusBuffV1") return StatusBuffRegistry.Unregister(source, type);
             if (args[0] is "IsStatusBuffPanelOpenV1") return StatusBuffRegistry.IsOpen(source, type);
         }

@@ -207,7 +207,7 @@ internal sealed class NativeGroupRenderState : UIState
                     if (summon)
                     {
                         string count = SummonRosterCounts.Label(player, entry.Type, summonCounts);
-                        NativeGroupRenderer.DrawSmallCounter(batch, count, cell, Color.White,
+                        NativeGroupRenderer.DrawSummonCounter(batch, count, cell, Color.White,
                             0.90f, GroupTooltipLayout.Step, rowStep, 0.45f);
                     }
                 }

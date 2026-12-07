@@ -10,7 +10,8 @@ namespace SummonBuffManager.Common.Hud;
 // inside a HUD draw transaction. Mod identity is attribution, not a sandbox.
 internal static class StatusBuffRegistry
 {
-    private static readonly Dictionary<int, Mod> registrations = new();
+    private readonly record struct Registration(Mod Source, StatusPlacement Placement, string Name);
+    private static readonly Dictionary<int, Registration> registrations = new();
     private static int openType;
     private static ulong lastPublishTick;
     private static StatusBuffRow[] rows = Array.Empty<StatusBuffRow>();
@@ -23,22 +24,48 @@ internal static class StatusBuffRegistry
         ModLoader.TryGetMod(source.Name, out var loaded) && ReferenceEquals(source, loaded) &&
         ReferenceEquals(ModContent.GetModBuff(type)?.Mod, source);
 
-    internal static bool Register(Mod source, int type)
+    internal static bool Register(Mod source, int type, StatusPlacement placement, bool useStatusPanel)
     {
-        if (!Owns(source, type) || Flag(Main.debuff, type) || Flag(Main.vanityPet, type) ||
+        if (!Owns(source, type)) return false;
+        // False is an idempotent opt-out, even for ordinary Buffs that do not
+        // meet status-only flags. It never installs a placement override.
+        if (!useStatusPanel)
+        {
+            if (!registrations.ContainsKey(type)) return true;
+            return Unregister(source, type);
+        }
+        if (Flag(Main.debuff, type) || Flag(Main.vanityPet, type) ||
             Flag(Main.lightPet, type) || !Flag(Main.buffNoTimeDisplay, type) || !Flag(Main.buffNoSave, type))
             return false;
-        if (registrations.TryGetValue(type, out var existing)) return ReferenceEquals(existing, source);
+        if (registrations.TryGetValue(type, out var existing))
+        {
+            if (!ReferenceEquals(existing.Source, source)) return false;
+            registrations[type] = existing with { Placement = placement };
+            return true;
+        }
         if (registrations.Count >= StatusBuffPolicy.MaxProviders) return false;
-        registrations.Add(type, source);
+        registrations.Add(type, new(source, placement, ModContent.GetModBuff(type).Name));
         return true;
+    }
+
+    internal static bool TryPlacement(int type, out StatusPlacement placement, out string name)
+    {
+        if (registrations.TryGetValue(type, out var registration))
+        {
+            placement = registration.Placement;
+            name = registration.Name;
+            return true;
+        }
+        placement = default;
+        name = "";
+        return false;
     }
 
     internal static bool Contains(int type) => registrations.ContainsKey(type);
 
     internal static bool Unregister(Mod source, int type)
     {
-        if (!registrations.TryGetValue(type, out var existing) || !ReferenceEquals(existing, source)) return false;
+        if (!registrations.TryGetValue(type, out var existing) || !ReferenceEquals(existing.Source, source)) return false;
         if (openType == type) SetOpen(0);
         registrations.Remove(type);
         return true;
@@ -59,7 +86,7 @@ internal static class StatusBuffRegistry
 
     internal static bool IsOpen(Mod source, int type) =>
         openType == type && registrations.TryGetValue(type, out var existing) &&
-        ReferenceEquals(existing, source) && Active(type);
+        ReferenceEquals(existing.Source, source) && Active(type);
 
     internal static bool Publish(Mod source, int type, string[][] values)
     {

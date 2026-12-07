@@ -291,7 +291,7 @@ require("SummonCountPolicy.Format(live, capacity, !verified)" in roster_counts a
 group_icons = read("Common/Hud/GroupIcons.cs")
 require(all(token in group_icons for token in ("ItemID.LargeDiamond", "ItemID.LargeSapphire", "ItemID.LargeTopaz", "ItemID.LargeEmerald", "ItemID.LargeAmber", "ItemID.LargeAmethyst", "ItemID.LargeRuby", "UI/Bestiary/Icon_Tags_Shadow", "UI/Bestiary/Icon_Locked", "ModContent.RequestIfExists", "Buff(group.CustomIcon)", "Mod.PlaceholderModIcon")), "Native preset icon mapping and configured custom override")
 require("GroupIcons.TryResolve" in renderer and "GroupIcons.TryResolve" in compact and "GroupIcons.TryResolve" in hud_state and "GroupIcons.Load" in hud_preview and "GroupIcons.Clear();" in hud_preview, "Shared icon selection and precommit asset validation")
-require("position + Vector2.One" in renderer and "DrawSmallCounter(batch, count, cell, Color.White" in render_state and "0.90f, GroupTooltipLayout.Step, rowStep, 0.45f" in render_state, "Thin bounded summon counters only")
+require("position + Vector2.One" in renderer and "DrawSummonCounter(batch, count, cell, Color.White" in render_state and "0.90f, GroupTooltipLayout.Step, rowStep, 0.45f" in render_state, "Thin bounded summon counters only")
 require("GroupIcons.Draw" in renderer and "GroupIcons.Draw" in group_icons and "GroupIconElement(resolved, group.Key.Kind != GroupKind.Individual)" in hud_state and "new Color(23, 34, 56) * opacity" in group_icons and "RoundedIconGeometry.NextBand" in group_icons, "Shared rounded group backing and independent individual alpha")
 require("unknown = Native(\"UI/Bestiary/Icon_Locked\", warn);" in group_icons and 'Native("Buff_Icon"' not in group_icons, "Bestiary Unknown last-resort fallback; explicit native icon wins")
 require("0.80f, stepX, stepY" in renderer and "Color.Black * shadowOpacity" in renderer, "Bounded larger occupancy and lighter member shadow")
@@ -302,7 +302,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "1fa37998798854320783747f0c592154dd3166a7"
+expected_hash = "8f7650596c4a7637d77add4ead24c88c13429ccd"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -401,7 +401,7 @@ require("HudRuntimeProfile.Begin(HudRuntimeProfile.Path.Snapshot)" in snapshot a
 require("HudRuntimeProfile.Active" in hud_preview and "nextEntryTraceSeconds != 0 || !HudRuntimeProfile.Start(seconds)" in hud_preview and 'StopRuntimeProfile("world-unload")' in hud_preview and "HudRuntimeProfile.Expired" in hud_preview and "current = null;" in runtime_profile and "this.profileSession = profileSession;" in runtime_profile and "Environment.CurrentManagedThreadId" in runtime_profile and "Limit = 8192" in read("Common/Hud/HudRuntimeProfilePolicy.cs"), "Bounded opt-in main-thread profiling and independent lifecycle")
 trace_analysis = read("docs/analyze_summon_trace.py")
 require(all(token in trace_analysis for token in ("ROW_LIMIT = 4096", "SAMPLE_LIMIT = 7200", "GAP = 2", "dropped rows", "missing initial baseline", "repeated-isolated", "conflicted", "no automatic mapping")), "Offline bounded candidate evidence from existing ENTRY trace; no gameplay authority")
-require("const int expected = 200;" in read("docs/buff_grouping_tests.cs.txt") and "if (passed != expected)" in read("docs/buff_grouping_tests.cs.txt"), "Exact grouping count gate")
+require("const int expected = 210;" in read("docs/buff_grouping_tests.cs.txt") and "if (passed != expected)" in read("docs/buff_grouping_tests.cs.txt"), "Exact grouping count gate")
 require("EmptyRuleSet" in snapshot and "AnyOwned(candidates, player.ownedProjectileCounts)" in snapshot and "source.OrderBy(e => e.Slot)" in grouping and "BuffGrouping.BuildOrdered(entries, options)" in snapshot and "return Build(source, options)" in grouping and ".GroupBy(" not in grouping, "Allocation reduction without cross-frame cache")
 require("ReviewedComplex" in roster_counts and "SummonCountPolicy.CalamityVersion(calamity.Version.ToString())" in roster_counts and "stars.Version.ToString() == \"2.1.8.4\"" in roster_counts and "SummonRosterCounts.ClearReviewedLinks()" in snapshot and "projectile.GetType().FullName == clr" in roster_counts and all(token in roster_counts for token in ("SummonCountPolicy.PolePairs", "SummonCountPolicy.LilyPair", "SummonCountPolicy.FoxTier", "projectile.minion && !projectile.sentry")), "Version-pinned read-only complex summon shape validation")
 require(all("DrawLabel = false;" in editor and "TextDisplayFunction()" in editor and "dimensions.Y + 12f" in editor for editor in (name_editor, color_editor)), "Scoped padded native labels, native panel and tooltip retained")
@@ -415,12 +415,14 @@ status_registry = read("Common/Hud/StatusBuffRegistry.cs")
 status_policy = read("Common/Hud/StatusBuffPolicy.cs")
 require(all(token in mod for token in ("GetStatusBuffApiVersion", "RegisterStatusBuffV1", "UnregisterStatusBuffV1", "IsStatusBuffPanelOpenV1", "PublishStatusBuffRowsV1", "StatusBuffRegistry.ClearAll()")), "Versioned data-only status Buff contract")
 require(all(token in status_registry for token in ("ReferenceEquals(ModContent.GetModBuff(type)?.Mod, source)", "Flag(Main.buffNoSave, type)", "Flag(Main.buffNoTimeDisplay, type)", "Main.dedServ", "StatusBuffPolicy.TryCopy", "180UL", "StatusBuffPolicy.MaxProviders")) and "MaxProviders = 32, MaxRows = 256" in status_policy and "row.Length != 5" in status_policy and "ids.Add(row[0])" in status_policy and "char.IsControl(c)" in status_policy, "Owned registered status Buff, bounded copied plain rows and freshness")
-require("StatusBuffRegistry.ClearWorld()" in hud_preview and "StatusBuffRegistry.Contains(id)" in snapshot and "entry.StatusBuff" in grouping and 'a.Key.Owner == "MovementSpeedLimiter"' in grouping and "GroupKind.Status" in renderer and "GroupKind.Status" in group_icons and "source.SmallModIcon" in group_icons, "Separate pinned status cell and load/world lifecycle")
+require("StatusBuffRegistry.ClearWorld()" in hud_preview and "StatusBuffRegistry.Contains(id)" in snapshot and "entry.StatusBuff" in grouping and "ApplyStatusPlacement(result)" in grouping and "StatusBuffRegistry.TryPlacement(id" in snapshot and "MovementSpeedLimiter" not in grouping and "GroupKind.Status" in renderer and "GroupKind.Status" in group_icons and "source.SmallModIcon" in group_icons, "Separate pinned status cell and load/world lifecycle")
 require("StatusBuffRegistry.SetOpen" in management and "StatusBuffPolicy.Filter" in management and "StatusBuffPolicy.RowHeight" in management and "StatusReadOnlyHint" in management and "StatusBuffRegistry.Contains(type)" in cancellation, "Shared committed management shell, read-only status rows, cancellation guard")
 require("Unexpected status provider test count: {passed}/16" in read("docs/native_hud_layout_tests.cs.txt") and "StatusBuffPolicy.cs" in read("docs/test_native_hud_layout.py"), "Status data and native visibility regression cases")
 for lang in ("en-US", "zh-Hans"):
     loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
     require(all(token in loc for token in ("StatusOpenHint:", "StatusReadOnlyHint:", "StatusNoData:", "StatusSearch:", "StatusNoResults:", "SM FILO", "SM FIFO")), f"{lang}: status and removal mode localization")
+require("StatusPlacement.TryParse(args" in mod and "if (!useStatusPanel)" in status_registry and "PreferredIndex" in grouping and "StringComparer.Ordinal.Compare(left.StatusName" in grouping and "afterCollections = normal.Count" in grouping, "Generic status placement and owned opt-out")
+require("SummonCountPolicy.DisplayLabel(raw)" in renderer and "DrawSummonCounter(" in render_state and "DrawSummonCounter(" in management and 'raw == "?/?"' in read("Common/Hud/SummonCountPolicy.cs") and "Unexpected status placement and count display test count: {passed}/17" in read("docs/native_hud_layout_tests.cs.txt"), "Presentation-only unknown count suppression and dash fallback")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):

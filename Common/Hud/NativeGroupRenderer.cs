@@ -58,6 +58,14 @@ internal static class NativeGroupRenderer
             RuleBadge.DrawAt(batch, new Rectangle(x, bounds.Y + (red ? 16 : 0), 14, 14), RuleMark.Corrected, opacity);
     }
 
+    internal static void DrawSummonCounter(SpriteBatch batch, string raw, Rectangle cell, Color color,
+        float maximumScale, int stepX, int stepY, float shadowOpacity = 0.8f)
+    {
+        string text = SummonCountPolicy.DisplayLabel(raw);
+        if (text.Length == 0) return;
+        DrawSmallCounter(batch, text, cell, color, maximumScale, stepX, stepY, shadowOpacity);
+    }
+
     // Only under-icon summon counters use a single offset shadow instead
     // of the heavy native multi-direction border. Keep header/count/footer style.
     internal static void DrawSmallCounter(SpriteBatch batch, string text, Rectangle cell, Color color,

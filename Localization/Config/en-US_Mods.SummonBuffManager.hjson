@@ -247,7 +247,8 @@ Configs: {
 				Use earliest occupied native slot when enabled. Otherwise use
 				semantic group bands, numbered custom groups, then individual
 				buffs (individual debuffs last).
-				Registered status Buffs always appear first, ungrouped.
+				Pinned status Buffs appear first; other status Buffs follow
+				the last collection. Native order of other entries is retained.
 				'''
 		}
 
@@ -740,7 +741,7 @@ Hud: {
 	RuleUnresolvedBody: The rule could not be resolved to a unique category; safe automatic classification was retained.
 	RuleUnresolvedShort: Unresolved
 	RuleBothProblemsBody: Some rules were not applied and others could not be resolved; review precedence, conflicts and classification evidence.
-	SummonCountHint: Current units / additional units fitting free minion slots without replacement. * = projectile estimate; ? = unknown.
+	SummonCountHint: Current units / additional units fitting free minion slots without replacement. * = projectile estimate; - = unknown. No count means unidentified.
 	RuleCorrected: Rule Resolved
 	RuleCorrectedBody: A manual display rule was applied or resolved.
 	BannerNativeTooltip: Hover over the original banner icon to view all active monster banner details.

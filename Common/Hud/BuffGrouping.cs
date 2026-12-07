@@ -12,7 +12,36 @@ internal enum GroupKind { Debuff, Terraria, Mod, Summon, Equipment, Companions, 
 internal enum RuleMark { None = 0, Corrected = 1, Rejected = 2 }
 [Flags]
 internal enum RuleProblem { None = 0, NotApplied = 1, Unresolved = 2 }
-internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false, bool InvalidEquipmentRule = false, RuleMark Mark = RuleMark.None, int CustomMask = 0, RuleProblem Problems = RuleProblem.None, bool ManualCategoryResolved = false, bool StatusBuff = false);
+internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false, bool InvalidEquipmentRule = false, RuleMark Mark = RuleMark.None, int CustomMask = 0, RuleProblem Problems = RuleProblem.None, bool ManualCategoryResolved = false, bool StatusBuff = false, StatusPlacement Placement = default, string StatusName = "");
+// Optional positional arguments: missing/null index means no preference.
+internal readonly record struct StatusPlacement(bool PinToTop, int? PreferredIndex)
+{
+    internal static bool TryParse(object[] args, out StatusPlacement placement, out bool useStatusPanel)
+    {
+        placement = default;
+        useStatusPanel = true;
+        if (args == null || args.Length < 3 || args.Length > 6) return false;
+        bool pin = false;
+        int? index = null;
+        if (args.Length >= 4)
+        {
+            if (args[3] is not bool requestedPin) return false;
+            pin = requestedPin;
+        }
+        if (args.Length >= 5 && args[4] != null)
+        {
+            if (args[4] is not int requestedIndex || requestedIndex < 0) return false;
+            index = requestedIndex;
+        }
+        if (args.Length == 6)
+        {
+            if (args[5] is not bool requestedPanel) return false;
+            useStatusPanel = requestedPanel;
+        }
+        placement = new(pin, index);
+        return true;
+    }
+}
 internal readonly record struct GroupOptions(bool Enabled, bool Terraria, bool Mods, bool Summon,
     bool Equipment, bool Debuff, bool NativeOrder, bool SplitEquipment = false, bool Placeables = false, bool CustomEnabled = false, bool OrdinaryAcrossMods = false, bool SplitCompanions = false, bool SplitPets = false, bool Companions = true, bool Custom2Enabled = false, bool Custom3Enabled = false)
 {
@@ -335,7 +364,7 @@ internal static class BuffGrouping
             result[index++] = new BuffGroup(pair.Key, pair.Value.ToArray(), pair.Value[0].Slot, debuff, mark);
         }
         Array.Sort(result, (a, b) => Compare(a, b, options));
-        return result;
+        return options.Enabled ? ApplyStatusPlacement(result) : result;
     }
 
     private static GroupKey Key(BuffEntry entry, GroupOptions o, bool duplicate)
@@ -405,20 +434,54 @@ internal static class BuffGrouping
         return group.Key.Kind == GroupKind.Mod ? 20 : 70;
     }
 
+    // Sort the original presentation first, then insert only the status bands.
+    // NativeOrder retains every non-status relative position.
+    private static BuffGroup[] ApplyStatusPlacement(BuffGroup[] ordered)
+    {
+        int count = 0;
+        foreach (var group in ordered)
+            if (group.Key.Kind == GroupKind.Status) count++;
+        if (count == 0) return ordered;
+        var pinned = new List<BuffGroup>(count);
+        var trailing = new List<BuffGroup>(count);
+        var normal = new List<BuffGroup>(ordered.Length - count);
+        int afterCollections = 0;
+        foreach (var group in ordered)
+        {
+            if (group.Key.Kind == GroupKind.Status)
+            {
+                (group.Children[0].Placement.PinToTop ? pinned : trailing).Add(group);
+                continue;
+            }
+            normal.Add(group);
+            if (group.Key.Kind != GroupKind.Individual) afterCollections = normal.Count;
+        }
+        pinned.Sort(CompareStatus);
+        trailing.Sort(CompareStatus);
+        int cursor = 0;
+        foreach (var group in pinned) ordered[cursor++] = group;
+        for (int i = 0; i < afterCollections; i++) ordered[cursor++] = normal[i];
+        foreach (var group in trailing) ordered[cursor++] = group;
+        for (int i = afterCollections; i < normal.Count; i++) ordered[cursor++] = normal[i];
+        return ordered;
+    }
+
+    private static int CompareStatus(BuffGroup a, BuffGroup b)
+    {
+        var left = a.Children[0];
+        var right = b.Children[0];
+        int preference = right.Placement.PreferredIndex.HasValue.CompareTo(left.Placement.PreferredIndex.HasValue);
+        if (preference != 0) return preference;
+        int index = Nullable.Compare(left.Placement.PreferredIndex, right.Placement.PreferredIndex);
+        if (index != 0) return index;
+        int owner = StringComparer.Ordinal.Compare(left.Owner, right.Owner);
+        if (owner != 0) return owner;
+        int name = StringComparer.Ordinal.Compare(left.StatusName, right.StatusName);
+        return name != 0 ? name : a.Anchor.CompareTo(b.Anchor);
+    }
+
     private static int Compare(BuffGroup a, BuffGroup b, GroupOptions o)
     {
-        if (o.Enabled && (a.Key.Kind == GroupKind.Status || b.Key.Kind == GroupKind.Status))
-        {
-            bool aStatus = a.Key.Kind == GroupKind.Status, bStatus = b.Key.Kind == GroupKind.Status;
-            if (aStatus != bStatus) return aStatus ? -1 : 1;
-            // MSL is the series status anchor. Other providers use stable identity order.
-            int priority = (a.Key.Owner == "MovementSpeedLimiter" ? 0 : 1).CompareTo(b.Key.Owner == "MovementSpeedLimiter" ? 0 : 1);
-            if (priority != 0) return priority;
-            int owner = StringComparer.Ordinal.Compare(a.Key.Owner, b.Key.Owner);
-            if (owner != 0) return owner;
-            int type = a.Key.Type.CompareTo(b.Key.Type);
-            return type != 0 ? type : a.Anchor.CompareTo(b.Anchor);
-        }
         if (o.Enabled && !o.NativeOrder)
         {
             int rank = Rank(a).CompareTo(Rank(b));

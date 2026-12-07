@@ -510,9 +510,9 @@ internal static class BuffSnapshot
             string owner = !Valid(id) ? null : id < BuffID.Count ? "Terraria" : modBuff?.Mod.Name;
             bool known = Valid(id) && owner != null && Main.debuff != null && id < Main.debuff.Length;
             bool nativeDebuff = Has(Main.debuff, id);
-            if (options.Enabled && known && !nativeDebuff && StatusBuffRegistry.Contains(id))
+            if (options.Enabled && known && !nativeDebuff && StatusBuffRegistry.TryPlacement(id, out var placement, out string statusName))
             {
-                entries.Add(new BuffEntry(slot, id, owner, BuffKind.Unknown, StatusBuff: true));
+                entries.Add(new BuffEntry(slot, id, owner, BuffKind.Unknown, StatusBuff: true, Placement: placement, StatusName: statusName));
                 diagnostic?.Invoke($"slot={slot} id={id} key={StableKey(id)} owner={Safe(owner)} kind=Status reason=registered-status-provider");
                 continue;
             }

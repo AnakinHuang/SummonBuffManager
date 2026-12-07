@@ -248,7 +248,8 @@ Configs: {
 				开启后按最早占用的原生槽位排序。
 				关闭时按固定合集分段及自定义合集编号排序，
 				独立 Buff 置底，其中独立 Debuff 最后。
-				已注册状态 Buff 始终置顶，不参与分组。
+				置顶状态 Buff 在最前，其余状态 Buff 位于最后一个合集之后。
+				原生排序下保留其他 Buff 的相对顺序。
 				'''
 		}
 
@@ -725,7 +726,7 @@ Hud: {
 	RuleUnresolvedBody: 无法确认规则的唯一分类，已保留安全的自动分类。
 	RuleUnresolvedShort: 未解析
 	RuleBothProblemsBody: 存在未生效和未解析的规则；请核对优先级、冲突和分类依据。
-	SummonCountHint: 已召唤数量 / 不替换现有召唤物时剩余栏位可容纳数量。* 表示关联弹幕估计，? 表示未知。
+	SummonCountHint: 已召唤数量 / 不替换现有召唤物时剩余栏位可容纳数量。* 表示关联弹幕估计，- 表示未知；未显示计数表示无法识别。
 	RuleCorrected: 规则已解析
 	RuleCorrectedBody: 手动显示规则已生效或成功解析。
 	BannerNativeTooltip: 将鼠标悬停于原生旗帜图标，查看所有当前生效的怪物旗帜详情。
