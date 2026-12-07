@@ -10,7 +10,7 @@ namespace SummonBuffManager.Common.Hud;
 // inside a HUD draw transaction. Mod identity is attribution, not a sandbox.
 internal static class StatusBuffRegistry
 {
-    private readonly record struct Registration(Mod Source, StatusPlacement Placement, string Name);
+    private readonly record struct Registration(Mod Source, StatusPlacement Placement, string Name, StatusInteraction Interaction);
     private static readonly Dictionary<int, Registration> registrations = new();
     private static int openType;
     private static ulong lastPublishTick;
@@ -34,17 +34,26 @@ internal static class StatusBuffRegistry
             if (!registrations.ContainsKey(type)) return true;
             return Unregister(source, type);
         }
+        return RegisterCore(source, type, placement, StatusInteraction.Panel);
+    }
+
+    internal static bool RegisterNativeAction(Mod source, int type, StatusPlacement placement) =>
+        Owns(source, type) && RegisterCore(source, type, placement, StatusInteraction.NativeAction);
+
+    private static bool RegisterCore(Mod source, int type, StatusPlacement placement, StatusInteraction interaction)
+    {
         if (Flag(Main.debuff, type) || Flag(Main.vanityPet, type) ||
             Flag(Main.lightPet, type) || !Flag(Main.buffNoTimeDisplay, type) || !Flag(Main.buffNoSave, type))
             return false;
         if (registrations.TryGetValue(type, out var existing))
         {
             if (!ReferenceEquals(existing.Source, source)) return false;
-            registrations[type] = existing with { Placement = placement };
+            if (existing.Interaction != interaction && openType == type) SetOpen(0);
+            registrations[type] = existing with { Placement = placement, Interaction = interaction };
             return true;
         }
         if (registrations.Count >= StatusBuffPolicy.MaxProviders) return false;
-        registrations.Add(type, new(source, placement, ModContent.GetModBuff(type).Name));
+        registrations.Add(type, new(source, placement, ModContent.GetModBuff(type).Name, interaction));
         return true;
     }
 
@@ -62,6 +71,15 @@ internal static class StatusBuffRegistry
     }
 
     internal static bool Contains(int type) => registrations.ContainsKey(type);
+    internal static StatusInteraction Interaction(int type) =>
+        registrations.TryGetValue(type, out var registration) ? registration.Interaction : StatusInteraction.Panel;
+    internal static bool UsesPanel(int type) =>
+        registrations.TryGetValue(type, out var registration) && registration.Interaction == StatusInteraction.Panel;
+    internal static bool UsesNativeAction(int type) =>
+        registrations.TryGetValue(type, out var registration) && registration.Interaction == StatusInteraction.NativeAction;
+    internal static bool CanInvokeNativeAction(int type) =>
+        registrations.TryGetValue(type, out var registration) &&
+        registration.Interaction == StatusInteraction.NativeAction && Owns(registration.Source, type);
 
     internal static bool Unregister(Mod source, int type)
     {
@@ -85,7 +103,7 @@ internal static class StatusBuffRegistry
     }
 
     internal static bool IsOpen(Mod source, int type) =>
-        openType == type && registrations.TryGetValue(type, out var existing) &&
+        openType == type && UsesPanel(type) && registrations.TryGetValue(type, out var existing) &&
         ReferenceEquals(existing.Source, source) && Active(type);
 
     internal static bool Publish(Mod source, int type, string[][] values)
@@ -103,7 +121,7 @@ internal static class StatusBuffRegistry
 
     internal static void SetOpen(int type)
     {
-        int next = Contains(type) ? type : 0;
+        int next = UsesPanel(type) ? type : 0;
         if (openType == next) return;
         openType = next;
         lastPublishTick = 0;
@@ -111,7 +129,7 @@ internal static class StatusBuffRegistry
     }
 
     internal static StatusBuffRow[] Rows(int type) =>
-        openType == type && Contains(type) && Main.GameUpdateCount >= lastPublishTick &&
+        openType == type && UsesPanel(type) && Main.GameUpdateCount >= lastPublishTick &&
         Main.GameUpdateCount - lastPublishTick <= 180UL ? rows : Array.Empty<StatusBuffRow>();
 
     internal static void ClearWorld()

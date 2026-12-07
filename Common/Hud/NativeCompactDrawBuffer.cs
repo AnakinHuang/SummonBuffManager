@@ -614,9 +614,12 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             consumedRight++;
             if (NativeCompactPolicy.CanDispatchCancellation(management != null, true, true, true))
             {
-                if (group.Key.Kind == GroupKind.Individual)
+                var action = StatusBuffPolicy.RightClick(group.Key.Kind,
+                    group.Key.Kind == GroupKind.Status ? StatusBuffRegistry.Interaction(group.Key.Type) : StatusInteraction.Panel);
+                if (action is BuffRightClickAction.Cancel or BuffRightClickAction.NativeAction)
                     pending = group.Children[0];
-                else management?.Toggle(group.Key);
+                else if (action == BuffRightClickAction.OpenPanel)
+                    management?.Toggle(group.Key);
             }
         }
         if (group.Key.Kind == GroupKind.Individual)

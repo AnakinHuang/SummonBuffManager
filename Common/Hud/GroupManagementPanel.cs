@@ -145,7 +145,8 @@ internal sealed class GroupManagementPanel
 
     internal void Toggle(GroupKey key)
     {
-        if (key.Kind == GroupKind.Individual) return;
+        if (key.Kind == GroupKind.Individual ||
+            (key.Kind == GroupKind.Status && !StatusBuffRegistry.UsesPanel(key.Type))) return;
         if (selected == key) { Close("toggle"); return; }
         bool switching = selected.HasValue;
         BlurSearch();
@@ -237,6 +238,8 @@ internal sealed class GroupManagementPanel
         if (selected is not GroupKey key) return null;
         var group = Array.Find(groups, g => g.Key == key && g.Key.Kind != GroupKind.Individual);
         if (group == null) { Close("membership-lost"); return null; }
+        if (key.Kind == GroupKind.Status && !StatusBuffRegistry.UsesPanel(key.Type))
+        { Close("status-mode-changed"); return null; }
         float uiScale = Math.Max(0.1f, Main.UIScale);
         if (!GroupManagementLayout.TryPlace((int)(Main.screenWidth / uiScale), (int)(Main.screenHeight / uiScale),
             new(anchor.X, anchor.Y, anchor.Width, anchor.Height), equipment, out var bounds))

@@ -6,10 +6,32 @@ namespace SummonBuffManager.Common.Hud;
 // V1 copies data only. No UI objects, delegates, assets or mutable game data.
 internal readonly record struct StatusBuffRow(string Id, string Section, string Label, string Value, string Tooltip);
 internal readonly record struct StatusDisplayRow(bool Header, StatusBuffRow Row);
+internal enum StatusInteraction { Panel, NativeAction }
+internal enum BuffRightClickAction { Cancel, OpenPanel, NativeAction }
 
 internal static class StatusBuffPolicy
 {
     internal const int MaxProviders = 32, MaxRows = 256, RowHeight = 30;
+    // Separate additive capability; legacy V1 parsing and false opt-out stay unchanged.
+    internal static bool TryParseNativeAction(object[] args, out StatusPlacement placement)
+    {
+        placement = default;
+        return args is { Length: 5 } &&
+            StatusPlacement.TryParse(args, out placement, out _);
+    }
+
+    internal static BuffRightClickAction RightClick(GroupKind kind, StatusInteraction interaction) =>
+        kind == GroupKind.Individual ? BuffRightClickAction.Cancel :
+        kind == GroupKind.Status && interaction == StatusInteraction.NativeAction ?
+            BuffRightClickAction.NativeAction : BuffRightClickAction.OpenPanel;
+
+    internal static bool CanDispatchNative(bool statusEntry, bool registeredStatus, bool nativeAction) =>
+        statusEntry ? registeredStatus && nativeAction : !registeredStatus;
+
+    // Registered native actions never enter native removal, regardless of veto.
+    internal static bool MayRemove(bool statusEntry, bool registeredStatus, bool nativeAccepted) =>
+        !statusEntry && !registeredStatus && nativeAccepted;
+
     private static bool IdValid(string value)
     {
         if (string.IsNullOrEmpty(value) || value.Length > 80) return false;

@@ -77,6 +77,11 @@ public sealed class SummonBuffManager : Mod
     public override object Call(params object[] args)
     {
         if (args is { Length: 1 } && args[0] is "GetStatusBuffApiVersion") return 1;
+        if (args is { Length: 1 } && args[0] is "GetStatusBuffNativeActionApiVersion") return 1;
+        if (args is { Length: >= 1 } && args[0] is "RegisterStatusBuffNativeActionV1")
+            return StatusBuffPolicy.TryParseNativeAction(args, out var nativePlacement) &&
+                args[1] is Mod nativeOwner && args[2] is int nativeType &&
+                StatusBuffRegistry.RegisterNativeAction(nativeOwner, nativeType, nativePlacement);
         if (args is { Length: >= 1 } && args[0] is "RegisterStatusBuffV1")
             return StatusPlacement.TryParse(args, out var placement, out bool useStatusPanel) &&
                 args[1] is Mod owner && args[2] is int registeredType &&

@@ -125,8 +125,10 @@ internal sealed class NativeGroupRenderState : UIState
         if (group.Key.Kind == GroupKind.Status)
         {
             string statusName = BuffHudPreviewState.StatusTitle(group.Children[0].Type);
-            string statusHint = config.ShowUsageHints && hintKey == "CompactManageHint" ? "\n[c/E3C989:" + L("StatusOpenHint") + "]" : "";
-            HudTooltipText.ShowWithHeadings(statusName + "\n" + L("StatusReadOnlyHint") + statusHint, "",
+            bool nativeAction = StatusBuffRegistry.UsesNativeAction(group.Children[0].Type);
+            string statusHint = config.ShowUsageHints && hintKey == "CompactManageHint" ? "\n[c/E3C989:" +
+                L(nativeAction ? "StatusNativeActionHint" : "StatusOpenHint") + "]" : "";
+            HudTooltipText.ShowWithHeadings(statusName + "\n" + L(nativeAction ? "StatusNativeActionBody" : "StatusReadOnlyHint") + statusHint, "",
                 BuffHudPreviewState.OwnerLine(group.Key.Owner));
             return;
         }

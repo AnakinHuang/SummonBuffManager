@@ -676,6 +676,8 @@ Hud: {
 	ManagementNoResults: 没有匹配的 Buff
 	StatusOpenHint: 右键打开或关闭状态信息窗口。
 	StatusReadOnlyHint: 只读信息，由状态 Buff 所属模组提供。
+	StatusNativeActionHint: 右键使用所属模组的原生功能。
+	StatusNativeActionBody: 由状态 Buff 所属模组提供的快捷入口。
 	StatusNoData: 暂无状态数据
 	StatusSearch: 搜索状态参数
 	StatusNoResults: 没有匹配的参数

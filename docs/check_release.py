@@ -425,6 +425,12 @@ for lang in ("en-US", "zh-Hans"):
 require("StatusPlacement.TryParse(args" in mod and "if (!useStatusPanel)" in status_registry and "PreferredIndex" in grouping and "StringComparer.Ordinal.Compare(left.StatusName" in grouping and "afterCollections = normal.Count" in grouping, "Generic status placement and owned opt-out")
 require("SummonCountPolicy.DisplayLabel(raw)" in renderer and "DrawSummonCounter(" in render_state and "DrawSummonCounter(" in management and 'raw == "?/?"' in read("Common/Hud/SummonCountPolicy.cs") and "Unexpected status placement and count display test count: {passed}/17" in read("docs/native_hud_layout_tests.cs.txt"), "Presentation-only unknown count suppression and dash fallback")
 require(all(token in roster_counts for token in ("IndexedRemaining", "UniqueSetRemaining", "BudgetMatches", "MergeClaim", "ambiguous-slot-claim", "projectile.minionSlots", "StaffMinionSlotsRequired", "ExoskeletonCannons", "KalandraMirrorBuff", "MagicHatBuff", "EndoCooperBuff", "CosmicViperEngineBuff")) and "Unexpected summon slot accounting cases: {passed}/38" in read("docs/native_hud_layout_tests.cs.txt"), "Actual occupied slots and bounded reviewed additional-unit rules")
+# Additive native action capability; V1 version and false opt-out remain unchanged.
+require(all(token in mod for token in ("GetStatusBuffNativeActionApiVersion", "RegisterStatusBuffNativeActionV1", "StatusBuffPolicy.TryParseNativeAction")) and "StatusInteraction.NativeAction" in status_registry and "UsesPanel(type)" in status_registry, "Optional native status action capability")
+require('if (entry.StatusBuff) { Report("native-status-action"); return; }' in cancellation and "StatusBuffPolicy.MayRemove" in cancellation and "BuffRightClickAction.NativeAction" in compact and "status-mode-changed" in management, "Committed native action with unconditional status removal veto and panel isolation")
+require("Unexpected native status action cases: {passed}/12" in read("docs/native_hud_layout_tests.cs.txt"), "Native action policy regression cases")
+for lang in ("en-US", "zh-Hans"):
+    require(all(token in read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson") for token in ("StatusNativeActionHint:", "StatusNativeActionBody:")), f"{lang}: native action tooltip")
 # Removal forecast is presentation-only, with independent controls and bounded cached planning.
 removal_plan = read("Common/Minions/RemovalPreviewPlan.cs")
 removal_ui = read("Common/Hud/RemovalPreviewPresentation.cs")

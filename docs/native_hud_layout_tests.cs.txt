@@ -719,6 +719,22 @@ if (passed != 17) throw new Exception($"Unexpected status placement and count di
 Console.WriteLine($"Status placement and count display: {passed}/17 PASS");
 
 passed = 0;
+Check("native action explicit pin zero", StatusBuffPolicy.TryParseNativeAction(new object[] { "register", null, 1, true, 0 }, out var nativeActionPlacement) && nativeActionPlacement == new StatusPlacement(true, 0));
+Check("native action explicit null index", StatusBuffPolicy.TryParseNativeAction(new object[] { "register", null, 1, false, null }, out var nativeActionNull) && nativeActionNull == default);
+Check("native action exact arity", !StatusBuffPolicy.TryParseNativeAction(new object[] { "register", null, 1, true }, out _) && !StatusBuffPolicy.TryParseNativeAction(new object[] { "register", null, 1, true, 0, false }, out _));
+Check("native action rejects invalid placement", !StatusBuffPolicy.TryParseNativeAction(new object[] { "register", null, 1, 1, 0 }, out _) && !StatusBuffPolicy.TryParseNativeAction(new object[] { "register", null, 1, true, -1 }, out _));
+Check("legacy status still opens panel", StatusBuffPolicy.RightClick(GroupKind.Status, StatusInteraction.Panel) == BuffRightClickAction.OpenPanel);
+Check("native status dispatches native action", StatusBuffPolicy.RightClick(GroupKind.Status, StatusInteraction.NativeAction) == BuffRightClickAction.NativeAction);
+Check("ordinary individual still cancels", StatusBuffPolicy.RightClick(GroupKind.Individual, StatusInteraction.Panel) == BuffRightClickAction.Cancel);
+Check("ordinary group still opens panel", StatusBuffPolicy.RightClick(GroupKind.Mod, StatusInteraction.Panel) == BuffRightClickAction.OpenPanel);
+Check("only registered native status intent can dispatch", StatusBuffPolicy.CanDispatchNative(true, true, true) && !StatusBuffPolicy.CanDispatchNative(true, true, false) && !StatusBuffPolicy.CanDispatchNative(true, false, false));
+Check("ordinary intent cannot invoke a newly registered status", StatusBuffPolicy.CanDispatchNative(false, false, false) && !StatusBuffPolicy.CanDispatchNative(false, true, true));
+Check("committed status intent never removes even if unregistered", !StatusBuffPolicy.MayRemove(true, false, true) && !StatusBuffPolicy.MayRemove(true, true, true));
+Check("new registration blocks removal and ordinary veto unchanged", !StatusBuffPolicy.MayRemove(false, true, true) && !StatusBuffPolicy.MayRemove(false, false, false) && StatusBuffPolicy.MayRemove(false, false, true));
+if (passed != 12) throw new Exception($"Unexpected native status action cases: {passed}/12.");
+Console.WriteLine($"Native status action policy: {passed}/12 PASS");
+
+passed = 0;
 var slotHalf = new SummonCountPolicy.Observation().Add(true, .5f, 1f);
 var slotOther = slotHalf.Add(true, .5f, 0f);
 Check("half slot actual", slotHalf.Slots == .5d && SummonCountPolicy.Format(slotHalf.Slots, null, false) == "0.5/?");

@@ -691,6 +691,8 @@ Hud: {
 	ManagementNoResults: No matching Buffs
 	StatusOpenHint: Right-click to open or close the status panel.
 	StatusReadOnlyHint: Read-only information from the owning Mod.
+	StatusNativeActionHint: Right-click to use the owning Mod's native action.
+	StatusNativeActionBody: Shortcut provided by the owning Mod.
 	StatusNoData: No status data available
 	StatusSearch: Search status parameters
 	StatusNoResults: No matching parameters

@@ -40,16 +40,24 @@ internal static class NativeBuffCancellation
         try
         {
             if (!ContextValid(player, equipment)) { Report("context-blocked"); return; }
-            if (StatusBuffRegistry.Contains(type)) { Report("registered-status-read-only"); return; }
+            if (!StatusBuffPolicy.CanDispatchNative(entry.StatusBuff, StatusBuffRegistry.Contains(type),
+                    entry.StatusBuff && StatusBuffRegistry.CanInvokeNativeAction(type)))
+            { Report("status-action-ineligible"); return; }
             slot = Resolve(player, type);
             if (slot < 0) { Report("ineligible-or-ambiguous"); return; }
             // Match the native DrawBuffIcon right-click path. A veto may
             // itself perform mod-owned behavior; never override it.
-            if (!BuffLoader.RightClick(type, slot)) { Report("native-veto"); return; }
+            bool accepted = BuffLoader.RightClick(type, slot);
+            // The committed status intent is immutable, even if the callback
+            // unregisters or changes modes. It can never become cancellation.
+            if (entry.StatusBuff) { Report("native-status-action"); return; }
+            if (!accepted) { Report("native-veto"); return; }
             // Callbacks may change Buff arrays or context. Never use a
             // stale slot or dispatch a second callback for a moved target.
             if (!ContextValid(player, equipment) || Resolve(player, type) != slot)
             { Report("changed-after-callback"); return; }
+            if (!StatusBuffPolicy.MayRemove(entry.StatusBuff, StatusBuffRegistry.Contains(type), accepted))
+            { Report("registered-after-callback"); return; }
             Main.TryRemovingBuff(slot, type);
             // Native logic can retain/reapply an effect; this means dispatch,
             // not a claim that the Buff permanently disappeared.
