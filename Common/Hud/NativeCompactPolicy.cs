@@ -12,6 +12,45 @@ internal readonly record struct NativeHookIdentity(bool Detour, bool AssemblyMat
 // No Terraria dependency and no claim that GPU submission can be rolled back.
 internal enum NativeHudScope { None, Regular, Equipment }
 
+// Per-probe diagnostic state only. Never use this for input or draw eligibility.
+internal struct NativeContextLog
+{
+    private const long StableMilliseconds = 250;
+    private string lastReported, pending;
+    private long pendingSince;
+    private int reported;
+
+    private static bool Routine(string state, string frameContext) =>
+        state == frameContext || state is "typing-no-input" or "chat-no-input" or "unfocused-no-input";
+
+    internal bool ShouldReport(string state, string frameContext, long elapsedMilliseconds)
+    {
+        if (reported >= 32) return false;
+        if (state == lastReported)
+        {
+            pending = null;
+            return false;
+        }
+
+        // First observation and real context blocks/resumes are immediate.
+        if (lastReported != null && Routine(lastReported, frameContext) && Routine(state, frameContext))
+        {
+            if (state != pending)
+            {
+                pending = state;
+                pendingSince = elapsedMilliseconds;
+                return false;
+            }
+            if (elapsedMilliseconds - pendingSince < StableMilliseconds) return false;
+        }
+
+        lastReported = state;
+        pending = null;
+        reported++;
+        return true;
+    }
+}
+
 internal static class NativeCompactPolicy
 {
     internal static bool AllowNativeHit(bool capturing, bool nativeHit) => !capturing && nativeHit;

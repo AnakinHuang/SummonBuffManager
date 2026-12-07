@@ -63,8 +63,7 @@ internal sealed class NativeFrameProbe : IDisposable
     private int currentSlot = -1, currentType, postCount, missingPost, duplicatePost;
     private BuffDrawParams final;
     private static NativeFrameProbe active;
-    private string lastContext;
-    private int contextEvents;
+    private NativeContextLog contextLog;
     internal bool Finished => finished || compact?.Failed == true ||
         (!IsCompact && timer.Elapsed.TotalSeconds >= 45);
     internal string TerminationReason => compact?.Failed == true ? compact.LastReason ?? "transaction-failed" :
@@ -166,9 +165,8 @@ internal sealed class NativeFrameProbe : IDisposable
             }
         }
         else compact?.CloseManagement("context");
-        if (state == lastContext) return;
-        lastContext = state;
-        if (contextEvents++ < 32)
+        // Only log delivery is debounced; eligibility and input above remain immediate.
+        if (contextLog.ShouldReport(state, FrameContext, timer.ElapsedMilliseconds))
             log((IsCompact ? "[SBM][HUD][COMPACT]" : "[SBM][HUD][FRAME]") + " context=" + state);
     }
 

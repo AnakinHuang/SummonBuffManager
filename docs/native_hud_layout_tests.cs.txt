@@ -826,3 +826,41 @@ Check("contract intrinsic zero retained", PublicApiPolicy.ValidCountRow(PublicAp
 Check("contract invalid types rejected", !PublicApiPolicy.ValidCountRow(new object[] { 1, 2, 1, "Exact", true }) && !PublicApiPolicy.ValidCountRow(new object[] { 1, 2d, 1, "Partial", true }) && !PublicApiPolicy.ValidCountRow(new object[] { 1, 0d, null, "Unknown", true }));
 if (passed != 12) throw new Exception($"Unexpected public contract cases: {passed}/12.");
 Console.WriteLine($"Public contract: {passed}/12 PASS");
+
+passed = 0;
+var contextLog = new NativeContextLog();
+Check("context first and duplicate", contextLog.ShouldReport("regular", "regular", 0) &&
+    !contextLog.ShouldReport("regular", "regular", 1));
+Check("context transient typing cancels", !contextLog.ShouldReport("typing-no-input", "regular", 4) &&
+    !contextLog.ShouldReport("regular", "regular", 8) &&
+    !contextLog.ShouldReport("typing-no-input", "regular", 20) &&
+    !contextLog.ShouldReport("regular", "regular", 24));
+Check("context stable threshold", !contextLog.ShouldReport("typing-no-input", "regular", 30) &&
+    !contextLog.ShouldReport("typing-no-input", "regular", 279) &&
+    contextLog.ShouldReport("typing-no-input", "regular", 280) &&
+    !contextLog.ShouldReport("typing-no-input", "regular", 281));
+Check("context changed pending restarts", !contextLog.ShouldReport("regular", "regular", 300) &&
+    !contextLog.ShouldReport("chat-no-input", "regular", 540) &&
+    !contextLog.ShouldReport("chat-no-input", "regular", 550) &&
+    contextLog.ShouldReport("chat-no-input", "regular", 790));
+Check("context stable resume", !contextLog.ShouldReport("regular", "regular", 800) &&
+    !contextLog.ShouldReport("regular", "regular", 1049) &&
+    contextLog.ShouldReport("regular", "regular", 1050));
+Check("context real blocks and resumes immediate", !contextLog.ShouldReport("unfocused-no-input", "regular", 1060) &&
+    contextLog.ShouldReport("inventory", "regular", 1061) &&
+    contextLog.ShouldReport("options", "regular", 1062) &&
+    contextLog.ShouldReport("regular", "regular", 1063) &&
+    !contextLog.ShouldReport("unfocused-no-input", "regular", 1064));
+var equipmentContextLog = new NativeContextLog();
+Check("context separate equipment session", equipmentContextLog.ShouldReport("equipment", "equipment", 0) &&
+    !equipmentContextLog.ShouldReport("typing-no-input", "equipment", 1) &&
+    equipmentContextLog.ShouldReport("typing-no-input", "equipment", 251));
+var cappedContextLog = new NativeContextLog();
+int contextLogCount = 0;
+for (int i = 0; i < 80; i++)
+    if (cappedContextLog.ShouldReport(i % 2 == 0 ? "inventory" : "regular", "regular", i)) contextLogCount++;
+Check("context session cap and new probe", contextLogCount == 32 &&
+    !cappedContextLog.ShouldReport("options", "regular", 10000) &&
+    new NativeContextLog().ShouldReport("regular", "regular", 0));
+if (passed != 8) throw new Exception($"Unexpected context log debounce cases: {passed}/8.");
+Console.WriteLine($"Context log debounce: {passed}/8 PASS");
