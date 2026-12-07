@@ -372,7 +372,7 @@ internal sealed class GroupManagementPanel
             if (row.IsHeader)
             {
                 if (row.Owner != null)
-                    RichText(batch, BuffHudPreviewState.OwnerTitle(row.Owner) + " [" + row.SectionCount + "]",
+                    RichText(batch, (row.Owner.Length == 0 ? BuffHudPreviewState.OwnerSectionName(row.Owner) : BuffHudPreviewState.OwnerTitle(row.Owner)) + " [" + row.SectionCount + "]",
                         listX, y + 4, listWidth, SummonBuffManager.Accent, 0.75f);
                 else Text(batch, Section(row.Kind) + " [" + row.SectionCount + "]", listX, y + 4, listWidth,
                     row.Kind == BuffKind.Debuff ? new Color(255, 150, 150) : SummonBuffManager.Accent, 0.75f);
