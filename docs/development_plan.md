@@ -298,3 +298,6 @@ Implement 15-row shared statistics data and independent local MSL-derived window
 
 ### III-B.5c — implementation freeze, joint acceptance pending
 Public API/HUD standard adopted across four DS/checkers. Explicit statistics print and API audit, local owner/active buff timer and unreliable positive additional guards, 12 new contract cases. 765 SBM C# +13 analyzer +12 LMC +48 normalizers =838 expected. No actual gameplay algorithm, other mod runtime or release version changes. Joint r2/5a/b/c acceptance before III-B.6. No independent live evidence yet.
+
+### III-B.5c — accepted / III-B.6a source audit
+Maintainer 43/43, reported 838/838 and target Build + Reload, Strict 8/8, four clean pinned repos at eadb0cb. Three 11/11 API checks, same post-build MVID, three ready reference forecasts, four successful actual FILO replacements, 10858 compact frames and zero fallback; evidence limitations retained. Targeted lifecycle/authority/HUD/API/performance source review complete; no new runtime change justified by supplied evidence. See final_source_audit.md for exact observations, remaining risks and III-B.6b focused profile/compatibility/multiplayer gate. No repeat of 43 historical checks. No release or series runtime changes.
