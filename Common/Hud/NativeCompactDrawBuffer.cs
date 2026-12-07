@@ -36,6 +36,10 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         ModContent.GetInstance<BuffHudConfig>().QoTEquipmentCompatibility,
         ModContent.GetInstance<BuffHudConfig>().ExperimentalQoTLayout);
     internal bool ManagementSearchActive => management?.CanKeepSearch == true;
+    private ulong lastCommittedTick;
+    private bool hasCommitted;
+    internal bool RecentCommit => PublicApiPolicy.RecentCommit(hasCommitted, lastCommittedTick, Main.GameUpdateCount);
+    internal bool PanelVisible(bool status) => management?.VisiblePanel(status) == true;
     internal void ProcessManagementInput() => management?.ProcessInput();
     private readonly GroupManagementPanel management;
     internal void CloseManagement(string reason) => management?.Close(reason);
@@ -58,6 +62,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         CloseManagement("preflight");
         lastState = null;
         LastReason = null;
+        hasCommitted = false;
     }
     internal bool RecoverCollision()
     {
@@ -636,6 +641,8 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     private void Report(bool replacement, string reason, int calls, int groups)
     {
         LastReason = reason;
+        hasCommitted = replacement;
+        if (replacement) lastCommittedTick = Main.GameUpdateCount;
         if (replacement) compactFrames++; else fallbackFrames++;
         string state = replacement + "/" + reason;
         if (state == lastState) return;

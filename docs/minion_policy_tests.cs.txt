@@ -171,3 +171,20 @@ Check(!RemovalPreviewPlan.IsFull(0, 0) && !RemovalPreviewPlan.IsFull(20, double.
 Check(previewRead.FullCapacity && previewRead.Describe().Contains("full=True"), "snapshot capacity evidence");
 if (passed != 32) throw new Exception($"Unexpected removal preview test count: {passed}/32.");
 Console.WriteLine($"Removal preview: {passed}/32 PASS");
+
+passed = 0;
+var apiPreviewSource = new Dictionary<int, double> { [25] = 1.5d, [4] = .5d };
+var apiPreviewSnapshot = new RemovalPreviewSnapshot(apiPreviewSource, MinionRemovalMode.SmartFIFO, true, 1, 2, 3, 1, false);
+var apiPreview = apiPreviewSnapshot.CopyApi();
+var apiTargets = (object[][])apiPreview[7];
+Check(apiPreview.Length == 8 && (string)apiPreview[0] == "SmartFIFO" && (bool)apiPreview[1] && !(bool)apiPreview[2], "API preview mode and flags");
+Check((double)apiPreview[3] == 1d && (double)apiPreview[4] == 2d && (int)apiPreview[5] == 3 && (int)apiPreview[6] == 1, "API preview numeric units");
+Check(apiTargets.Length == 2 && (int)apiTargets[0][0] == 4 && (double)apiTargets[0][1] == .5d && (int)apiTargets[1][0] == 25, "API targets sorted stable runtime IDs");
+apiTargets[0][1] = 100d;
+apiPreview[0] = "changed";
+apiPreviewSource[4] = 200d;
+var apiFresh = apiPreviewSnapshot.CopyApi();
+Check((string)apiFresh[0] == "SmartFIFO" && (double)((object[][])apiFresh[7])[0][1] == .5d && apiPreviewSnapshot.TryFreed(4, out double apiOriginal) && apiOriginal == .5d, "API deeply copied preview");
+Check(((object[][])new RemovalPreviewSnapshot(new Dictionary<int, double>(), MinionRemovalMode.FILO, true, 1, 1, 1, 1, true).CopyApi()[7]).Length == 0, "API unmapped plan has empty targets not guessed IDs");
+if (passed != 5) throw new Exception($"Unexpected removal preview API cases: {passed}/5.");
+Console.WriteLine($"Removal preview API: {passed}/5 PASS");

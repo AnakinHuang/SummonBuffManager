@@ -13,16 +13,27 @@ internal static class BuffStatistics
 {
     private static string L(string key) => Language.GetTextValue("Mods.SummonBuffManager.Hud." + key);
 
-    internal static string[][] GetRows()
+    internal static bool TryLocalPlayer(out Player player)
     {
+        player = null;
         if (Main.dedServ || Main.gameMenu || Main.myPlayer < 0 || Main.myPlayer >= Main.maxPlayers)
-            return Array.Empty<string[]>();
-        Player player = Main.LocalPlayer;
-        if (player == null || !player.active)
-            return Array.Empty<string[]>();
+            return false;
+        player = Main.LocalPlayer;
+        return player != null && player.active;
+    }
+
+    internal static int ActiveBuffSlots(Player player)
+    {
         int active = 0;
         for (int i = 0; i < player.buffType.Length; i++)
             if (player.buffType[i] > 0 && player.buffType[i] < BuffLoader.BuffCount) active++;
+        return active;
+    }
+
+    internal static string[][] GetRows()
+    {
+        if (!TryLocalPlayer(out Player player)) return Array.Empty<string[]>();
+        int active = ActiveBuffSlots(player);
         var culture = CultureInfo.CurrentCulture;
         return new[]
         {

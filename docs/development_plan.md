@@ -289,3 +289,6 @@ Independent 14px left-bottom gray/red cross; individual/inner on and aggregate o
 
 ### III-B.4c candidate 2-r2 — acceptance and final badge tweaks
 r1 focused 5/5 reported by maintainer, strict HJSON 8/8; no independent ready dump supplied. Persistent member one-slot hypothetical forecast, real verified deficit preferred, group mark full-only and new default on, smaller cross. Add eight pure cases; next phase combined runtime and strict checks, no standalone retest requested.
+
+### III-B.5a — reference public API candidate
+Maintainer approved sequential 5a/5b/5c implementation with one joint final runtime gate. SBM implements generic Statistics aliases, typed summon/capacity/preview snapshots and committed HUD state queries; see api_public_standard_v1.md. No duplicate algorithm or label parsing, no forced preview planning, no changes to actual priority or other mods' runtime. 15 native HUD schema cases and 5 minion preview API cases added; 738 SBM C# / 13 Python / 12 LMC / 48 normalizers = 811 expected. No HJSON changes in 5a; all existing DS bytes stay pinned, consolidate the proposed reference contract and four checkers in 5c. 5b adds the statistics window and provider display; no shared docking. No standalone manual validation required.

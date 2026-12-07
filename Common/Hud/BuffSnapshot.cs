@@ -282,6 +282,20 @@ internal static class BuffSnapshot
         return false;
     }
 
+    // Domain API admission is independent of display rules and group choices.
+    // No arbitrary foreign callback or manual Summon classification.
+    internal static bool HasSummonEvidence(Player player, int buff)
+    {
+        if (!Valid(buff)) return false;
+        EnsureContentIndex();
+        return !Has(Main.debuff, buff) && !Has(Main.vanityPet, buff) && !Has(Main.lightPet, buff) &&
+            !RegistryMount(buff) && !StatusBuffRegistry.Contains(buff) &&
+            (SummonRosterCounts.HasReviewedLink(buff) || VanillaSummons.Contains(buff) ||
+             calamitySummons.Contains(buff) || Reviewed(buff) == BuffKind.Summon ||
+             TrySummonRosterLink(buff, out _, out _) ||
+             (summonItems.TryGetValue(buff, out var candidates) && AnyOwned(candidates, player.ownedProjectileCounts)));
+    }
+
     // Private shared empty set is never mutated; nonempty rules are resolved
     // fresh on every capture, including in-place config edits and reloads.
     private static readonly HashSet<int> EmptyRuleSet = new();

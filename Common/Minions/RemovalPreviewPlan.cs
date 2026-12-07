@@ -80,6 +80,17 @@ internal sealed class RemovalPreviewSnapshot
         Mode = mode; Reference = reference; FullCapacity = fullCapacity; Deficit = deficit; Freed = freed; Victims = victims; Unmapped = unmapped;
     }
     internal bool TryFreed(int buff, out double slots) => byBuff.TryGetValue(buff, out slots) && slots > 0d;
+    internal object[] CopyApi()
+    {
+        // Sort by runtime Buff identity; no mutable references escape.
+        var ids = new List<int>(byBuff.Keys);
+        ids.Sort();
+        var targets = new object[ids.Count][];
+        for (int i = 0; i < ids.Count; i++)
+            targets[i] = new object[] { ids[i], byBuff[ids[i]] };
+        return new object[] { Mode.ToString(), Reference, FullCapacity, Deficit, Freed, Victims, Unmapped, targets };
+    }
+
     internal string Describe()
     {
         var text = new StringBuilder(FormattableString.Invariant($"state=ready mode={Mode} reference={Reference} full={FullCapacity} deficit={Deficit:G} freed={Freed:G} victims={Victims} unmapped={Unmapped} buffs="));

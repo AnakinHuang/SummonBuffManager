@@ -85,7 +85,14 @@ internal static class SummonRosterCounts
         private Dictionary<int, SummonCountPolicy.Observation> active;
         private Dictionary<int, int> claims;
         private double totalSlots;
-        internal bool BudgetReliable => SummonCountPolicy.BudgetMatches(player.maxMinions, player.slotsMinions, totalSlots);
+        internal bool BudgetReliable
+        {
+            get
+            {
+                EnsureScan();
+                return SummonCountPolicy.BudgetMatches(player.maxMinions, player.slotsMinions, totalSlots);
+            }
+        }
         internal Counts(Player player) => this.player = player;
         internal int? Cached(int type) => type > 0 && type < player.ownedProjectileCounts.Length
             ? player.ownedProjectileCounts[type] : null;
@@ -94,6 +101,12 @@ internal static class SummonRosterCounts
         internal SummonCountPolicy.Observation Observe(int type)
         {
             if (type <= 0 || type >= ProjectileLoader.ProjectileCount) return default;
+            EnsureScan();
+            return active.TryGetValue(type, out var actual) ? actual : default;
+        }
+
+        private void EnsureScan()
+        {
             if (active == null)
             {
                 active = new Dictionary<int, SummonCountPolicy.Observation>();
@@ -110,7 +123,6 @@ internal static class SummonRosterCounts
                         totalSlots += projectile.minionSlots;
                 }
             }
-            return active.TryGetValue(type, out var actual) ? actual : default;
         }
 
         private void Claim(int buff, int type)
@@ -148,7 +160,17 @@ internal static class SummonRosterCounts
         internal bool Unambiguous(int buff, int type) => ClaimedBuff(type) == buff;
     }
 
-    internal readonly record struct Reading(int Projectile, string Source, int? Cached, int? Live, string Label);
+    internal readonly record struct Reading(int Projectile, string Source, int? Cached, int? Live,
+        double? OccupiedSlots = null, int? AdditionalUnits = null, bool Partial = false)
+    {
+        internal string Label => SummonCountPolicy.Format(OccupiedSlots, AdditionalUnits, Partial);
+    }
+
+    internal static bool HasReviewedLink(int buff)
+    {
+        EnsureReviewedLinks();
+        return reviewedLinks.ContainsKey(buff) || SimpleVanilla(buff) > 0 || VanillaProxy(buff) > 0;
+    }
 
     private static int RegisteredProjectile(string mod, string name, string clr)
     {
@@ -244,7 +266,7 @@ internal static class SummonRosterCounts
         {
             int type = link.Types[i];
             if (!counts.Unambiguous(buff, type))
-                return new(primary, "ambiguous-slot-claim", counts.Cached(primary), counts.Count(primary), "?/?");
+                return new(primary, "ambiguous-slot-claim", counts.Cached(primary), counts.Count(primary));
             values[i] = counts.Observe(type);
             slots += values[i].Slots;
             complete &= SummonCountPolicy.Complete(values[i]);
@@ -265,7 +287,7 @@ internal static class SummonRosterCounts
                     int total = 0;
                     foreach (int type in foxTypes) total += counts.Observe(type).Count;
                     if (total != 1 || values[0].Count != 1)
-                        return new(primary, "reviewed-fox-tier-unconfirmed", counts.Cached(primary), counts.Count(primary), "?/?");
+                        return new(primary, "reviewed-fox-tier-unconfirmed", counts.Cached(primary), counts.Count(primary));
                     // Tier nine is terminal; lower-tier upgrade cost has not
                     // been proved for every intermediate runtime state.
                     if (link.Tier == 9 && SummonCountPolicy.FoxTier(values[0], link.Tier, total).HasValue) remaining = 0;
@@ -300,7 +322,7 @@ internal static class SummonRosterCounts
         if (!counts.BudgetReliable && link.Kind is ComplexKind.Poles or ComplexKind.Arms or ComplexKind.Mirror or ComplexKind.Fixed or ComplexKind.Optic)
             remaining = null;
         return new(primary, source, counts.Cached(primary), counts.Count(primary),
-            SummonCountPolicy.Format(slots > 0 ? slots : null, remaining, !complete));
+            slots > 0 ? slots : null, remaining, !complete);
     }
 
     internal static Reading Read(Player player, int buff, Counts counts)
@@ -319,11 +341,11 @@ internal static class SummonRosterCounts
         int? live = counts.Count(type);
         var observed = counts.Observe(type);
         if (type <= 0 || observed.Slots <= 0 || !counts.Unambiguous(buff, type))
-            return new(type, source, counts.Cached(type), live, "?/?");
+            return new(type, source, counts.Cached(type), live);
         bool complete = verified && SummonCountPolicy.Complete(observed);
         int? capacity = complete && counts.BudgetReliable ? VerifiedAdditional(player, type, counts) : null;
         return new(type, source, counts.Cached(type), live,
-            SummonCountPolicy.Format(observed.Slots, capacity, !complete));
+            observed.Slots, capacity, !complete);
     }
 
     // Only explicit /sbmhud dump requests allocate diagnostic strings.

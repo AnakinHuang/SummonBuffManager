@@ -766,3 +766,27 @@ Check("same active Buff claim idempotent", SummonCountPolicy.MergeClaim(SummonCo
 Check("cross-Buff claim conflict sticky", SummonCountPolicy.MergeClaim(SummonCountPolicy.MergeClaim(3, 4), 3) == -1);
 if (passed != 38) throw new Exception($"Unexpected summon slot accounting cases: {passed}/38.");
 Console.WriteLine($"Summon slot accounting: {passed}/38 PASS");
+
+passed = 0;
+var apiSlots = PublicApiPolicy.SlotUsage(53.5, 57, 80);
+Check("API slot schema and numeric units", apiSlots.Length == 4 && apiSlots[0] is double apiUsed && apiUsed == 53.5 && apiSlots[1] is int apiMax && apiMax == 57 && apiSlots[2] is double apiFree && apiFree == 3.5 && apiSlots[3] is int apiNative && apiNative == 80);
+Check("API overcapacity preserves used", (double)PublicApiPolicy.SlotUsage(58, 57, 81)[0] == 58 && (double)PublicApiPolicy.SlotUsage(58, 57, 81)[2] == 0);
+Check("API invalid native values unavailable", PublicApiPolicy.SlotUsage(double.NaN, 57, 0) == null && PublicApiPolicy.SlotUsage(-1, 57, 0) == null && PublicApiPolicy.SlotUsage(0, -1, 0) == null && PublicApiPolicy.SlotUsage(0, 57, -1) == null);
+Check("API zero native slots valid", (double)PublicApiPolicy.SlotUsage(0, 0, 0)[2] == 0);
+var apiCount = PublicApiPolicy.CountRow(7, 2.5, 4, false, true);
+Check("API exact numeric count row", apiCount.Length == 5 && (int)apiCount[0] == 7 && (double)apiCount[1] == 2.5 && (int)apiCount[2] == 4 && (string)apiCount[3] == "Exact" && (bool)apiCount[4]);
+var apiPartial = PublicApiPolicy.CountRow(8, .5, null, true, true);
+Check("API partial occupancy lower bound", (double)apiPartial[1] == .5 && apiPartial[2] == null && (string)apiPartial[3] == "Partial");
+var apiUnknown = PublicApiPolicy.CountRow(9, null, 0, false, false);
+Check("API unknown never zero", apiUnknown[1] == null && apiUnknown[2] == null && (string)apiUnknown[3] == "Unknown" && !(bool)apiUnknown[4]);
+Check("API invalid weights unknown", PublicApiPolicy.CountRow(9, double.PositiveInfinity, 1, false, true)[1] == null && PublicApiPolicy.CountRow(9, 0, 1, false, true)[1] == null && PublicApiPolicy.CountRow(9, -1, 1, false, true)[1] == null);
+Check("API partial cannot invent additional", PublicApiPolicy.CountRow(8, .5, 1, true, true)[2] == null && PublicApiPolicy.CountRow(8, 1, -1, false, true)[2] == null);
+Check("API intrinsic zero independent of budget", (int)PublicApiPolicy.CountRow(7, 2, 0, false, false)[2] == 0);
+Check("API invalid Buff ID rejected", PublicApiPolicy.CountRow(0, 1, 1, false, true) == null);
+apiCount[1] = 99d;
+Check("API fresh numeric array", (double)PublicApiPolicy.CountRow(7, 2.5, 4, false, true)[1] == 2.5 && !ReferenceEquals(apiSlots, PublicApiPolicy.SlotUsage(53.5, 57, 80)));
+Check("API fresh commit within two ticks", PublicApiPolicy.RecentCommit(true, 10, 10) && PublicApiPolicy.RecentCommit(true, 10, 12));
+Check("API missing stale or reversed commit rejected", !PublicApiPolicy.RecentCommit(false, 10, 10) && !PublicApiPolicy.RecentCommit(true, 10, 13) && !PublicApiPolicy.RecentCommit(true, 10, 9));
+Check("API HUD state precedence", PublicApiPolicy.HudState(false, true, true) == "Disabled" && PublicApiPolicy.HudState(true, true, true) == "Visible" && PublicApiPolicy.HudState(true, false, true) == "Suspended" && PublicApiPolicy.HudState(true, false, false) == "Hidden");
+if (passed != 15) throw new Exception($"Unexpected public API schema cases: {passed}/15.");
+Console.WriteLine($"Public API schema: {passed}/15 PASS");

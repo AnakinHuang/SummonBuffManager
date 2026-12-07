@@ -57,6 +57,8 @@ internal sealed class NativeFrameProbe : IDisposable
     private bool NeedsPreflight => (equipmentMode || automaticMode) && !equipmentReady;
     internal string CompactReason => NeedsPreflight ? lastEquipmentPreflight ?? "preflight" : compact?.LastReason ?? "preflight";
     internal bool CompactCommitted => !NeedsPreflight && compact?.LastReason == "compact" && !Finished;
+    internal bool PublicCommitted => CompactCommitted && Eligible() && compact.RecentCommit;
+    internal bool PublicPanelVisible(bool status) => PublicCommitted && compact.PanelVisible(status);
     private bool scoped, finished, invalid, hidden, adjusted;
     private int currentSlot = -1, currentType, postCount, missingPost, duplicatePost;
     private BuffDrawParams final;

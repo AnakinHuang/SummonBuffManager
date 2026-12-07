@@ -89,8 +89,18 @@ public sealed class SummonBuffManager : Mod
         if (args is { Length: 4 } && args[0] is "PublishStatusBuffRowsV1" &&
             args[1] is Mod provider && args[2] is int buffType && args[3] is string[][] data)
             return StatusBuffRegistry.Publish(provider, buffType, data);
-        if (args is { Length: 1 } && args[0] is "GetBuffStatisticsApiVersion") return 1;
-        if (args is { Length: 1 } && args[0] is "GetBuffStatisticsRowsV1") return BuffStatistics.GetRows();
+        if (args is { Length: 1 } && args[0] is "GetBuffStatisticsApiVersion" or "GetStatisticsApiVersion") return 1;
+        if (args is { Length: 1 } && args[0] is "GetBuffStatisticsRowsV1" or "GetStatisticsRowsV1") return BuffStatistics.GetRows();
+        if (args is { Length: 1 } && args[0] is "GetSummonApiVersion" or "GetHudApiVersion") return 1;
+        if (args is { Length: 1 } && args[0] is "GetBuffCapacityV1") return PublicSummonApi.BuffCapacity();
+        if (args is { Length: 1 } && args[0] is "GetSummonSlotUsageV1") return PublicSummonApi.SlotUsage();
+        if (args is { Length: 2 } && args[0] is "GetSummonCountV1" && args[1] is int buffId)
+            return PublicSummonApi.Count(buffId);
+        if (args is { Length: 1 } && args[0] is "GetSummonRosterV1") return PublicSummonApi.Roster();
+        if (args is { Length: 1 } && args[0] is "GetRemovalPreviewV1") return PublicSummonApi.RemovalPreview();
+        if (args is { Length: 1 } && args[0] is "GetHudSurfaceIdsV1") return PublicSummonApi.SurfaceIds();
+        if (args is { Length: 2 } && args[0] is "GetHudStateV1" && args[1] is string surfaceId)
+            return PublicSummonApi.HudState(surfaceId);
         return null;
     }
 

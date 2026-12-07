@@ -498,6 +498,18 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     }
 
     internal bool CompactActive => frameProbe?.IsCompact == true;
+
+    internal string PublicHudState(string surfaceId)
+    {
+        var config = ModContent.GetInstance<BuffHudConfig>();
+        bool committed = frameProbe?.PublicCommitted == true;
+        if (surfaceId == "BuffHud")
+            return PublicApiPolicy.HudState(config.Enabled && (config.NativeIntegration || CompactActive),
+                committed, config.NativeIntegration && (nativeState != "Stopped" || CompactActive));
+        bool status = surfaceId == "StatusPanel";
+        return PublicApiPolicy.HudState(config.Enabled && config.NativeIntegration,
+            frameProbe?.PublicPanelVisible(status) == true, !committed);
+    }
     internal bool RemovalPreviewVisible => !closePending && (ui?.CurrentState != null || CompactActive);
     internal bool EquipmentCompactActive => !autoOwned && frameProbe?.IsEquipmentCompact == true;
     internal bool ManualRegularCompactActive => !autoOwned && CompactActive && !EquipmentCompactActive;

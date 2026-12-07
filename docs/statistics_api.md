@@ -12,3 +12,6 @@ This API is an experimental development candidate until runtime acceptance. Cons
 Additional V1 rows: Buffs.Requested, Buffs.Actual, Buffs.Mode. Requested and configured mode are configuration values; actual capacity is the loaded native value. Reload-required fields remain excluded from LMC editing. Existing row IDs are unchanged.
 
 The independent status-Buff panel V1 uses the same five-column data shape, but is provider-owned, push-only and rendered through the existing SBM group management shell. See [Status Buff API](status_buff_api.md). Neither contract changes the other's version or returns live game objects.
+
+## III-B.5a aliases
+GetStatisticsApiVersion and GetStatisticsRowsV1 are exact aliases of the legacy GetBuffStatisticsApiVersion and GetBuffStatisticsRowsV1. Both return the same provider data and preserve existing IDs/order. No LMC registration change in this stage. See [public API standard](api_public_standard_v1.md) for machine-readable summon and HUD queries. The standalone Statistics surface is not advertised until III-B.5b is implemented.
