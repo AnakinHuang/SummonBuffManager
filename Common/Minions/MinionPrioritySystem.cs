@@ -26,6 +26,14 @@ public sealed class MinionPrioritySystem : ModSystem
     private RemovalPreviewSnapshot preview;
     private ulong previewNextTick;
     private bool previewFailed;
+    private string previewAttempt = "not-evaluated";
+    private float previewPreUsed = float.NaN;
+    private float previewAttemptPreUsed = float.NaN;
+    private float previewAttemptPostUsed = float.NaN;
+    private double previewAttemptMeasured = double.NaN;
+    private int previewAttemptEligible;
+    private int previewAttemptItem;
+    private ulong previewAttemptTick;
     private long previewGeneration;
     private readonly record struct PreviewStamp(int Owner, int Limit, float Used, int Item, int Shoot, int Alt, int Revision, MinionRemovalMode Mode, long Generation);
     private PreviewStamp publishedStamp;
@@ -88,6 +96,11 @@ public sealed class MinionPrioritySystem : ModSystem
         previousEnabled = false;
         applying = false;
         previewFailed = false;
+        previewPreUsed = previewAttemptPreUsed = previewAttemptPostUsed = float.NaN;
+        previewAttemptMeasured = double.NaN;
+        previewAttemptEligible = previewAttemptItem = 0;
+        previewAttemptTick = 0;
+        previewAttempt = "not-evaluated";
         ClearRemovalPreview();
     }
 
@@ -348,32 +361,53 @@ public sealed class MinionPrioritySystem : ModSystem
         previewCandidates.Clear();
     }
 
-    private bool CanPreview(Player player)
+    private string PreviewBlock(Player player)
     {
-        if (previewFailed || !Owns(player) || !Main.hasFocus || !Enabled || !Settings.HandleNewSummons ||
-            !staffHook || fifoConflict || applying || player.altFunctionUse == 2)
-            return false;
+        if (previewFailed) return "world-disabled-after-error";
+        if (!Owns(player)) return "not-local-owner";
+        if (!Main.hasFocus) return "unfocused";
+        if (!Enabled) return "priority-disabled";
+        if (!Settings.HandleNewSummons) return "staff-replacement-disabled";
+        if (!staffHook) return "staff-hook-unavailable";
+        if (fifoConflict) return "fifo-conflict";
+        if (applying) return "applying";
+        if (player.altFunctionUse == 2) return "alternate-use";
         var hud = ModContent.GetInstance<BuffHudConfig>();
-        return hud.Enabled && (hud.ShowSummonRemovalBadges || hud.ShowGroupRemovalBadges) &&
-            ModContent.GetInstance<BuffHudPreviewSystem>().RemovalPreviewVisible;
+        if (!hud.Enabled) return "hud-disabled";
+        if (!hud.ShowSummonRemovalBadges && !hud.ShowGroupRemovalBadges) return "badges-disabled";
+        if (!ModContent.GetInstance<BuffHudPreviewSystem>().RemovalPreviewVisible) return "hud-not-visible";
+        return null;
     }
 
     private PreviewStamp Stamp(Player player) => new(player.whoAmI, player.maxMinions, player.slotsMinions,
         player.HeldItem.type, player.HeldItem.shoot, player.altFunctionUse, MinionPriorityConfig.Revision,
         Settings.RemovalMode, previewGeneration);
 
-    internal RemovalPreviewSnapshot CurrentRemovalPreview(Player player)
+    private string PreviewReadBlock(Player player)
     {
-        // Cheap freshness/permission checks only: no scans, mapping or planning during draw.
-        if (preview == null || !CanPreview(player) || !ReferenceEquals(Settings, resolvedConfig) ||
-            Stamp(player) != publishedStamp || Main.GameUpdateCount >= previewNextTick)
-            return null;
-        return preview;
+        string block = PreviewBlock(player);
+        if (block != null) return block;
+        if (preview == null) return "no-snapshot";
+        if (!ReferenceEquals(Settings, resolvedConfig)) return "config-instance-changed";
+        if (Stamp(player) != publishedStamp) return "stamp-changed";
+        if (Main.GameUpdateCount >= previewNextTick) return "expired";
+        return null;
+    }
+
+    internal RemovalPreviewSnapshot CurrentRemovalPreview(Player player) =>
+        PreviewReadBlock(player) == null ? preview : null;
+
+    // Explicit diagnostic only: never force a plan during UI/chat/draw.
+    internal string DescribeRemovalPreview(Player player)
+    {
+        string block = PreviewReadBlock(player);
+        string state = block == null ? preview.Describe() : "state=unavailable reason=" + block;
+        return state + FormattableString.Invariant($" attempt={previewAttempt} attemptTick={previewAttemptTick} preUsed={previewAttemptPreUsed:G} postUsed={previewAttemptPostUsed:G} measured={previewAttemptMeasured:G} eligible={previewAttemptEligible} attemptItem={previewAttemptItem} currentUsed={player.slotsMinions:G} currentItem={player.HeldItem.type} currentTick={Main.GameUpdateCount}");
     }
 
     private void UpdateRemovalPreview(Player player)
     {
-        if (!CanPreview(player))
+        if (PreviewBlock(player) != null)
         {
             if (previewNextTick != 0) ClearRemovalPreview();
             return;
@@ -384,26 +418,53 @@ public sealed class MinionPrioritySystem : ModSystem
         preview = null;
         var stamp = Stamp(player);
         var item = player.HeldItem;
+        previewAttemptTick = now;
+        previewAttemptPreUsed = previewPreUsed;
+        previewAttemptPostUsed = player.slotsMinions;
+        previewAttemptMeasured = double.NaN;
+        previewAttemptEligible = 0;
+        previewAttemptItem = item.type;
         bool reference = !SummonRosterCounts.TryPreviewStaff(item, out float cost);
         if (reference)
         {
             // Unknown minion/sentry staff, summon-class item or special UI: no
             // fabricated held-weapon forecast. For other items use a full-load reference.
-            if (SummonRosterCounts.IsSummonLike(item)) return;
+            if (SummonRosterCounts.IsSummonLike(item))
+            {
+                previewAttempt = "unsupported-held-summon";
+                return;
+            }
             cost = 1f;
         }
         else if (!StandardType(item.shoot) || item.sentry || cost != ItemID.Sets.StaffMinionSlotsRequired[item.type])
+        {
+            previewAttempt = "staff-admission-rejected";
             return;
+        }
 
         // This is after the actual capacity transition, so resolving rules
         // here cannot consume a pending gameplay capacity revision.
         ResolveRules();
         double total = Measure(player.whoAmI, staff: true, collect: true, destination: previewCandidates);
-        if (!SummonCountPolicy.BudgetMatches(player.maxMinions, player.slotsMinions, total)) return;
+        previewAttemptMeasured = total;
+        previewAttemptEligible = previewCandidates.Count;
+        if (!SummonCountPolicy.BudgetMatches(player.maxMinions, player.slotsMinions, total))
+        {
+            previewAttempt = "budget-mismatch";
+            return;
+        }
         double deficit = RemovalPreviewPlan.Deficit(player.maxMinions, total, cost, reference);
-        if (deficit <= MinionPlanner.Epsilon) return;
+        if (deficit <= MinionPlanner.Epsilon)
+        {
+            previewAttempt = "no-deficit";
+            return;
+        }
         int count = previewPlan.Select(previewCandidates, deficit, stamp.Mode);
-        if (count == 0) return;
+        if (count == 0)
+        {
+            previewAttempt = "insufficient-eligible-slots";
+            return;
+        }
         var claims = new SummonRosterCounts.Counts(player);
         var byBuff = new Dictionary<int, double>();
         int unmapped = 0;
@@ -411,7 +472,11 @@ public sealed class MinionPrioritySystem : ModSystem
         for (int i = 0; i < count; i++)
         {
             var victim = previewPlan.Victim(i);
-            if (!StillMatches(victim, player.whoAmI, staff: true)) return;
+            if (!StillMatches(victim, player.whoAmI, staff: true))
+            {
+                previewAttempt = "stale-victim";
+                return;
+            }
             freed += victim.Slots;
             int buff = claims.ClaimedBuff(victim.Type);
             if (buff <= 0 || StatusBuffRegistry.Contains(buff))
@@ -424,6 +489,7 @@ public sealed class MinionPrioritySystem : ModSystem
         }
         publishedStamp = stamp;
         preview = new RemovalPreviewSnapshot(byBuff, stamp.Mode, reference, deficit, freed, count, unmapped);
+        previewAttempt = byBuff.Count == 0 ? "ready-unmapped" : "ready";
     }
 
     public override void PreUpdateProjectiles()
@@ -448,12 +514,27 @@ public sealed class MinionPrioritySystem : ModSystem
         if (shouldCheck)
             Apply(player, limit, staff: false);
 
+        // A cheap diagnostic sample, not a native budget used for prediction.
+        previewPreUsed = player.slotsMinions;
+    }
+
+    public override void PostUpdateEverything()
+    {
+        if (Main.dedServ || Main.myPlayer < 0 || Main.myPlayer >= Main.maxPlayers)
+            return;
+        Player player = Main.LocalPlayer;
+        if (!Owns(player)) return;
+
+        // Native slotsMinions is accumulated by projectile updates. Compare
+        // against a live scan only after the completed world update, never
+        // in PreUpdateProjectiles. Actual capacity/staff removal stays put.
         // Optional presentation may never interfere with actual priority.
         try { UpdateRemovalPreview(player); }
         catch (Exception ex)
         {
             ClearRemovalPreview();
             previewFailed = true;
+            previewAttempt = "exception";
             Mod.Logger.Warn("[SBM][HUD][REMOVAL] disabled for this world: " + ex.GetType().Name);
         }
     }

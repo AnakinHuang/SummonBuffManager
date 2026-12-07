@@ -347,8 +347,8 @@ internal sealed class BuffHudPreviewSystem : ModSystem
                         ModContent.GetModProjectile(reading.Projectile)?.FullName;
                     Mod.Logger.Info($"[SBM][HUD][ROSTER] session={session} buff={buff} type={entry.Type} projectile={projectile} projectileType={reading.Projectile} source={reading.Source} cache={reading.Cached} live={reading.Live} label={reading.Label} budgetReliable={counts.BudgetReliable} components={SummonRosterCounts.Describe(entry.Type, reading, counts)}");
                 }
-            var removal = ModContent.GetInstance<MinionPrioritySystem>().CurrentRemovalPreview(player);
-            Mod.Logger.Info($"[SBM][HUD][REMOVAL] session={session} schema=III-B.4c-removal-v1 {(removal == null ? "state=unavailable" : removal.Describe())}");
+            string removal = ModContent.GetInstance<MinionPrioritySystem>().DescribeRemovalPreview(player);
+            Mod.Logger.Info($"[SBM][HUD][REMOVAL] session={session} schema=III-B.4c-removal-v1 {removal}");
             if (includeAccounting)
                 SummonAccountingDiagnostic.Run(player, config, groups,
                     line => Mod.Logger.Info($"[SBM][HUD][ACCOUNTING] session={session} " + line));
