@@ -37,20 +37,22 @@ public sealed class BuffHudPreviewCommand : ModCommand
         }
         else if (args.Length > 0 && args[0].Equals("profile", System.StringComparison.OrdinalIgnoreCase))
         {
-            if (args.Length == 2 && args[1].Equals("stop", System.StringComparison.OrdinalIgnoreCase))
-                system.StopRuntimeProfile("manual-stop");
-            else if (args.Length == 2 && args[1].Equals("status", System.StringComparison.OrdinalIgnoreCase))
-            { }
-            else if (args.Length <= 2 && (args.Length == 1 || int.TryParse(args[1], out _)))
+            var action = HudRuntimeProfilePolicy.ParseCommand(args, out int seconds);
+            Mod.Logger.Info($"[SBM][HUD][PROFILE] command-action={action} argc={args.Length} seconds={seconds} modMVID={typeof(BuffHudPreviewCommand).Module.ModuleVersionId}");
+            switch (action)
             {
-                int seconds = args.Length == 1 ? 60 : int.Parse(args[1]);
-                if (!system.StartRuntimeProfile(seconds))
-                    caller.Reply("[SBM] profile rejected (45/60 seconds; no concurrent entry trace)", SummonBuffManager.Accent);
-            }
-            else
-            {
-                caller.Reply("/sbmhud profile [45|60] | status | stop", SummonBuffManager.Accent);
-                return;
+                case HudRuntimeProfilePolicy.CommandAction.Start:
+                    if (!system.StartRuntimeProfile(seconds))
+                        caller.Reply("[SBM] profile rejected (45/60 seconds; no concurrent entry trace)", SummonBuffManager.Accent);
+                    break;
+                case HudRuntimeProfilePolicy.CommandAction.Status:
+                    break;
+                case HudRuntimeProfilePolicy.CommandAction.Stop:
+                    system.StopRuntimeProfile("manual-stop");
+                    break;
+                default:
+                    caller.Reply("/sbmhud profile start [45|60] | status | stop", SummonBuffManager.Accent);
+                    return;
             }
             caller.Reply("[SBM] profile=" + system.RuntimeProfileStatus(), SummonBuffManager.Accent);
         }

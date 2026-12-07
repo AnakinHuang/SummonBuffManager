@@ -261,3 +261,6 @@ Maintainer requested combining r8 with next mainline acceptance. Historical r3 t
 
 ### III-B.4b-2-r2
 28c6ff5 signed 16/21; three dumps support Fox9 and auxiliary unknown counts. Calamity 2.2.4 not in prior exact pin; 2.2.3/2.2.4 crash-only hotfix changelog supports explicit admission with same live shape guards. Missing PROFILE requires new measurement. Supersede roster denominator with additional units fitting free slots, unique complete units zero, unverified ?. Preserve native occupied/capacity. Rich catalog display from local ID/explicit aliases, safe native color tags only, unchanged admission/paging; adapt SBM owner titles/sections, LMC already rich elsewhere. Build both LMC/SBM, 558 C# expected +13 analyzer, two intentional hint translations. III-B.5 remains deferred.
+
+### III-B.4b-2-r3
+fb9ed7c 15/19 signed; two 48/57 dumps support Pole 15/9, Lily 1/0, Fox9 1/0, auxiliary unknown. No production start or completion record; explicit start and pure command parser/command action logs, 568 SBM C# expected. No gameplay/UI/count changes. Adopt standard manual regression baseline in DS. III-B.5 deferred until production evidence and focused final acceptance.

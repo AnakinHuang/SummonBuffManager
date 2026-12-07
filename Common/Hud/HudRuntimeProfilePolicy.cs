@@ -43,6 +43,30 @@ internal sealed class HudRuntimeProfileSeries
 
 internal static class HudRuntimeProfilePolicy
 {
+    internal enum CommandAction { Invalid, Start, Status, Stop }
+
+    // Tokens include the profile subcommand. No permissive fallback to an
+    // unrelated HUD command, and no culture-dependent number parsing.
+    internal static CommandAction ParseCommand(string[] args, out int seconds)
+    {
+        seconds = 60;
+        if (args == null || args.Length == 0 ||
+            !string.Equals(args[0], "profile", StringComparison.OrdinalIgnoreCase))
+            return CommandAction.Invalid;
+        if (args.Length == 1) return CommandAction.Start;
+        if (args.Length == 2)
+        {
+            if (string.Equals(args[1], "status", StringComparison.OrdinalIgnoreCase)) return CommandAction.Status;
+            if (string.Equals(args[1], "stop", StringComparison.OrdinalIgnoreCase)) return CommandAction.Stop;
+            if (string.Equals(args[1], "start", StringComparison.OrdinalIgnoreCase)) return CommandAction.Start;
+        }
+        string duration = args.Length == 2 ? args[1] :
+            args.Length == 3 && string.Equals(args[1], "start", StringComparison.OrdinalIgnoreCase) ? args[2] : null;
+        if (duration == "45") { seconds = 45; return CommandAction.Start; }
+        if (duration == "60") return CommandAction.Start;
+        return CommandAction.Invalid;
+    }
+
     internal static bool ValidDuration(int seconds) => seconds is 45 or 60;
     internal static bool Expired(long start, long now, int seconds) => now - start >= seconds * 1000L;
 }
