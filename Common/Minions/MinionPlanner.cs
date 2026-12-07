@@ -84,12 +84,27 @@ internal static class MinionPlanner
     private sealed record Plan(Plan Previous, int Index, int Count, double Total);
 
     // Minimize excess freed slots, then number of victims, then preserve the
-    // chosen spawn order on ties (first encountered in stable traversal).
+    // chosen spawn order lexicographically on ties.
     // Epsilon is used for sufficiency and cost comparisons, never to quantize
     // arbitrary modded weights. Bounded sparse subset search is event-only.
+    private static bool Earlier(Plan a, Plan b)
+    {
+        // Paths run newest-to-oldest by sorted index. The earliest
+        // differing index wins; no temporary arrays or recursive walk.
+        bool earlier = false;
+        while (a.Index >= 0 && b.Index >= 0)
+        {
+            if (a.Index != b.Index) earlier = a.Index < b.Index;
+            a = a.Previous;
+            b = b.Previous;
+        }
+        return earlier;
+    }
+
     private static bool Better(Plan a, Plan b) =>
         a.Total < b.Total - Epsilon ||
-        (Math.Abs(a.Total - b.Total) <= Epsilon && a.Count < b.Count);
+        (Math.Abs(a.Total - b.Total) <= Epsilon &&
+            (a.Count < b.Count || (a.Count == b.Count && Earlier(a, b))));
 
     private static int OptimizeRank(List<MinionCandidate> candidates, int first, int end,
         double required, int prefixEnd)
@@ -125,14 +140,20 @@ internal static class MinionPlanner
                 int count = previous.Count + 1;
                 if (total + Epsilon >= required)
                 {
-                    if (total < best.Total - Epsilon ||
-                        (Math.Abs(total - best.Total) <= Epsilon && count < best.Count))
-                        best = new(previous, i, count, total);
+                    if (total <= best.Total + Epsilon)
+                    {
+                        var proposal = new Plan(previous, i, count, total);
+                        if (Better(proposal, best)) best = proposal;
+                    }
                     continue;
                 }
                 if (indices.TryGetValue(total, out int existing))
                 {
-                    if (count < states[existing].Count) states[existing] = new(previous, i, count, total);
+                    if (count <= states[existing].Count)
+                    {
+                        var proposal = new Plan(previous, i, count, total);
+                        if (Better(proposal, states[existing])) states[existing] = proposal;
+                    }
                     continue;
                 }
                 if (states.Count >= SmartStateLimit) { bounded = true; break; }

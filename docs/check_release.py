@@ -58,8 +58,8 @@ require("OnSpawn(" in tracker and "OnKill(" in tracker and "record.Sequence == c
 require("MinionCannotBeFreed" in system and "NativeSpecial" in system and "nativeOnly.Contains" in system and "p.Kill();" in system and 'ModLoader.HasMod("FIFO_Minions")' in system, "Native compatibility and kill path")
 require("MinionPlanner.Select" in system and "if (count == 0)" in system and "StillMatches" in system and "collect: false" in system, "Preflight and revalidation")
 require("Epsilon" in planner and "a.Sequence.CompareTo(b.Sequence)" in planner and "b.Sequence.CompareTo(a.Sequence)" in planner and "ranks.TryAdd" in planner, "Deterministic strict FIFO/FILO planner")
-require("MinionRemovalMode RemovalMode = MinionRemovalMode.FIFO;" in priority and "MinionPlanner.Select(candidates, deficit, mode)" in system and "SmartStateLimit = 4096, SmartWorkLimit = 131072" in planner and "OptimizeRank" in planner and "available + Epsilon < deficit" in planner and "CoupledModType" in system and "!item.sentry" in system and "roster changed during smart plan; native fallback" in system, "Rank-preserving bounded smart removal and native safety")
-require("passed != 33" in read("docs/minion_policy_tests.cs.txt"), "Explicit minion planner test count")
+require("MinionRemovalMode RemovalMode = MinionRemovalMode.FIFO;" in priority and "MinionPlanner.Select(candidates, deficit, mode)" in system and "SmartStateLimit = 4096, SmartWorkLimit = 131072" in planner and "OptimizeRank" in planner and "Earlier" in planner and "available + Epsilon < deficit" in planner and "CoupledModType" in system and "!item.sentry" in system and "roster changed during smart plan; native fallback" in system, "Rank-preserving bounded smart removal and native safety")
+require("passed != 37" in read("docs/minion_policy_tests.cs.txt"), "Explicit minion planner test count")
 require((root / "docs/test_minion_policy.py").is_file() and (root / "docs/minion_policy_tests.cs.txt").is_file(), "Independent C# planner tests")
 # Lexical regression guard, not a substitute for semantic C# review.
 # Python raw regex strings use a single backslash for regex escapes.
@@ -301,7 +301,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "778ac04a8931724cf14ff388e7a94303d7675f81"
+expected_hash = "c23fbfe60f874e40bda5ca6f2999deac95b6daa3"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():

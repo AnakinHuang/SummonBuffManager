@@ -78,6 +78,42 @@ double boundedSum = 0;
 var selectedSlots = new HashSet<int>();
 for (int i = 0; i < boundedCount; i++) { boundedSum += bounded[i].Slots; selectedSlots.Add(bounded[i].Slot); }
 Check(boundedCount > 0 && boundedSum + MinionPlanner.Epsilon >= 4.12345 && selectedSlots.Count == boundedCount && bounded.Count == 64, "bounded search retains sufficient unique plan");
-if (passed != 33)
-    throw new Exception($"Unexpected minion planner test count: {passed}/33.");
-Console.WriteLine($"Minion planner: {passed}/33 PASS");
+Check(Pick(MinionRemovalMode.SmartFIFO, 5, new[] { 1, 4 }, C(1, 1, 1), C(2, 2, 2), C(3, 3, 3), C(4, 4, 4)), "lexicographic FIFO tie across combinations");
+Check(Pick(MinionRemovalMode.SmartFILO, 5, new[] { 4, 1 }, C(1, 1, 1), C(2, 2, 2), C(3, 3, 3), C(4, 4, 4)), "lexicographic FILO tie across combinations");
+// Independent exhaustive oracle on a small finite grid. Each check covers
+// both possible spawn directions, mixed fractional weights and rank ties.
+bool Oracle(MinionRemovalMode mode)
+{
+    var sample = new[] { C(7, 1, 3), C(2, 5, .5f), C(8, 3, 1.25f), C(4, 2, 2), C(6, 4, .75f) };
+    Array.Sort(sample, (a, b) => mode == MinionRemovalMode.SmartFILO ? b.Sequence.CompareTo(a.Sequence) : a.Sequence.CompareTo(b.Sequence));
+    for (int quarter = 1; quarter <= 32; quarter++)
+    {
+        double need = quarter / 4d;
+        double bestTotal = double.PositiveInfinity;
+        int bestCount = int.MaxValue, bestMask = 0;
+        for (int mask = 1; mask < (1 << sample.Length); mask++)
+        {
+            double total = 0; int n = 0;
+            for (int i = 0; i < sample.Length; i++) if ((mask & (1 << i)) != 0) { total += sample[i].Slots; n++; }
+            if (total < need) continue;
+            bool earlier = false;
+            for (int i = sample.Length - 1; i >= 0; i--)
+                if (((mask ^ bestMask) & (1 << i)) != 0) earlier = (mask & (1 << i)) != 0;
+            if (total < bestTotal || (total == bestTotal && (n < bestCount || (n == bestCount && earlier))))
+            { bestTotal = total; bestCount = n; bestMask = mask; }
+        }
+        var list = new List<MinionCandidate>(sample);
+        int count = MinionPlanner.Select(list, need, mode);
+        if (bestMask == 0) { if (count != 0) return false; continue; }
+        if (count != bestCount) return false;
+        int index = 0;
+        for (int i = 0; i < sample.Length; i++)
+            if ((bestMask & (1 << i)) != 0 && list[index++].Slot != sample[i].Slot) return false;
+    }
+    return true;
+}
+Check(Oracle(MinionRemovalMode.SmartFIFO), "exhaustive small subset oracle FIFO");
+Check(Oracle(MinionRemovalMode.SmartFILO), "exhaustive small subset oracle FILO");
+if (passed != 37)
+    throw new Exception($"Unexpected minion planner test count: {passed}/37.");
+Console.WriteLine($"Minion planner: {passed}/37 PASS");
