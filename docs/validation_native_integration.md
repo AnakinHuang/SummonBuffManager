@@ -226,3 +226,6 @@ Maintainer 43/43 and reported 838/838; Strict source integrity PASS and new runt
 
 ### III-B.6b — maintainer four-player report
 Four real participants, matching prior test mod setup, sustained normal multiplayer play with no reported issue. User observation, not instrumented peer/server evidence; normal play and compatibility in this configuration accepted as field evidence, not proof of every authority or native fallback branch. No exact duration asserted. Keep prior 43/43 and 838/838 unchanged. Remaining targeted PROFILE, explicit host/guest authority and ownership observations, and reload lifecycle checks may be combined; dedicated server not tested unless actual evidence arrives.
+
+### III-B.6b accepted / III-B.6c evidence closure
+Maintainer 8/8; latest Strict JSON 23:53:07 PASS at runtime eadb0cb. Complete 60.015s/60s Snapshot samples 1693/1626, P50 47.3/48.2us, P95 59.9/60.9us, zero drops, roster-member 0/0. Earlier 22.907s session ended on world unload. MVID 94fe1347-b61b-454f-abe7-2bbd93820b07, 200 actual/requested capacity, 6763 compact frames, zero fallback. Regular reviewed ImproveGame 1.8.3, no equipment-layout certification in this export. Host/guest and reload user signoff only, dedicated server untested; preserve warnings and current roster coverage gap. No new target execution in docs-only DS sync. See final_pre_freeze_review.md.
