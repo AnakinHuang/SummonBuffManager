@@ -255,3 +255,6 @@ Maintainer requested combining r8 with next mainline acceptance. Historical r3 t
 
 ### III-B.4b-1-r2
 073a788 target profile complete (1570/5248 calls, zero drops; P50/P95 snapshot 64/83us, roster member 0.2/5us). Checker lexical false positive from diagnostic Sample.owner assignment, rename to profileSession without weakening guard. Compact owned native name layout to LMC metrics and 0.76 font; retain native channel controls. Four additional pure layout cases (519 expected). Historical archive contains no ENTRY records; no new mapping. Next source-backed count and Snapshot allocation work after combined sign-off.
+
+### III-B.4b-2
+9b8ac6a 6/8; terminal grouping count assertion stale, fix and assert before PASS, 194 grouping/319 layout/537 SBM C# expected; two accepted historical traces total 7152 samples, 39 isolated observations. Source-pinned complete shapes for Pole/Lilies/Fox tiers only, unknown denominator; prior fallback for unreviewed versions, no authority changes. Fresh owner-local scan and load-scoped registry metadata. Reduce snapshot temporary rule/grouping allocations and redundant sort, no cross-frame cache. Scoped native optical label/inset correction. Build SBM and repeat actual profile on comparable HUD coverage; III-B.5 stays deferred until actual validation.
