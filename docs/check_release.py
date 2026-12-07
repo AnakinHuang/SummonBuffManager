@@ -364,6 +364,9 @@ require(all(token in accounting for token in ("projectile.owner != player.whoAmI
 entry_trace = read("Common/Hud/SummonEntryTrace.cs")
 require("public override void PostUpdateEverything()" in hud_preview and "public override void OnWorldLoad()" in hud_preview and 'FinishEntryTrace("world-unload", false)' in hud_preview and "nextEntryTraceSeconds = entryTraceSequence = 0" in hud_preview and "Dump(includeAccounting: true, armTooltip: false)" in hud_preview, "One-shot entry trace lifecycle")
 require(all(token in entry_trace for token in ("p.owner != player.whoAmI", "SummonEntryTracePolicy.Expired", "SummonEntryTracePolicy.CanRecord", "dropped=", "Main.GameUpdateCount", "player.slotsMinions", "p.minionSlots")), "Bounded local entry evidence")
+# Preserve native cleanup priority; entry trace flushing must follow existing teardown.
+entry_unload = re.search(r'public override void OnWorldUnload\(\)\s*\{(?P<body>.*?)\n    \}', hud_preview, re.S)
+require(entry_unload is not None and re.search(r'^\s*StopFrameProbe\("world-unload"\);.*?GroupTooltipTrace\.Clear\(\);.*?FinishEntryTrace\("world-unload", false\);\s*$', entry_unload.group("body"), re.S) is not None, "Native teardown precedes entry trace flush")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):

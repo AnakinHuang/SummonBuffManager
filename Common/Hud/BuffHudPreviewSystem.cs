@@ -633,7 +633,6 @@ internal sealed class BuffHudPreviewSystem : ModSystem
 
     public override void OnWorldUnload()
     {
-        FinishEntryTrace("world-unload", false);
         StopFrameProbe("world-unload");
         StopProbe();
         CloseNow();
@@ -647,6 +646,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         lastDebugKey = null;
         lastRejectionNotice = null;
         nextDebugSample = 0;
+        FinishEntryTrace("world-unload", false);
     }
 
     public override void Unload()

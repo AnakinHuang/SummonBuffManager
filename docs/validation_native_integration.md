@@ -150,3 +150,6 @@ Sync pinned heads, 433 SBM pure tests (227 native HUD layout), 12 LMC, 48 normal
 
 ### III-B.4a-r2 entry trace validation
 441 SBM (235 native layout), 12 LMC, 48 normalizers, four checkers, exact eight HJSON. Build + Reload SBM. In world use /sbmhud trace next 60, exit world without closing tML, enter with scripted summon sequence, wait for localized dump completion. Check ENTRY armed, first baseline, sample/elapsed/gameTick and buff/projectile/slot changes, complete reason, dropped count, finalDumpSession and matching ACCOUNTING profiles (8 each). Capture 45-second or stop case if useful; no trace on unarmed later world, no retained arm on mod reload. No additional manual weapon-by-weapon experiments required for initial evidence; unavailable isolated scenarios remain unverified. No classification, HUD or authority changes. Export before closing tML, verify working tree and HJSON.
+
+#### III-B.4a-r2 cleanup-order regression gate
+On 61761dc the existing native lifecycle checker failed before the C# tests. The correction preserves original world-unload teardown as the first operations, then flushes any entry trace; the old assertion must pass and the added order assertion must pass. Re-run the same Sync (441 expected), Build + Reload, trace next 60, Export and PostBuild. Do not bypass the checker.
