@@ -625,3 +625,36 @@ Check("non-finite weight rejected", SummonCountPolicy.FoxTier(new SummonCountPol
 Check("logical count with unknown capacity", SummonCountPolicy.Format(1, null, false) == "1/?");
 if (passed != 14) throw new Exception($"Unexpected Reviewed complex summon shapes count: {passed}/14.");
 Console.WriteLine($"Reviewed complex summon shapes: {passed}/14 PASS");
+
+passed = 0;
+Check("calamity exact source and hotfix allowlist", SummonCountPolicy.CalamityVersion("2.2.2") && SummonCountPolicy.CalamityVersion("2.2.3") && SummonCountPolicy.CalamityVersion("2.2.4"));
+Check("calamity unknown versions rejected", !SummonCountPolicy.CalamityVersion("2.2.5") && !SummonCountPolicy.CalamityVersion("2.2.4.1") && !SummonCountPolicy.CalamityVersion(null));
+Check("remaining mixed roster", SummonCountPolicy.Additional(57, 53f, 1f) == 4);
+Check("remaining fractional cost", SummonCountPolicy.Additional(5, 3.5f, .5f) == 3);
+Check("remaining rounds down", SummonCountPolicy.Additional(5, 3.5f, 1f) == 1);
+Check("remaining full and overfull", SummonCountPolicy.Additional(5, 5f, 1f) == 0 && SummonCountPolicy.Additional(5, 7f, 1f) == 0);
+Check("remaining invalid input", SummonCountPolicy.Additional(-1, 0, 1) == null && SummonCountPolicy.Additional(5, -1, 1) == null && SummonCountPolicy.Additional(5, float.NaN, 1) == null);
+Check("remaining invalid cost", SummonCountPolicy.Additional(5, 1, 0) == null && SummonCountPolicy.Additional(5, 1, float.PositiveInfinity) == null);
+Check("remaining overflow clamp", SummonCountPolicy.Additional(int.MaxValue, 0, .5f) == int.MaxValue);
+Check("remaining unique complete unit", SummonCountPolicy.Format(1, 0, false) == "1/0");
+Check("remaining unknown proxy", SummonCountPolicy.Format(28, null, true) == "28*/?");
+if (passed != 11) throw new Exception($"Unexpected additional-unit count cases: {passed}/11.");
+Console.WriteLine($"Additional free-slot unit semantics: {passed}/11 PASS");
+
+passed = 0;
+const string catalogPlain = "• The Stars Above (2563862309)";
+Check("catalog identity read", TooltipCatalogPage.TryIdentity(catalogPlain, out ulong catalogId, out string catalogAlias) && catalogId == 2563862309UL && catalogAlias == "");
+Check("catalog alias read", TooltipCatalogPage.TryIdentity("• Example (123|ExampleMod)", out _, out string catalogAlias2) && catalogAlias2 == "ExampleMod");
+Check("catalog invalid numeric identity rejected", !TooltipCatalogPage.TryIdentity("• Example (abc)", out _, out _) && !TooltipCatalogPage.TryIdentity("• Example (0)", out _, out _));
+Check("catalog rich color preserved", TooltipCatalogPage.Decorate(catalogPlain, "[c/EC1B9D:The Stars Above]") == "• [c/EC1B9D:The Stars Above] (2563862309)");
+Check("catalog eight digit RGB normalized", TooltipCatalogPage.Decorate(catalogPlain, "[c/FFEC1B9D:星海苍穹]") == "• [c/EC1B9D:星海苍穹] (2563862309)");
+Check("catalog other handlers rejected", TooltipCatalogPage.Decorate(catalogPlain, "[i:1]") == catalogPlain && TooltipCatalogPage.Decorate(catalogPlain, "[c/ff00ff:bad") == catalogPlain);
+Check("catalog line injection and overlength rejected", TooltipCatalogPage.Decorate(catalogPlain, "a\nb") == catalogPlain && TooltipCatalogPage.Decorate(catalogPlain, new string('a', 161)) == catalogPlain);
+Check("catalog plain metadata remains strict", !TooltipCatalogPage.Valid(new[] { TooltipCatalogPage.Decorate(catalogPlain, "[c/EC1B9D:The Stars Above]") }));
+var richCatalogPage = new TooltipCatalogPage(new[] { catalogPlain, "• Example (123)" });
+richCatalogPage.Resize(1);
+Check("catalog display does not alter page identity", richCatalogPage.Render(new[] { "• [c/EC1B9D:The Stars Above] (2563862309)", "• Example (123)" }) == "1–1 / 2 (1/2)\n• [c/EC1B9D:The Stars Above] (2563862309)" && richCatalogPage.Text.EndsWith(catalogPlain));
+richCatalogPage.Move(1);
+Check("catalog render fallback and pagination", richCatalogPage.Render(new[] { "wrong count" }) == richCatalogPage.Text && richCatalogPage.Page == 2);
+if (passed != 10) throw new Exception($"Unexpected rich catalog cases: {passed}/10.");
+Console.WriteLine($"Identity-separated rich catalog presentation: {passed}/10 PASS");

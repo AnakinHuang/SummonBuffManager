@@ -8,7 +8,7 @@ namespace SummonBuffManager.Common.Hud;
 
 // Read-only current player counts. Simple vanilla identities cross-checked
 // against SummonersAssociation 1.4; reviewed complete complex shapes may show
-// logical units with unknown capacity. Other mod links remain approximate primary proxies.
+// logical units and additional free-slot units. Other mod links remain approximate primary proxies.
 internal static class SummonRosterCounts
 {
     private static int SimpleVanilla(int buff) => buff switch
@@ -30,12 +30,14 @@ internal static class SummonRosterCounts
         _ => 0
     };
 
-    private static int? VerifiedCapacity(Player player, int type)
+    private static int? VerifiedAdditional(Player player, int type, Counts counts)
     {
         if (!ContentSamples.ProjectilesByType.TryGetValue(type, out var sample) ||
             !sample.minion || sample.sentry || !float.IsFinite(sample.minionSlots) || sample.minionSlots <= 0f)
             return null;
-        return (int)Math.Clamp(Math.Floor((double)player.maxMinions / sample.minionSlots), 0, int.MaxValue);
+        var observation = counts.Observe(type);
+        if (observation.Count > 0 && !observation.Shape(sample.minionSlots)) return null;
+        return SummonCountPolicy.Additional(player.maxMinions, player.slotsMinions, sample.minionSlots);
     }
 
     // One bounded live owner/type scan per roster, independent of a stale
@@ -100,7 +102,7 @@ internal static class SummonRosterCounts
             if (link.Primary > 0 && ModContent.TryFind<ModBuff>(mod, name, out var buff) &&
                 buff.GetType().FullName == clr) links[buff.Type] = link;
         }
-        if (ModLoader.TryGetMod("CalamityMod", out var calamity) && calamity.Version.ToString() == "2.2.2")
+        if (ModLoader.TryGetMod("CalamityMod", out var calamity) && SummonCountPolicy.CalamityVersion(calamity.Version.ToString()))
         {
             int poles = RegisteredProjectile("CalamityMod", "PoleWarperSummon", "CalamityMod.Projectiles.DraedonsArsenal.PoleWarperSummon");
             Add("CalamityMod", "PoleWarperBuff", "CalamityMod.Buffs.Summon.PoleWarperBuff", new(ComplexKind.Poles, poles, 0, 0));
@@ -129,7 +131,7 @@ internal static class SummonRosterCounts
         reviewedLinks = links;
     }
 
-    private static Reading? ReviewedComplex(int buff, Counts counts)
+    private static Reading? ReviewedComplex(Player player, int buff, Counts counts)
     {
         if (buff < BuffID.Count) return null;
         EnsureReviewedLinks();
@@ -155,16 +157,18 @@ internal static class SummonRosterCounts
             source = "reviewed-fox-tier";
             // Stale tier-one/auxiliary state is not a second summon.
             return new(primary, logical.HasValue ? source : "reviewed-fox-tier-unconfirmed",
-                counts.Cached(primary), counts.Count(primary), SummonCountPolicy.Format(logical, null, false));
+                counts.Cached(primary), counts.Count(primary), SummonCountPolicy.Format(logical, logical.HasValue ? 0 : null, false));
         }
         int? live = counts.Count(primary);
+        int? additional = !logical.HasValue ? null : link.Kind == ComplexKind.Poles
+            ? SummonCountPolicy.Additional(player.maxMinions, player.slotsMinions, 1f) : 0;
         return new(primary, logical.HasValue ? source : link.Kind == ComplexKind.Poles ? "reviewed-pole-pairs-proxy" : "reviewed-lily-pair-proxy",
-            counts.Cached(primary), live, SummonCountPolicy.Format(logical ?? live, null, !logical.HasValue));
+            counts.Cached(primary), live, SummonCountPolicy.Format(logical ?? live, additional, !logical.HasValue));
     }
 
     internal static Reading Read(Player player, int buff, Counts counts)
     {
-        if (ReviewedComplex(buff, counts) is Reading complex) return complex;
+        if (ReviewedComplex(player, buff, counts) is Reading complex) return complex;
         int type = SimpleVanilla(buff);
         bool verified = type > 0;
         string source = verified ? "vanilla-simple" : "unmapped";
@@ -182,7 +186,7 @@ internal static class SummonRosterCounts
                 BuffSnapshot.TrySummonRosterLink(buff, out type, out source);
         }
         int? live = counts.Count(type);
-        int? capacity = verified ? VerifiedCapacity(player, type) : null;
+        int? capacity = verified ? VerifiedAdditional(player, type, counts) : null;
         return new(type, source, counts.Cached(type), live, SummonCountPolicy.Format(live, capacity, !verified));
     }
 

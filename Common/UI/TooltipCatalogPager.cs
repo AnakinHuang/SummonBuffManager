@@ -1,4 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.Reflection;
+using Microsoft.Xna.Framework;
+using Terraria.ModLoader;
+using Terraria.UI.Chat;
 using Microsoft.Xna.Framework.Input;
 using Terraria;
 using Terraria.GameContent;
@@ -11,9 +16,89 @@ internal sealed class TooltipCatalogPager
 {
     private readonly TooltipCatalogPage page;
     private bool activeLast, upLast, downLast;
-    internal string Text => page.Text;
+    private readonly string[] entries;
+    private string[] display;
+    private string lastPage, rendered;
+    private int lastWidth;
+    internal string Text
+    {
+        get
+        {
+            if (lastPage != page.Text)
+            {
+                lastPage = page.Text;
+                rendered = page.Render(display);
+            }
+            return rendered ?? page.Text;
+        }
+    }
 
-    internal TooltipCatalogPager(string[] entries) => page = new TooltipCatalogPage(entries);
+    internal TooltipCatalogPager(string[] entries)
+    {
+        page = new TooltipCatalogPage(entries);
+        this.entries = (string[])entries.Clone();
+    }
+
+    // Read local tML publication metadata only; no Steam request or arbitrary
+    // third-party callback. Ambiguous/unavailable identities use the catalog.
+    private static ulong PublishId(Mod mod)
+    {
+        try
+        {
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic;
+            var file = typeof(Mod).GetProperty("File", flags | BindingFlags.Instance)?.GetValue(mod);
+            var method = typeof(Terraria.Social.Steam.WorkshopHelper).GetMethod("GetPublishIdLocal", flags | BindingFlags.Static);
+            if (file == null || method == null) return 0;
+            object[] args = { file, 0UL };
+            return method.Invoke(null, args) is true && args[1] is ulong id ? id : 0;
+        }
+        catch (Exception) { return 0; }
+    }
+
+    private static string KnownAlias(ulong id) => id switch
+    {
+        2797518634UL => "ImproveGame", 3036601662UL => "ZenithArmor", 3119712528UL => "HighFPSSupport",
+        3849511589UL => "MovementSpeedLimiter", 3850014669UL => "ProjectileEffectOpacity",
+        3850561384UL => "LiveModConfig", _ => ""
+    };
+
+    internal static string[] FormatEntries(string[] entries, int width)
+    {
+        var result = (string[])entries.Clone();
+        var local = new Dictionary<ulong, Mod>();
+        var ambiguous = new HashSet<ulong>();
+        var ids = new Dictionary<string, ulong>(StringComparer.Ordinal);
+        foreach (Mod mod in ModLoader.Mods)
+        {
+            ulong id = PublishId(mod);
+            ids[mod.Name] = id;
+            if (id == 0) continue;
+            if (!local.TryAdd(id, mod)) ambiguous.Add(id);
+        }
+        var font = FontAssets.MouseText.Value;
+        for (int i = 0; i < result.Length; i++)
+        {
+            if (!TooltipCatalogPage.TryIdentity(entries[i], out ulong id, out _) || ambiguous.Contains(id)) continue;
+            if (!local.TryGetValue(id, out var mod))
+            {
+                string alias = KnownAlias(id);
+                if (alias.Length == 0 || !ids.TryGetValue(alias, out ulong installed) || installed != 0 ||
+                    !ModLoader.TryGetMod(alias, out mod)) continue;
+            }
+            string candidate = TooltipCatalogPage.Decorate(entries[i], mod.DisplayName);
+            // Preserve the existing width/line budget: indivisible color tags
+            // wider than the available line fall back to the original plain row.
+            bool fits = true;
+            foreach (System.Text.RegularExpressions.Match tag in ChatManager.Regexes.Format.Matches(candidate))
+                if (ChatManager.GetStringSize(font, tag.Value, Vector2.One).X > width)
+                {
+                    fits = false;
+                    break;
+                }
+            if (fits) result[i] = candidate;
+        }
+        return result;
+    }
 
     internal void Update(bool hovered)
     {
@@ -28,6 +113,13 @@ internal sealed class TooltipCatalogPager
         int capacity = Math.Clamp((lines - 14) / 2, 1, TooltipCatalogPage.DefaultPageSize);
         if (Main.screenWidth / scale < 480f) capacity = 1;
         page.Resize(capacity);
+        int width = Math.Clamp((int)(Main.screenWidth / scale) - 100, 100, 480);
+        if (display == null || lastWidth != width)
+        {
+            display = FormatEntries(entries, width);
+            lastWidth = width;
+            lastPage = null;
+        }
         var keys = Keyboard.GetState();
         bool up = keys.IsKeyDown(Keys.PageUp), down = keys.IsKeyDown(Keys.PageDown);
         if (activeLast)

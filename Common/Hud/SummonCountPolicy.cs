@@ -15,6 +15,20 @@ internal static class SummonCountPolicy
         return number + (approximate ? "*" : "") + "/" + limit;
     }
 
+    // Explicitly reviewed 2.2.2 source plus the documented 2.2.3/2.2.4
+    // Providence-only hotfixes. This is not a range or a future-version grant.
+    internal static bool CalamityVersion(string version) =>
+        version is "2.2.2" or "2.2.3" or "2.2.4";
+
+    // Additional whole units fitting in the current shared free slots,
+    // not total theoretical capacity or permission to replace another minion.
+    internal static int? Additional(int capacity, float used, float cost)
+    {
+        if (capacity < 0 || !float.IsFinite(used) || used < 0f ||
+            !float.IsFinite(cost) || cost <= 0f) return null;
+        return (int)Math.Clamp(Math.Floor(Math.Max(0d, capacity - (double)used) / cost), 0d, int.MaxValue);
+    }
+
     // Exact logical units are reported only for reviewed complete shapes.
     // A partial pair or changed projectile weight must not be rounded.
     internal readonly record struct Observation(int Count, int Eligible, float MinWeight, float MaxWeight, int North, int South)

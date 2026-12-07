@@ -143,13 +143,21 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         Mod.Logger.Info($"[SBM][HUD][ENTRY] trace={entryTraceSequence} armed-world seconds={entryTrace.Seconds} modMVID={typeof(BuffHudPreviewSystem).Module.ModuleVersionId}");
     }
 
-    internal string RuntimeProfileStatus() => HudRuntimeProfile.Status;
+    internal string RuntimeProfileStatus()
+    {
+        string status = HudRuntimeProfile.Status;
+        Mod.Logger.Info($"[SBM][HUD][PROFILE] command-status={status} modMVID={typeof(BuffHudPreviewSystem).Module.ModuleVersionId}");
+        return status;
+    }
 
     internal bool StartRuntimeProfile(int seconds)
     {
         if (!HasPlayer() || entryTrace != null || nextEntryTraceSeconds != 0 || !HudRuntimeProfile.Start(seconds))
+        {
+            Mod.Logger.Info($"[SBM][HUD][PROFILE] rejected seconds={seconds} hasPlayer={HasPlayer()} traceActive={entryTrace != null} traceArmed={nextEntryTraceSeconds != 0} profile={HudRuntimeProfile.Status}");
             return false;
-        Mod.Logger.Info($"[SBM][HUD][PROFILE] started seconds={seconds} mode=production-calls");
+        }
+        Mod.Logger.Info($"[SBM][HUD][PROFILE] started seconds={seconds} mode=production-calls modMVID={typeof(BuffHudPreviewSystem).Module.ModuleVersionId}");
         return true;
     }
 

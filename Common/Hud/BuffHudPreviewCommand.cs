@@ -66,6 +66,7 @@ public sealed class BuffHudPreviewCommand : ModCommand
                 return;
             }
             caller.Reply($"[SBM] {items.Length} | {page}/{pages}", SummonBuffManager.Accent);
+            items = AnakinsQoL.Internal.TooltipCatalogPager.FormatEntries(items, 480);
             int start = (page - 1) * NativeCompactPolicy.TrustedPageSize;
             int end = System.Math.Min(items.Length, start + NativeCompactPolicy.TrustedPageSize);
             for (int i = start; i < end; i++)
