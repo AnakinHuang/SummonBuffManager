@@ -181,7 +181,7 @@ internal sealed class GroupManagementPanel
     // layout, never dispatches a member action from a stale snapshot.
     internal void ReserveInput()
     {
-        if (!selected.HasValue || !hasLayout || screenWidth != Main.screenWidth ||
+        if (StatisticsWindowSystem.PointerOwned || !selected.HasValue || !hasLayout || screenWidth != Main.screenWidth ||
             screenHeight != Main.screenHeight || scale != Main.UIScale) return;
         if (!panel.Contains(new Point(Main.mouseX, Main.mouseY))) return;
         Main.LocalPlayer.mouseInterface = true;
@@ -278,7 +278,7 @@ internal sealed class GroupManagementPanel
         int thumbHeight = Math.Clamp((int)(track.Height * (double)Math.Max(1, rowCount - maxRow) / Math.Max(1, rowCount)), 16, track.Height);
         int travel = track.Height - thumbHeight;
         var mouse = new Point(Main.mouseX, Main.mouseY);
-        bool inside = panel.Contains(mouse);
+        bool inside = panel.Contains(mouse) && !StatisticsWindowSystem.PointerOwned;
         bool left = inside && Main.mouseLeft && Main.mouseLeftRelease;
         bool right = inside && Main.mouseRight && Main.mouseRightRelease;
         bool request = NativeCompactPolicy.CanDispatchCancellation(true, true, allowInteraction && !searchFocused, right);
@@ -307,7 +307,7 @@ internal sealed class GroupManagementPanel
             ClaimSearch();
         }
         else if (left && !searchBounds.Contains(mouse)) BlurSearch();
-        if (!Main.mouseLeft || !track.Contains(mouse)) dragging = false;
+        if (!inside || !Main.mouseLeft || !track.Contains(mouse)) dragging = false;
         if (left && maxRow > 0 && track.Contains(mouse)) dragging = true;
         if (dragging && maxRow > 0)
         {
@@ -382,7 +382,7 @@ internal sealed class GroupManagementPanel
         Text(batch, display, searchX, searchBounds.Y + 4,
             placeholder ? searchBounds.Right - 6 - searchX : searchWidth,
             placeholder ? Color.Silver : Color.White, 0.76f);
-        if (clear.Contains(mouse) && !searchFocused) UICommon.TooltipMouseText(L("ManagementClearSearch"));
+        if (inside && clear.Contains(mouse) && !searchFocused) UICommon.TooltipMouseText(L("ManagementClearSearch"));
         batch.Draw(pixel, new Rectangle(x, bodyY - 5, panel.Width - 2 * GroupManagementLayout.Margin, 1), gold * background);
         int y = bodyY;
         BuffEntry? hovered = null;
@@ -410,7 +410,7 @@ internal sealed class GroupManagementPanel
                 float fit = Math.Min(0.76f, valueWidth / Math.Max(1f, valueSize));
                 int rightX = valueX + Math.Max(0, (int)(valueWidth - valueSize * fit));
                 Text(batch, item.Row.Value, rightX, y + 4, Math.Max(1, valueX + valueWidth - rightX), gold, fit);
-                if (allowInteraction && !searchFocused && new Rectangle(listX, y, listWidth, StatusBuffPolicy.RowHeight).Contains(mouse) &&
+                if (inside && allowInteraction && !searchFocused && new Rectangle(listX, y, listWidth, StatusBuffPolicy.RowHeight).Contains(mouse) &&
                     !string.IsNullOrEmpty(item.Row.Tooltip)) UICommon.TooltipMouseText(item.Row.Tooltip);
             }
         }

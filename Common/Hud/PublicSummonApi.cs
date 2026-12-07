@@ -64,12 +64,13 @@ internal static class PublicSummonApi
         return ModContent.GetInstance<MinionPrioritySystem>().CurrentRemovalPreview(player)?.CopyApi();
     }
 
-    internal static string[] SurfaceIds() => new[] { "BuffHud", "GroupManagement", "StatusPanel" };
+    internal static string[] SurfaceIds() => new[] { "BuffHud", "GroupManagement", "StatusPanel", "Statistics" };
 
     internal static string HudState(string surfaceId)
     {
-        if (surfaceId is not ("BuffHud" or "GroupManagement" or "StatusPanel")) return null;
-        return BuffStatistics.TryLocalPlayer(out _) ?
-            ModContent.GetInstance<BuffHudPreviewSystem>().PublicHudState(surfaceId) : "Unavailable";
+        if (surfaceId is not ("BuffHud" or "GroupManagement" or "StatusPanel" or "Statistics")) return null;
+        if (!BuffStatistics.TryLocalPlayer(out _)) return "Unavailable";
+        return surfaceId == "Statistics" ? ModContent.GetInstance<StatisticsWindowSystem>().PublicState :
+            ModContent.GetInstance<BuffHudPreviewSystem>().PublicHudState(surfaceId);
     }
 }

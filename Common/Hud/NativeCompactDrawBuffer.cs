@@ -452,7 +452,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 }
                 Report(true, "compact", samples.Count, groups.Length);
                 BuffEntry? pendingCancellation = null;
-                if (allowInteraction && hovered >= 0)
+                if (allowInteraction && hovered >= 0 && !StatisticsWindowSystem.PointerOwned)
                     pendingCancellation = PresentHover(groups[hovered], anchor, config);
                 if (allowInteraction || ManagementSearchActive)
                 {

@@ -790,3 +790,23 @@ Check("API missing stale or reversed commit rejected", !PublicApiPolicy.RecentCo
 Check("API HUD state precedence", PublicApiPolicy.HudState(false, true, true) == "Disabled" && PublicApiPolicy.HudState(true, true, true) == "Visible" && PublicApiPolicy.HudState(true, false, true) == "Suspended" && PublicApiPolicy.HudState(true, false, false) == "Hidden");
 if (passed != 15) throw new Exception($"Unexpected public API schema cases: {passed}/15.");
 Console.WriteLine($"Public API schema: {passed}/15 PASS");
+
+passed = 0;
+var statsDefaultBounds = StatisticsWindowPolicy.Bounds(1920, 1080, -1, -1);
+Check("stats default bounds", statsDefaultBounds == (1410f, 100f, 480f, 520f));
+Check("stats clamped drag", StatisticsWindowPolicy.Bounds(800, 600, 900, 800) == (320f, 80f, 480f, 520f));
+Check("stats small viewport clamped", StatisticsWindowPolicy.Bounds(380, 240, -1, -1) == (0f, 0f, 380f, 240f));
+Check("stats tiny viewport suspended", !StatisticsWindowPolicy.Fits(379, 600) && !StatisticsWindowPolicy.Fits(480, 199) && StatisticsWindowPolicy.Fits(380, 200));
+Check("stats invalid saved positions", StatisticsWindowPolicy.StoredPosition(float.NaN) == -1 && StatisticsWindowPolicy.StoredPosition(float.PositiveInfinity) == -1 && StatisticsWindowPolicy.StoredPosition(20000) == 10000);
+Check("stats opacity bounds", StatisticsWindowPolicy.Opacity(0) == 10 && StatisticsWindowPolicy.Opacity(105) == 100 && StatisticsWindowPolicy.Opacity(75) == 75);
+Check("stats six tick refresh", !StatisticsWindowPolicy.RefreshDue(10, 15) && StatisticsWindowPolicy.RefreshDue(10, 16) && StatisticsWindowPolicy.RefreshDue(10, 0));
+Check("stats fraction free", StatisticsWindowPolicy.FreeSlots(53.5, 57) == 3.5 && StatisticsWindowPolicy.FreeSlots(58, 57) == 0);
+Check("stats invalid native free", double.IsNaN(StatisticsWindowPolicy.FreeSlots(double.NaN, 57)) && double.IsNaN(StatisticsWindowPolicy.FreeSlots(2, -1)));
+Check("stats utilization preserves overfill", StatisticsWindowPolicy.Utilization(5, 4) == 125 && StatisticsWindowPolicy.Utilization(0, 57) == 0);
+Check("stats utilization unknown invalid max", StatisticsWindowPolicy.Utilization(1, 0) == null && StatisticsWindowPolicy.Utilization(-1, 57) == null);
+Check("stats plain bounded target name", StatisticsWindowPolicy.PlainName("[x]\n妖狐", 7) == "x妖狐" && StatisticsWindowPolicy.PlainName("", 7) == "#7" && StatisticsWindowPolicy.PlainName(new string('a', 70), 7).Length == 48);
+Check("stats fitted prefix", StatisticsWindowPolicy.FitText("abcdefgh", 6, s => s.Length) == "abc...");
+Check("stats fitting preserves short value", StatisticsWindowPolicy.FitText("妖狐", 2, s => s.Length) == "妖狐");
+Check("stats tiny text width", StatisticsWindowPolicy.FitText("abcdefgh", 2, s => s.Length) == "");
+if (passed != 15) throw new Exception($"Unexpected statistics window cases: {passed}/15.");
+Console.WriteLine($"Statistics window: {passed}/15 PASS");

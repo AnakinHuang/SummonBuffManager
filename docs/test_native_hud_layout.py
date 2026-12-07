@@ -30,6 +30,7 @@ with tempfile.TemporaryDirectory(prefix="sbm_native_hud_layout_tests_") as direc
     shutil.copyfile(root / "Common/Hud/StatusBuffPolicy.cs", p / "StatusBuffPolicy.cs")
     shutil.copyfile(root / "Common/Hud/SummonCountPolicy.cs", p / "SummonCountPolicy.cs")
     shutil.copyfile(root / "Common/Hud/PublicApiPolicy.cs", p / "PublicApiPolicy.cs")
+    shutil.copyfile(root / "Common/Hud/StatisticsWindowPolicy.cs", p / "StatisticsWindowPolicy.cs")
     shutil.copyfile(root / "Common/Hud/SummonAccountingPolicy.cs", p / "SummonAccountingPolicy.cs")
     shutil.copyfile(root / "Common/Hud/SummonEntryTracePolicy.cs", p / "SummonEntryTracePolicy.cs")
     shutil.copyfile(root / "Common/Hud/GroupIconPolicy.cs", p / "GroupIconPolicy.cs")

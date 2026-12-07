@@ -658,6 +658,10 @@ Diagnostics: {
 	PruningConflict: 已加载 Lan's Unlimited Buff Slots，其独立 Buff 删除逻辑仍可能生效。
 }
 
+Keybinds: {
+	ToggleBuffStatistics.DisplayName: 显示/隐藏实时召唤与Buff统计
+}
+
 Hud: {
 	CompactStarted: 已启用持续紧凑绘制测试，直到手动停止或退出世界。悬停查看，暂不支持展开或取消；再次执行命令恢复原生显示。
 	EquipmentCompactStarted: 已启动装备页面紧凑绘制测试。打开装备 Buff 页面；不安全布局保持原生显示。再次执行命令停止。
@@ -710,6 +714,35 @@ Hud: {
 	StatisticsSlotsTip: 原生已占用召唤栏 / 当前容量，不等于弹幕数量。
 	StatisticsCount: 召唤物数量
 	StatisticsCountTip: 原生当前召唤物数量，单种召唤物的上限可能未知。
+	StatisticsBuffFree: 剩余 Buff 槽位
+	StatisticsBuffFreeTip: 实际原生容量减去已占用的注册 Buff 槽位。
+	StatisticsSummonFree: 剩余召唤栏位
+	StatisticsSummonFreeTip: 共享剩余原生召唤栏位，不等于单种召唤物的可追加数量。
+	StatisticsUtilization: 召唤栏使用率
+	StatisticsUtilizationTip: 原生已占用栏位除以最大栏位，可能超过 100%。
+	StatisticsPriority: 召唤物优先级
+	StatisticsPriorityEnabled: 优先级系统
+	StatisticsPriorityEnabledTip: 当前本地有效权限及优先级启用状态。
+	StatisticsRemovalMode: 移除模式
+	StatisticsRemovalModeTip: 配置的移除顺序，不代表当前具有移除权限。
+	StatisticsStaff: 处理新增召唤
+	StatisticsStaffTip: 考虑权限、原生 Hook 及 FIFO Minions 兼容性的实际新增召唤处理状态。
+	StatisticsCapacityDrop: 处理容量下降
+	StatisticsCapacityDropTip: 当前本地有效容量下降处理状态。
+	StatisticsTargets: 预计移除目标
+	StatisticsTargetsTip: 现有缓存预测，按 ID 顺序最多显示两个已映射 Buff 名称，不代表移除顺序；未知目标不猜测。
+	StatisticsPrediction: 预测类型
+	StatisticsPredictionTip: 已验证的实际栏位缺口或假设腾出一栏。没有有效缓存预测时不可用。
+	StatisticsReference: 参考预测
+	StatisticsActualPrediction: 实际缺口
+	StatisticsEnabled: 已启用
+	StatisticsDisabled: 已禁用
+	StatisticsUnavailable: 不可用
+	StatisticsUnmapped: 未解析
+	StatisticsMoreTargets: （另有 {0} 项）
+	StatisticsLock: 锁定
+	StatisticsUnlock: 解锁
+	StatisticsReset: 重置
 	Title: Buff HUD 分组预览
 	Hint: 悬浮查看 · 左键固定/取消固定 · 原生 Buff 栏不变
 	Command: 打开或关闭只读 Buff 分组预览；native status 和 native retry 管理自动集成。

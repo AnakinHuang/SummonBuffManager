@@ -673,6 +673,10 @@ Diagnostics: {
 	PruningConflict: Lan's Unlimited Buff Slots is loaded; independent buff pruning may still occur.
 }
 
+Keybinds: {
+	ToggleBuffStatistics.DisplayName: Toggle Summon & Buff Statistics
+}
+
 Hud: {
 	CompactStarted: Compact drawing test armed until stopped or the world is unloaded. Hover to inspect; expansion and cancellation are not enabled. Repeat the command to restore native rendering.
 	EquipmentCompactStarted: Equipment compact trial armed. Open the equipment Buff page; unsafe layouts stay native. Repeat the command to stop.
@@ -725,6 +729,35 @@ Hud: {
 	StatisticsSlotsTip: Native occupied minion slots / current capacity; not the number of projectiles.
 	StatisticsCount: Minion count
 	StatisticsCountTip: Native current minion count; individual summon maximums may be unknown.
+	StatisticsBuffFree: Available buff slots
+	StatisticsBuffFreeTip: Actual native capacity minus occupied registered buff slots.
+	StatisticsSummonFree: Available minion slots
+	StatisticsSummonFreeTip: Remaining shared native minion slots; not additional units of a specific summon.
+	StatisticsUtilization: Occupied capacity
+	StatisticsUtilizationTip: Native occupied slots divided by maximum slots; may exceed 100%.
+	StatisticsPriority: Minion priority
+	StatisticsPriorityEnabled: Priority system
+	StatisticsPriorityEnabledTip: Effective local priority permission and enabled state.
+	StatisticsRemovalMode: Removal mode
+	StatisticsRemovalModeTip: Configured removal order; does not imply permission to remove.
+	StatisticsStaff: Handle new summons
+	StatisticsStaffTip: Effective staff replacement path, including authority, native hook and FIFO Minions compatibility.
+	StatisticsCapacityDrop: Handle capacity drop
+	StatisticsCapacityDropTip: Effective local capacity-drop policy.
+	StatisticsTargets: Predicted targets
+	StatisticsTargetsTip: Existing cached prediction, up to two mapped Buff names in ID order, not victim order. Unmapped targets are not guessed.
+	StatisticsPrediction: Prediction type
+	StatisticsPredictionTip: Actual verified slot deficit or hypothetical one-slot release. Unavailable if no valid cached plan.
+	StatisticsReference: Reference
+	StatisticsActualPrediction: Actual deficit
+	StatisticsEnabled: Enabled
+	StatisticsDisabled: Disabled
+	StatisticsUnavailable: Unavailable
+	StatisticsUnmapped: Unmapped
+	StatisticsMoreTargets: (+{0})
+	StatisticsLock: Lock
+	StatisticsUnlock: Unlock
+	StatisticsReset: Reset
 	Title: Buff HUD Grouping Preview
 	Hint: Hover to inspect / click to pin / native buff bar unchanged
 	Command: Toggle the read-only buff grouping preview; native status and native retry manage automatic integration.

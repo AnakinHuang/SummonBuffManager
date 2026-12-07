@@ -48,6 +48,11 @@ public sealed class MinionPrioritySystem : ModSystem
     private static MinionPriorityConfig Settings => ModContent.GetInstance<MinionPriorityConfig>();
     private static bool Enabled => ModContent.GetInstance<MinionAuthorityConfig>().AllowPriority && Settings.Enabled;
 
+    // Read effective local permissions, never resolve ranks or apply a plan.
+    internal bool PriorityEffective(Player player) => Owns(player) && Enabled;
+    internal bool StaffEffective(Player player) => PriorityEffective(player) && Settings.HandleNewSummons && staffHook && !fifoConflict;
+    internal bool CapacityEffective(Player player) => PriorityEffective(player) && Settings.HandleCapacityDrop;
+
     public override void Load()
     {
         if (Main.dedServ)
