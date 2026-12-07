@@ -267,3 +267,6 @@ fb9ed7c 15/19 signed; two 48/57 dumps support Pole 15/9, Lily 1/0, Fox9 1/0, aux
 
 ### III-B.4b-2-r4
 Combine unsignoff r3 profile evidence with user-requested minion removal optimization. Four removal modes (legacy FIFO default), bounded same-rank smart selection, existing authority/native hooks, coupled Lily exclusion and sentry guard, plan/result telemetry. 37 minion tests, 593 SBM C# expected, two intentional localized config additions. Full capacity and capacity-drop comparisons, strict/smart both directions, ranks/native-only and native fallback, separate stable profile. III-B.5 deferred.
+
+### III-B.4b-2-r5 — evidence-only closure / HJSON hold
+r4 logs confirm complete 60s profile (1619/4031 calls, zero dropped), 44 priority plans/results with zero remaining deficit, 36 exact smart staff replacements, four modes covered across two paths (strict FILO staff not observed). Snapshot improved versus earlier production sample; roster tail increased; no controlled speedup claim. Two native SBM builds observed, HJSON preflight refuses non-byte-equivalent English file; preserve both local generated locales, capture/review exact native diff, commit reviewed canonical output and prove rebuild idempotence. No runtime changes, no new profile requirement; preserve pending manual acceptance and defer III-B.5.
