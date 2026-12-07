@@ -1,3 +1,4 @@
+using System;
 using AnakinsQoL.Internal;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -25,17 +26,20 @@ public sealed class CustomTitleNameElement : ConfigElement<string>
             MemberInfo.Name == nameof(BuffHudConfig.Custom3GroupName) ? 3 : 1;
         var input = new NameField(this);
         input.Left.Set(10, 0);
-        input.Top.Set(30, 0);
+        input.Top.Set(NativeCustomEditorLayout.HeaderHeight, 0);
         input.Width.Set(-20, 1);
-        input.Height.Set(28, 0);
+        input.Height.Set(input.RequiredHeight, 0);
         Append(input);
-        Height.Set(64, 0);
+        Height.Set(NativeCustomEditorLayout.HeaderHeight + input.RequiredHeight + NativeCustomEditorLayout.BottomInset, 0);
     }
 
     private sealed class NameField(CustomTitleNameElement owner) : UIElement
     {
         private bool focused;
         private string draft = "";
+        private readonly float lineHeight = FontAssets.MouseText.Value.MeasureString("Ag").Y;
+        internal int RequiredHeight => Math.Max(38, (int)Math.Ceiling(lineHeight) +
+            2 * (NativeCustomEditorLayout.TextInset + ConfigControlFrame.Border + NativeCustomEditorLayout.TextOpticalOffset));
 
         public override void LeftClick(UIMouseEvent evt)
         {
@@ -109,7 +113,7 @@ public sealed class CustomTitleNameElement : ConfigElement<string>
                 Vector2 size = font.MeasureString(display);
                 float scale = size.X > width ? width / size.X : 1f;
                 var position = new Vector2(bounds.Center.X - size.X * scale / 2f,
-                    bounds.Center.Y - size.Y * scale / 2f);
+                    bounds.Center.Y - lineHeight * scale / 2f + NativeCustomEditorLayout.TextOpticalOffset);
                 Utils.DrawBorderString(spriteBatch, display, position, new Color(palette.R, palette.G, palette.B), scale);
             }
             else
@@ -118,7 +122,7 @@ public sealed class CustomTitleNameElement : ConfigElement<string>
                 Vector2 size = ChatManager.GetStringSize(font, caption, Vector2.One);
                 float scale = size.X > width ? width / size.X : 1f;
                 var position = new Vector2(bounds.Center.X - size.X * scale / 2f,
-                    bounds.Center.Y - size.Y * scale / 2f);
+                    bounds.Center.Y - lineHeight * scale / 2f + NativeCustomEditorLayout.TextOpticalOffset);
                 ChatManager.DrawColorCodedStringWithShadow(spriteBatch, font, caption, position,
                     Color.White, 0f, Vector2.Zero, new Vector2(scale));
             }

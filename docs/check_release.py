@@ -204,7 +204,7 @@ require("opacity * 1.2f" in renderer and "summonSlots" in renderer, "Proportiona
 
 require("public bool GroupCompanions = true;" in hud_config and all(f"BuffKind.{name} => Companion(entry.Kind)" in grouping for name in ("Pet", "LightPet", "Mount")) and "if (!o.Companions) return individual;" in grouping and "if (!o.SplitCompanions) return Group(GroupKind.Companions);" in grouping and "kind == BuffKind.Mount || o.SplitPets ? individual : Group(GroupKind.Pets)" in grouping and all(name not in hud_config for name in ("GroupPets", "GroupLightPets", "GroupMounts")), "Companion master gates subtype grouping")
 require("public bool ColorCountersByRule = true;" in hud_config and "config.ColorCountersByRule" in render_state and "!colorCounters ? Color.White" in renderer and "DrawSmallCounter(batch, summonSlots, bounds, count" in renderer, "Shared optional counter colors")
-require("FunctionalRank" in grouping and "group.Children.All(e => e.Owner == \"Terraria\")" in grouping and "if (group.IsDebuff)" in grouping, "Owner-aware semantic bands and final debuffs")
+require("FunctionalRank" in grouping and "GroupKind.Terraria or GroupKind.Ordinary) return 0" in grouping and "GroupKind.Equipment => 1, GroupKind.Armor => 2, GroupKind.Accessory => 3" in grouping and "group.Children.All(e => e.Owner" not in grouping and "if (group.IsDebuff)" in grouping, "Fixed semantic bands and final debuffs")
 for lang in ("en-US", "zh-Hans"):
     loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
     require('RenderRosterLimited: "' not in loc, f"{lang}: canonical native roster string")
@@ -299,7 +299,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "68122d6d0b7ecefebcdf8ed32328a37a9933cb28"
+expected_hash = "b4ba12fe4cba7a2b34f6f9c6c46f42732d7c19b3"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -369,7 +369,7 @@ entry_unload = re.search(r'public override void OnWorldUnload\(\)\s*\{(?P<body>.
 require(entry_unload is not None and re.search(r'^\s*StopFrameProbe\("world-unload"\);.*?GroupTooltipTrace\.Clear\(\);.*?FinishEntryTrace\("world-unload", false\);\s*$', entry_unload.group("body"), re.S) is not None, "Native teardown precedes entry trace flush")
 # Native color editor and opt-in named admission; preserve strict path and teardown.
 color_editor = read("Common/Hud/CustomTitleColorElement.cs")
-require(hud_config.count("[CustomModConfigItem(typeof(CustomTitleColorElement))]") == 3 and "SwatchSize = ConfigControlFrame.Size, RightInset = 10, HeaderHeight = 30" in color_editor and "ConfigControlFrame.Draw" in color_editor and "PrimitiveRangeElement<byte>" in color_editor and "RegisterScalarEditor" in mod, "Native right-aligned RGB preview and optional LMC scalar registration")
+require(hud_config.count("[CustomModConfigItem(typeof(CustomTitleColorElement))]") == 3 and "SwatchSize = ConfigControlFrame.Size, RightInset = 10, HeaderHeight = NativeCustomEditorLayout.HeaderHeight" in color_editor and "ConfigControlFrame.Draw" in color_editor and "PrimitiveRangeElement<byte>" in color_editor and "RegisterScalarEditor" in mod, "Native right-aligned RGB preview and optional LMC scalar registration")
 require(re.search(r"\[DefaultValue\(true\)\]\s*\[BackgroundColor\(116, 46, 53\)\]\s*\[TooltipArgs\(NativeCompactPolicy.TrustedCatalogCommand\)\]\s*public bool TrustedHudHookAllowlist = true;", hud_config) is not None and "NamedOuterHook" in compact_policy and "AdmitOuterHook" in compact_policy and "method == outer && NativeCompactPolicy.AdmitOuterHook" in compact and "h.AssemblyMatches" in compact_policy and "EquipmentLayoutAllowed" in compact_policy and "ExperimentalEquipmentAllowed" in compact_policy and "EquipmentLayoutAllowed(equipmentScope, compatibility) && experimental" in compact_policy and "compact.TrustedHudHookAllowlist !=" in frame and 'StopFrameProbe("compatibility-changed")' in hud_preview, "Scoped trusted hook admission and independent equipment layout hierarchy")
 name_editor = read("Common/Hud/CustomTitleNameElement.cs")
 require(hud_config.count("[CustomModConfigItem(typeof(CustomTitleNameElement))]") == 3 and "config = (BuffHudConfig)Item" in name_editor and "owner.config.CustomCaption(owner.id, owner.Value)" in name_editor and "owner.config.CustomColor(owner.id)" in name_editor and "Main.GetInputText(draft)" in name_editor and "owner.Value = draft;" in name_editor and "ChatManager.DrawColorCodedStringWithShadow" in name_editor and "TextDisplayFunction = ()" not in color_editor and "TextDisplayFunction = ()" not in name_editor and "typeof(CustomTitleNameElement), typeof(string)" in mod, "Pending config title palette and registered native/LMC name editor")
@@ -390,7 +390,8 @@ for lang in ("en-US", "zh-Hans"):
 require(mod.count('lmc.Call("RegisterTextPalette"') == 3 and "ConfigControlFrame.Draw" in name_editor and "Size = 22, Border = 2" in read("Common/UI/ConfigControlFrame.cs"), "Three optional linked palettes and rounded native control frame")
 require("TrustedPageSize = 12" in compact_policy and 'TrustedCatalogCommand = "/sbmhud trusted [page]"' in compact_policy and "NativeCompactPolicy.TrustedCatalog.Split" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Bounded paged catalog from the single admission source")
 require(all(token in icon_policy for token in ('"SLAYER_OF_WORLDS"', '"YOU_AND_WHAT_ARMY"', '"ALL_TOWN_SLIMES", "INTERDIMENSIONAL_RECYCLING", "PET_THE_PET"', '"INTERDIMENSIONAL_RECYCLING", "PET_THE_PET"', '"LUCKY_BREAK"', '"MATCHING_ATTIRE"', '"GET_TERRASPARK_BOOTS"')) and "candidate => candidate.Valid" in group_icons and "ItemID.JunimoPetItem" not in group_icons and "ItemID.SlimeStaff" not in group_icons and group_icons.index("semantic.TryGetValue") < group_icons.index("presets.TryGetValue(group.Key.Kind"), "Ordered validated achievement chains then corresponding gem")
-require(name_editor.count("bounds.Center.X - size.X * scale / 2f") == 2 and name_editor.count("bounds.Center.Y - size.Y * scale / 2f") == 2, "Centered native raw and rich name input")
+require(name_editor.count("bounds.Center.X - size.X * scale / 2f") == 2 and name_editor.count("bounds.Center.Y - lineHeight * scale / 2f + NativeCustomEditorLayout.TextOpticalOffset") == 2, "Centered native raw and rich name input")
+require("HeaderHeight = 38, BottomInset = 8, TextInset = 8" in read("Common/Hud/NativeCustomEditorLayout.cs") and "input.RequiredHeight" in name_editor and "NativeCustomEditorLayout.BottomInset" in name_editor and "NativeCustomEditorLayout.BottomInset" in color_editor, "Padded owned native custom editor geometry")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):

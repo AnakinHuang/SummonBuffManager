@@ -12,7 +12,7 @@ namespace SummonBuffManager.Common.Hud;
 // config semantics, no global ColorElement detour or foreign UI writes.
 public sealed class CustomTitleColorElement : ConfigElement<Color>
 {
-    private const int SwatchSize = ConfigControlFrame.Size, RightInset = 10, HeaderHeight = 30;
+    private const int SwatchSize = ConfigControlFrame.Size, RightInset = 10, HeaderHeight = NativeCustomEditorLayout.HeaderHeight;
 
     public override void OnBind()
     {
@@ -26,12 +26,13 @@ public sealed class CustomTitleColorElement : ConfigElement<Color>
             slider.Bind(field, channels, null, -1);
             slider.OnBind();
             slider.Left.Set(20, 0);
-            slider.Top.Set(HeaderHeight + i * 34, 0);
+            slider.Top.Set(HeaderHeight + i * (NativeCustomEditorLayout.ChannelHeight + NativeCustomEditorLayout.BandGap), 0);
             slider.Width.Set(-20, 1);
-            slider.Height.Set(30, 0);
+            slider.Height.Set(NativeCustomEditorLayout.ChannelHeight, 0);
             Append(slider);
         }
-        Height.Set(HeaderHeight + names.Length * 34, 0);
+        Height.Set(HeaderHeight + names.Length * NativeCustomEditorLayout.ChannelHeight +
+            (names.Length - 1) * NativeCustomEditorLayout.BandGap + NativeCustomEditorLayout.BottomInset, 0);
     }
 
     protected override void DrawSelf(SpriteBatch spriteBatch)

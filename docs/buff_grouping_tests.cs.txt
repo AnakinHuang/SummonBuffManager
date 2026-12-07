@@ -28,7 +28,7 @@ Check("unknown stays individual", B(all, E(0, BuffKind.Unknown)).Single().Key.Ki
 Check("native banner always individual", B(defaults, E(0, BuffKind.Banner)).Single().Key.Kind == GroupKind.Individual && B(all, E(0, BuffKind.Banner)).Single().Key.Kind == GroupKind.Individual);
 Check("banner with owner grouping disabled", B(all with { Terraria = false }, E(0, BuffKind.Banner)).Single().Key.Kind == GroupKind.Individual);
 var mix = new[] { E(0, BuffKind.Unknown), E(1, owner: "z"), E(2, BuffKind.Summon), E(3, BuffKind.Debuff), E(4), E(5, owner: "A"), E(6, BuffKind.Armor), E(7, BuffKind.Pet) };
-Check("semantic order", B(all, mix).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Terraria, GroupKind.Summon, GroupKind.Equipment, GroupKind.Companions, GroupKind.Mod, GroupKind.Mod, GroupKind.Debuff, GroupKind.Individual }));
+Check("semantic order", B(all, mix).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Terraria, GroupKind.Equipment, GroupKind.Summon, GroupKind.Companions, GroupKind.Mod, GroupKind.Mod, GroupKind.Debuff, GroupKind.Individual }));
 Check("stable mod order", B(all, mix).Where(g => g.Key.Kind == GroupKind.Mod).Select(g => g.Key.Owner).SequenceEqual(new[] { "A", "z" }));
 Check("native anchor order", B(all with { NativeOrder = true }, mix).Select(g => g.Anchor).SequenceEqual(Enumerable.Range(0, 8)));
 Check("master disabled native order", B(all with { Enabled = false }, mix).All(g => g.Key.Kind == GroupKind.Individual) && B(all with { Enabled = false }, mix).Select(g => g.Anchor).SequenceEqual(Enumerable.Range(0, 8)));
@@ -128,14 +128,14 @@ Check("new groups retain native order", B(all with { OrdinaryAcrossMods = true, 
 Check("companion master gates all subtypes", B(all with { Companions = false, SplitCompanions = true, SplitPets = true }, E(0, BuffKind.Pet), E(1, BuffKind.LightPet), E(2, BuffKind.Mount)).All(g => g.Key.Kind == GroupKind.Individual));
 Check("companion master does not override explicit custom", B(all with { Companions = false }, E(0, BuffKind.Pet) with { CustomMask = 1 }).Single().Key.Kind == GroupKind.Custom);
 Check("companion master includes all types", B(all with { Companions = true }, E(0, BuffKind.Pet), E(1, BuffKind.LightPet), E(2, BuffKind.Mount)).Single().Children.Length == 3);
-Check("native functional before mod owner and cross-functional before individual", B(all, E(0, BuffKind.Summon, "M"), E(1, BuffKind.Pet), E(2, owner: "A"), E(3, BuffKind.Unknown), E(4)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Terraria, GroupKind.Companions, GroupKind.Mod, GroupKind.Summon, GroupKind.Individual }));
+Check("fixed functional bands independent of owner", B(all, E(0, BuffKind.Summon, "M"), E(1, BuffKind.Pet), E(2, owner: "A"), E(3, BuffKind.Unknown), E(4)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Terraria, GroupKind.Summon, GroupKind.Companions, GroupKind.Mod, GroupKind.Individual }));
 Check("mixed-owner functional group stays intact in cross band", B(all, E(0, BuffKind.Summon), E(1, BuffKind.Summon, "A"), E(2, BuffKind.Unknown)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Summon, GroupKind.Individual }));
 Check("individuals stable owner then type", B(all, new BuffEntry(0, 9, "z", BuffKind.Unknown), new BuffEntry(1, 8, "A", BuffKind.Unknown), new BuffEntry(2, 3, "A", BuffKind.Unknown)).Select(g => g.Anchor).SequenceEqual(new[] { 2, 1, 0 }));
 Check("mixed custom and individual debuffs last", B(all with { Debuff = false }, E(0, BuffKind.Debuff), E(1), E(2, BuffKind.Debuff) with { CustomMask = 1 }, E(3) with { CustomMask = 1 }).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Terraria, GroupKind.Custom, GroupKind.Individual }));
 Check("debuff collection last after mixed custom", B(all, E(0, BuffKind.Debuff), E(1, BuffKind.Debuff) with { CustomMask = 1 }, E(2)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Terraria, GroupKind.Custom, GroupKind.Debuff }));
 Check("warning bands mixed then grouped then individual", B(all, E(0, BuffKind.Debuff, excluded: true), E(1, BuffKind.Debuff), E(2, BuffKind.Debuff) with { CustomMask = 1 }, E(3) with { CustomMask = 1 }).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Custom, GroupKind.Debuff, GroupKind.Individual }));
 Check("warning bands native order override", B(all with { NativeOrder = true }, E(0, BuffKind.Debuff, excluded: true), E(1, BuffKind.Debuff), E(2, BuffKind.Debuff) with { CustomMask = 1 }).Select(g => g.Anchor).SequenceEqual(new[] { 0, 1, 2 }));
-Check("all groups before individual positive and debuff", B(all, E(0, BuffKind.Unknown), E(1, BuffKind.Ordinary, "A"), E(2, BuffKind.Summon, "A"), E(3, BuffKind.Debuff, excluded: true), E(4, BuffKind.Debuff)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Mod, GroupKind.Summon, GroupKind.Debuff, GroupKind.Individual, GroupKind.Individual }));
+Check("all groups before individual positive and debuff", B(all, E(0, BuffKind.Unknown), E(1, BuffKind.Ordinary, "A"), E(2, BuffKind.Summon, "A"), E(3, BuffKind.Debuff, excluded: true), E(4, BuffKind.Debuff)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Summon, GroupKind.Mod, GroupKind.Debuff, GroupKind.Individual, GroupKind.Individual }));
 Check("known contradictory classification not applied", BuffClassification.Problems(new(BuffKind.Pet, "manual-source-mismatch", RuleMark.Rejected), false, false) == RuleProblem.NotApplied);
 Check("unresolved classification", BuffClassification.Problems(new(BuffKind.Ordinary, "equipment-rule-needs-subtype", RuleMark.Rejected), true, false) == RuleProblem.Unresolved);
 Check("overridden exclusion and unresolved classification", BuffClassification.Problems(new(BuffKind.Ordinary, "manual-conflict", RuleMark.Rejected), false, true) == (RuleProblem.NotApplied | RuleProblem.Unresolved));
@@ -234,5 +234,16 @@ Check("unsupported tags stay literal under palette", CustomGroupNames.Caption(1,
 Check("invalid palette preserves legacy name policy", CustomGroupNames.Caption(1, "", "Default", "bad") == "[c/6EA8FF:Default]");
 Check("localized defaults change language without overwriting custom markup", CustomGroupNames.EditText(2, "[c/123456:My name]", "自定义合集2") == "[c/123456:My name]" &&
     CustomGroupNames.Caption(2, "自定义合集2", "Custom Group 2", "123456") == "[c/123456:Custom Group 2]");
-Console.WriteLine($"Buff grouping: {passed}/182 PASS");
+var ordered = new[] { E(0, BuffKind.Summon, "A"), E(1, BuffKind.Pet), E(2, BuffKind.Accessory, "B"), E(3), E(4, BuffKind.Armor), E(5, owner: "A"), E(6, BuffKind.Placeable, "B"), E(7, BuffKind.Debuff), E(8, BuffKind.Unknown) };
+var orderOptions = all with { Placeables = true };
+GroupKind[] Kinds(GroupOptions opt, BuffEntry[] arr) => B(opt, arr).Select(g => g.Key.Kind).ToArray();
+Check("ordinary then mixed equipment", Kinds(orderOptions, ordered).SequenceEqual(new[] { GroupKind.Terraria, GroupKind.Equipment, GroupKind.Summon, GroupKind.Placeable, GroupKind.Companions, GroupKind.Mod, GroupKind.Debuff, GroupKind.Individual }));
+Check("merged cross-owner ordinary then equipment", Kinds(orderOptions with { OrdinaryAcrossMods = true }, ordered).Take(2).SequenceEqual(new[] { GroupKind.Ordinary, GroupKind.Equipment }));
+Check("split armor and accessory fixed first bands", Kinds(orderOptions with { SplitEquipment = true }, ordered).Take(4).SequenceEqual(new[] { GroupKind.Terraria, GroupKind.Armor, GroupKind.Accessory, GroupKind.Summon }));
+Check("cross-owner ordinary plus split armor accessory", Kinds(orderOptions with { SplitEquipment = true, OrdinaryAcrossMods = true }, ordered).Take(4).SequenceEqual(new[] { GroupKind.Ordinary, GroupKind.Armor, GroupKind.Accessory, GroupKind.Summon }));
+Check("no ordinary leaves no reserved gap", Kinds(orderOptions, ordered.Where(e => e.Kind != BuffKind.Ordinary).ToArray())[0] == GroupKind.Equipment);
+Check("no equipment leaves no reserved gap", Kinds(orderOptions, ordered.Where(e => e.Kind != BuffKind.Armor && e.Kind != BuffKind.Accessory).ToArray()).Take(2).SequenceEqual(new[] { GroupKind.Terraria, GroupKind.Summon }));
+Check("functional ranks independent of owner changes", Kinds(orderOptions, ordered).Take(5).SequenceEqual(Kinds(orderOptions, ordered.Select(e => e.Kind == BuffKind.Ordinary ? e : e with { Owner = e.Owner == "Terraria" ? "B" : "Terraria" }).ToArray()).Take(5)));
+Check("native order still wins over semantic bands", B(orderOptions with { NativeOrder = true }, ordered).Select(g => g.Anchor).SequenceEqual(B(orderOptions with { NativeOrder = true }, ordered).Select(g => g.Anchor).OrderBy(x => x)));
+Console.WriteLine($"Buff grouping: {passed}/190 PASS");
 if (passed != 182) throw new Exception("Unexpected grouping test count.");

@@ -346,15 +346,14 @@ internal static class BuffGrouping
         };
     }
 
-    // Stable semantic bands; functional groups with only native members precede owner groups.
-    // Cross-owner-capable groups containing mod content retain their existing group band.
+    // Fixed presentation bands. Membership/ownership cannot move a functional
+    // group ahead of ordinary or equipment, nor between native/Mod bands.
     // All standalone entries follow all groups; positive then warning entries.
-    // All custom groups share one fixed band; debuff members retain warning styling.
     private static int FunctionalRank(GroupKind kind) => kind switch
     {
-        GroupKind.Summon => 0, GroupKind.Equipment => 1, GroupKind.Armor => 2,
-        GroupKind.Accessory => 3, GroupKind.Placeable => 4, GroupKind.Companions => 5,
-        GroupKind.Pets => 6, _ => -1
+        GroupKind.Equipment => 1, GroupKind.Armor => 2, GroupKind.Accessory => 3,
+        GroupKind.Summon => 4, GroupKind.Placeable => 5, GroupKind.Companions => 6,
+        GroupKind.Pets => 7, _ => -1
     };
 
     private static int Rank(BuffGroup group)
@@ -362,15 +361,10 @@ internal static class BuffGrouping
         if (group.Key.Kind == GroupKind.Individual) return group.IsDebuff ? 103 : 102;
         if (group.Key.Kind == GroupKind.Custom) return 60;
         if (group.IsDebuff) return group.Key.Kind == GroupKind.Debuff ? 101 : 100;
-        if (group.Key.Kind == GroupKind.Terraria) return 0;
+        if (group.Key.Kind is GroupKind.Terraria or GroupKind.Ordinary) return 0;
         int functional = FunctionalRank(group.Key.Kind);
-        if (functional >= 0)
-            return (group.Children.All(e => e.Owner == "Terraria") ? 1 : 41) + functional;
-        return group.Key.Kind switch
-        {
-            GroupKind.Mod => 20,
-            GroupKind.Ordinary => 40, _ => 70
-        };
+        if (functional >= 0) return functional;
+        return group.Key.Kind == GroupKind.Mod ? 20 : 70;
     }
 
     private static int Compare(BuffGroup a, BuffGroup b, GroupOptions o)
