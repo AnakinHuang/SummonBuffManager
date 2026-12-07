@@ -141,7 +141,7 @@ internal sealed class GroupManagementPanel
     internal GroupManagementPanel(Action<string> log) => this.log = log;
     internal bool IsOpenFor(GroupKey key) => selected == key;
     internal bool VisiblePanel(bool status) => selected is GroupKey key && (key.Kind == GroupKind.Status) == status &&
-        hasLayout && screenWidth == Main.screenWidth && screenHeight == Main.screenHeight && scale == Main.UIScale;
+        (!status || StatusBuffRegistry.UsesPanel(key.Type)) && hasLayout && screenWidth == Main.screenWidth && screenHeight == Main.screenHeight && scale == Main.UIScale;
 
     internal void Toggle(GroupKey key)
     {
