@@ -193,6 +193,18 @@ internal sealed class GroupManagementPanel
         if (fit > 0f) Utils.DrawBorderString(batch, text, new Vector2(x, y), color, fit);
     }
 
+    // Same geometry as the plain text path; measure and paint complete native
+    // color tags, retaining uncolored accent and existing row heights.
+    private static void RichText(SpriteBatch batch, string text, int x, int y, int width, Color color, float maxScale = 0.8f)
+    {
+        var font = FontAssets.MouseText.Value;
+        float measured = ChatManager.GetStringSize(font, text, Vector2.One).X;
+        float fit = Math.Min(maxScale, width / Math.Max(1f, measured));
+        if (fit > 0f)
+            ChatManager.DrawColorCodedStringWithShadow(batch, font, text,
+                new Vector2(x, y), color, 0f, Vector2.Zero, new Vector2(fit));
+    }
+
     private static string Section(BuffKind kind) => L(kind switch
     {
         BuffKind.Banner => "ManagementBanner",
@@ -291,15 +303,8 @@ internal sealed class GroupManagementPanel
         string title = BuffHudPreviewState.GroupName(group) + " [" + group.Children.Length + "]";
         var titleColor = group.IsDebuff ? new Color(255, 150, 150) : SummonBuffManager.Accent;
         int titleWidth = panel.Right - close.Right - 16;
-        if (group.Key.Kind == GroupKind.Custom)
-        {
-            var font = FontAssets.MouseText.Value;
-            float measured = ChatManager.GetStringSize(font, title, Vector2.One).X;
-            float fit = Math.Min(0.8f, titleWidth / Math.Max(1f, measured));
-            if (fit > 0f)
-                ChatManager.DrawColorCodedStringWithShadow(batch, font, title,
-                    new Vector2(close.Right + 8, panel.Y + 12), titleColor, 0f, Vector2.Zero, new Vector2(fit));
-        }
+        if (group.Key.Kind is GroupKind.Custom or GroupKind.Mod)
+            RichText(batch, title, close.Right + 8, panel.Y + 12, titleWidth, titleColor);
         else Text(batch, title, close.Right + 8, panel.Y + 12, titleWidth, titleColor);
         // Same passive native X button and 34x32 sizing as the List window.
         // Our committed rectangle remains the sole input target.
@@ -366,9 +371,11 @@ internal sealed class GroupManagementPanel
             var row = rows[i];
             if (row.IsHeader)
             {
-                string section = row.Owner != null ? BuffHudPreviewState.OwnerSectionName(row.Owner) : Section(row.Kind);
-                Text(batch, section + " [" + row.SectionCount + "]", listX, y + 4, listWidth,
-                    row.Owner == null && row.Kind == BuffKind.Debuff ? new Color(255, 150, 150) : SummonBuffManager.Accent, 0.75f);
+                if (row.Owner != null)
+                    RichText(batch, BuffHudPreviewState.OwnerTitle(row.Owner) + " [" + row.SectionCount + "]",
+                        listX, y + 4, listWidth, SummonBuffManager.Accent, 0.75f);
+                else Text(batch, Section(row.Kind) + " [" + row.SectionCount + "]", listX, y + 4, listWidth,
+                    row.Kind == BuffKind.Debuff ? new Color(255, 150, 150) : SummonBuffManager.Accent, 0.75f);
                 batch.Draw(pixel, new Rectangle(listX, y + row.Height - 3, listWidth, 1), gold * background);
             }
             else

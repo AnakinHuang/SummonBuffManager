@@ -299,7 +299,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "82684ed29bd65cfdb1f6a2052b5c663a2d231990"
+expected_hash = "34b4b6f806d9f081af0ff06ca22058d353927c99"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -405,6 +405,7 @@ require(all("DrawLabel = false;" in editor and "TextDisplayFunction()" in editor
 require("SummonCountPolicy.Additional(player.maxMinions, player.slotsMinions" in roster_counts and "VerifiedAdditional" in roster_counts and "version is \"2.2.2\" or \"2.2.3\" or \"2.2.4\"" in read("Common/Hud/SummonCountPolicy.cs"), "Explicit hotfix allowlist and remaining free-slot units")
 require("command-status={status}" in hud_preview and "rejected seconds={seconds}" in hud_preview, "Opt-in profile command evidence")
 require("TooltipCatalogPage.Decorate" in read("Common/UI/TooltipCatalogPager.cs") and "GetPublishIdLocal" in read("Common/UI/TooltipCatalogPager.cs") and "mod.DisplayName" in read("Common/UI/TooltipCatalogPager.cs") and "page.Render(display)" in read("Common/UI/TooltipCatalogPager.cs"), "Identity-separated local rich catalog names")
+require("GroupKind.Mod => OwnerTitle(group.Key.Owner)" in hud_state and "RichText(batch, BuffHudPreviewState.OwnerTitle(row.Owner)" in management and "BuffHudPreviewState.OwnerSectionName(entry.Owner)" in management, "Rich owner captions with plain search identity")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):
