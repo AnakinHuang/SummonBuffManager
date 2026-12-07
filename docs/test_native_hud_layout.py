@@ -33,6 +33,7 @@ with tempfile.TemporaryDirectory(prefix="sbm_native_hud_layout_tests_") as direc
     shutil.copyfile(root / "Common/Hud/GroupIconPolicy.cs", p / "GroupIconPolicy.cs")
     shutil.copyfile(root / "Common/UI/TooltipCatalogPage.cs", p / "TooltipCatalogPage.cs")
     shutil.copyfile(root / "Common/Hud/HudRuntimeProfilePolicy.cs", p / "HudRuntimeProfilePolicy.cs")
+    shutil.copyfile(root / "Common/Hud/NativeCustomEditorLayout.cs", p / "NativeCustomEditorLayout.cs")
     shutil.copyfile(root / "docs/native_hud_layout_tests.cs.txt", p / "Program.cs")
     subprocess.run([dotnet, "run", "--project", str(p / "PlannerTests.csproj"),
                     "--configuration", "Release"], check=True, cwd=p)

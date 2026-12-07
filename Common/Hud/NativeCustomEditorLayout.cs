@@ -1,8 +1,20 @@
+using System;
+
 namespace SummonBuffManager.Common.Hud;
 
-// Series-owned custom rows only. Native standard controls keep native geometry.
+// Series-owned custom rows only; match LMC's two-band metrics, without
+// changing stock tML controls or their native RGB slider implementation.
 internal static class NativeCustomEditorLayout
 {
-    internal const int HeaderHeight = 38, BottomInset = 8, TextInset = 8;
-    internal const int ChannelHeight = 30, BandGap = 4, TextOpticalOffset = 2;
+    internal const int HeaderTop = 10, LabelBandHeight = 22, BandGap = 4;
+    internal const int HeaderHeight = HeaderTop + LabelBandHeight + BandGap;
+    internal const int BottomInset = 8, TextInset = 2, TextOpticalOffset = 1;
+    internal const int InputBandHeight = 26, ChannelHeight = 30;
+    internal const float TextScale = 0.76f;
+
+    // Match the series' nominal scale, expanding only if the actual font
+    // requires more space (including frame, glyph shadow and optical inset).
+    internal static int RequiredNameHeight(float lineHeight, int border) =>
+        Math.Max(InputBandHeight, (int)Math.Ceiling(lineHeight * TextScale) +
+            2 * (TextInset + border + TextOpticalOffset));
 }

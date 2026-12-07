@@ -40,7 +40,7 @@ public sealed class CustomTitleColorElement : ConfigElement<Color>
         base.DrawSelf(spriteBatch);
         var bounds = GetInnerDimensions().ToRectangle();
         var square = new Rectangle(bounds.Right - RightInset - SwatchSize,
-            bounds.Y + (HeaderHeight - SwatchSize) / 2, SwatchSize, SwatchSize);
+            bounds.Y + NativeCustomEditorLayout.HeaderTop + (NativeCustomEditorLayout.LabelBandHeight - SwatchSize) / 2, SwatchSize, SwatchSize);
         if (square.X < bounds.X) return;
         Color rgb = Value;
         ConfigControlFrame.Draw(spriteBatch, square, new Color(96, 111, 138), new Color(rgb.R, rgb.G, rgb.B, (byte)255));

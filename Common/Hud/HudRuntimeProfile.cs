@@ -37,19 +37,19 @@ internal sealed class HudRuntimeProfile
     }
     internal readonly struct Sample
     {
-        private readonly HudRuntimeProfile owner;
+        private readonly HudRuntimeProfile profileSession;
         private readonly HudRuntimeProfileSeries series;
         private readonly long ticks, bytes;
-        internal Sample(HudRuntimeProfile owner, HudRuntimeProfileSeries series, long ticks, long bytes)
+        internal Sample(HudRuntimeProfile profileSession, HudRuntimeProfileSeries series, long ticks, long bytes)
         {
-            this.owner = owner;
+            this.profileSession = profileSession;
             this.series = series;
             this.ticks = ticks;
             this.bytes = bytes;
         }
         internal void Complete()
         {
-            if (owner == null || !ReferenceEquals(owner, current)) return;
+            if (profileSession == null || !ReferenceEquals(profileSession, current)) return;
             long elapsed = Stopwatch.GetTimestamp() - ticks;
             long allocated = GC.GetAllocatedBytesForCurrentThread() - bytes;
             series.Add(elapsed, allocated);

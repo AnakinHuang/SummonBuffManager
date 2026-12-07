@@ -38,8 +38,7 @@ public sealed class CustomTitleNameElement : ConfigElement<string>
         private bool focused;
         private string draft = "";
         private readonly float lineHeight = FontAssets.MouseText.Value.MeasureString("Ag").Y;
-        internal int RequiredHeight => Math.Max(38, (int)Math.Ceiling(lineHeight) +
-            2 * (NativeCustomEditorLayout.TextInset + ConfigControlFrame.Border + NativeCustomEditorLayout.TextOpticalOffset));
+        internal int RequiredHeight => NativeCustomEditorLayout.RequiredNameHeight(lineHeight, ConfigControlFrame.Border);
 
         public override void LeftClick(UIMouseEvent evt)
         {
@@ -107,11 +106,11 @@ public sealed class CustomTitleNameElement : ConfigElement<string>
                     display = display.Substring(display.Length - 256);
                     if (char.IsLowSurrogate(display[0])) display = display.Substring(1);
                 }
-                while (display.Length > 1 && FontAssets.MouseText.Value.MeasureString(display).X > width)
+                while (display.Length > 1 && font.MeasureString(display).X * NativeCustomEditorLayout.TextScale > width)
                     display = display.Substring(char.IsHighSurrogate(display[0]) &&
                         char.IsLowSurrogate(display[1]) ? 2 : 1);
                 Vector2 size = font.MeasureString(display);
-                float scale = size.X > width ? width / size.X : 1f;
+                float scale = size.X * NativeCustomEditorLayout.TextScale > width ? width / size.X : NativeCustomEditorLayout.TextScale;
                 var position = new Vector2(bounds.Center.X - size.X * scale / 2f,
                     bounds.Center.Y - lineHeight * scale / 2f + NativeCustomEditorLayout.TextOpticalOffset);
                 Utils.DrawBorderString(spriteBatch, display, position, new Color(palette.R, palette.G, palette.B), scale);
@@ -120,7 +119,7 @@ public sealed class CustomTitleNameElement : ConfigElement<string>
             {
                 string caption = owner.config.CustomCaption(owner.id, owner.Value);
                 Vector2 size = ChatManager.GetStringSize(font, caption, Vector2.One);
-                float scale = size.X > width ? width / size.X : 1f;
+                float scale = size.X * NativeCustomEditorLayout.TextScale > width ? width / size.X : NativeCustomEditorLayout.TextScale;
                 var position = new Vector2(bounds.Center.X - size.X * scale / 2f,
                     bounds.Center.Y - lineHeight * scale / 2f + NativeCustomEditorLayout.TextOpticalOffset);
                 ChatManager.DrawColorCodedStringWithShadow(spriteBatch, font, caption, position,

@@ -568,3 +568,10 @@ negativeSeries.Add(-1, 1);
 negativeSeries.Add(1, -1);
 Check("production profile rejects invalid samples", negativeSeries.Count == 0);
 Console.WriteLine($"Bounded production profiling: {passed}/8 PASS");
+
+passed = 0;
+Check("native name matches nominal LMC bands", NativeCustomEditorLayout.HeaderHeight == 36 && NativeCustomEditorLayout.InputBandHeight == 26 && NativeCustomEditorLayout.BottomInset == 8);
+Check("native name uses common scale", NativeCustomEditorLayout.TextScale == 0.76f);
+Check("native name minimum band", NativeCustomEditorLayout.RequiredNameHeight(20, 2) == 26);
+Check("native name expands for tall glyph metrics", NativeCustomEditorLayout.RequiredNameHeight(40, 2) == 41);
+Console.WriteLine($"Compact native editor metrics: {passed}/4 PASS");
