@@ -16,6 +16,12 @@ public sealed class CustomTitleColorElement : ConfigElement<Color>
     public override void OnBind()
     {
         base.OnBind();
+        if (Item is BuffHudConfig config)
+        {
+            int id = MemberInfo.Name == nameof(BuffHudConfig.Custom2GroupColor) ? 2 :
+                MemberInfo.Name == nameof(BuffHudConfig.Custom3GroupColor) ? 3 : 1;
+            TextDisplayFunction = () => "[c/" + config.CustomColorHex(id) + ":" + Label + "]";
+        }
         var channels = new Channels(this);
         string[] names = { nameof(Channels.R), nameof(Channels.G), nameof(Channels.B) };
         for (int i = 0; i < names.Length; i++)

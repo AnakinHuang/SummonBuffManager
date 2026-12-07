@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace SummonBuffManager.Common.Hud;
 
@@ -72,12 +74,48 @@ internal static class NativeCompactPolicy
          (h.Method == (equipment ? "IL_Main_DrawInventory" : "IL_Main_DrawInterface_Resources_Buffs") ||
           h.Method == "ClickBuff"));
 
-    internal static bool AdmitOuterHook(bool exactReviewed, bool namedTrust, NativeHookIdentity hook, bool equipment) =>
-        exactReviewed || (namedTrust && NamedOuterHook(hook, equipment));
+    // Single release-pinned catalog. The same literal is formatted into both
+    // native and LMC tooltips by tML TooltipArgs. Numeric entries refer to
+    // verified Workshop item IDs, not display-name matching or a live tag query.
+    internal const string TrustedCatalog =
+        "• Quality of Terraria / 更好的体验 (ImproveGame)\n" +
+        "• High FPS Support (HighFPSSupport)\n" +
+        "• Zenith Armor (ZenithArmor)\n" +
+        "• Better Blending (2816941454)\n" +
+        "• Better Zoom (2562953970)\n" +
+        "• Cheat Sheet (2563784437)\n" +
+        "• Fancy Lighting (2822950837)\n" +
+        "• HP Awareness (2564503881)\n" +
+        "• Liquid Slopes Patch (3567964103)\n" +
+        "• Player Swap (2806899404)\n" +
+        "• Wikithis (2832487441)\n" +
+        "• Lights And Shadows (2670628346)";
 
-    internal static bool QoTLayoutAllowed(bool reviewedPair, bool compatibility) => reviewedPair && compatibility;
-    internal static bool QoTExperimentalAllowed(bool reviewedPair, bool compatibility, bool experimental) =>
-        QoTLayoutAllowed(reviewedPair, compatibility) && experimental;
+    private static readonly HashSet<string> CatalogKeys = BuildCatalogKeys();
+    private static HashSet<string> BuildCatalogKeys()
+    {
+        var result = new HashSet<string>(StringComparer.Ordinal);
+        foreach (string line in TrustedCatalog.Split('\n'))
+        {
+            int start = line.LastIndexOf('(');
+            if (start >= 0 && line.EndsWith(")", StringComparison.Ordinal))
+                result.Add(line.Substring(start + 1, line.Length - start - 2));
+        }
+        return result;
+    }
+
+    internal static bool TrustedCatalogOwner(string modName, ulong workshopId) =>
+        (!string.IsNullOrEmpty(modName) && !ulong.TryParse(modName, out _) && CatalogKeys.Contains(modName)) ||
+        (workshopId != 0 && CatalogKeys.Contains(workshopId.ToString(CultureInfo.InvariantCulture)));
+
+    internal static bool AdmitOuterHook(bool exactReviewed, bool namedTrust, NativeHookIdentity hook, bool equipment,
+        bool trustedOwner = false) =>
+        exactReviewed || (namedTrust && hook.AssemblyMatches &&
+            (NamedOuterHook(hook, equipment) || trustedOwner));
+
+    internal static bool EquipmentLayoutAllowed(bool equipmentScope, bool compatibility) => equipmentScope && compatibility;
+    internal static bool ExperimentalEquipmentAllowed(bool equipmentScope, bool compatibility, bool experimental) =>
+        EquipmentLayoutAllowed(equipmentScope, compatibility) && experimental;
 
     // Vanilla chest indices and four vanilla personal banks are ordinary inventory contexts.
     // Unknown negative custom storage (including HeroArmorBag) retains isolation.
@@ -94,13 +132,14 @@ internal static class NativeCompactPolicy
 
     // Only an observed coordinate collision may be retried after a completed
     // rollback. Never retry a rejected callback, asset, hook or GPU exception.
-    internal static bool RetryCollision(string reason, bool reviewedQoT = false) =>
+    internal static bool LayoutRejectionCanRetry(string reason) =>
+        reason is "ambiguous-native-coordinate" or "unreviewed-equipment-grid" or
+            "equipment-cell-out-of-bounds" or "equipment-counter-out-of-bounds" or "overlapping-compact-cells";
+    internal static bool RetryCollision(string reason, bool layoutCompatibility = false) =>
         reason == "ambiguous-native-coordinate" || reason == "context-changed" || reason == "no-sample" ||
-        (reviewedQoT && (reason == "unreviewed-equipment-grid" ||
-            reason == "equipment-cell-out-of-bounds" || reason == "equipment-counter-out-of-bounds" ||
-            reason == "overlapping-compact-cells"));
-    internal static bool RetryPassive(string reason, bool reviewedQoT = false) =>
-        RetryCollision(reason, reviewedQoT) || reason == "master-disabled" || reason == "no-sample" || reason == "context-changed";
+        (layoutCompatibility && LayoutRejectionCanRetry(reason));
+    internal static bool RetryPassive(string reason, bool layoutCompatibility = false) =>
+        RetryCollision(reason, layoutCompatibility) || reason == "master-disabled" || reason == "no-sample" || reason == "context-changed";
     // A presentation-order change is not permission to bypass a pending
     // collision cooldown or a latched hard rejection.
     internal static bool OrderNeedsPreflight(bool ready, bool? previous, bool current) =>
@@ -137,7 +176,7 @@ internal static class NativeCompactPolicy
         return true;
     }
 
-    // For reviewed Quality of Terraria, its raw grid may be valid even
+    // For an admitted equipment context, its raw grid may be valid even
     // during a visibility transition where the permitted cells have gaps.
     // Experimental mode relaxes grid shape only, not membership, assets or
     // destination-cell capacity. The final asset/overlap check remains mandatory.

@@ -21,17 +21,18 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     public bool NativeIntegration;
 
-    [DefaultValue(false)]
+    [DefaultValue(true)]
     [BackgroundColor(116, 46, 53)]
-    public bool TrustedHudHookAllowlist;
+    [TooltipArgs(NativeCompactPolicy.TrustedCatalog)]
+    public bool TrustedHudHookAllowlist = true;
 
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
     public bool QoTEquipmentCompatibility = true;
 
-    [DefaultValue(true)]
+    [DefaultValue(false)]
     [BackgroundColor(116, 46, 53)]
-    public bool ExperimentalQoTLayout = true;
+    public bool ExperimentalQoTLayout;
 
     [DefaultValue(false)]
     [BackgroundColor(101, 70, 50, 224)]
@@ -162,6 +163,7 @@ public sealed class BuffHudConfig : ModConfig
 
     [BackgroundColor(101, 70, 50, 224)]
     [DefaultValue("")]
+    [CustomModConfigItem(typeof(CustomTitleNameElement))]
     public string CustomGroupName
     {
         get => CustomGroupNames.EditText(1, customGroupName, LocalizedCustomName(1));
@@ -186,6 +188,7 @@ public sealed class BuffHudConfig : ModConfig
 
     [BackgroundColor(101, 70, 50, 224)]
     [DefaultValue("")]
+    [CustomModConfigItem(typeof(CustomTitleNameElement))]
     public string Custom2GroupName
     {
         get => CustomGroupNames.EditText(2, custom2GroupName, LocalizedCustomName(2));
@@ -210,6 +213,7 @@ public sealed class BuffHudConfig : ModConfig
 
     [BackgroundColor(101, 70, 50, 224)]
     [DefaultValue("")]
+    [CustomModConfigItem(typeof(CustomTitleNameElement))]
     public string Custom3GroupName
     {
         get => CustomGroupNames.EditText(3, custom3GroupName, LocalizedCustomName(3));
@@ -243,9 +247,13 @@ public sealed class BuffHudConfig : ModConfig
 
     internal List<BuffDefinition> CustomMembers(int id) => id switch { 2 => Custom2Buffs, 3 => Custom3Buffs, _ => CustomBuffs };
     internal string CustomName(int id) => id switch { 2 => Custom2GroupName, 3 => Custom3GroupName, _ => CustomGroupName };
+    internal Color CustomColor(int id) => id switch { 2 => Custom2GroupColor, 3 => Custom3GroupColor, _ => CustomGroupColor };
+    internal string CustomCaption(int id, string name) =>
+        CustomGroupNames.Caption(id, name, LocalizedCustomName(id), CustomColorHex(id));
+
     internal string CustomColorHex(int id)
     {
-        Color color = id switch { 2 => Custom2GroupColor, 3 => Custom3GroupColor, _ => CustomGroupColor };
+        Color color = CustomColor(id);
         return $"{color.R:X2}{color.G:X2}{color.B:X2}";
     }
 

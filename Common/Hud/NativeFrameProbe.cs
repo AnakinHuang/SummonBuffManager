@@ -43,7 +43,7 @@ internal sealed class NativeFrameProbe : IDisposable
     private string equipmentStopReason, lastEquipmentPreflight;
     private int equipmentPreflightEvents;
     private long nextPreflight;
-    private bool? observedNativeOrder, observedQoTCompatibility, observedExperimentalQoT;
+    private bool? observedNativeOrder, observedLayoutCompatibility, observedExperimentalLayout;
     internal void ProcessManagementInput()
     {
         if (Finished || !Eligible()) { compact?.CloseManagement("context"); return; }
@@ -207,15 +207,15 @@ internal sealed class NativeFrameProbe : IDisposable
         {
             var config = ModContent.GetInstance<BuffHudConfig>();
             bool order = config.NativeOrder;
-            bool compat = compact.QoTLayoutEnabled, experimental = compact.ExperimentalQoTLayout;
-            if (observedQoTCompatibility.HasValue &&
-                (observedQoTCompatibility.Value != compat || observedExperimentalQoT != experimental))
+            bool compat = compact.EquipmentLayoutCompatibility, experimental = compact.ExperimentalEquipmentLayout;
+            if (observedLayoutCompatibility.HasValue &&
+                (observedLayoutCompatibility.Value != compat || observedExperimentalLayout != experimental))
             {
                 ResetPreflight();
-                log($"[SBM][HUD][COMPACT] scope={FrameContext} qot-layout-enabled={compat} experimental={experimental}");
+                log($"[SBM][HUD][COMPACT] scope={FrameContext} equipment-layout-enabled={compat} experimental={experimental}");
             }
-            observedQoTCompatibility = compat;
-            observedExperimentalQoT = experimental;
+            observedLayoutCompatibility = compat;
+            observedExperimentalLayout = experimental;
             if ((equipmentMode || automaticMode) &&
                 NativeCompactPolicy.OrderNeedsPreflight(equipmentReady, observedNativeOrder, order))
                 ResetPreflight();
@@ -253,14 +253,14 @@ internal sealed class NativeFrameProbe : IDisposable
                     if (!config.Enabled || (automaticMode && !config.NativeIntegration)) reason = "master-disabled";
                     else if (automaticMode && !Eligible()) reason = "context-changed";
                     else if (!invalid && SessionContextBlock() == null && NativeVisibilityPlanner.TryPlan(true, visibility,
-                        BuffSnapshot.Capture(Main.LocalPlayer, config), config.Options, out _, out _, out reason, compact.QoTLayoutEnabled, compact.ExperimentalQoTLayout))
-                        reason = !equipmentMode || NativeCompactPolicy.EquipmentLayoutAccepted(visibility, compact.QoTLayoutEnabled, compact.ExperimentalQoTLayout) ? null : "unreviewed-equipment-grid";
+                        BuffSnapshot.Capture(Main.LocalPlayer, config), config.Options, out _, out _, out reason, compact.EquipmentLayoutCompatibility, compact.ExperimentalEquipmentLayout))
+                        reason = !equipmentMode || NativeCompactPolicy.EquipmentLayoutAccepted(visibility, compact.EquipmentLayoutCompatibility, compact.ExperimentalEquipmentLayout) ? null : "unreviewed-equipment-grid";
                     equipmentReady = reason == null;
                     string state = reason ?? "ready";
                     if (state != lastEquipmentPreflight)
                     {
                         lastEquipmentPreflight = state;
-                        if (equipmentPreflightEvents++ < 32 || (reason != null && !NativeCompactPolicy.RetryPassive(reason, compact.ReviewedQoTEquipment)))
+                        if (equipmentPreflightEvents++ < 32 || (reason != null && !NativeCompactPolicy.RetryPassive(reason, compact.EquipmentLayoutCompatibility)))
                         {
                             log($"[SBM][HUD][COMPACT] scope={FrameContext} preflight={equipmentReady} reason={state} calls={visibility.Count} replacement=false nativeOrder={config.NativeOrder}");
                             if (config.DebugMode)
@@ -279,7 +279,7 @@ internal sealed class NativeFrameProbe : IDisposable
                         }
                     }
                     if (equipmentReady) compact.ResetForPreflight();
-                    else if (automaticMode && NativeCompactPolicy.RetryPassive(reason, compact.ReviewedQoTEquipment))
+                    else if (automaticMode && NativeCompactPolicy.RetryPassive(reason, compact.EquipmentLayoutCompatibility))
                         nextPreflight = timer.ElapsedMilliseconds + NativeCompactPolicy.PassiveRetryMilliseconds;
                     else if (reason != "master-disabled" && reason != "no-sample")
                     { equipmentStopReason = reason; finished = true; }

@@ -45,8 +45,9 @@ public sealed class SummonBuffManager : Mod
             try
             {
                 if (lmc.Call("GetScalarEditorApiVersion") is int version && version == 1 &&
-                    lmc.Call("RegisterScalarEditor", this, typeof(CustomTitleColorElement), typeof(Color)) is true)
-                    Logger.Info("[SBM] Registered custom title RGB scalar editor with LMC.");
+                    lmc.Call("RegisterScalarEditor", this, typeof(CustomTitleColorElement), typeof(Color)) is true &&
+                    lmc.Call("RegisterScalarEditor", this, typeof(CustomTitleNameElement), typeof(string)) is true)
+                    Logger.Info("[SBM] Registered custom title RGB and name scalar editors with LMC.");
                 else Logger.Warn("[SBM] LMC scalar editor registration unavailable; native RGB editor remains available.");
             }
             catch (Exception ex) { Logger.Warn("[SBM] LMC scalar editor registration failed: " + ex.GetType().Name); }

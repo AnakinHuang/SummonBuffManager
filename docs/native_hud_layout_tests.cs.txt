@@ -470,6 +470,28 @@ var namedQot = new NativeHookIdentity(false, true, "ImproveGame", "1.9", "Improv
 Check("QoT named equipment outer only", NativeCompactPolicy.NamedOuterHook(namedQot, true) && !NativeCompactPolicy.NamedOuterHook(namedQot, false));
 Check("QoT named regular outer only", NativeCompactPolicy.NamedOuterHook(namedQot with { Method = "IL_Main_DrawInterface_Resources_Buffs" }, false) && !NativeCompactPolicy.NamedOuterHook(namedQot with { Method = "IL_Main_DrawInterface_Resources_Buffs" }, true));
 Check("QoT named click hook in both scopes", NativeCompactPolicy.NamedOuterHook(namedQot with { Method = "ClickBuff" }, false) && NativeCompactPolicy.NamedOuterHook(namedQot with { Method = "ClickBuff" }, true));
-Check("QoT primary toggle controls layout", NativeCompactPolicy.QoTLayoutAllowed(true, true) && !NativeCompactPolicy.QoTLayoutAllowed(true, false) && !NativeCompactPolicy.QoTLayoutAllowed(false, true));
-Check("QoT experimental subordinate to primary and admitted pair", NativeCompactPolicy.QoTExperimentalAllowed(true, true, true) && !NativeCompactPolicy.QoTExperimentalAllowed(true, false, true) && !NativeCompactPolicy.QoTExperimentalAllowed(false, true, true) && !NativeCompactPolicy.QoTExperimentalAllowed(true, true, false));
+Check("equipment primary toggle controls layout", NativeCompactPolicy.EquipmentLayoutAllowed(true, true) && !NativeCompactPolicy.EquipmentLayoutAllowed(true, false) && !NativeCompactPolicy.EquipmentLayoutAllowed(false, true));
+Check("experimental subordinate to primary and equipment scope", NativeCompactPolicy.ExperimentalEquipmentAllowed(true, true, true) && !NativeCompactPolicy.ExperimentalEquipmentAllowed(true, false, true) && !NativeCompactPolicy.ExperimentalEquipmentAllowed(false, true, true) && !NativeCompactPolicy.ExperimentalEquipmentAllowed(true, true, false));
 Console.WriteLine($"Named hook allowlist and compatibility hierarchy: {passed}/12 PASS");
+
+passed = 0;
+Check("catalog explicit QoT", NativeCompactPolicy.TrustedCatalogOwner("ImproveGame", 0));
+Check("catalog explicit FPS and Zenith", NativeCompactPolicy.TrustedCatalogOwner("HighFPSSupport", 0) && NativeCompactPolicy.TrustedCatalogOwner("ZenithArmor", 0));
+Check("catalog Workshop Lights", NativeCompactPolicy.TrustedCatalogOwner("Lights", 2670628346UL));
+Check("catalog Developer Choice Workshop identity", NativeCompactPolicy.TrustedCatalogOwner("BetterZoom", 2562953970UL) && NativeCompactPolicy.TrustedCatalogOwner("FancyLighting", 2822950837UL));
+Check("catalog display name not an identifier", !NativeCompactPolicy.TrustedCatalogOwner("Lights And Shadows", 0));
+Check("catalog missing or unknown ID fails closed", !NativeCompactPolicy.TrustedCatalogOwner("Unknown", 0) && !NativeCompactPolicy.TrustedCatalogOwner("Unknown", 1));
+Check("catalog numeric name cannot impersonate Workshop", !NativeCompactPolicy.TrustedCatalogOwner("2670628346", 0));
+Check("catalog admission requires actual assembly", !NativeCompactPolicy.AdmitOuterHook(false, true, fps with { AssemblyMatches = false }, true, true));
+Check("catalog off rejects unreviewed owner", !NativeCompactPolicy.AdmitOuterHook(false, false, fps with { Method = "Other" }, true, true));
+Check("catalog trusted outer may change method", NativeCompactPolicy.AdmitOuterHook(false, true, fps with { Method = "Other" }, true, true));
+Check("generic equipment layout independent of named hook", NativeCompactPolicy.EquipmentLayoutAllowed(true, true) && !NativeCompactPolicy.EquipmentLayoutAllowed(false, true));
+Check("generic experimental subordinate to compatibility", !NativeCompactPolicy.ExperimentalEquipmentAllowed(true, false, true) && NativeCompactPolicy.ExperimentalEquipmentAllowed(true, true, true));
+Console.WriteLine($"Trusted catalog and independent equipment policy: {passed}/12 PASS");
+
+passed = 0;
+Check("layout config can retry rejected observed geometry", NativeCompactPolicy.LayoutRejectionCanRetry("unreviewed-equipment-grid") && NativeCompactPolicy.LayoutRejectionCanRetry("ambiguous-native-coordinate"));
+Check("layout config can retry viewport and overlap", NativeCompactPolicy.LayoutRejectionCanRetry("equipment-cell-out-of-bounds") && NativeCompactPolicy.LayoutRejectionCanRetry("equipment-counter-out-of-bounds") && NativeCompactPolicy.LayoutRejectionCanRetry("overlapping-compact-cells"));
+Check("layout config never clears callback asset or membership rejection", !NativeCompactPolicy.LayoutRejectionCanRetry("callback-mismatch") && !NativeCompactPolicy.LayoutRejectionCanRetry("missing-asset") && !NativeCompactPolicy.LayoutRejectionCanRetry("membership-mismatch"));
+Check("layout config never clears hook or submission rejection", !NativeCompactPolicy.LayoutRejectionCanRetry("unreviewed-hook") && !NativeCompactPolicy.LayoutRejectionCanRetry("submission-exception") && !NativeCompactPolicy.LayoutRejectionCanRetry(null));
+Console.WriteLine($"Layout settings rejection recovery: {passed}/4 PASS");

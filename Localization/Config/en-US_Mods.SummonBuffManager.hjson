@@ -163,35 +163,36 @@ Configs: {
 			Tooltip:
 				'''
 				[c/FF6E6E:［Use at your own risk］]
-				Default off. On trusts specific known HUD hooks from
-				Quality of Terraria, High FPS Support and Zenith Armor,
-				even when their version or binary fingerprint changes.
-				Off retains the existing strict reviewed compatibility.
-				Unknown hooks and unsafe native layouts still fall back.
-				Applies only to native compact HUD integration.
+				Default on. Admit outer HUD hooks owned by listed mods,
+				even if the hook version or method has changed.
+				Off retains strictly reviewed compatibility.
+				Unknown owners, unsupported callbacks and unsafe layouts
+				still fall back to native rendering.
+
+				Trusted mods:
+				{0}
 				'''
 		}
 
 		QoTEquipmentCompatibility: {
-			Label: Quality of Terraria equipment Buff layout compatibility
+			Label: Equipment layout compatibility
 			Tooltip:
 				'''
-				Default on. Reuse observed equipment grid cells for
-				admitted Quality of Terraria HUD hooks.
-				Preserves permitted Buffs and native visibility settings.
+				Default on. Reuse observed equipment Buff grid cells
+				when the native grid contains gaps or repeated positions.
+				Applies after hook admission, independently of the allowlist.
+				Preserves permitted Buffs and visibility choices.
 				Off also disables the experimental layout override.
 				'''
 		}
 
 		ExperimentalQoTLayout: {
-			Label: "[c/FF9696:Experimental Quality of Terraria layout override]"
+			Label: "[c/FF9696:Experimental equipment layout compatibility]"
 			Tooltip:
 				'''
 				[c/FF6E6E:［Use at your own risk］]
-				Default on during development.
-				Requires the Quality of Terraria equipment compatibility
-				switch and its admitted HUD hooks.
-				Allows irregular observed equipment grid positions only.
+				Default off. Requires equipment layout compatibility.
+				Also permits irregular observed equipment grid shapes.
 				Membership, callback, resource and overlap checks remain.
 				Insufficient space still falls back to native rendering.
 				'''
@@ -436,6 +437,7 @@ Configs: {
 				Leave empty to restore the default.
 				Supports native color text ［c/RRGGBB:text］.
 				Inline colors override the title palette for their spans.
+				Unfocused input previews rich text; editing shows the raw name.
 				'''
 		}
 
@@ -489,6 +491,7 @@ Configs: {
 				Leave empty to restore the default.
 				Supports native color text ［c/RRGGBB:text］.
 				Inline colors override the title palette for their spans.
+				Unfocused input previews rich text; editing shows the raw name.
 				'''
 		}
 
@@ -542,6 +545,7 @@ Configs: {
 				Leave empty to restore the default.
 				Supports native color text ［c/RRGGBB:text］.
 				Inline colors override the title palette for their spans.
+				Unfocused input previews rich text; editing shows the raw name.
 				'''
 		}
 

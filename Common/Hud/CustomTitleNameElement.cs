@@ -1,0 +1,121 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Terraria;
+using Terraria.GameContent;
+using Terraria.GameInput;
+using Terraria.ModLoader.Config.UI;
+using Terraria.UI;
+using Terraria.UI.Chat;
+
+namespace SummonBuffManager.Common.Hud;
+
+// Own only these three string fields. Read the same pending config object
+// as the RGB row; never rewrite the name merely because the palette changed.
+public sealed class CustomTitleNameElement : ConfigElement<string>
+{
+    private BuffHudConfig config;
+    private int id;
+
+    public override void OnBind()
+    {
+        base.OnBind();
+        config = (BuffHudConfig)Item;
+        id = MemberInfo.Name == nameof(BuffHudConfig.Custom2GroupName) ? 2 :
+            MemberInfo.Name == nameof(BuffHudConfig.Custom3GroupName) ? 3 : 1;
+        TextDisplayFunction = () => "[c/" + config.CustomColorHex(id) + ":" + Label + "]";
+        var input = new NameField(this);
+        input.Left.Set(10, 0);
+        input.Top.Set(30, 0);
+        input.Width.Set(-20, 1);
+        input.Height.Set(28, 0);
+        Append(input);
+        Height.Set(64, 0);
+    }
+
+    private sealed class NameField(CustomTitleNameElement owner) : UIElement
+    {
+        private bool focused;
+        private string draft = "";
+
+        public override void LeftClick(UIMouseEvent evt)
+        {
+            base.LeftClick(evt);
+            if (Main.CurrentInputTextTakerOverride != null) return;
+            if (!focused)
+            {
+                draft = owner.Value ?? "";
+                Main.clrInput();
+                Main.inputTextEnter = Main.inputTextEscape = false;
+                focused = true;
+            }
+        }
+
+        public override void Update(GameTime gameTime)
+        {
+            base.Update(gameTime);
+            if (!Main.hasFocus || Main.CurrentInputTextTakerOverride != null ||
+                (Main.mouseLeft && !ContainsPoint(new Vector2(Main.mouseX, Main.mouseY))))
+                focused = false;
+        }
+
+        public override void OnDeactivate()
+        {
+            focused = false;
+            base.OnDeactivate();
+        }
+
+        protected override void DrawSelf(SpriteBatch spriteBatch)
+        {
+            base.DrawSelf(spriteBatch);
+            if (focused)
+            {
+                PlayerInput.WritingText = true;
+                Main.instance.HandleIME();
+                string next = Main.GetInputText(draft);
+                if (next != draft)
+                {
+                    draft = next;
+                    owner.Value = draft;
+                }
+                if (Main.inputTextEscape || Main.inputTextEnter)
+                {
+                    Main.inputTextEscape = Main.inputTextEnter = false;
+                    focused = false;
+                }
+            }
+
+            var bounds = GetDimensions().ToRectangle();
+            if (bounds.Width <= 12 || bounds.Height <= 4) return;
+            var pixel = TextureAssets.MagicPixel.Value;
+            spriteBatch.Draw(pixel, bounds, Color.Black);
+            bounds.Inflate(-1, -1);
+            spriteBatch.Draw(pixel, bounds, new Color(24, 30, 42));
+            var position = new Vector2(bounds.X + 6, bounds.Y + 4);
+            float width = bounds.Width - 12;
+            Color palette = owner.config.CustomColor(owner.id);
+            if (focused)
+            {
+                // Raw markup stays editable; fit a suffix while typing.
+                string display = draft.Replace('\r', ' ').Replace('\n', ' ') + "|";
+                if (display.Length > 256)
+                {
+                    display = display.Substring(display.Length - 256);
+                    if (char.IsLowSurrogate(display[0])) display = display.Substring(1);
+                }
+                while (display.Length > 1 && FontAssets.MouseText.Value.MeasureString(display).X > width)
+                    display = display.Substring(char.IsHighSurrogate(display[0]) &&
+                        char.IsLowSurrogate(display[1]) ? 2 : 1);
+                Utils.DrawBorderString(spriteBatch, display, position, new Color(palette.R, palette.G, palette.B));
+            }
+            else
+            {
+                string caption = owner.config.CustomCaption(owner.id, owner.Value);
+                var font = FontAssets.MouseText.Value;
+                float measured = ChatManager.GetStringSize(font, caption, Vector2.One).X;
+                float scale = measured > width ? width / measured : 1f;
+                ChatManager.DrawColorCodedStringWithShadow(spriteBatch, font, caption, position,
+                    Color.White, 0f, Vector2.Zero, new Vector2(scale));
+            }
+        }
+    }
+}

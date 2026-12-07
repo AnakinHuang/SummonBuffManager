@@ -25,6 +25,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     private bool closePending;
     private bool autoRequested, autoOwned, autoSuppressed;
     private bool? observedHookAllowlist;
+    private (bool Compatibility, bool Experimental)? observedLayoutSettings;
     private string lastInstallFailure = "hook-unavailable";
     private readonly Dictionary<NativeHudScope, string> autoRejected = new();
     private string nativeState = "Stopped", nativeReason = "not-enabled";
@@ -509,6 +510,19 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             Mod.Logger.Info($"[SBM][HUD][COMPACT] named-hook-allowlist-changed={config.TrustedHudHookAllowlist}");
         }
         observedHookAllowlist = config.TrustedHudHookAllowlist;
+        var layoutSettings = (config.QoTEquipmentCompatibility,
+            config.QoTEquipmentCompatibility && config.ExperimentalQoTLayout);
+        if (observedLayoutSettings.HasValue && observedLayoutSettings.Value != layoutSettings)
+        {
+            if (autoRejected.TryGetValue(NativeHudScope.Equipment, out string layoutRejection) &&
+                NativeCompactPolicy.LayoutRejectionCanRetry(layoutRejection))
+            {
+                autoRejected.Remove(NativeHudScope.Equipment);
+                lastRejectionNotice = null;
+            }
+            Mod.Logger.Info($"[SBM][HUD][COMPACT] equipment-layout-settings-changed compatibility={layoutSettings.Item1} experimental={layoutSettings.Item2}");
+        }
+        observedLayoutSettings = layoutSettings;
         if (config.NativeIntegration != autoRequested)
         {
             autoRequested = config.NativeIntegration;
@@ -616,7 +630,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         if (lastDebugKey.HasValue && lastDebugKey.Value == key && now < nextDebugSample) return;
         lastDebugKey = key;
         nextDebugSample = now + NativeCompactPolicy.PassiveRetryMilliseconds;
-        string context = $"state={state} scope={scope} reason={reason} master={config.Enabled} nativeIntegration={config.NativeIntegration} nativeOrder={config.NativeOrder} qotCompatibility={config.QoTEquipmentCompatibility} experimentalQoT={config.ExperimentalQoTLayout} namedHookAllowlist={config.TrustedHudHookAllowlist} chest={Main.LocalPlayer.chest} qotHide={ReadQoTHide()} screen={Main.screenWidth}x{Main.screenHeight}";
+        string context = $"state={state} scope={scope} reason={reason} master={config.Enabled} nativeIntegration={config.NativeIntegration} nativeOrder={config.NativeOrder} equipmentLayoutCompatibility={config.QoTEquipmentCompatibility} experimentalEquipmentLayout={config.ExperimentalQoTLayout} namedHookAllowlist={config.TrustedHudHookAllowlist} chest={Main.LocalPlayer.chest} qotHide={ReadQoTHide()} screen={Main.screenWidth}x{Main.screenHeight}";
         if (context != lastDebugContext)
         {
             lastDebugContext = context;
@@ -666,6 +680,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         lastRejectionNotice = null;
         nextDebugSample = 0;
         observedHookAllowlist = null;
+        observedLayoutSettings = null;
         lastInstallFailure = "hook-unavailable";
         FinishEntryTrace("world-unload", false);
     }

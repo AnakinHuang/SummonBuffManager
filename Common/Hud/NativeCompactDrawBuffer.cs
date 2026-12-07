@@ -28,9 +28,11 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     private readonly bool equipmentMode, reviewedQoTEquipment;
     internal bool ReviewedQoTEquipment => equipmentMode && reviewedQoTEquipment;
     internal bool TrustedHudHookAllowlist { get; }
-    internal bool QoTLayoutEnabled => NativeCompactPolicy.QoTLayoutAllowed(ReviewedQoTEquipment,
+    // Legacy serialized names are retained; layout policy is independent of
+    // QoT and of hook allowlist admission. All transaction guards still apply.
+    internal bool EquipmentLayoutCompatibility => NativeCompactPolicy.EquipmentLayoutAllowed(equipmentMode,
         ModContent.GetInstance<BuffHudConfig>().QoTEquipmentCompatibility);
-    internal bool ExperimentalQoTLayout => NativeCompactPolicy.QoTExperimentalAllowed(ReviewedQoTEquipment,
+    internal bool ExperimentalEquipmentLayout => NativeCompactPolicy.ExperimentalEquipmentAllowed(equipmentMode,
         ModContent.GetInstance<BuffHudConfig>().QoTEquipmentCompatibility,
         ModContent.GetInstance<BuffHudConfig>().ExperimentalQoTLayout);
     internal bool ManagementSearchActive => management?.CanKeepSearch == true;
@@ -59,7 +61,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     }
     internal bool RecoverCollision()
     {
-        if (!failed || !collisionRestored || !NativeCompactPolicy.RetryCollision(LastReason, ReviewedQoTEquipment)) return false;
+        if (!failed || !collisionRestored || !NativeCompactPolicy.RetryCollision(LastReason, EquipmentLayoutCompatibility)) return false;
         collisionRestored = false;
         failed = false;
         ResetForPreflight();
@@ -113,6 +115,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         if (post == null) throw new InvalidOperationException("Native PostDraw missing");
         string rejected = null;
         int qotLayout = 0, qotClick = 0;
+        var trustedOwners = new Dictionary<string, bool>(StringComparer.Ordinal);
         foreach (var method in new[] { draw, outer, preDraw, post })
         {
             var info = DetourManager.GetDetourInfo(method);
@@ -123,9 +126,10 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 var identity = HookIdentity(entry, true, "ZenithArmor");
                 bool exactReviewed = equipmentMode && NativeCompactPolicy.ReviewedEquipmentHook(identity);
                 bool reviewed = method == outer && NativeCompactPolicy.AdmitOuterHook(
-                    exactReviewed, namedTrust, identity, equipmentMode);
+                    exactReviewed, namedTrust, identity, equipmentMode,
+                    namedTrust && !exactReviewed && TrustedOuterOwner(identity, trustedOwners, log));
                 string description = DescribeHook(entry, identity);
-                string admission = !reviewed ? "rejected" : exactReviewed ? "reviewed" : "named";
+                string admission = !reviewed ? "rejected" : exactReviewed ? "reviewed" : "trusted";
                 if (equipmentMode || namedTrust || !reviewed)
                     log($"[SBM][HUD][COMPACT] hook target={method.Name} kind=detour reviewed={reviewed} admission={admission} {description}");
                 if (!reviewed) rejected ??= "unreviewed-detour:" + method.Name + "/" + description;
@@ -150,9 +154,10 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 }
                 bool exactReviewed = reviewedOuter || (equipmentMode && NativeCompactPolicy.ReviewedEquipmentHook(identity));
                 bool reviewed = method == outer && NativeCompactPolicy.AdmitOuterHook(
-                    exactReviewed, namedTrust, identity, equipmentMode);
+                    exactReviewed, namedTrust, identity, equipmentMode,
+                    namedTrust && !exactReviewed && TrustedOuterOwner(identity, trustedOwners, log));
                 string description = DescribeHook(manipulator, identity);
-                string admission = !reviewed ? "rejected" : exactReviewed ? "reviewed" : "named";
+                string admission = !reviewed ? "rejected" : exactReviewed ? "reviewed" : "trusted";
                 if (equipmentMode || namedTrust || !reviewed)
                     log($"[SBM][HUD][COMPACT] hook target={method.Name} kind=il reviewed={reviewed} admission={admission} {description}");
                 if (!reviewed) rejected ??= "unreviewed-il:" + method.Name + "/" + description;
@@ -171,13 +176,50 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             if (method == null) return default;
             var assembly = method.DeclaringType?.Assembly;
             bool matches = ModLoader.TryGetMod(expectedMod, out var mod) && assembly != null && mod.Code == assembly;
+            if (!matches && assembly != null)
+            {
+                mod = ModLoader.Mods.FirstOrDefault(candidate => candidate.Code == assembly);
+                matches = mod != null && mod.Code == assembly;
+            }
             var bytes = method.GetMethodBody()?.GetILAsByteArray();
-            return new NativeHookIdentity(detour, matches, assembly?.GetName().Name,
+            return new NativeHookIdentity(detour, matches, matches ? mod.Name : assembly?.GetName().Name,
                 matches ? mod.Version.ToString() : null, method.DeclaringType?.FullName, method.Name,
                 method.Module.ModuleVersionId.ToString("D"), method.MetadataToken,
                 bytes == null ? null : Convert.ToHexString(SHA256.HashData(bytes)));
         }
         catch (Exception) { return default; }
+    }
+
+    // Local tML metadata only, once per owner per installation. No Steam
+    // request or reflection into third-party code; missing metadata fails closed.
+    private static bool TrustedOuterOwner(NativeHookIdentity identity, Dictionary<string, bool> cache, Action<string> log)
+    {
+        if (!identity.AssemblyMatches || string.IsNullOrEmpty(identity.Mod)) return false;
+        if (cache.TryGetValue(identity.Mod, out bool trusted)) return trusted;
+        ulong workshopId = 0;
+        trusted = NativeCompactPolicy.TrustedCatalogOwner(identity.Mod, 0);
+        if (!trusted && ModLoader.TryGetMod(identity.Mod, out var owner))
+        {
+            try
+            {
+                const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Public;
+                var file = typeof(Mod).GetProperty("File", flags | BindingFlags.Instance)?.GetValue(owner);
+                var method = typeof(Terraria.Social.Steam.WorkshopHelper).GetMethod("GetPublishIdLocal", flags | BindingFlags.Static);
+                if (file != null && method != null)
+                {
+                    object[] args = { file, 0UL };
+                    if (method.Invoke(null, args) is true && args[1] is ulong id)
+                    {
+                        workshopId = id;
+                        trusted = NativeCompactPolicy.TrustedCatalogOwner(identity.Mod, id);
+                    }
+                }
+            }
+            catch (Exception) { trusted = false; }
+        }
+        cache[identity.Mod] = trusted;
+        log($"[SBM][HUD][COMPACT] catalog-owner={identity.Mod} workshopId={workshopId} trusted={trusted}");
+        return trusted;
     }
 
     private static string DescribeHook(MethodBase method, NativeHookIdentity identity)
@@ -360,12 +402,12 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             else if (!contextValid) reason = "context-changed";
             else if (valid && NativeVisibilityPlanner.TryPlan(true, samples,
                 BuffSnapshot.Capture(Main.LocalPlayer, config), config.Options,
-                out groups, out positions, out reason, QoTLayoutEnabled, ExperimentalQoTLayout))
+                out groups, out positions, out reason, EquipmentLayoutCompatibility, ExperimentalEquipmentLayout))
             {
                 var counts = commands.GroupBy(c => c.Slot)
                     .Select(g => new NativeDrawCount(g.Key, g.Count(c => c.IsIcon), g.Count(c => !c.IsIcon))).ToArray();
                 reason = NativeCompactPolicy.Reject(valid, hover, samples, counts, groups.Length);
-                if (reason == null && equipmentMode && !NativeCompactPolicy.EquipmentLayoutAccepted(samples, QoTLayoutEnabled, ExperimentalQoTLayout)) reason = "unreviewed-equipment-grid";
+                if (reason == null && equipmentMode && !NativeCompactPolicy.EquipmentLayoutAccepted(samples, EquipmentLayoutCompatibility, ExperimentalEquipmentLayout)) reason = "unreviewed-equipment-grid";
                 if (reason == null) reason = CheckAssets(groups, positions, out hovered, out anchor);
             }
         }
@@ -388,19 +430,19 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 // continually switching layouts. The next frame is native.
                 if (reason != "master-disabled") failed = true;
                 Report(false, reason, samples.Count, groups.Length);
-                collisionRestored = NativeCompactPolicy.RetryCollision(reason, ReviewedQoTEquipment);
+                collisionRestored = NativeCompactPolicy.RetryCollision(reason, EquipmentLayoutCompatibility);
             }
             else
             {
                 DrawCompact(config, groups, positions, samples);
                 if (equipmentMode)
                 {
-                    bool reuse = QoTLayoutEnabled && samples.Count(s => s.Allowed) >
+                    bool reuse = EquipmentLayoutCompatibility && samples.Count(s => s.Allowed) >
                         samples.Where(s => s.Allowed).Select(s => (s.Native.X, s.Native.Y)).Distinct().Count();
                     if (lastQoTReuse != reuse)
                     {
                         lastQoTReuse = reuse;
-                        log($"[SBM][HUD][COMPACT] qot-layout-reuse={reuse} experimental={ExperimentalQoTLayout} calls={samples.Count} groups={groups.Length}");
+                        log($"[SBM][HUD][COMPACT] equipment-layout-reuse={reuse} experimental={ExperimentalEquipmentLayout} calls={samples.Count} groups={groups.Length}");
                     }
                 }
                 Report(true, "compact", samples.Count, groups.Length);
