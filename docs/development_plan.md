@@ -246,3 +246,6 @@ r5 16/21, 12019 compact frames and five expected context-change fallbacks. Maint
 
 ### III-B.4a-r7
 7/19 r6 accepted; final ordered achievement chains, centered text with left input/right swatch. 10 new pure cases (491 expected), no HJSON or gameplay change. Build LMC and SBM; visual sign-off pending.
+
+### III-B.4a-r8 — final minor refinements
+r7 maintainer 22/23. Fix native name/RGB optical spacing, actual paged catalog on both settings surfaces, fixed ordinary/equipment-first semantic order. Eight grouping and eight catalog tests added (507 SBM expected). LMC and SBM Build + Reload; two intentional SBM HJSON tooltip changes. No new gameplay changes; sign-off pending.
