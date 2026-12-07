@@ -14,6 +14,7 @@ namespace SummonBuffManager.Common.Hud;
 internal sealed class StatisticsWindowSystem : ModSystem
 {
     internal static ModKeybind ToggleKey { get; private set; }
+    internal static ModKeybind PrintKey { get; private set; }
     private UserInterface ui;
     private GameTime lastUpdate = new();
     private ulong lastCommitted;
@@ -23,6 +24,7 @@ internal sealed class StatisticsWindowSystem : ModSystem
     {
         if (Main.dedServ) return;
         ToggleKey = KeybindLoader.RegisterKeybind(Mod, "ToggleBuffStatistics", Keys.None);
+        PrintKey = KeybindLoader.RegisterKeybind(Mod, "PrintBuffStatistics", Keys.None);
         ui = new UserInterface();
     }
 
@@ -127,7 +129,7 @@ internal sealed class StatisticsWindowSystem : ModSystem
     public override void Unload()
     {
         OnWorldUnload();
-        ToggleKey = null;
+        ToggleKey = PrintKey = null;
         ui = null;
     }
 }
@@ -137,6 +139,8 @@ internal sealed class StatisticsWindowKeyPlayer : ModPlayer
     public override void ProcessTriggers(TriggersSet triggersSet)
     {
         if (!StatisticsWindowSystem.CanUseKeys() || Player.whoAmI != Main.myPlayer) return;
+        if (StatisticsWindowSystem.PrintKey?.JustPressed == true)
+            ModContent.GetInstance<StatisticsDiagnostics>().RequestPrint();
         if (StatisticsWindowSystem.ToggleKey?.JustPressed == true)
             ModContent.GetInstance<StatisticsWindowSystem>().Toggle();
     }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace SummonBuffManager.Common.Hud;
 
@@ -16,8 +17,31 @@ internal static class PublicApiPolicy
         if (buffId <= 0) return null;
         bool known = slots.HasValue && double.IsFinite(slots.Value) && slots.Value > 0;
         if (!known) { slots = null; additional = null; }
-        if (partial || additional < 0) additional = null;
+        if (partial || additional < 0 || (!budgetReliable && additional > 0)) additional = null;
         return new object[] { buffId, slots, additional, !known ? "Unknown" : partial ? "Partial" : "Exact", budgetReliable };
+    }
+
+    internal static bool ValidRows(string[][] rows)
+    {
+        if (rows == null || rows.Length > 128) return false;
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var row in rows)
+        {
+            if (row == null || row.Length != 5 || string.IsNullOrWhiteSpace(row[0]) || !ids.Add(row[0])) return false;
+            foreach (string value in row) if (value == null) return false;
+        }
+        return true;
+    }
+
+    internal static bool ValidCountRow(object[] row)
+    {
+        if (row == null || row.Length != 5 || row[0] is not int id || id <= 0 ||
+            row[3] is not string quality || row[4] is not bool reliable) return false;
+        if (quality == "Unknown") return row[1] == null && row[2] == null;
+        if (quality is not ("Exact" or "Partial") || row[1] is not double slots ||
+            !double.IsFinite(slots) || slots <= 0) return false;
+        if (row[2] == null) return true;
+        return quality == "Exact" && row[2] is int extra && extra >= 0 && (reliable || extra == 0);
     }
 
     internal static bool RecentCommit(bool committed, ulong tick, ulong now) =>

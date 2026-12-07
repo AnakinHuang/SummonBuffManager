@@ -810,3 +810,19 @@ Check("stats fitting preserves short value", StatisticsWindowPolicy.FitText("妖
 Check("stats tiny text width", StatisticsWindowPolicy.FitText("abcdefgh", 2, s => s.Length) == "");
 if (passed != 15) throw new Exception($"Unexpected statistics window cases: {passed}/15.");
 Console.WriteLine($"Statistics window: {passed}/15 PASS");
+
+passed = 0;
+Check("contract empty row list valid", PublicApiPolicy.ValidRows(Array.Empty<string[]>()));
+Check("contract five strings", PublicApiPolicy.ValidRows(new[] { new[] { "a", "section", "label", "value", "" } }));
+Check("contract null or wrong width", !PublicApiPolicy.ValidRows(null) && !PublicApiPolicy.ValidRows(new[] { new[] { "a" } }));
+Check("contract duplicate IDs rejected", !PublicApiPolicy.ValidRows(new[] { new[] { "a", "", "", "", "" }, new[] { "a", "", "", "", "" } }));
+Check("contract missing value rejected", !PublicApiPolicy.ValidRows(new[] { new[] { "a", "", "", null, "" } }));
+Check("contract case sensitive IDs", PublicApiPolicy.ValidRows(new[] { new[] { "a", "", "", "", "" }, new[] { "A", "", "", "", "" } }));
+Check("contract bounded row count", !PublicApiPolicy.ValidRows(new string[129][]));
+Check("contract exact and partial schema", PublicApiPolicy.ValidCountRow(PublicApiPolicy.CountRow(1, 2.5, 2, false, true)) && PublicApiPolicy.ValidCountRow(PublicApiPolicy.CountRow(1, .5, null, true, true)));
+Check("contract unknown schema", PublicApiPolicy.ValidCountRow(PublicApiPolicy.CountRow(1, null, null, false, false)));
+Check("contract unreliable positive additional suppressed", PublicApiPolicy.CountRow(1, 2, 3, false, false)[2] == null && !PublicApiPolicy.ValidCountRow(new object[] { 1, 2d, 3, "Exact", false }));
+Check("contract intrinsic zero retained", PublicApiPolicy.ValidCountRow(PublicApiPolicy.CountRow(1, 2, 0, false, false)));
+Check("contract invalid types rejected", !PublicApiPolicy.ValidCountRow(new object[] { 1, 2, 1, "Exact", true }) && !PublicApiPolicy.ValidCountRow(new object[] { 1, 2d, 1, "Partial", true }) && !PublicApiPolicy.ValidCountRow(new object[] { 1, 0d, null, "Unknown", true }));
+if (passed != 12) throw new Exception($"Unexpected public contract cases: {passed}/12.");
+Console.WriteLine($"Public contract: {passed}/12 PASS");

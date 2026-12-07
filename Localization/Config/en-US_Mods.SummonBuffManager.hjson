@@ -675,6 +675,7 @@ Diagnostics: {
 
 Keybinds: {
 	ToggleBuffStatistics.DisplayName: Toggle Summon & Buff Statistics
+	PrintBuffStatistics.DisplayName: Print Summon & Buff Statistics
 }
 
 Hud: {
@@ -758,6 +759,8 @@ Hud: {
 	StatisticsLock: Lock
 	StatisticsUnlock: Unlock
 	StatisticsReset: Reset
+	StatisticsAudit: API self-check
+	StatisticsAuditFailed: API self-check failed; see the log.
 	Title: Buff HUD Grouping Preview
 	Hint: Hover to inspect / click to pin / native buff bar unchanged
 	Command: Toggle the read-only buff grouping preview; native status and native retry manage automatic integration.

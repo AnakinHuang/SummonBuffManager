@@ -660,6 +660,7 @@ Diagnostics: {
 
 Keybinds: {
 	ToggleBuffStatistics.DisplayName: 显示/隐藏实时召唤与Buff统计
+	PrintBuffStatistics.DisplayName: 输出召唤与Buff统计
 }
 
 Hud: {
@@ -743,6 +744,8 @@ Hud: {
 	StatisticsLock: 锁定
 	StatisticsUnlock: 解锁
 	StatisticsReset: 重置
+	StatisticsAudit: API 自检
+	StatisticsAuditFailed: API 自检失败，请查看日志。
 	Title: Buff HUD 分组预览
 	Hint: 悬浮查看 · 左键固定/取消固定 · 原生 Buff 栏不变
 	Command: 打开或关闭只读 Buff 分组预览；native status 和 native retry 管理自动集成。

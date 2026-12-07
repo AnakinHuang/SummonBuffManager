@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using SummonBuffManager.Common.Minions;
 using Terraria;
 using Terraria.Localization;
+using Terraria.ID;
 using Terraria.ModLoader;
 using SummonBuffManager.Common;
 
@@ -18,10 +19,10 @@ internal static class BuffStatistics
     internal static bool TryLocalPlayer(out Player player)
     {
         player = null;
-        if (Main.dedServ || Main.gameMenu || Main.myPlayer < 0 || Main.myPlayer >= Main.maxPlayers)
+        if (Main.dedServ || Main.netMode == NetmodeID.Server || Main.gameMenu || Main.myPlayer < 0 || Main.myPlayer >= Main.maxPlayers)
             return false;
         player = Main.LocalPlayer;
-        return player != null && player.active;
+        return player != null && player.active && player.whoAmI == Main.myPlayer;
     }
 
     internal static int ActiveBuffSlots(Player player)

@@ -15,7 +15,11 @@ public sealed class BuffHudPreviewCommand : ModCommand
         if (Main.dedServ || Main.gameMenu)
             return;
         var system = ModContent.GetInstance<BuffHudPreviewSystem>();
-        if (args.Length > 0 && args[0].Equals("trace", System.StringComparison.OrdinalIgnoreCase))
+        if (args.Length == 1 && args[0].Equals("stats", System.StringComparison.OrdinalIgnoreCase))
+            ModContent.GetInstance<StatisticsDiagnostics>().RequestPrint();
+        else if (args.Length == 1 && args[0].Equals("api", System.StringComparison.OrdinalIgnoreCase))
+            ModContent.GetInstance<StatisticsDiagnostics>().RequestAudit();
+        else if (args.Length > 0 && args[0].Equals("trace", System.StringComparison.OrdinalIgnoreCase))
         {
             int seconds = 60;
             if (args.Length == 2 && args[1].Equals("stop", System.StringComparison.OrdinalIgnoreCase))

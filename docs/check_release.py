@@ -303,7 +303,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "caee9dfda2fe0106033d77af908794e045170813"
+expected_hash = "3bb157ce5bb47d40a72cae9536546882232016f9"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -458,6 +458,12 @@ require('KeybindLoader.RegisterKeybind(Mod, "ToggleBuffStatistics", Keys.None)' 
 require(all(token in stats_state for token in ("new StepButton", "new UIScrollbar()", "StatisticsWindowPolicy.Bounds", "StatisticsWindowPolicy.RefreshDue", "Main.LocalPlayer.mouseInterface = true", "PlayerInput.LockVanillaMouseScroll", "layout.Locked", "layout.Save(modOwner)")) and "Opacity = 75" in stats_layout and 'File.Move(temp, FilePath, true)' in stats_layout and "RefreshTicks = 6" in stats_policy and "HudTooltipText.Show" in read("Common/Hud/StatisticsRow.cs"), "Series statistics layout, bounded refresh, native scrollbar and localized row tooltip")
 require("StatisticsWindowPolicy.cs" in read("docs/test_native_hud_layout.py") and "Unexpected statistics window cases: {passed}/15" in read("docs/native_hud_layout_tests.cs.txt"), "Pure statistics layout and numeric regression cases")
 require("!StatisticsWindowSystem.PointerOwned" in compact and "panel.Contains(mouse) && !StatisticsWindowSystem.PointerOwned" in management and "StatisticsWindowSystem.PointerOwned || !selected.HasValue" in management and "StatisticsWindowPolicy.FitText" in read("Common/Hud/StatisticsRow.cs"), "Owned overlap pointer isolation and fitted display with full tooltip")
+# III-B.5c explicit runtime contract evidence, no periodic diagnostic scan.
+statistics_diag = read("Common/Hud/StatisticsDiagnostics.cs")
+require('KeybindLoader.RegisterKeybind(Mod, "PrintBuffStatistics", Keys.None)' in stats_window and "ToggleKey = PrintKey = null;" in stats_window and "if (!printPending && !auditPending) return;" in statistics_diag and "BuffStatistics.GetRows()" in statistics_diag and "Mod.Call(" in statistics_diag and "schema=III-B.5c-v1" in statistics_diag and "public override void OnWorldUnload()" in statistics_diag and "RequestAudit()" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Explicit local completed-tick statistics and API audit lifecycle")
+require("Main.netMode == NetmodeID.Server" in stats and "player.whoAmI == Main.myPlayer" in stats and "player.buffTime[i] > 0" in public_api and "!budgetReliable && additional > 0" in api_policy and "Unexpected public contract cases: {passed}/12" in read("docs/native_hud_layout_tests.cs.txt"), "Local active identity and fail-closed numeric contract")
+for lang in ("en-US", "zh-Hans"):
+    require(all(token in read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson") for token in ("PrintBuffStatistics.DisplayName:", "StatisticsAudit:", "StatisticsAuditFailed:")), f"{lang}: statistics diagnostics localization")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):

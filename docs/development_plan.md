@@ -295,3 +295,6 @@ Maintainer approved sequential 5a/5b/5c implementation with one joint final runt
 
 ### III-B.5b — statistics UI and existing LMC provider
 Implement 15-row shared statistics data and independent local MSL-derived window (unbound toggle, 480x520 max, native UIScrollbar, pixel step buttons, 75% opacity, lock/reset/drag saved locally, localized row tooltip, context suspension and recent commit). No extra roster scan, no forecast forced by opening, no LMC runtime changes. Append Statistics HUD surface, preserve legacy IDs/relative order. Add 15 pure layout/numeric/text-fit cases: 753 SBM C#, 826 combined expected. Both HJSON intentionally updated; native serializer/Strict and runtime gates deferred to 5c. No separate user build required.
+
+### III-B.5c — implementation freeze, joint acceptance pending
+Public API/HUD standard adopted across four DS/checkers. Explicit statistics print and API audit, local owner/active buff timer and unreliable positive additional guards, 12 new contract cases. 765 SBM C# +13 analyzer +12 LMC +48 normalizers =838 expected. No actual gameplay algorithm, other mod runtime or release version changes. Joint r2/5a/b/c acceptance before III-B.6. No independent live evidence yet.
