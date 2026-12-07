@@ -59,7 +59,7 @@ Configs: {
 			Label: Enable minion priority
 			Tooltip:
 				'''
-				Use the local player's ordered removal lists and FIFO fallback.
+				Use the local player's ordered removal lists and selected removal mode.
 				The server must allow this feature. Default on.
 				'''
 		}
@@ -93,13 +93,22 @@ Configs: {
 				'''
 		}
 
+		RemovalMode: {
+			Label: Removal mode
+			Tooltip:
+				'''
+				FIFO/FILO follow strict spawn order. Smart modes prefer freeing only the slots needed, then fewer victims, within the same priority rank.
+				Drop first, unlisted, drop last and native exclusions still take precedence. Default FIFO; applies to both enabled replacement paths.
+				'''
+		}
+
 		DropFirst: {
 			Label: Drop first
 			Tooltip:
 				'''
 				Choose projectile types in first-to-drop order, top to bottom.
-				Within a type, the oldest summon is removed first.
-				Unlisted standard minions use FIFO after this list.
+				Within a priority rank, use the selected removal mode.
+				Unlisted standard minions are considered after this list.
 				'''
 		}
 
@@ -122,6 +131,26 @@ Configs: {
 				Use for linked, stacked, or special mod summons.
 				Native behavior may still remove them when necessary.
 				'''
+		}
+	}
+
+	MinionRemovalMode: {
+		Tooltip: ""
+		FIFO: {
+			Label: FIFO (Oldest first)
+			Tooltip: Strict oldest-first removal within each rank.
+		}
+		FILO: {
+			Label: FILO (Newest first)
+			Tooltip: Strict newest-first removal within each rank.
+		}
+		SmartFIFO: {
+			Label: Smart FIFO
+			Tooltip: Minimize excess freed slots, then victims; prefer older summons on ties. Bounded best-effort search.
+		}
+		SmartFILO: {
+			Label: Smart FILO
+			Tooltip: Minimize excess freed slots, then victims; prefer newer summons on ties. Bounded best-effort search.
 		}
 	}
 

@@ -113,10 +113,21 @@ public sealed class MinionPrioritySystem : ModSystem
         ProjectileID.Sets.StardustDragon[type] || ProjectileID.Sets.StormTiger[type] || ProjectileID.Sets.NeedsUUID[type] ||
         ProjectileID.Sets.MinionCannotBeFreed[type];
 
+    // The two reviewed Lily bodies depend on one another. Do not treat
+    // either as an independently sacrificial slot in any SBM mode.
+    // Exact registered names only; conservative exclusion across versions.
+    private static bool CoupledModType(int type)
+    {
+        var content = ModContent.GetModProjectile(type);
+        return content != null && content.Mod.Name == "CalamityMod" &&
+            content.GetType().FullName is "CalamityMod.Projectiles.Summon.LiliesOfFinalityElster" or
+                "CalamityMod.Projectiles.Summon.LiliesOfFinalityAriane";
+    }
+
     private static bool StandardType(int type) =>
         type > 0 && type < ProjectileLoader.ProjectileCount &&
         ProjectileID.Sets.MinionSacrificable[type] && !NativeSpecial(type) &&
-        !ProjectileID.Sets.LightPet[type] && !ProjectileID.Sets.MinionShot[type];
+        !ProjectileID.Sets.LightPet[type] && !ProjectileID.Sets.MinionShot[type] && !CoupledModType(type);
 
     private static bool Counts(Projectile p, int owner, bool staff) =>
         p.active && p.owner == owner && p.minion && !p.sentry &&
@@ -198,7 +209,7 @@ public sealed class MinionPrioritySystem : ModSystem
     private void Debug(string reason, double deficit, int count)
     {
         if (Settings.DebugMode)
-            Mod.Logger.Info($"[SBM] Minion priority: {reason}, deficit={deficit:F4}, planned/removed={count}.");
+            Mod.Logger.Info($"[SBM] Minion priority: {reason}, mode={Settings.RemovalMode}, deficit={deficit:F4}, planned/removed={count}.");
     }
 
     private void Apply(Player player, double target, bool staff)
@@ -221,7 +232,10 @@ public sealed class MinionPrioritySystem : ModSystem
             if (deficit <= MinionPlanner.Epsilon)
                 return;
 
-            int count = MinionPlanner.Select(candidates, deficit);
+            var mode = Settings.RemovalMode;
+            int revision = MinionPriorityConfig.Revision;
+            int limit = player.maxMinions;
+            int count = MinionPlanner.Select(candidates, deficit, mode);
             if (count == 0)
             {
                 Debug("insufficient eligible slots; native fallback", deficit, 0);
@@ -236,16 +250,30 @@ public sealed class MinionPrioritySystem : ModSystem
                     return;
                 }
 
+            double plannedSlots = 0;
+            for (int i = 0; i < count; i++) plannedSlots += candidates[i].Slots;
+            if (Settings.DebugMode)
+                Mod.Logger.Info($"[SBM] Minion priority plan: mode={mode}, path={(staff ? "staff" : "capacity")}, deficit={deficit:F4}, victims={count}, plannedSlots={plannedSlots:F4}, excess={Math.Max(0d, plannedSlots - deficit):F4}.");
             int removed = 0;
+            double expected = total;
             for (int i = 0; i < count; i++)
             {
                 // OnKill callbacks may alter other projectiles. Re-measure rather
                 // than assuming the previous plan is still needed.
-                if (!Owns(player) || !Enabled)
+                if (!Owns(player) || !Enabled || player.maxMinions != limit ||
+                    MinionPriorityConfig.Revision != revision || Settings.RemovalMode != mode ||
+                    !(staff ? Settings.HandleNewSummons : Settings.HandleCapacityDrop))
                     break;
                 double current = Measure(player.whoAmI, staff, collect: false);
                 if (!double.IsFinite(current) || current - target <= MinionPlanner.Epsilon)
                     break;
+                // Callback cascades or newly spawned minions invalidate smart
+                // slot accounting. Yield instead of chasing a changing roster.
+                if (MinionPlanner.Smart(mode) && Math.Abs(current - expected) > MinionPlanner.Epsilon)
+                {
+                    Debug("roster changed during smart plan; native fallback", current - target, removed);
+                    break;
+                }
 
                 var candidate = candidates[i];
                 if (!StillMatches(candidate, player.whoAmI, staff))
@@ -256,8 +284,14 @@ public sealed class MinionPrioritySystem : ModSystem
                 if (p.active && p.identity == candidate.Identity && p.type == candidate.Type)
                     break; // Native/mod veto or nonstandard kill: never force deactivate.
                 removed++;
+                expected = current - candidate.Slots;
                 if (Settings.DebugMode)
                     Mod.Logger.Info($"[SBM] Removed {ProjectileID.Search.GetName(candidate.Type)} (slots={candidate.Slots:F4}, sequence={candidate.Sequence}, rank={candidate.Rank}).");
+            }
+            if (Settings.DebugMode)
+            {
+                double remaining = Measure(player.whoAmI, staff, collect: false);
+                Mod.Logger.Info($"[SBM] Minion priority result: mode={mode}, path={(staff ? "staff" : "capacity")}, removed={removed}, observedFreed={total - remaining:F4}, remainingDeficit={Math.Max(0d, remaining - target):F4}.");
             }
             Debug(staff ? "staff replacement" : "capacity reduction", deficit, removed);
         }
@@ -272,7 +306,7 @@ public sealed class MinionPrioritySystem : ModSystem
     {
         if (!fifoConflict && Owns(player) && Enabled && Settings.HandleNewSummons &&
             player.altFunctionUse != 2 && item != null && item.type > 0 &&
-            item.type < ItemLoader.ItemCount && StandardType(item.shoot))
+            item.type < ItemLoader.ItemCount && !item.sentry && StandardType(item.shoot))
         {
             float required = ItemID.Sets.StaffMinionSlotsRequired[item.type];
             if (float.IsFinite(required) && required > 0 && required <= player.maxMinions)

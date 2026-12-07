@@ -7,6 +7,15 @@ namespace SummonBuffManager.Common.Minions;
 internal readonly record struct MinionCandidate(
     int Slot, int Identity, int Type, long Sequence, float Slots, int Rank);
 
+// Stable serialized values. Legacy/missing settings retain strict FIFO.
+public enum MinionRemovalMode
+{
+    FIFO = 0,
+    FILO = 1,
+    SmartFIFO = 2,
+    SmartFILO = 3
+}
+
 internal static class MinionPlanner
 {
     internal const double Epsilon = 0.00001;
@@ -25,34 +34,126 @@ internal static class MinionPlanner
                 ranks.TryAdd(last[i], i + 1);
     }
 
-    internal static int Compare(MinionCandidate a, MinionCandidate b)
+    internal const int SmartStateLimit = 4096, SmartWorkLimit = 131072;
+    internal static bool Smart(MinionRemovalMode mode) =>
+        mode is MinionRemovalMode.SmartFIFO or MinionRemovalMode.SmartFILO;
+
+    private static int Compare(MinionCandidate a, MinionCandidate b, bool newest)
     {
         int rank = a.Rank.CompareTo(b.Rank);
-        if (rank != 0)
-            return rank;
-        int sequence = a.Sequence.CompareTo(b.Sequence);
+        if (rank != 0) return rank;
+        int sequence = newest ? b.Sequence.CompareTo(a.Sequence) : a.Sequence.CompareTo(b.Sequence);
         return sequence != 0 ? sequence : a.Slot.CompareTo(b.Slot);
     }
 
-    // Returns the prefix length of a sufficient sorted plan, or zero.
-    // Never return a partial plan when protected/untracked minions prevent it.
-    internal static int Select(List<MinionCandidate> candidates, double deficit)
+    // Lower rank is an explicit user priority, not a soft scoring bonus.
+    // Exhaust earlier insufficient ranks; optimize only the first sufficient
+    // rank. Never return a partial plan if the eligible total is insufficient.
+    internal static int Select(List<MinionCandidate> candidates, double deficit,
+        MinionRemovalMode mode = MinionRemovalMode.FIFO)
     {
-        if (!double.IsFinite(deficit) || deficit <= Epsilon)
+        if (!double.IsFinite(deficit) || deficit <= Epsilon ||
+            mode is not (MinionRemovalMode.FIFO or MinionRemovalMode.FILO or MinionRemovalMode.SmartFIFO or MinionRemovalMode.SmartFILO))
             return 0;
-
-        candidates.Sort(Compare);
+        double available = 0;
+        foreach (var candidate in candidates)
+        {
+            if (!float.IsFinite(candidate.Slots) || candidate.Slots <= 0) return 0;
+            available += candidate.Slots;
+        }
+        if (available + Epsilon < deficit) return 0;
+        bool newest = mode is MinionRemovalMode.FILO or MinionRemovalMode.SmartFILO;
+        candidates.Sort((a, b) => Compare(a, b, newest));
         double freed = 0;
         for (int i = 0; i < candidates.Count; i++)
         {
-            float weight = candidates[i].Slots;
-            if (!float.IsFinite(weight) || weight <= 0)
-                return 0;
-
-            freed += weight;
-            if (freed + Epsilon >= deficit)
-                return i + 1;
+            freed += candidates[i].Slots;
+            if (freed + Epsilon < deficit) continue;
+            if (!Smart(mode)) return i + 1;
+            int first = i;
+            while (first > 0 && candidates[first - 1].Rank == candidates[i].Rank) first--;
+            int end = i + 1;
+            while (end < candidates.Count && candidates[end].Rank == candidates[i].Rank) end++;
+            double earlier = 0;
+            for (int j = 0; j < first; j++) earlier += candidates[j].Slots;
+            return first + OptimizeRank(candidates, first, end, deficit - earlier, i + 1);
         }
         return 0;
+    }
+
+    private sealed record Plan(Plan Previous, int Index, int Count, double Total);
+
+    // Minimize excess freed slots, then number of victims, then preserve the
+    // chosen spawn order on ties (first encountered in stable traversal).
+    // Epsilon is used for sufficiency and cost comparisons, never to quantize
+    // arbitrary modded weights. Bounded sparse subset search is event-only.
+    private static bool Better(Plan a, Plan b) =>
+        a.Total < b.Total - Epsilon ||
+        (Math.Abs(a.Total - b.Total) <= Epsilon && a.Count < b.Count);
+
+    private static int OptimizeRank(List<MinionCandidate> candidates, int first, int end,
+        double required, int prefixEnd)
+    {
+        var root = new Plan(null, -1, 0, 0);
+        Plan best = root;
+        for (int i = first; i < prefixEnd; i++)
+            best = new(best, i, best.Count + 1, best.Total + candidates[i].Slots);
+        // Always retain a sufficient strict plan; even if the search budget is
+        // exhausted, consider every single victim before the bounded search.
+        for (int i = first; i < end; i++)
+        {
+            double weight = candidates[i].Slots;
+            if (weight + Epsilon < required) continue;
+            var single = new Plan(root, i, 1, weight);
+            if (Better(single, best)) best = single;
+        }
+        if (best.Count == 1 && Math.Abs(best.Total - required) <= Epsilon)
+            return Promote(candidates, first, end, best);
+
+        var states = new List<Plan> { root };
+        var indices = new Dictionary<double, int> { [0d] = 0 };
+        int work = 0;
+        bool bounded = false;
+        for (int i = first; i < end && !bounded; i++)
+        {
+            // Snapshot previous states: each projectile may appear at most once.
+            Plan[] before = states.ToArray();
+            foreach (Plan previous in before)
+            {
+                if (++work > SmartWorkLimit) { bounded = true; break; }
+                double total = previous.Total + candidates[i].Slots;
+                int count = previous.Count + 1;
+                if (total + Epsilon >= required)
+                {
+                    if (total < best.Total - Epsilon ||
+                        (Math.Abs(total - best.Total) <= Epsilon && count < best.Count))
+                        best = new(previous, i, count, total);
+                    continue;
+                }
+                if (indices.TryGetValue(total, out int existing))
+                {
+                    if (count < states[existing].Count) states[existing] = new(previous, i, count, total);
+                    continue;
+                }
+                if (states.Count >= SmartStateLimit) { bounded = true; break; }
+                indices.Add(total, states.Count);
+                states.Add(new(previous, i, count, total));
+            }
+        }
+        return Promote(candidates, first, end, best);
+    }
+
+    // Keep the caller's prefix contract and stable kill order. The rest of
+    // the rank is retained after the chosen prefix, not silently discarded.
+    private static int Promote(List<MinionCandidate> candidates, int first, int end, Plan plan)
+    {
+        var selected = new bool[end - first];
+        for (Plan node = plan; node.Index >= 0; node = node.Previous)
+            selected[node.Index - first] = true;
+        var ordered = new List<MinionCandidate>(end - first);
+        for (int i = first; i < end; i++) if (selected[i - first]) ordered.Add(candidates[i]);
+        for (int i = first; i < end; i++) if (!selected[i - first]) ordered.Add(candidates[i]);
+        for (int i = first; i < end; i++) candidates[i] = ordered[i - first];
+        return plan.Count;
     }
 }

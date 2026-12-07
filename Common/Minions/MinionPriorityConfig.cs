@@ -27,6 +27,10 @@ public sealed class MinionPriorityConfig : ModConfig
     public bool DebugMode;
 
     [Header("Priority")]
+    [DefaultValue(MinionRemovalMode.FIFO)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public MinionRemovalMode RemovalMode = MinionRemovalMode.FIFO;
+
     [BackgroundColor(101, 70, 50, 224)]
     public List<ProjectileDefinition> DropFirst = new();
 
