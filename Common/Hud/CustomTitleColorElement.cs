@@ -1,3 +1,4 @@
+using Terraria.UI.Chat;
 using System;
 using AnakinsQoL.Internal;
 using Microsoft.Xna.Framework;
@@ -17,6 +18,7 @@ public sealed class CustomTitleColorElement : ConfigElement<Color>
     public override void OnBind()
     {
         base.OnBind();
+        DrawLabel = false; // Preserve native panel/tooltip; paint only our label at its padded origin.
         var channels = new Channels(this);
         string[] names = { nameof(Channels.R), nameof(Channels.G), nameof(Channels.B) };
         for (int i = 0; i < names.Length; i++)
@@ -38,6 +40,11 @@ public sealed class CustomTitleColorElement : ConfigElement<Color>
     protected override void DrawSelf(SpriteBatch spriteBatch)
     {
         base.DrawSelf(spriteBatch);
+        var dimensions = GetDimensions();
+        ChatManager.DrawColorCodedStringWithShadow(spriteBatch, FontAssets.ItemStack.Value,
+            TextDisplayFunction(), new Vector2(dimensions.X + 8f, dimensions.Y + 12f),
+            MemberInfo.CanWrite ? Color.White : Color.Gray, 0f, Vector2.Zero, new Vector2(0.8f),
+            dimensions.Width + 1f, 2f);
         var bounds = GetInnerDimensions().ToRectangle();
         var square = new Rectangle(bounds.Right - RightInset - SwatchSize,
             bounds.Y + NativeCustomEditorLayout.HeaderTop + (NativeCustomEditorLayout.LabelBandHeight - SwatchSize) / 2, SwatchSize, SwatchSize);

@@ -131,6 +131,7 @@ internal static class BuffSnapshot
 
     internal static void ClearContentIndex()
     {
+        SummonRosterCounts.ClearReviewedLinks();
         registeredMounts = calamitySummons = null;
         summonItems = null;
         uniqueSummonLinks = reviewedSummonLinks = null;
@@ -562,7 +563,7 @@ internal static class BuffSnapshot
                 if (improveFlags[id] && !active.Contains(id))
                     diagnostic($"provider=ImproveGame key={StableKey(id)} nativeSlot=absent");
         }
-        var groups = BuffGrouping.Build(entries, options);
+        var groups = BuffGrouping.BuildOrdered(entries, options);
         for (int i = 0; i < groups.Length; i++)
             if (groups[i].Key.Kind == GroupKind.Custom)
             {

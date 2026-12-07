@@ -7,9 +7,8 @@ using Terraria.ModLoader;
 namespace SummonBuffManager.Common.Hud;
 
 // Read-only current player counts. Simple vanilla identities cross-checked
-// against SummonersAssociation 1.4; complex types use an explicit reviewed proxy or unknown.
-// Numerator for source-reviewed primary or declared mod link is an observed projectile count,
-// explicitly marked approximate; denominator is unknown, never a fabricated cap.
+// against SummonersAssociation 1.4; reviewed complete complex shapes may show
+// logical units with unknown capacity. Other mod links remain approximate primary proxies.
 internal static class SummonRosterCounts
 {
     private static int SimpleVanilla(int buff) => buff switch
@@ -81,60 +80,85 @@ internal static class SummonRosterCounts
             projectile.GetType().FullName == clr ? projectile.Type : 0;
     }
 
+    private enum ComplexKind { Poles, Lilies, Fox }
+    private readonly record struct ComplexLink(ComplexKind Kind, int Primary, int Partner, int Tier);
+    private static Dictionary<int, ComplexLink> reviewedLinks;
+    private static int[] foxTypes;
+
+    internal static void ClearReviewedLinks()
+    {
+        reviewedLinks = null;
+        foxTypes = null;
+    }
+
+    private static void EnsureReviewedLinks()
+    {
+        if (reviewedLinks != null) return;
+        var links = new Dictionary<int, ComplexLink>();
+        void Add(string mod, string name, string clr, ComplexLink link)
+        {
+            if (link.Primary > 0 && ModContent.TryFind<ModBuff>(mod, name, out var buff) &&
+                buff.GetType().FullName == clr) links[buff.Type] = link;
+        }
+        if (ModLoader.TryGetMod("CalamityMod", out var calamity) && calamity.Version.ToString() == "2.2.2")
+        {
+            int poles = RegisteredProjectile("CalamityMod", "PoleWarperSummon", "CalamityMod.Projectiles.DraedonsArsenal.PoleWarperSummon");
+            Add("CalamityMod", "PoleWarperBuff", "CalamityMod.Buffs.Summon.PoleWarperBuff", new(ComplexKind.Poles, poles, 0, 0));
+            int elster = RegisteredProjectile("CalamityMod", "LiliesOfFinalityElster", "CalamityMod.Projectiles.Summon.LiliesOfFinalityElster");
+            int ariane = RegisteredProjectile("CalamityMod", "LiliesOfFinalityAriane", "CalamityMod.Projectiles.Summon.LiliesOfFinalityAriane");
+            if (ariane > 0)
+                Add("CalamityMod", "LiliesOfFinalityBuff", "CalamityMod.Buffs.Summon.LiliesOfFinalityBuff", new(ComplexKind.Lilies, elster, ariane, 0));
+        }
+        if (ModLoader.TryGetMod("StarsAbove", out var stars) && stars.Version.ToString() == "2.1.8.4")
+        {
+            var types = new int[9];
+            bool complete = true;
+            for (int i = 1; i <= 9; i++)
+            {
+                types[i - 1] = RegisteredProjectile("StarsAbove", "Kifrosse" + i, "StarsAbove.Projectiles.Summon.Kifrosse.Kifrosse" + i);
+                complete &= types[i - 1] > 0;
+            }
+            if (complete)
+            {
+                foxTypes = types;
+                for (int i = 1; i <= 9; i++)
+                    Add("StarsAbove", "KifrosseBuff" + i, "StarsAbove.Buffs.Summon.Kifrosse.KifrosseBuff" + i,
+                        new(ComplexKind.Fox, types[i - 1], 0, i));
+            }
+        }
+        reviewedLinks = links;
+    }
+
     private static Reading? ReviewedComplex(int buff, Counts counts)
     {
         if (buff < BuffID.Count) return null;
-        var content = ModContent.GetModBuff(buff);
-        if (content == null) return null;
-        string identity = content.GetType().FullName;
-        int primary;
+        EnsureReviewedLinks();
+        if (!reviewedLinks.TryGetValue(buff, out var link)) return null;
+        int primary = link.Primary;
         int? logical;
         string source;
-        if (content.Mod.Name == "CalamityMod" && content.Mod.Version.ToString() == "2.2.2")
+        if (link.Kind == ComplexKind.Poles)
         {
-            if (identity == "CalamityMod.Buffs.Summon.PoleWarperBuff")
-            {
-                primary = RegisteredProjectile("CalamityMod", "PoleWarperSummon", "CalamityMod.Projectiles.DraedonsArsenal.PoleWarperSummon");
-                if (primary == 0) return null;
-                logical = SummonCountPolicy.PolePairs(counts.Observe(primary));
-                source = "reviewed-pole-pairs";
-            }
-            else if (identity == "CalamityMod.Buffs.Summon.LiliesOfFinalityBuff")
-            {
-                primary = RegisteredProjectile("CalamityMod", "LiliesOfFinalityElster", "CalamityMod.Projectiles.Summon.LiliesOfFinalityElster");
-                int ariane = RegisteredProjectile("CalamityMod", "LiliesOfFinalityAriane", "CalamityMod.Projectiles.Summon.LiliesOfFinalityAriane");
-                if (primary == 0 || ariane == 0) return null;
-                logical = SummonCountPolicy.LilyPair(counts.Observe(primary), counts.Observe(ariane));
-                source = "reviewed-lily-pair";
-            }
-            else return null;
+            logical = SummonCountPolicy.PolePairs(counts.Observe(primary));
+            source = "reviewed-pole-pairs";
         }
-        else if (content.Mod.Name == "StarsAbove" && content.Mod.Version.ToString() == "2.1.8.4")
+        else if (link.Kind == ComplexKind.Lilies)
         {
-            const string prefix = "StarsAbove.Buffs.Summon.Kifrosse.KifrosseBuff";
-            if (!identity.StartsWith(prefix, StringComparison.Ordinal) || identity.Length != prefix.Length + 1 ||
-                identity[^1] < '1' || identity[^1] > '9') return null;
-            int tier = identity[^1] - '0';
-            primary = 0;
+            logical = SummonCountPolicy.LilyPair(counts.Observe(primary), counts.Observe(link.Partner));
+            source = "reviewed-lily-pair";
+        }
+        else
+        {
             int total = 0;
-            for (int i = 1; i <= 9; i++)
-            {
-                int type = RegisteredProjectile("StarsAbove", "Kifrosse" + i, "StarsAbove.Projectiles.Summon.Kifrosse.Kifrosse" + i);
-                if (type == 0) return null;
-                if (i == tier) primary = type;
-                total += counts.Observe(type).Count;
-            }
-            logical = SummonCountPolicy.FoxTier(counts.Observe(primary), tier, total);
+            foreach (int type in foxTypes) total += counts.Observe(type).Count;
+            logical = SummonCountPolicy.FoxTier(counts.Observe(primary), link.Tier, total);
             source = "reviewed-fox-tier";
             // Stale tier-one/auxiliary state is not a second summon.
-            return new(primary, logical.HasValue ? source : source + "-unconfirmed",
+            return new(primary, logical.HasValue ? source : "reviewed-fox-tier-unconfirmed",
                 counts.Cached(primary), counts.Count(primary), SummonCountPolicy.Format(logical, null, false));
         }
-        else return null;
-        // Incomplete pair: retain the existing explicitly approximate primary
-        // proxy, not a fabricated logical count or per-weapon capacity.
         int? live = counts.Count(primary);
-        return new(primary, logical.HasValue ? source : source + "-proxy",
+        return new(primary, logical.HasValue ? source : link.Kind == ComplexKind.Poles ? "reviewed-pole-pairs-proxy" : "reviewed-lily-pair-proxy",
             counts.Cached(primary), live, SummonCountPolicy.Format(logical ?? live, null, !logical.HasValue));
     }
 

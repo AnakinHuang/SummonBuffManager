@@ -21,6 +21,7 @@ public sealed class CustomTitleNameElement : ConfigElement<string>
     public override void OnBind()
     {
         base.OnBind();
+        DrawLabel = false; // Preserve native panel/tooltip; paint only our label at its padded origin.
         config = (BuffHudConfig)Item;
         id = MemberInfo.Name == nameof(BuffHudConfig.Custom2GroupName) ? 2 :
             MemberInfo.Name == nameof(BuffHudConfig.Custom3GroupName) ? 3 : 1;
@@ -31,6 +32,16 @@ public sealed class CustomTitleNameElement : ConfigElement<string>
         input.Height.Set(input.RequiredHeight, 0);
         Append(input);
         Height.Set(NativeCustomEditorLayout.HeaderHeight + input.RequiredHeight + NativeCustomEditorLayout.BottomInset, 0);
+    }
+
+    protected override void DrawSelf(SpriteBatch spriteBatch)
+    {
+        base.DrawSelf(spriteBatch);
+        var dimensions = GetDimensions();
+        ChatManager.DrawColorCodedStringWithShadow(spriteBatch, FontAssets.ItemStack.Value,
+            TextDisplayFunction(), new Vector2(dimensions.X + 8f, dimensions.Y + 12f),
+            MemberInfo.CanWrite ? Color.White : Color.Gray, 0f, Vector2.Zero, new Vector2(0.8f),
+            dimensions.Width + 1f, 2f);
     }
 
     private sealed class NameField(CustomTitleNameElement owner) : UIElement

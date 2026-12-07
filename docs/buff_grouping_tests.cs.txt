@@ -245,6 +245,16 @@ Check("no ordinary leaves no reserved gap", Kinds(orderOptions, ordered.Where(e 
 Check("no equipment leaves no reserved gap", Kinds(orderOptions, ordered.Where(e => e.Kind != BuffKind.Armor && e.Kind != BuffKind.Accessory).ToArray()).Take(2).SequenceEqual(new[] { GroupKind.Terraria, GroupKind.Summon }));
 Check("functional ranks independent of owner changes", Kinds(orderOptions, ordered).Take(5).SequenceEqual(Kinds(orderOptions, ordered.Select(e => e.Kind == BuffKind.Ordinary ? e : e with { Owner = e.Owner == "Terraria" ? "B" : "Terraria" }).ToArray()).Take(5)));
 Check("native order still wins over semantic bands", B(orderOptions with { NativeOrder = true }, ordered).Select(g => g.Anchor).SequenceEqual(B(orderOptions with { NativeOrder = true }, ordered).Select(g => g.Anchor).OrderBy(x => x)));
-const int expected = 190;
+bool Equivalent(BuffGroup[] a, BuffGroup[] b) => a.Length == b.Length &&
+    a.Zip(b).All(pair => pair.First.Key == pair.Second.Key && pair.First.Anchor == pair.Second.Anchor &&
+        pair.First.IsDebuff == pair.Second.IsDebuff && pair.First.Mark == pair.Second.Mark &&
+        pair.First.Problems == pair.Second.Problems && pair.First.Children.SequenceEqual(pair.Second.Children));
+Check("ordered production path matches stable general path", Equivalent(BuffGrouping.BuildOrdered(ordered, orderOptions), B(orderOptions, ordered)));
+Check("ordered path falls back for arbitrary native slot ordering", Equivalent(BuffGrouping.BuildOrdered(ordered.Reverse().ToArray(), orderOptions), B(orderOptions, ordered.Reverse().ToArray())));
+var sameSlot = new[] { E(0), E(0, BuffKind.Debuff), E(1) };
+Check("ordered path retains first-wins duplicate slots", Equivalent(BuffGrouping.BuildOrdered(sameSlot, all), B(all, sameSlot)));
+var sameType = new[] { new BuffEntry(0, 12, "A", BuffKind.Unknown), new BuffEntry(3, 12, "A", BuffKind.Unknown) };
+Check("ordered path retains duplicate identities", Equivalent(BuffGrouping.BuildOrdered(sameType, all), B(all, sameType)));
+const int expected = 194;
 if (passed != expected) throw new Exception($"Unexpected grouping test count: {passed}/{expected}.");
 Console.WriteLine($"Buff grouping: {passed}/{expected} PASS");

@@ -284,16 +284,36 @@ internal static class BuffGrouping
         foreach (var entry in source.OrderBy(e => e.Slot))
             if (entry.Slot >= 0 && entry.Type > 0 && seen.Add(entry.Slot))
                 valid.Add(entry);
+        return BuildUniqueOrdered(valid, options);
+    }
+
+    // Snapshot already visits valid native slots in ascending order.
+    // Validate the fast-path contract and use the stable general path on
+    // any unexpected input, rather than relaxing deduplication.
+    internal static BuffGroup[] BuildOrdered(IReadOnlyList<BuffEntry> source, GroupOptions options)
+    {
+        int previous = -1;
+        foreach (var entry in source)
+        {
+            if (entry.Slot <= previous || entry.Type <= 0) return Build(source, options);
+            previous = entry.Slot;
+        }
+        return BuildUniqueOrdered(source, options);
+    }
+
+    private static BuffGroup[] BuildUniqueOrdered(IReadOnlyList<BuffEntry> valid, GroupOptions options)
+    {
+        if (valid.Count == 0) return Array.Empty<BuffGroup>();
         var identities = new HashSet<(string, int)>();
-        var duplicateTypes = new HashSet<(string, int)>();
+        HashSet<(string, int)> duplicateTypes = null;
         foreach (var entry in valid)
             if (!identities.Add((entry.Owner, entry.Type)))
-                duplicateTypes.Add((entry.Owner, entry.Type));
+                (duplicateTypes ??= new HashSet<(string, int)>()).Add((entry.Owner, entry.Type));
         var groups = new Dictionary<GroupKey, List<BuffEntry>>();
         foreach (BuffEntry entry in valid)
         {
             var member = RulePresentation.ResolveEntry(entry, options);
-            GroupKey key = Key(entry, options, duplicateTypes.Contains((entry.Owner, entry.Type)));
+            GroupKey key = Key(entry, options, duplicateTypes?.Contains((entry.Owner, entry.Type)) == true);
             if (!groups.TryGetValue(key, out var children))
                 groups.Add(key, children = new List<BuffEntry>());
             children.Add(member);
