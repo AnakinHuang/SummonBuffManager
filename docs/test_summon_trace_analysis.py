@@ -35,15 +35,16 @@ class TraceTests(unittest.TestCase):
         self.assertEqual(analyze(trace(buff(1), projectile(1)))[1], [])
 
     def test_ambiguous_cluster(self):
-        _, rows, counts = analyze(trace(buff(5), projectile(5), projectile(7, "M/Q", 3)))
+        _, rows, counts, examples = analyze(trace(buff(5), projectile(5), projectile(7, "M/Q", 3)))
         self.assertFalse(rows)
         self.assertEqual(counts["ambiguous"], 1)
+        self.assertEqual(len(examples[0]), 3)
 
     def test_adjacent_burst_not_split(self):
         self.assertFalse(analyze(trace(buff(5), projectile(7), buff(9, "M/C", 3)))[1])
 
     def test_zero_sentry_nonminion_ignored(self):
-        _, rows, _ = analyze(trace(buff(5), projectile(5), projectile(5, "M/Q", 3, weight="0"),
+        _, rows, _, _ = analyze(trace(buff(5), projectile(5), projectile(5, "M/Q", 3, weight="0"),
                                    projectile(5, "M/R", 4, sentry=True),
                                    projectile(5, "M/S", 5, minion=False)))
         self.assertEqual(len(rows), 1)
@@ -72,6 +73,10 @@ class TraceTests(unittest.TestCase):
         for bad in (trace(buff(5), buff(6, "M/C")), trace(buff(5), buff(5))):
             with self.assertRaises(ValueError):
                 analyze(bad)
+
+    def test_continuity_rejected(self):
+        with self.assertRaisesRegex(ValueError, "continuity"):
+            analyze(trace(buff(5), buff(15), projectile(15)))
 
     def test_repeated_trace_ids_not_merged(self):
         prefix = "[SBM][HUD][ENTRY] trace=1 "

@@ -94,6 +94,7 @@ def analyze(trace):
     samples = validate(trace)
     events = defaultdict(list)
     identities = {}
+    previous_counts = {}
     seen = set()
     for row in trace.rows:
         kind = row.get("kind")
@@ -115,6 +116,10 @@ def analyze(trace):
         if record_key in seen:
             raise ValueError("duplicate aggregate row")
         seen.add(record_key)
+        aggregate_key = record_key[1:]
+        if before != previous_counts.get(aggregate_key, 0):
+            raise ValueError("aggregate count continuity broken")
+        previous_counts[aggregate_key] = after
         if sample == 1 or before != 0 or after == 0:
             continue
         # Unknown identities and invalid weights block isolation instead of
@@ -142,6 +147,7 @@ def analyze(trace):
         clusters[-1].extend((sample, kind, key) for kind, key in entries)
     evidence = defaultdict(list)
     counts = Counter()
+    ambiguous_examples = []
     for cluster in clusters:
         first, last = cluster[0][0], cluster[-1][0]
         if first <= 1 + GAP or samples - last < GAP:
@@ -152,6 +158,8 @@ def analyze(trace):
         if (any(kind == "block" for _, kind, _ in cluster) or
                 len(buffs) > 1 or len(projectiles) > 1 or last - first > GAP):
             counts["ambiguous"] += 1
+            if len(ambiguous_examples) < OUTPUT_LIMIT:
+                ambiguous_examples.append(tuple(cluster[:16]))
         elif len(buffs) == len(projectiles) == 1:
             bs, buff = buffs[0]
             ps, projectile = projectiles[0]
@@ -169,7 +177,7 @@ def analyze(trace):
         conflict = len(by_buff[buff]) > 1 or len(by_projectile[projectile]) > 1
         status = "conflicted" if conflict else "repeated-isolated" if len(observations) >= 2 else "single-isolated"
         result.append((buff, projectile, status, observations))
-    return samples, result, counts
+    return samples, result, counts, ambiguous_examples
 
 
 def report(path):
@@ -179,7 +187,7 @@ def report(path):
         for trace in read_traces(source):
             found += 1
             try:
-                samples, rows, counts = analyze(trace)
+                samples, rows, counts, ambiguous_examples = analyze(trace)
             except (ValueError, KeyError, OverflowError) as exc:
                 print(f"trace={trace.number} session={found} rejected: {exc}")
                 continue
@@ -193,6 +201,9 @@ def report(path):
                 examples = ",".join(f"{b}:{p}" for b, p in observations[:8])
                 print(f"buff={buff} projectile={projectile} evidence={status} "
                       f"observations={len(observations)} samplePairs={examples}")
+            for cluster in ambiguous_examples:
+                detail = " ".join(f"{sample}:{kind}:{key}" for sample, kind, key in cluster)
+                print(f"ambiguous_onsets={detail}")
     print(f"accepted={accepted}/{found}; candidate evidence only; no automatic mapping or logical counts")
     return accepted > 0
 
