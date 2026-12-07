@@ -140,10 +140,12 @@ Configs: {
 
 	MinionRemovalMode: {
 		Tooltip: ""
+
 		FILO: {
 			Label: FILO (Newest first)
 			Tooltip: Strict newest-first removal within each rank.
 		}
+
 		SmartFILO: {
 			Label: SM FILO (Smart newest)
 			Tooltip:
@@ -152,10 +154,12 @@ Configs: {
 				Prefer newer summons on ties. Bounded best-effort search.
 				'''
 		}
+
 		FIFO: {
 			Label: FIFO (Oldest first)
 			Tooltip: Strict oldest-first removal within each rank.
 		}
+
 		SmartFIFO: {
 			Label: SM FIFO (Smart oldest)
 			Tooltip:

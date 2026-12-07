@@ -141,10 +141,12 @@ Configs: {
 
 	MinionRemovalMode: {
 		Tooltip: ""
+
 		FILO: {
 			Label: FILO（后召先移）
 			Tooltip: 同一优先级内严格优先移除最后召唤的个体。
 		}
+
 		SmartFILO: {
 			Label: SM FILO（智能后召先移）
 			Tooltip:
@@ -154,10 +156,12 @@ Configs: {
 				采用有界尽力搜索。
 				'''
 		}
+
 		FIFO: {
 			Label: FIFO（先召先移）
 			Tooltip: 同一优先级内严格优先移除最早召唤的个体。
 		}
+
 		SmartFIFO: {
 			Label: SM FIFO（智能先召先移）
 			Tooltip:
