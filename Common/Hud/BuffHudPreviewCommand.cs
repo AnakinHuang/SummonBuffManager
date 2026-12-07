@@ -15,7 +15,27 @@ public sealed class BuffHudPreviewCommand : ModCommand
         if (Main.dedServ || Main.gameMenu)
             return;
         var system = ModContent.GetInstance<BuffHudPreviewSystem>();
-        if (args.Length == 1 && args[0].Equals("audit", System.StringComparison.OrdinalIgnoreCase))
+        if (args.Length > 0 && args[0].Equals("trace", System.StringComparison.OrdinalIgnoreCase))
+        {
+            int seconds = 60;
+            if (args.Length == 2 && args[1].Equals("stop", System.StringComparison.OrdinalIgnoreCase))
+                system.StopEntryTrace();
+            else if (args.Length >= 2 && args.Length <= 3 &&
+                args[1].Equals("next", System.StringComparison.OrdinalIgnoreCase) &&
+                (args.Length == 2 || int.TryParse(args[2], out seconds)) &&
+                SummonEntryTracePolicy.ValidDuration(seconds))
+            {
+                if (!system.ArmEntryTrace(seconds))
+                    caller.Reply("[SBM] trace rejected", SummonBuffManager.Accent);
+            }
+            else if (!(args.Length == 2 && args[1].Equals("status", System.StringComparison.OrdinalIgnoreCase)))
+            {
+                caller.Reply("/sbmhud trace next [45|60] | status | stop", SummonBuffManager.Accent);
+                return;
+            }
+            caller.Reply("[SBM] trace=" + system.EntryTraceStatus(), SummonBuffManager.Accent);
+        }
+        else if (args.Length == 1 && args[0].Equals("audit", System.StringComparison.OrdinalIgnoreCase))
         {
             system.Audit();
             caller.Reply("[SBM]", SummonBuffManager.Accent);

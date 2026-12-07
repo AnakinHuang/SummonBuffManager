@@ -446,3 +446,14 @@ Check("nearest rank p50 of eight", SummonAccountingPolicy.NearestRank(replayEvid
 Check("nearest rank extremes", SummonAccountingPolicy.NearestRank(replayEvidence, 1) == 2 && SummonAccountingPolicy.NearestRank(replayEvidence, 100) == 16);
 Check("single sample rank", SummonAccountingPolicy.NearestRank(new long[] { 7 }, 50) == 7);
 Console.WriteLine($"Summon accounting evidence: {passed}/12 PASS");
+
+passed = 0;
+Check("entry trace accepts only supported durations", SummonEntryTracePolicy.ValidDuration(45) && SummonEntryTracePolicy.ValidDuration(60));
+Check("entry trace rejects invalid durations", !SummonEntryTracePolicy.ValidDuration(0) && !SummonEntryTracePolicy.ValidDuration(-1) && !SummonEntryTracePolicy.ValidDuration(61));
+Check("entry trace 45 seconds before limit", !SummonEntryTracePolicy.Expired(44999, 45, 100));
+Check("entry trace 45 seconds limit", SummonEntryTracePolicy.Expired(45000, 45, 100));
+Check("entry trace 60 seconds before limit", !SummonEntryTracePolicy.Expired(59999, 60, 100));
+Check("entry trace 60 seconds limit", SummonEntryTracePolicy.Expired(60000, 60, 100));
+Check("entry trace sample limit", SummonEntryTracePolicy.Expired(1, 60, SummonEntryTracePolicy.SampleLimit));
+Check("entry trace row limit", SummonEntryTracePolicy.CanRecord(4095) && !SummonEntryTracePolicy.CanRecord(4096));
+Console.WriteLine($"Summon entry trace bounds: {passed}/8 PASS");

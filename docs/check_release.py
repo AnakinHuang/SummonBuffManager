@@ -361,6 +361,9 @@ require("ShouldUseOwnerSections(group)" in management and "group.Key.Kind == Gro
 accounting = read("Common/Hud/SummonAccountingDiagnostic.cs")
 require("Dump(includeAccounting: false)" in hud_preview and "internal bool Dump() => Dump(includeAccounting: true);" in hud_preview and "if (includeAccounting)" in hud_preview and "SummonAccountingDiagnostic.Run(player, config, groups" in hud_preview, "Explicit accounting dump only")
 require(all(token in accounting for token in ("projectile.owner != player.whoAmI", "projectile.minionSlots", "player.slotsMinions", "player.maxMinions", "RowLimit = 256", "ReplaySamples = 8", "Stopwatch.GetTimestamp()", "GC.GetAllocatedBytesForCurrentThread()", "mode=synchronous-replay")), "Bounded read-only accounting and replay evidence")
+entry_trace = read("Common/Hud/SummonEntryTrace.cs")
+require("public override void PostUpdateEverything()" in hud_preview and "public override void OnWorldLoad()" in hud_preview and 'FinishEntryTrace("world-unload", false)' in hud_preview and "nextEntryTraceSeconds = entryTraceSequence = 0" in hud_preview and "Dump(includeAccounting: true, armTooltip: false)" in hud_preview, "One-shot entry trace lifecycle")
+require(all(token in entry_trace for token in ("p.owner != player.whoAmI", "SummonEntryTracePolicy.Expired", "SummonEntryTracePolicy.CanRecord", "dropped=", "Main.GameUpdateCount", "player.slotsMinions", "p.minionSlots")), "Bounded local entry evidence")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):

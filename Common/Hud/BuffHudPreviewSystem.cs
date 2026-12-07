@@ -20,6 +20,8 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     private NativeBuffProbe probe;
     private NativeFrameProbe frameProbe;
     private int dumpSequence;
+    private int nextEntryTraceSeconds, entryTraceSequence;
+    private SummonEntryTrace entryTrace;
     private bool closePending;
     private bool autoRequested, autoOwned, autoSuppressed;
     private readonly Dictionary<NativeHudScope, string> autoRejected = new();
@@ -109,6 +111,63 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         if (!closePending)
             Mod.Logger.Error("[SBM][HUD][EXCEPTION] reason=preview-exception " + ex);
         Close();
+    }
+
+    internal string EntryTraceStatus() => entryTrace != null ? "active" :
+        nextEntryTraceSeconds != 0 ? $"armed-next-world-{nextEntryTraceSeconds}s" : "idle";
+
+    internal bool ArmEntryTrace(int seconds)
+    {
+        if (!HasPlayer() || entryTrace != null || !SummonEntryTracePolicy.ValidDuration(seconds))
+            return false;
+        nextEntryTraceSeconds = seconds;
+        return true;
+    }
+
+    internal void StopEntryTrace()
+    {
+        nextEntryTraceSeconds = 0;
+        FinishEntryTrace("manual-stop", HasPlayer());
+    }
+
+    public override void OnWorldLoad()
+    {
+        if (Main.dedServ || nextEntryTraceSeconds == 0) return;
+        entryTrace = new SummonEntryTrace(nextEntryTraceSeconds);
+        nextEntryTraceSeconds = 0;
+        entryTraceSequence++;
+        Mod.Logger.Info($"[SBM][HUD][ENTRY] trace={entryTraceSequence} armed-world seconds={entryTrace.Seconds} modMVID={typeof(BuffHudPreviewSystem).Module.ModuleVersionId}");
+    }
+
+    public override void PostUpdateEverything()
+    {
+        if (entryTrace == null || !HasPlayer()) return;
+        try
+        {
+            if (!entryTrace.Sample(Main.LocalPlayer))
+                FinishEntryTrace("window-complete", true);
+        }
+        catch (Exception ex)
+        {
+            Mod.Logger.Warn("[SBM][HUD][ENTRY] sampling-failed " + ex);
+            FinishEntryTrace("sampling-failed", false);
+        }
+    }
+
+    private void FinishEntryTrace(string reason, bool finalDump)
+    {
+        var current = entryTrace;
+        if (current == null) return;
+        entryTrace = null;
+        current.Flush(reason, line => Mod.Logger.Info($"[SBM][HUD][ENTRY] trace={entryTraceSequence} " + line));
+        if (finalDump)
+        {
+            Mod.Logger.Info($"[SBM][HUD][ENTRY] trace={entryTraceSequence} finalDumpSession={dumpSequence + 1}");
+            bool ok = Dump(includeAccounting: true, armTooltip: false);
+            if (HasPlayer())
+                Main.NewText(Language.GetTextValue("Mods.SummonBuffManager.Hud." +
+                    (ok ? "DumpComplete" : "DumpFailed")), SummonBuffManager.Accent);
+        }
     }
 
     public override void PostUpdateInput()
@@ -225,7 +284,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
 
     internal bool Dump() => Dump(includeAccounting: true);
 
-    private bool Dump(bool includeAccounting)
+    private bool Dump(bool includeAccounting, bool armTooltip = true)
     {
         if (!HasPlayer())
             return false;
@@ -263,7 +322,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
                 SummonAccountingDiagnostic.Run(player, config, groups,
                     line => Mod.Logger.Info($"[SBM][HUD][ACCOUNTING] session={session} " + line));
             Mod.Logger.Info($"[SBM][HUD][END] session={session} result=ok groups={groups.Length} rosterLines={rosterLines}");
-            GroupTooltipTrace.Arm(session, message => Mod.Logger.Info(message));
+            if (armTooltip) GroupTooltipTrace.Arm(session, message => Mod.Logger.Info(message));
             return true;
         }
         catch (Exception ex)
@@ -574,6 +633,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
 
     public override void OnWorldUnload()
     {
+        FinishEntryTrace("world-unload", false);
         StopFrameProbe("world-unload");
         StopProbe();
         CloseNow();
@@ -598,5 +658,6 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         GroupIcons.Clear();
         HudTooltipText.Clear();
         dumpSequence = 0;
+        nextEntryTraceSeconds = entryTraceSequence = 0;
     }
 }
