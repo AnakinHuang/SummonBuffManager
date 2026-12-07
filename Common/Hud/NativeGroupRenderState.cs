@@ -124,9 +124,10 @@ internal sealed class NativeGroupRenderState : UIState
     {
         if (group.Key.Kind == GroupKind.Status)
         {
-            string statusName = BuffHudPreviewState.GroupName(group);
-            string statusHint = config.ShowUsageHints && hintKey == "CompactManageHint" ? "\n" + L("StatusOpenHint") : "";
-            UICommon.TooltipMouseText(statusName + statusHint);
+            string statusName = BuffHudPreviewState.StatusTitle(group.Children[0].Type);
+            string statusHint = config.ShowUsageHints && hintKey == "CompactManageHint" ? "\n[c/E3C989:" + L("StatusOpenHint") + "]" : "";
+            HudTooltipText.ShowWithHeadings(statusName + "\n" + L("StatusReadOnlyHint") + statusHint, "",
+                BuffHudPreviewState.OwnerLine(group.Key.Owner));
             return;
         }
         float scale = Math.Max(0.1f, Main.UIScale);

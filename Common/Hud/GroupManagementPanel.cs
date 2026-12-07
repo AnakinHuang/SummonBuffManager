@@ -12,6 +12,7 @@ using Terraria.ModLoader;
 using Terraria.GameContent.UI.Elements;
 using Terraria.ID;
 using Terraria.UI.Chat;
+using ReLogic.Graphics;
 
 namespace SummonBuffManager.Common.Hud;
 
@@ -196,11 +197,19 @@ internal sealed class GroupManagementPanel
         }
     }
 
-    private static void Text(SpriteBatch batch, string text, int x, int y, int width, Color color, float maxScale = 0.8f)
+    private static void Text(SpriteBatch batch, string text, int x, int y, int width, Color color, float maxScale = 1f, bool fitWhole = false)
     {
-        var size = FontAssets.MouseText.Value.MeasureString(text);
-        float fit = Math.Min(maxScale, width / Math.Max(1f, size.X));
-        if (fit > 0f) Utils.DrawBorderString(batch, text, new Vector2(x, y), color, fit);
+        // Preserve native-size glyphs whenever height allows; fit width by
+        // readable prefix rather than shrinking long labels into tiny text.
+        var font = FontAssets.MouseText.Value;
+        float fit = Math.Min(maxScale, 22f / Math.Max(1f, font.MeasureString("Ag").Y));
+        if (fit <= 0f || width <= 0) return;
+        if (fitWhole) fit = Math.Min(fit, width / Math.Max(1f, font.MeasureString(text).X));
+        else text = StatisticsWindowPolicy.FitText(text, width / fit, v => font.MeasureString(v).X);
+        var position = new Vector2(x, y);
+        batch.DrawString(font, text, position + Vector2.One, Color.Black * .65f,
+            0f, Vector2.Zero, fit, SpriteEffects.None, 0f);
+        batch.DrawString(font, text, position, color, 0f, Vector2.Zero, fit, SpriteEffects.None, 0f);
     }
 
     // Same geometry as the plain text path; measure and paint complete native
@@ -209,7 +218,7 @@ internal sealed class GroupManagementPanel
     {
         var font = FontAssets.MouseText.Value;
         float measured = ChatManager.GetStringSize(font, text, Vector2.One).X;
-        float fit = Math.Min(maxScale, width / Math.Max(1f, measured));
+        float fit = Math.Min(Math.Min(maxScale, 22f / Math.Max(1f, font.MeasureString("Ag").Y)), width / Math.Max(1f, measured));
         if (fit > 0f)
             ChatManager.DrawColorCodedStringWithShadow(batch, font, text,
                 new Vector2(x, y), color, 0f, Vector2.Zero, new Vector2(fit));
@@ -324,11 +333,12 @@ internal sealed class GroupManagementPanel
         NativeGroupRenderer.DrawPanel(batch, panel, background);
         var pixel = TextureAssets.MagicPixel.Value;
         var gold = new Color(227, 201, 137);
-        string title = BuffHudPreviewState.GroupName(group) + (status ? "" : " [" + group.Children.Length + "]");
+        string title = status ? BuffHudPreviewState.StatusTitle(group.Children[0].Type) :
+            BuffHudPreviewState.GroupName(group) + " [" + group.Children.Length + "]";
         var titleColor = group.IsDebuff ? new Color(255, 150, 150) : SummonBuffManager.Accent;
         int titleWidth = panel.Right - close.Right - 16;
-        if (group.Key.Kind is GroupKind.Custom or GroupKind.Mod)
-            RichText(batch, title, close.Right + 8, panel.Y + 12, titleWidth, titleColor);
+        if (group.Key.Kind is GroupKind.Custom or GroupKind.Mod or GroupKind.Status)
+            RichText(batch, title, close.Right + 8, panel.Y + 12, titleWidth, titleColor, 1f);
         else Text(batch, title, close.Right + 8, panel.Y + 12, titleWidth, titleColor);
         // Same passive native X button and 34x32 sizing as the List window.
         // Our committed rectangle remains the sole input target.
@@ -376,12 +386,12 @@ internal sealed class GroupManagementPanel
         if (placeholder)
         {
             float measured = FontAssets.MouseText.Value.MeasureString(display).X;
-            float fit = Math.Min(0.76f, searchWidth / Math.Max(1f, measured));
+            float fit = Math.Min(Math.Min(0.9f, 22f / Math.Max(1f, FontAssets.MouseText.Value.MeasureString("Ag").Y)), searchWidth / Math.Max(1f, measured));
             searchX += Math.Max(0, (int)((searchWidth - measured * fit) / 2f));
         }
         Text(batch, display, searchX, searchBounds.Y + 4,
             placeholder ? searchBounds.Right - 6 - searchX : searchWidth,
-            placeholder ? Color.Silver : Color.White, 0.76f);
+            placeholder ? Color.Silver : Color.White, 0.9f, fitWhole: true);
         if (inside && clear.Contains(mouse) && !searchFocused) UICommon.TooltipMouseText(L("ManagementClearSearch"));
         batch.Draw(pixel, new Rectangle(x, bodyY - 5, panel.Width - 2 * GroupManagementLayout.Margin, 1), gold * background);
         int y = bodyY;
@@ -399,19 +409,24 @@ internal sealed class GroupManagementPanel
                 var item = statusRows[i];
                 if (item.Header)
                 {
-                    Text(batch, item.Row.Section, listX, y + 4, listWidth, SummonBuffManager.Accent, 0.75f);
-                    batch.Draw(pixel, new Rectangle(listX, y + StatusBuffPolicy.RowHeight - 3, listWidth, 1), gold * background);
+                    batch.Draw(pixel, new Rectangle(listX, y, listWidth, StatusBuffPolicy.RowHeight - 2), new Color(23, 34, 56) * .85f);
+                    batch.Draw(pixel, new Rectangle(listX, y, 2, StatusBuffPolicy.RowHeight - 2), gold);
+                    Text(batch, item.Row.Section, listX + 8, y + 4, listWidth - 16, gold);
+                    batch.Draw(pixel, new Rectangle(listX, y + StatusBuffPolicy.RowHeight - 3, listWidth, 1), gold * .8f);
                     continue;
                 }
                 int labelWidth = Math.Max(1, listWidth / 2 - 4);
                 int valueX = listX + labelWidth + 8, valueWidth = Math.Max(1, listWidth - labelWidth - 8);
-                Text(batch, item.Row.Label, listX, y + 4, labelWidth, Color.White, 0.76f);
-                float valueSize = FontAssets.MouseText.Value.MeasureString(item.Row.Value).X;
-                float fit = Math.Min(0.76f, valueWidth / Math.Max(1f, valueSize));
-                int rightX = valueX + Math.Max(0, (int)(valueWidth - valueSize * fit));
-                Text(batch, item.Row.Value, rightX, y + 4, Math.Max(1, valueX + valueWidth - rightX), gold, fit);
-                if (inside && allowInteraction && !searchFocused && new Rectangle(listX, y, listWidth, StatusBuffPolicy.RowHeight).Contains(mouse) &&
-                    !string.IsNullOrEmpty(item.Row.Tooltip)) UICommon.TooltipMouseText(item.Row.Tooltip);
+                Text(batch, item.Row.Label, listX, y + 4, labelWidth, Color.White);
+                var font = FontAssets.MouseText.Value;
+                float fit = Math.Min(1f, 22f / Math.Max(1f, font.MeasureString("Ag").Y));
+                string displayValue = StatisticsWindowPolicy.FitText(item.Row.Value, valueWidth / fit, v => font.MeasureString(v).X);
+                int rightX = valueX + Math.Max(0, (int)(valueWidth - font.MeasureString(displayValue).X * fit));
+                Text(batch, displayValue, rightX, y + 4, Math.Max(1, valueX + valueWidth - rightX), gold, fit);
+                if (inside && allowInteraction && !searchFocused && new Rectangle(listX, y, listWidth, StatusBuffPolicy.RowHeight).Contains(mouse))
+                    HudTooltipText.ShowWithHeadings(item.Row.Label + ": " + item.Row.Value +
+                        (string.IsNullOrEmpty(item.Row.Tooltip) ? "" : "\n" + item.Row.Tooltip), "",
+                        BuffHudPreviewState.OwnerLine(group.Key.Owner));
             }
         }
         else if (rows.Length == 0) Text(batch, L("ManagementNoResults"), listX, bodyY + 8, listWidth, Color.Silver);
@@ -423,9 +438,9 @@ internal sealed class GroupManagementPanel
             {
                 if (row.Owner != null)
                     RichText(batch, (row.Owner.Length == 0 ? BuffHudPreviewState.OwnerSectionName(row.Owner) : BuffHudPreviewState.OwnerTitle(row.Owner)) + " [" + row.SectionCount + "]",
-                        listX, y + 4, listWidth, SummonBuffManager.Accent, 0.75f);
+                        listX, y + 4, listWidth, SummonBuffManager.Accent, 1f);
                 else Text(batch, Section(row.Kind) + " [" + row.SectionCount + "]", listX, y + 4, listWidth,
-                    row.Kind == BuffKind.Debuff ? new Color(255, 150, 150) : SummonBuffManager.Accent, 0.75f);
+                    row.Kind == BuffKind.Debuff ? new Color(255, 150, 150) : SummonBuffManager.Accent, 1f);
                 batch.Draw(pixel, new Rectangle(listX, y + row.Height - 3, listWidth, 1), gold * background);
             }
             else
@@ -448,7 +463,7 @@ internal sealed class GroupManagementPanel
                         RemovalPreviewPresentation.Draw(batch, cell, opacity);
                     if (member.Kind == BuffKind.Summon || group.Key.Kind == GroupKind.Summon)
                         NativeGroupRenderer.DrawSummonCounter(batch, SummonRosterCounts.Label(Main.LocalPlayer, member.Type, counts),
-                            cell, Color.White, 0.9f, GroupManagementLayout.Pitch, GroupManagementLayout.RowHeight, 0.45f);
+                            cell, Color.White, 1f, GroupManagementLayout.Pitch, GroupManagementLayout.RowHeight, 0.45f);
                 }
             }
             y += row.Height;
@@ -463,7 +478,7 @@ internal sealed class GroupManagementPanel
             Color.Black * background, Color.White * background);
         batch.Draw(pixel, new Rectangle(x, panel.Bottom - GroupManagementLayout.Bottom,
             panel.Width - 2 * GroupManagementLayout.Margin, 1), gold * background);
-        Text(batch, L(status ? "StatusReadOnlyHint" : "ManagementCancelHint"), x, panel.Bottom - 25, panel.Width - 2 * GroupManagementLayout.Margin, Color.White, 0.75f);
+        Text(batch, L(status ? "StatusReadOnlyHint" : "ManagementCancelHint"), x, panel.Bottom - 25, panel.Width - 2 * GroupManagementLayout.Margin, Color.White, 1f);
         if (hovered is BuffEntry entry)
             BuffHudPreviewState.ShowBuffTooltip(Main.LocalPlayer, entry, compact: true);
         return request && !searchFocused ? hovered : null;

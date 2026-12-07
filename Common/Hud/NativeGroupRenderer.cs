@@ -76,7 +76,7 @@ internal static class NativeGroupRenderer
         float size = Math.Min(maximumScale, Math.Min((stepX - 2) / Math.Max(1f, measured.X),
             (stepY - cell.Height - 2) / Math.Max(1f, measured.Y)));
         if (size <= 0f) return;
-        var position = new Vector2(cell.Center.X - measured.X * size / 2f, cell.Bottom + 1);
+        var position = new Vector2(MathF.Round(cell.Center.X - measured.X * size / 2f), cell.Bottom + 1);
         batch.DrawString(font, text, position + Vector2.One, Color.Black * shadowOpacity,
             0f, Vector2.Zero, size, SpriteEffects.None, 0f);
         batch.DrawString(font, text, position, color, 0f, Vector2.Zero, size, SpriteEffects.None, 0f);
@@ -105,8 +105,19 @@ internal static class NativeGroupRenderer
             if (group.Key.Kind == GroupKind.Status) return;
             Color count = !colorCounters ? Color.White : (mark & RuleMark.Rejected) != 0 || group.IsDebuff ? new Color(255, 150, 150) :
                 (mark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
-            Utils.DrawBorderString(batch, group.Children.Length.ToString(),
-                new Vector2(bounds.X + 3, bounds.Y + 3), count, 0.7f);
+            string countText = group.Children.Length.ToString();
+            var font = FontAssets.MouseText.Value;
+            var measured = font.MeasureString(countText);
+            float countScale = Math.Min(.85f, Math.Min((bounds.Width - 6) / Math.Max(1f, measured.X),
+                (bounds.Height - 6) / Math.Max(1f, measured.Y)));
+            if (countScale > 0f)
+            {
+                var position = new Vector2(bounds.X + 3, bounds.Y + 3);
+                batch.DrawString(font, countText, position + Vector2.One, Color.Black * .8f,
+                    0f, Vector2.Zero, countScale, SpriteEffects.None, 0f);
+                batch.DrawString(font, countText, position, count,
+                    0f, Vector2.Zero, countScale, SpriteEffects.None, 0f);
+            }
             if (group.Key.Kind == GroupKind.Summon && !string.IsNullOrEmpty(summonSlots))
             {
                 DrawSmallCounter(batch, summonSlots, bounds, count, 0.80f, stepX, stepY);

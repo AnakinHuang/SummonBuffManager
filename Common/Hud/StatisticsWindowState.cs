@@ -243,14 +243,7 @@ internal sealed class StatisticsWindowState : UIState
                 if (group != row[1])
                 {
                     group = row[1];
-                    var heading = new UIText(group, 0.95f) { TextColor = Color.White };
-                    heading.Height.Set(29, 0);
-                    heading.Top.Set(4, 0);
-                    var section = new UIElement();
-                    section.Width.Set(0, 1);
-                    section.Height.Set(33, 0);
-                    section.Append(heading);
-                    entries.Add(section);
+                    entries.Add(new ReadOnlySection(group));
                 }
                 var text = new StatisticsRow();
                 entries.Add(text);

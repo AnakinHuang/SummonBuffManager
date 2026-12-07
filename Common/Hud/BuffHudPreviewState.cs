@@ -280,6 +280,14 @@ internal sealed class BuffHudPreviewState : UIState
     {
         string title = owner == "Terraria" ? L("Terraria") :
             ModLoader.TryGetMod(owner, out Mod source) ? source.DisplayName : owner;
+        return SafeCaption(title, owner);
+    }
+
+    internal static string StatusTitle(int id) => id > 0 && id < BuffLoader.BuffCount
+        ? SafeCaption(Lang.GetBuffName(id), Name(id)) : Name(id);
+
+    private static string SafeCaption(string title, string fallback)
+    {
         title = ChatManager.Regexes.Format.Replace((title ?? "").Replace('\r', ' ').Replace('\n', ' '), match =>
         {
             var color = ColorTag.Match(match.Value);
@@ -290,7 +298,7 @@ internal sealed class BuffHudPreviewState : UIState
         }).Trim();
 
         if (string.IsNullOrWhiteSpace(title))
-            return owner;
+            return fallback;
         return title;
     }
 
