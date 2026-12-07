@@ -1,3 +1,4 @@
+using AnakinsQoL.Internal;
 using System;
 using System.Linq;
 using SummonBuffManager.Common.Hud;
@@ -526,3 +527,24 @@ Check("missing recycling falls to petty", GroupIconPolicy.FirstAvailable(Semanti
 Check("no available achievement returns default for gem", GroupIconPolicy.FirstAvailable(SemanticGroupIcon.Pets, key => key, key => false) == null);
 Check("other categories unchanged", GroupIconPolicy.AchievementKeys(SemanticGroupIcon.World).Length == 0 && GroupIconPolicy.AchievementKeys(SemanticGroupIcon.Placeable).Length == 0 && GroupIconPolicy.AchievementKeys(SemanticGroupIcon.None).Length == 0);
 Console.WriteLine($"Ordered native achievement fallback: {passed}/10 PASS");
+
+passed = 0;
+var r8Catalog = NativeCompactPolicy.TrustedCatalog.Split('\n');
+var r8Page = new TooltipCatalogPage(r8Catalog);
+Check("catalog first page and dynamic count", r8Page.Page == 1 && r8Page.Count == 82 && r8Page.PageCount == 21 && r8Page.Text.Contains(r8Catalog[0]) && r8Page.Text.Contains(r8Catalog[3]) && !r8Page.Text.Contains(r8Catalog[4]));
+r8Page.Move(-1);
+Check("catalog clamps first page", r8Page.Page == 1);
+for (int i = 0; i < 30; i++) r8Page.Move(1);
+Check("catalog clamps last partial page", r8Page.Page == 21 && r8Page.Text.Contains(r8Catalog[80]) && r8Page.Text.Contains(r8Catalog[81]) && !r8Page.Text.Contains(r8Catalog[79]));
+r8Page.Move(-1);
+Check("catalog previous page", r8Page.Page == 20 && r8Page.Text.Contains(r8Catalog[76]));
+r8Page.Resize(2);
+Check("catalog constrained viewport preserves anchor", r8Page.PageCount == 41 && r8Page.Page == 39 && r8Page.Text.Contains(r8Catalog[76]));
+r8Page.Resize(1);
+Check("catalog single entry pagination", r8Page.PageCount == 82 && r8Page.Page == 77 && r8Page.Text.Contains(r8Catalog[76]));
+Check("catalog metadata rejects empty and markup", !TooltipCatalogPage.Valid(Array.Empty<string>()) && !TooltipCatalogPage.Valid(new[] { "[i:1]" }) && !TooltipCatalogPage.Valid(new[] { "a\nb" }));
+var r8Mutable = new[] { "original", "second" };
+var r8Isolated = new TooltipCatalogPage(r8Mutable);
+r8Mutable[0] = "changed";
+Check("catalog copy isolated from source mutation", r8Isolated.Text.Contains("original") && !r8Isolated.Text.Contains("changed"));
+Console.WriteLine($"Paged tooltip catalog: {passed}/8 PASS");

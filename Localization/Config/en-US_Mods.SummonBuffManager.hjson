@@ -169,8 +169,8 @@ Configs: {
 				Unknown owners, unsupported callbacks and unsafe layouts
 				still fall back to native rendering.
 
-				View the current trusted mod list (12 entries per page):
-				{0}
+				Hover: Page Up / Page Down to browse the list.
+				Chat (12 entries per page): {0}
 				'''
 		}
 

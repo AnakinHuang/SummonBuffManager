@@ -44,6 +44,11 @@ public sealed class SummonBuffManager : Mod
         {
             try
             {
+                if (lmc.Call("RegisterScalarEditor", this, typeof(TrustedCatalogElement), typeof(bool)) is true &&
+                    lmc.Call("RegisterTooltipCatalog", this, typeof(BuffHudConfig),
+                        nameof(BuffHudConfig.TrustedHudHookAllowlist), NativeCompactPolicy.TrustedCatalog.Split('\n')) is true)
+                    Logger.Info("[SBM] Registered paged trusted HUD catalog with LMC.");
+                else Logger.Warn("[SBM] LMC paged trusted HUD catalog unavailable; native and chat catalog remain available.");
                 if (lmc.Call("GetScalarEditorApiVersion") is int version && version == 1 &&
                     lmc.Call("RegisterScalarEditor", this, typeof(CustomTitleColorElement), typeof(Color)) is true &&
                     lmc.Call("RegisterScalarEditor", this, typeof(CustomTitleNameElement), typeof(string)) is true)

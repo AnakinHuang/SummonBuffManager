@@ -74,8 +74,8 @@ internal static class NativeCompactPolicy
          (h.Method == (equipment ? "IL_Main_DrawInventory" : "IL_Main_DrawInterface_Resources_Buffs") ||
           h.Method == "ClickBuff"));
 
-    // Single release-pinned catalog. The same literal is formatted into both
-    // native and LMC tooltips by tML TooltipArgs. Numeric entries refer to
+    // Single release-pinned catalog. Native, LMC and chat all derive pages
+    // from this literal; admission derives keys from the same data. Entries refer to
     // verified Workshop item IDs, not display-name matching or a live tag query.
     internal const string TrustedCatalog =
         "• Summoners' Association (2561619075)\n" +
