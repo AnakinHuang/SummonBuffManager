@@ -184,6 +184,8 @@ internal static class BuffSnapshot
             else if (CalamityAccessories.Contains(identity)) reviewed[buff.Type] = BuffKind.Accessory;
             else if (CalamityPlaceables.Contains(identity)) reviewed[buff.Type] = BuffKind.Placeable;
             else if (CalamityPositive.Contains(identity)) reviewed[buff.Type] = BuffKind.Ordinary;
+            else if (identity == "CalamityMod.Buffs.Summon.ExoskeletonCannons" &&
+                SummonCountPolicy.CalamityVersion(buff.Mod.Version.ToString())) reviewed[buff.Type] = BuffKind.Summon;
             // Source-reviewed exact base class. Inspect CLR type metadata
             // only; no invocation of protected properties or mod methods.
             for (Type t = buff.GetType(); t != null; t = t.BaseType)

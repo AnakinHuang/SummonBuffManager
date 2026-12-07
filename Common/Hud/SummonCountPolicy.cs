@@ -6,10 +6,11 @@ namespace SummonBuffManager.Common.Hud;
 // Pure production formatter and narrowly bounded metadata pattern check.
 internal static class SummonCountPolicy
 {
-    internal static string Format(int? count, int? capacity, bool approximate)
+    internal static string Format(double? count, int? capacity, bool approximate)
     {
-        if (!count.HasValue || count.Value < 0) return "?/?";
-        string number = count.Value.ToString(CultureInfo.InvariantCulture);
+        if (!count.HasValue || !double.IsFinite(count.Value) || count.Value < 0) return "?/?";
+        string number = count.Value.ToString("0.######", CultureInfo.InvariantCulture);
+        if (count.Value > 0 && number == "0") number = count.Value.ToString("G6", CultureInfo.InvariantCulture);
         string limit = capacity.HasValue && capacity.Value >= 0
             ? capacity.Value.ToString(CultureInfo.InvariantCulture) : "?";
         return number + (approximate ? "*" : "") + "/" + limit;
@@ -35,16 +36,19 @@ internal static class SummonCountPolicy
 
     // Exact logical units are reported only for reviewed complete shapes.
     // A partial pair or changed projectile weight must not be rounded.
-    internal readonly record struct Observation(int Count, int Eligible, float MinWeight, float MaxWeight, int North, int South)
+    internal readonly record struct Observation(int Count, int Eligible, float MinWeight, float MaxWeight, int North, int South, double Slots = 0d, int IndexMask = 0, bool InvalidIndex = false)
     {
-        internal Observation Add(bool eligible, float weight, float role)
+        internal Observation Add(bool eligible, float weight, float role, float index = float.NaN)
         {
-            if (!eligible || !float.IsFinite(weight) || weight <= 0f)
+            if (!eligible || !float.IsFinite(weight) || weight < 0f)
                 return this with { Count = Count + 1 };
+            int bit = float.IsFinite(index) && index >= 0f && index < 4f && index == (int)index
+                ? 1 << (int)index : 0;
             return new(Count + 1, Eligible + 1,
                 Eligible == 0 ? weight : Math.Min(MinWeight, weight),
                 Eligible == 0 ? weight : Math.Max(MaxWeight, weight),
-                North + (role == 1f ? 1 : 0), South + (role == 0f ? 1 : 0));
+                North + (role == 1f ? 1 : 0), South + (role == 0f ? 1 : 0),
+                Slots + weight, IndexMask | bit, InvalidIndex || bit == 0 || (IndexMask & bit) != 0);
         }
         internal bool Shape(float weight) => Count > 0 && Count == Eligible &&
             MinWeight == weight && MaxWeight == weight;
@@ -57,6 +61,52 @@ internal static class SummonCountPolicy
         elster.Count == 1 && ariane.Count == 1 && elster.Shape(1f) && ariane.Shape(1f) ? 1 : null;
     internal static int? FoxTier(Observation value, int tier, int totalTierEntities) =>
         tier >= 1 && tier <= 9 && value.Count == 1 && totalTierEntities == 1 && value.Shape(tier) ? 1 : null;
+
+    // Read-only budget calculation; never treat free slots as an unknown M.
+    internal static int? CappedAdditional(int capacity, float used, float cost, int remaining)
+    {
+        int? budget = Additional(capacity, used, cost);
+        return remaining < 0 || !budget.HasValue ? null : Math.Min(budget.Value, remaining);
+    }
+
+    // Native used budget must agree with the same live owner scan before
+    // calculating additional units. Small float accumulation noise is allowed.
+    internal static bool BudgetMatches(int capacity, float used, double observed) =>
+        capacity >= 0 && float.IsFinite(used) && used >= 0f &&
+        double.IsFinite(observed) && observed >= 0d &&
+        Math.Abs(used - observed) <= Math.Max(0.00001d, Math.Abs(used) * 0.000001d);
+
+    internal static int MergeClaim(int prior, int buff) => prior == 0 || prior == buff ? buff : -1;
+
+    internal static bool Complete(Observation value) => value.Count == value.Eligible;
+    internal static bool EmptyOrShape(Observation value, float weight) =>
+        value.Count == 0 || value.Shape(weight);
+
+    internal static int? IndexedRemaining(ReadOnlySpan<Observation> values)
+    {
+        int mask = 0, total = 0;
+        foreach (var value in values)
+        {
+            if (!EmptyOrShape(value, 3f) || value.InvalidIndex || (mask & value.IndexMask) != 0)
+                return null;
+            mask |= value.IndexMask;
+            total += value.Count;
+        }
+        return total <= 4 && total == System.Numerics.BitOperations.PopCount((uint)mask) ? 4 - total : null;
+    }
+
+    // MirrorofKalandra.CanUseItem stops at HopeShredder even with earlier gaps.
+    internal static int? UniqueSetRemaining(ReadOnlySpan<Observation> values)
+    {
+        if (values.Length != 5) return null;
+        int total = 0;
+        foreach (var value in values)
+        {
+            if (value.Count > 1 || !EmptyOrShape(value, 1f)) return null;
+            total += value.Count;
+        }
+        return values[4].Count == 1 ? 0 : 5 - total;
+    }
 
     internal static bool TryReadDirectCall(byte[] il, out int token)
     {

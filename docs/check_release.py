@@ -284,9 +284,9 @@ rounded_raw = (root / "docs/test_rounded_icons.py").read_bytes()
 require(hashlib.sha1(b"blob " + str(len(rounded_raw)).encode() + b"\0" + rounded_raw).hexdigest() == "808127ae3e04f479e83b1b2fad5f70e0b2309d47", "Shared rounded icon test_rounded_icons.py blob")
 require("RoundedIcon.DrawFit(batch, texture, bounds" in renderer and "new GroupIconElement(new GroupIcons.Icon(TextureAssets.Buff[id]), false)" in hud_state and "command.Draw(delta, roundIcon: true, iconOpacity: individualOpacity)" in compact and "command.Draw(Vector2.Zero)" in compact and "RoundedIcon.TryDrawNative" in compact, "Scoped rounded group/member/list and committed individual icons")
 require(all(token in renderer for token in ("RoundedIcon.DrawRing(batch, pixel, bounds, radius, outline)", "RoundedIcon.DrawRing(batch, pixel, Inset(bounds, 1), radius - 1, Gold * opacity)", "RoundedIcon.DrawRing(batch, pixel, Inset(bounds, 2), radius - 2, outline)", "Color.Black * opacity")), "Black gold black icon border within existing cell")
-require("CalamityPrimaryLinks" in snapshot and "reviewedSummonLinks.TryGetValue" in snapshot and "TryDirectPrimaryType" in snapshot and "SummonCountPolicy.TryReadDirectCall" in snapshot and "called.DeclaringType != typeof(ModContent)" in snapshot and "getter.Invoke(" not in snapshot and "new SummonRosterCounts.Counts(player)" in render_state, "Source-reviewed primary proxies with metadata-only lookup")
+require("CalamityPrimaryLinks" in snapshot and "reviewedSummonLinks.TryGetValue" in snapshot and "TryDirectPrimaryType" in snapshot and "SummonCountPolicy.TryReadDirectCall" in snapshot and "called.DeclaringType != typeof(ModContent)" in snapshot and "getter.Invoke(" not in snapshot and "new SummonRosterCounts.Counts(player)" in render_state, "Source-reviewed primary slot lower bounds with metadata-only lookup")
 roster_counts = read("Common/Hud/SummonRosterCounts.cs")
-require("SummonCountPolicy.Format(live, capacity, !verified)" in roster_counts and "projectile.owner != player.whoAmI" in roster_counts and "if (value >= 0) return value" not in roster_counts and "count.Value < 0" in read("Common/Hud/SummonCountPolicy.cs") and "label={reading.Label}" in hud_preview and "schema=III-B.2c-1-r5" in hud_preview, "Live owner count and explicit bounded diagnostics")
+require("SummonCountPolicy.Format(observed.Slots, capacity, !complete)" in roster_counts and "projectile.owner != player.whoAmI" in roster_counts and "if (value >= 0) return value" not in roster_counts and "count.Value < 0" in read("Common/Hud/SummonCountPolicy.cs") and "label={reading.Label}" in hud_preview and "schema=III-B.4c-slots-v1" in hud_preview, "Live owner slot accounting and explicit bounded diagnostics")
 
 group_icons = read("Common/Hud/GroupIcons.cs")
 require(all(token in group_icons for token in ("ItemID.LargeDiamond", "ItemID.LargeSapphire", "ItemID.LargeTopaz", "ItemID.LargeEmerald", "ItemID.LargeAmber", "ItemID.LargeAmethyst", "ItemID.LargeRuby", "UI/Bestiary/Icon_Tags_Shadow", "UI/Bestiary/Icon_Locked", "ModContent.RequestIfExists", "Buff(group.CustomIcon)", "Mod.PlaceholderModIcon")), "Native preset icon mapping and configured custom override")
@@ -302,7 +302,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "618085ef4cf3757b94a39f8b303a41710723506d"
+expected_hash = "fd65e07b0c2b1b8165bfb634428a82d9f348f0bf"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -423,6 +423,7 @@ for lang in ("en-US", "zh-Hans"):
     require(all(token in loc for token in ("StatusOpenHint:", "StatusReadOnlyHint:", "StatusNoData:", "StatusSearch:", "StatusNoResults:", "SM FILO", "SM FIFO")), f"{lang}: status and removal mode localization")
 require("StatusPlacement.TryParse(args" in mod and "if (!useStatusPanel)" in status_registry and "PreferredIndex" in grouping and "StringComparer.Ordinal.Compare(left.StatusName" in grouping and "afterCollections = normal.Count" in grouping, "Generic status placement and owned opt-out")
 require("SummonCountPolicy.DisplayLabel(raw)" in renderer and "DrawSummonCounter(" in render_state and "DrawSummonCounter(" in management and 'raw == "?/?"' in read("Common/Hud/SummonCountPolicy.cs") and "Unexpected status placement and count display test count: {passed}/17" in read("docs/native_hud_layout_tests.cs.txt"), "Presentation-only unknown count suppression and dash fallback")
+require(all(token in roster_counts for token in ("IndexedRemaining", "UniqueSetRemaining", "BudgetMatches", "MergeClaim", "ambiguous-slot-claim", "projectile.minionSlots", "StaffMinionSlotsRequired", "ExoskeletonCannons", "KalandraMirrorBuff", "MagicHatBuff", "EndoCooperBuff", "CosmicViperEngineBuff")) and "Unexpected summon slot accounting cases: {passed}/38" in read("docs/native_hud_layout_tests.cs.txt"), "Actual occupied slots and bounded reviewed additional-unit rules")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):

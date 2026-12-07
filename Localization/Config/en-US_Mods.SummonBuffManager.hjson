@@ -745,7 +745,7 @@ Hud: {
 	RuleUnresolvedBody: The rule could not be resolved to a unique category; safe automatic classification was retained.
 	RuleUnresolvedShort: Unresolved
 	RuleBothProblemsBody: Some rules were not applied and others could not be resolved; review precedence, conflicts and classification evidence.
-	SummonCountHint: Current units / additional units fitting free minion slots without replacement. * = projectile estimate; - = unknown. No count means unidentified.
+	SummonCountHint: Occupied minion slots / additional complete summons without replacing existing minions, within shared free slots and the summon's own limit. * = confirmed partial slots; - = unknown. No count means unidentified.
 	RuleCorrected: Rule Resolved
 	RuleCorrectedBody: A manual display rule was applied or resolved.
 	BannerNativeTooltip: Hover over the original banner icon to view all active monster banner details.

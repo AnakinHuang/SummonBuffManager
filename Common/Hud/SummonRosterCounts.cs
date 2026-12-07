@@ -2,13 +2,14 @@ using System;
 using Terraria;
 using Terraria.ID;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
 using Terraria.ModLoader;
 
 namespace SummonBuffManager.Common.Hud;
 
-// Read-only current player counts. Simple vanilla identities cross-checked
-// against SummonersAssociation 1.4; reviewed complete complex shapes may show
-// logical units and additional free-slot units. Other mod links remain approximate primary proxies.
+// N = observed occupied minion slots; M = additional whole summons within
+// shared free slots and reviewed intrinsic limits. No foreign callbacks.
 internal static class SummonRosterCounts
 {
     private static int SimpleVanilla(int buff) => buff switch
@@ -30,26 +31,35 @@ internal static class SummonRosterCounts
         _ => 0
     };
 
+    private static int VanillaProxy(int buff) => buff switch
+    {
+        BuffID.StardustDragonMinion => ProjectileID.StardustDragon2,
+        BuffID.AbigailMinion => ProjectileID.AbigailCounter,
+        BuffID.StormTiger => ProjectileID.StormTigerGem,
+        _ => 0
+    };
+
     private static int? VerifiedAdditional(Player player, int type, Counts counts)
     {
         if (!ContentSamples.ProjectilesByType.TryGetValue(type, out var sample) ||
-            !sample.minion || sample.sentry || !float.IsFinite(sample.minionSlots) || sample.minionSlots <= 0f)
+            !sample.minion || sample.sentry || !float.IsFinite(sample.minionSlots) || sample.minionSlots != 1f ||
+            !counts.Observe(type).Shape(1f))
             return null;
-        var observation = counts.Observe(type);
-        if (observation.Count > 0 && !observation.Shape(sample.minionSlots)) return null;
-        return SummonCountPolicy.Additional(player.maxMinions, player.slotsMinions, sample.minionSlots);
+        return SummonCountPolicy.Additional(player.maxMinions, player.slotsMinions, 1f);
     }
 
-    // One bounded live owner/type scan per roster, independent of a stale
-    // or negative native count cache. Only registered types are queried.
+    // One bounded live owner/type scan, and one active Buff claim index per
+    // roster. No per-member projectile scans; ambiguous claims fail closed.
     internal sealed class Counts
     {
         private readonly Player player;
         private Dictionary<int, SummonCountPolicy.Observation> active;
+        private Dictionary<int, int> claims;
+        private double totalSlots;
+        internal bool BudgetReliable => SummonCountPolicy.BudgetMatches(player.maxMinions, player.slotsMinions, totalSlots);
         internal Counts(Player player) => this.player = player;
         internal int? Cached(int type) => type > 0 && type < player.ownedProjectileCounts.Length
             ? player.ownedProjectileCounts[type] : null;
-
         internal int? Count(int type) => type <= 0 || type >= ProjectileLoader.ProjectileCount ? null : Observe(type).Count;
 
         internal SummonCountPolicy.Observation Observe(int type)
@@ -65,25 +75,58 @@ internal static class SummonRosterCounts
                         continue;
                     active.TryGetValue(projectile.type, out var previous);
                     float role = projectile.ai != null && projectile.ai.Length > 1 ? projectile.ai[1] : float.NaN;
-                    active[projectile.type] = previous.Add(projectile.minion && !projectile.sentry, projectile.minionSlots, role);
+                    float index = projectile.ai != null && projectile.ai.Length > 0 ? projectile.ai[0] : float.NaN;
+                    active[projectile.type] = previous.Add(projectile.minion && !projectile.sentry, projectile.minionSlots, role, index);
+                    if (projectile.minion && !projectile.sentry && float.IsFinite(projectile.minionSlots) && projectile.minionSlots > 0f)
+                        totalSlots += projectile.minionSlots;
                 }
             }
             return active.TryGetValue(type, out var actual) ? actual : default;
+        }
+
+        private void Claim(int buff, int type)
+        {
+            if (type <= 0) return;
+            claims.TryGetValue(type, out int other);
+            claims[type] = SummonCountPolicy.MergeClaim(other, buff);
+        }
+
+        internal bool Unambiguous(int buff, int type)
+        {
+            if (claims == null)
+            {
+                EnsureReviewedLinks();
+                claims = new Dictionary<int, int>();
+                for (int i = 0; i < player.buffType.Length; i++)
+                {
+                    int id = player.buffType[i];
+                    if (id <= 0 || id >= BuffLoader.BuffCount) continue;
+                    if (reviewedLinks.TryGetValue(id, out var link))
+                    {
+                        foreach (int candidate in link.Types) Claim(id, candidate);
+                        continue;
+                    }
+                    int candidateType = SimpleVanilla(id);
+                    if (candidateType == 0) candidateType = VanillaProxy(id);
+                    if (candidateType == 0 && id >= BuffID.Count)
+                        BuffSnapshot.TrySummonRosterLink(id, out candidateType, out _);
+                    Claim(id, candidateType);
+                }
+            }
+            return claims.TryGetValue(type, out int owner) && owner == buff;
         }
     }
 
     internal readonly record struct Reading(int Projectile, string Source, int? Cached, int? Live, string Label);
 
-    // Pinned upstream code, exact registered identities and live shape checks.
-    // No foreign callbacks, guessed names or automatic temporal mappings.
     private static int RegisteredProjectile(string mod, string name, string clr)
     {
         return ModContent.TryFind<ModProjectile>(mod, name, out var projectile) &&
             projectile.GetType().FullName == clr ? projectile.Type : 0;
     }
 
-    private enum ComplexKind { Poles, Lilies, Fox }
-    private readonly record struct ComplexLink(ComplexKind Kind, int Primary, int Partner, int Tier);
+    private enum ComplexKind { Poles, Lilies, Fox, Arms, Mirror, Singleton, Fixed, Optic }
+    private readonly record struct ComplexLink(ComplexKind Kind, int[] Types, float Cost = 0f, int Tier = 0);
     private static Dictionary<int, ComplexLink> reviewedLinks;
     private static int[] foxTypes;
 
@@ -99,17 +142,32 @@ internal static class SummonRosterCounts
         var links = new Dictionary<int, ComplexLink>();
         void Add(string mod, string name, string clr, ComplexLink link)
         {
-            if (link.Primary > 0 && ModContent.TryFind<ModBuff>(mod, name, out var buff) &&
+            foreach (int type in link.Types) if (type <= 0) return;
+            if (ModContent.TryFind<ModBuff>(mod, name, out var buff) &&
                 buff.GetType().FullName == clr) links[buff.Type] = link;
         }
+        void Calamity(string buff, ComplexKind kind, string projectileNamespace, float cost, params string[] names)
+        {
+            var types = new int[names.Length];
+            for (int i = 0; i < names.Length; i++)
+                types[i] = RegisteredProjectile("CalamityMod", names[i], projectileNamespace + "." + names[i]);
+            Add("CalamityMod", buff, "CalamityMod.Buffs.Summon." + buff, new(kind, types, cost));
+        }
+
+        links[BuffID.TwinEyesMinion] = new(ComplexKind.Optic,
+            new int[] { ProjectileID.Retanimini, ProjectileID.Spazmamini }, 1f);
         if (ModLoader.TryGetMod("CalamityMod", out var calamity) && SummonCountPolicy.CalamityVersion(calamity.Version.ToString()))
         {
-            int poles = RegisteredProjectile("CalamityMod", "PoleWarperSummon", "CalamityMod.Projectiles.DraedonsArsenal.PoleWarperSummon");
-            Add("CalamityMod", "PoleWarperBuff", "CalamityMod.Buffs.Summon.PoleWarperBuff", new(ComplexKind.Poles, poles, 0, 0));
-            int elster = RegisteredProjectile("CalamityMod", "LiliesOfFinalityElster", "CalamityMod.Projectiles.Summon.LiliesOfFinalityElster");
-            int ariane = RegisteredProjectile("CalamityMod", "LiliesOfFinalityAriane", "CalamityMod.Projectiles.Summon.LiliesOfFinalityAriane");
-            if (ariane > 0)
-                Add("CalamityMod", "LiliesOfFinalityBuff", "CalamityMod.Buffs.Summon.LiliesOfFinalityBuff", new(ComplexKind.Lilies, elster, ariane, 0));
+            Calamity("PoleWarperBuff", ComplexKind.Poles, "CalamityMod.Projectiles.DraedonsArsenal", 1f, "PoleWarperSummon");
+            Calamity("LiliesOfFinalityBuff", ComplexKind.Lilies, "CalamityMod.Projectiles.Summon", 2f, "LiliesOfFinalityElster", "LiliesOfFinalityAriane");
+            Calamity("ExoskeletonCannons", ComplexKind.Arms, "CalamityMod.Projectiles.Summon.SmallAresArms", 3f,
+                "ExoskeletonPlasmaCannon", "ExoskeletonTeslaCannon", "ExoskeletonLaserCannon", "ExoskeletonGaussNukeCannon");
+            Calamity("KalandraMirrorBuff", ComplexKind.Mirror, "CalamityMod.Projectiles.Summon.MirrorofKalandraMinions", 1f,
+                "AtzirisDisfavor", "Starforge", "Paradoxica", "WindRipper", "HopeShredder");
+            Calamity("MagicHatBuff", ComplexKind.Singleton, "CalamityMod.Projectiles.Summon.Umbrella", 5f,
+                "MagicHat", "MagicArrow", "MagicHammer", "MagicAxe", "MagicUmbrella", "MagicRifle");
+            Calamity("EndoCooperBuff", ComplexKind.Singleton, "CalamityMod.Projectiles.Summon", 10f, "EndoCooperBody", "EndoCooperLimbs");
+            Calamity("CosmicViperEngineBuff", ComplexKind.Fixed, "CalamityMod.Projectiles.Summon", 1f, "CosmicViperSummon");
         }
         if (ModLoader.TryGetMod("StarsAbove", out var stars) && stars.Version.ToString() == "2.1.8.4")
         {
@@ -125,7 +183,7 @@ internal static class SummonRosterCounts
                 foxTypes = types;
                 for (int i = 1; i <= 9; i++)
                     Add("StarsAbove", "KifrosseBuff" + i, "StarsAbove.Buffs.Summon.Kifrosse.KifrosseBuff" + i,
-                        new(ComplexKind.Fox, types[i - 1], 0, i));
+                        new(ComplexKind.Fox, new[] { types[i - 1] }, Tier: i));
             }
         }
         reviewedLinks = links;
@@ -133,37 +191,85 @@ internal static class SummonRosterCounts
 
     private static Reading? ReviewedComplex(Player player, int buff, Counts counts)
     {
-        if (buff < BuffID.Count) return null;
         EnsureReviewedLinks();
         if (!reviewedLinks.TryGetValue(buff, out var link)) return null;
-        int primary = link.Primary;
-        int? logical;
-        string source;
-        if (link.Kind == ComplexKind.Poles)
+        int primary = link.Types[0];
+        string source = link.Kind switch
         {
-            logical = SummonCountPolicy.PolePairs(counts.Observe(primary));
-            source = "reviewed-pole-pairs";
-        }
-        else if (link.Kind == ComplexKind.Lilies)
+            ComplexKind.Poles => "reviewed-slots-poles",
+            ComplexKind.Lilies => "reviewed-slots-lilies",
+            ComplexKind.Fox => "reviewed-slots-fox",
+            ComplexKind.Arms => "reviewed-slots-arms",
+            ComplexKind.Mirror => "reviewed-slots-mirror",
+            ComplexKind.Singleton => "reviewed-slots-singleton",
+            ComplexKind.Fixed => "reviewed-slots-fixed",
+            _ => "reviewed-slots-optic"
+        };
+        // Max reviewed shape is six types; value-only stack storage.
+        Span<SummonCountPolicy.Observation> values = stackalloc SummonCountPolicy.Observation[link.Types.Length];
+        double slots = 0;
+        bool complete = true;
+        for (int i = 0; i < link.Types.Length; i++)
         {
-            logical = SummonCountPolicy.LilyPair(counts.Observe(primary), counts.Observe(link.Partner));
-            source = "reviewed-lily-pair";
+            int type = link.Types[i];
+            if (!counts.Unambiguous(buff, type))
+                return new(primary, "ambiguous-slot-claim", counts.Cached(primary), counts.Count(primary), "?/?");
+            values[i] = counts.Observe(type);
+            slots += values[i].Slots;
+            complete &= SummonCountPolicy.Complete(values[i]);
         }
-        else
+        int? remaining = null;
+        if (complete && slots > 0)
         {
-            int total = 0;
-            foreach (int type in foxTypes) total += counts.Observe(type).Count;
-            logical = SummonCountPolicy.FoxTier(counts.Observe(primary), link.Tier, total);
-            source = "reviewed-fox-tier";
-            // Stale tier-one/auxiliary state is not a second summon.
-            return new(primary, logical.HasValue ? source : "reviewed-fox-tier-unconfirmed",
-                counts.Cached(primary), counts.Count(primary), SummonCountPolicy.Format(logical, logical.HasValue ? 0 : null, false));
+            switch (link.Kind)
+            {
+                case ComplexKind.Poles:
+                    if (SummonCountPolicy.PolePairs(values[0]).HasValue)
+                        remaining = SummonCountPolicy.Additional(player.maxMinions, player.slotsMinions, link.Cost);
+                    break;
+                case ComplexKind.Lilies:
+                    if (SummonCountPolicy.LilyPair(values[0], values[1]).HasValue) remaining = 0;
+                    break;
+                case ComplexKind.Fox:
+                    int total = 0;
+                    foreach (int type in foxTypes) total += counts.Observe(type).Count;
+                    if (total != 1 || values[0].Count != 1)
+                        return new(primary, "reviewed-fox-tier-unconfirmed", counts.Cached(primary), counts.Count(primary), "?/?");
+                    // Tier nine is terminal; lower-tier upgrade cost has not
+                    // been proved for every intermediate runtime state.
+                    if (link.Tier == 9 && SummonCountPolicy.FoxTier(values[0], link.Tier, total).HasValue) remaining = 0;
+                    break;
+                case ComplexKind.Arms:
+                    if (SummonCountPolicy.IndexedRemaining(values) is int armRoom)
+                        remaining = SummonCountPolicy.CappedAdditional(player.maxMinions, player.slotsMinions, link.Cost, armRoom);
+                    break;
+                case ComplexKind.Mirror:
+                    if (SummonCountPolicy.UniqueSetRemaining(values) is int mirrorRoom)
+                        remaining = SummonCountPolicy.CappedAdditional(player.maxMinions, player.slotsMinions, link.Cost, mirrorRoom);
+                    break;
+                case ComplexKind.Singleton:
+                    bool singleton = values[0].Count == 1 && values[0].Shape(link.Cost);
+                    for (int i = 1; i < values.Length; i++)
+                        singleton &= SummonCountPolicy.EmptyOrShape(values[i], 0f);
+                    if (singleton) remaining = 0;
+                    break;
+                case ComplexKind.Fixed:
+                    if (values[0].Shape(link.Cost))
+                        remaining = SummonCountPolicy.Additional(player.maxMinions, player.slotsMinions, link.Cost);
+                    break;
+                case ComplexKind.Optic:
+                    if (values[0].Shape(.5f) && values[1].Shape(.5f) && values[0].Count == values[1].Count &&
+                        ItemID.Sets.StaffMinionSlotsRequired[ItemID.OpticStaff] == 1f)
+                        remaining = SummonCountPolicy.Additional(player.maxMinions, player.slotsMinions, link.Cost);
+                    break;
+            }
         }
-        int? live = counts.Count(primary);
-        int? additional = !logical.HasValue ? null : link.Kind == ComplexKind.Poles
-            ? SummonCountPolicy.Additional(player.maxMinions, player.slotsMinions, 1f) : 0;
-        return new(primary, logical.HasValue ? source : link.Kind == ComplexKind.Poles ? "reviewed-pole-pairs-proxy" : "reviewed-lily-pair-proxy",
-            counts.Cached(primary), live, SummonCountPolicy.Format(logical ?? live, additional, !logical.HasValue));
+        // A known intrinsic zero is independently valid; a computed
+        // budget-based result needs matching native/live accounting, even zero.
+        if (!counts.BudgetReliable && link.Kind is ComplexKind.Poles or ComplexKind.Arms or ComplexKind.Mirror or ComplexKind.Fixed or ComplexKind.Optic)
+            remaining = null;
+        return new(primary, source, counts.Cached(primary), counts.Count(primary),
+            SummonCountPolicy.Format(slots > 0 ? slots : null, remaining, !complete));
     }
 
     internal static Reading Read(Player player, int buff, Counts counts)
@@ -171,23 +277,43 @@ internal static class SummonRosterCounts
         if (ReviewedComplex(player, buff, counts) is Reading complex) return complex;
         int type = SimpleVanilla(buff);
         bool verified = type > 0;
-        string source = verified ? "vanilla-simple" : "unmapped";
+        string source = verified ? "vanilla-simple-slots" : "unmapped";
         if (!verified)
         {
-            type = buff switch
-            {
-                BuffID.StardustDragonMinion => ProjectileID.StardustDragon2,
-                BuffID.AbigailMinion => ProjectileID.AbigailCounter,
-                BuffID.StormTiger => ProjectileID.StormTigerGem,
-                _ => 0
-            };
-            if (type > 0) source = "vanilla-proxy";
+            type = VanillaProxy(buff);
+            if (type > 0) source = "vanilla-partial-slots";
             else if (buff >= BuffID.Count)
                 BuffSnapshot.TrySummonRosterLink(buff, out type, out source);
         }
         int? live = counts.Count(type);
-        int? capacity = verified ? VerifiedAdditional(player, type, counts) : null;
-        return new(type, source, counts.Cached(type), live, SummonCountPolicy.Format(live, capacity, !verified));
+        var observed = counts.Observe(type);
+        if (type <= 0 || observed.Slots <= 0 || !counts.Unambiguous(buff, type))
+            return new(type, source, counts.Cached(type), live, "?/?");
+        bool complete = verified && SummonCountPolicy.Complete(observed);
+        int? capacity = complete && counts.BudgetReliable ? VerifiedAdditional(player, type, counts) : null;
+        return new(type, source, counts.Cached(type), live,
+            SummonCountPolicy.Format(observed.Slots, capacity, !complete));
+    }
+
+    // Only explicit /sbmhud dump requests allocate diagnostic strings.
+    internal static string Describe(int buff, Reading reading, Counts counts)
+    {
+        EnsureReviewedLinks();
+        var text = new StringBuilder();
+        void Append(int type)
+        {
+            if (type <= 0) return;
+            var value = counts.Observe(type);
+            if (text.Length > 0) text.Append(';');
+            text.Append(type).Append(':').Append(value.Count).Append(':').Append(value.Eligible)
+                .Append(':').Append(value.Slots.ToString("G", CultureInfo.InvariantCulture))
+                .Append(':').Append(value.IndexMask).Append(':').Append(value.InvalidIndex ? '1' : '0')
+                .Append(':').Append(counts.Unambiguous(buff, type) ? '1' : '0');
+        }
+        if (reviewedLinks.TryGetValue(buff, out var link))
+            foreach (int type in link.Types) Append(type);
+        else Append(reading.Projectile);
+        return text.Length == 0 ? "-" : text.ToString();
     }
 
     internal static string Label(Player player, int buff, Counts counts)

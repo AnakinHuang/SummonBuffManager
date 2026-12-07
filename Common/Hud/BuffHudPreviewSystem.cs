@@ -331,7 +331,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             // the tooltip; includes the loaded assembly identity.
             var player = Main.LocalPlayer;
             var counts = new SummonRosterCounts.Counts(player);
-            Mod.Logger.Info($"[SBM][HUD][ROSTER] session={session} schema=III-B.2c-1-r5 modMVID={typeof(BuffHudPreviewSystem).Module.ModuleVersionId}");
+            Mod.Logger.Info($"[SBM][HUD][ROSTER] session={session} schema=III-B.4c-slots-v1 modMVID={typeof(BuffHudPreviewSystem).Module.ModuleVersionId} capacity={player.maxMinions} used={player.slotsMinions.ToString(System.Globalization.CultureInfo.InvariantCulture)} calamityVersion={(ModLoader.TryGetMod("CalamityMod", out var rosterCalamity) ? rosterCalamity.Version.ToString() : "-")} starsVersion={(ModLoader.TryGetMod("StarsAbove", out var rosterStars) ? rosterStars.Version.ToString() : "-")}");
             int rosterLines = 0;
             foreach (var group in groups)
                 foreach (var entry in group.Children)
@@ -344,7 +344,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
                     string projectile = reading.Projectile <= 0 ? "unknown" :
                         reading.Projectile < Terraria.ID.ProjectileID.Count ? Terraria.ID.ProjectileID.Search.GetName(reading.Projectile) :
                         ModContent.GetModProjectile(reading.Projectile)?.FullName;
-                    Mod.Logger.Info($"[SBM][HUD][ROSTER] session={session} buff={buff} type={entry.Type} projectile={projectile} projectileType={reading.Projectile} source={reading.Source} cache={reading.Cached} live={reading.Live} label={reading.Label}");
+                    Mod.Logger.Info($"[SBM][HUD][ROSTER] session={session} buff={buff} type={entry.Type} projectile={projectile} projectileType={reading.Projectile} source={reading.Source} cache={reading.Cached} live={reading.Live} label={reading.Label} budgetReliable={counts.BudgetReliable} components={SummonRosterCounts.Describe(entry.Type, reading, counts)}");
                 }
             if (includeAccounting)
                 SummonAccountingDiagnostic.Run(player, config, groups,
