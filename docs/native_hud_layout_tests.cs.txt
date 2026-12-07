@@ -495,3 +495,14 @@ Check("layout config can retry viewport and overlap", NativeCompactPolicy.Layout
 Check("layout config never clears callback asset or membership rejection", !NativeCompactPolicy.LayoutRejectionCanRetry("callback-mismatch") && !NativeCompactPolicy.LayoutRejectionCanRetry("missing-asset") && !NativeCompactPolicy.LayoutRejectionCanRetry("membership-mismatch"));
 Check("layout config never clears hook or submission rejection", !NativeCompactPolicy.LayoutRejectionCanRetry("unreviewed-hook") && !NativeCompactPolicy.LayoutRejectionCanRetry("submission-exception") && !NativeCompactPolicy.LayoutRejectionCanRetry(null));
 Console.WriteLine($"Layout settings rejection recovery: {passed}/4 PASS");
+
+passed = 0;
+Check("semantic ordinary world", GroupIconPolicy.Semantic(GroupKind.Ordinary, false) == SemanticGroupIcon.World);
+Check("semantic equipment and split categories", GroupIconPolicy.Semantic(GroupKind.Equipment, false) == SemanticGroupIcon.Equipment && GroupIconPolicy.Semantic(GroupKind.Armor, false) == SemanticGroupIcon.Armor && GroupIconPolicy.Semantic(GroupKind.Accessory, false) == SemanticGroupIcon.Accessory);
+Check("semantic companion and pet distinct", GroupIconPolicy.Semantic(GroupKind.Companions, false) == SemanticGroupIcon.Companions && GroupIconPolicy.Semantic(GroupKind.Pets, false) == SemanticGroupIcon.Pets);
+Check("semantic summon placeable debuff", GroupIconPolicy.Semantic(GroupKind.Summon, false) == SemanticGroupIcon.Summon && GroupIconPolicy.Semantic(GroupKind.Placeable, false) == SemanticGroupIcon.Placeable && GroupIconPolicy.Semantic(GroupKind.Debuff, false) == SemanticGroupIcon.Debuff);
+Check("native mod custom and individual paths independent", GroupIconPolicy.Semantic(GroupKind.Terraria, false) == SemanticGroupIcon.None && GroupIconPolicy.Semantic(GroupKind.Mod, false) == SemanticGroupIcon.None && GroupIconPolicy.Semantic(GroupKind.Custom, false) == SemanticGroupIcon.None && GroupIconPolicy.Semantic(GroupKind.Individual, false) == SemanticGroupIcon.None);
+Check("gem mode restores existing preset path", Enum.GetValues<GroupKind>().All(k => GroupIconPolicy.Semantic(k, true) == SemanticGroupIcon.None));
+Check("three numbered custom gems and invalid fallback", GroupIconPolicy.CustomGemIndex(1) == 1 && GroupIconPolicy.CustomGemIndex(2) == 2 && GroupIconPolicy.CustomGemIndex(3) == 3 && GroupIconPolicy.CustomGemIndex(0) == 0 && GroupIconPolicy.CustomGemIndex(4) == 0);
+Check("zenith phase bounded and wraps", GroupIconPolicy.ZenithFrame(0) == 0 && GroupIconPolicy.ZenithFrame(5) == 0 && GroupIconPolicy.ZenithFrame(6) == 1 && GroupIconPolicy.ZenithFrame(95) == 15 && GroupIconPolicy.ZenithFrame(96) == 0 && GroupIconPolicy.ZenithFrame(ulong.MaxValue) < 16);
+Console.WriteLine($"Semantic and gem icon policy: {passed}/8 PASS");

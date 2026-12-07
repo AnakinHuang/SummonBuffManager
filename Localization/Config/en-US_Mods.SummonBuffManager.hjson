@@ -289,6 +289,17 @@ Configs: {
 			Tooltip: Group debuffs; otherwise keep them individually visible.
 		}
 
+		UseGemGroupIcons: {
+			Label: Use gem group icons
+			Tooltip:
+				'''
+				Default off. Use the classic large gem presets instead of
+				semantic native group icons.
+				Vanilla and individual Mod identities remain unchanged.
+				Custom groups retain their chosen icons or default gems.
+				'''
+		}
+
 		GroupOpacity: {
 			Label: Group icon opacity (%)
 			Tooltip: Adjust group icon, backing and border opacity, default 75%.
@@ -456,8 +467,8 @@ Configs: {
 			Tooltip:
 				'''
 				Choose any registered buff icon.
-				Select None to use the native Bestiary Unknown icon. Unavailable
-				icons use the same fallback.
+				Select None to use the default large sapphire.
+				Unavailable icons use the same fallback.
 				'''
 		}
 
@@ -510,8 +521,8 @@ Configs: {
 			Tooltip:
 				'''
 				Choose any registered buff icon.
-				Select None to use the native Bestiary Unknown icon. Unavailable
-				icons use the same fallback.
+				Select None to use the default large emerald.
+				Unavailable icons use the same fallback.
 				'''
 		}
 
@@ -564,8 +575,8 @@ Configs: {
 			Tooltip:
 				'''
 				Choose any registered buff icon.
-				Select None to use the native Bestiary Unknown icon. Unavailable
-				icons use the same fallback.
+				Select None to use the default large topaz.
+				Unavailable icons use the same fallback.
 				'''
 		}
 

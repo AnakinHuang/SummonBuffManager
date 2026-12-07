@@ -84,6 +84,10 @@ public sealed class BuffHudConfig : ModConfig
     public bool GroupDebuffs;
 
     [Header("Appearance")]
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool UseGemGroupIcons;
+
     [DefaultValue(75)]
     [Range(10, 100)]
     [Increment(1)]

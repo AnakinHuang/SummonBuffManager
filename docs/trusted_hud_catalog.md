@@ -25,3 +25,30 @@ Sources:
 - Each numeric ID above resolves via https://steamcommunity.com/sharedfiles/filedetails/?id=ID.
 
 Runtime source of truth: NativeCompactPolicy.TrustedCatalog. The same string supplies TooltipArgs and exact catalog lookup. When the complete category inventory is obtained, update the catalog and pure tests/source provenance together. Never automatically trust new remote tags or infer internal names from display names. Local Workshop IDs are resolved from tML's reviewed WorkshopHelper.GetPublishIdLocal metadata API (internal reflection, fail closed); direct reviewed Mod names remain supported. Only audited outer target admission is widened, not arbitrary drawing callbacks. Verify on the target runtime; no blanket compatibility guarantee.
+
+## Maintainer inventory intake — 2026-12-07
+
+Archive captured 11:05:25 +08:00, SHA256 129eba16f7a67735eebb2e4093ebd38380ffcb59e7b3b1e6197aced2a2ce8c27. Local cache/manifest/on-disk each 73; 65 enabled names; 244 local build records; 82 unique IDs. Exact current authenticated subscriptions are not established. Public Choice scan reported empty-or-dynamic-page, browser captures not provided, API tag count 0; all twenty candidate rows marked public-page-link-unverified. Already-admitted featured items retain prior provenance, not newly certified by this archive. No additional admission from these rows without confirmation or explicit approval. Full personal installed/enable list remains in the user's original ZIP, not committed publicly.
+
+| Workshop ID | Public candidate title |
+| --- | --- |
+| 2562953970 | Better Zoom |
+| 2563784437 | Cheat Sheet |
+| 2563815443 | Dialogue Panel Rework |
+| 2564503881 | HP Awareness |
+| 2566083800 | Chat Source |
+| 2615761271 | Example Mod |
+| 2790924965 | Structure Helper |
+| 2793782057 | Colored Damage Types |
+| 2793971101 | Gravitation Don't Flip the Screen |
+| 2806899404 | Player Swap |
+| 2815010161 | Shared World Map |
+| 2816941454 | Better Blending |
+| 2817496179 | Atmospheric Torches |
+| 2822950837 | Fancy Lighting |
+| 2832487441 | Wikithis |
+| 2877850919 | Smarter Cursor |
+| 3046264015 | UltraSonic |
+| 3119712528 | High FPS Support |
+| 3148310222 | InfraSonic |
+| 3567964103 | Liquid Slopes Patch |

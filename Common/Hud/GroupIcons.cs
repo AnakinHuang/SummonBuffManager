@@ -17,6 +17,8 @@ namespace SummonBuffManager.Common.Hud;
 internal static class GroupIcons
 {
     private static readonly Dictionary<GroupKind, Asset<Texture2D>> presets = new();
+    private static readonly Dictionary<SemanticGroupIcon, Icon> semantic = new();
+    private static readonly Dictionary<int, Icon> customGems = new();
     private static Asset<Texture2D> forest, unknown;
 
     private static int PresetItem(GroupKind kind) => kind switch
@@ -47,6 +49,41 @@ internal static class GroupIcons
         }
     }
 
+    // Native ItemSlot uses a 3 x 6 atlas with a two-pixel trailing gutter.
+    private static Icon Extra54(Asset<Texture2D> asset, int index)
+    {
+        if (asset?.Value is not Texture2D texture || index < 0 || index >= 18 ||
+            texture.Width % 3 != 0 || texture.Height % 6 != 0) return default;
+        int w = texture.Width / 3, h = texture.Height / 6;
+        return new(asset, new Rectangle(index % 3 * w, index / 3 * h, w - 2, h - 2));
+    }
+
+    // Match UIAchievementListItem: unlocked half, eight columns,
+    // 64px art on a 66px stride. The registry supplies the real index.
+    private static Icon Achievement(Asset<Texture2D> asset, string key, Action<string> warn)
+    {
+        try
+        {
+            if (asset == null || Main.Achievements == null || Main.Achievements.GetAchievement(key) == null)
+                return default;
+            int index = Main.Achievements.GetIconIndex(key);
+            if (index < 0) return default;
+            return new(asset, new Rectangle(index % 8 * 66, index / 8 * 66, 64, 64));
+        }
+        catch (Exception ex)
+        {
+            warn?.Invoke("Optional achievement group icon " + key + ": " + ex.GetType().Name);
+            return default;
+        }
+    }
+
+    private static Icon Zenith(Asset<Texture2D> asset)
+    {
+        if (asset?.Value is not Texture2D texture || texture.Width % 7 != 0 || texture.Height % 16 != 0)
+            return default;
+        return new(asset, new Rectangle(0, 0, texture.Width / 7, texture.Height / 16), AnimateZenith: true);
+    }
+
     internal static void Load(Action<string> warn)
     {
         Clear();
@@ -70,19 +107,50 @@ internal static class GroupIcons
         unknown = Native("UI/Bestiary/Icon_Locked", warn);
         if (presets[GroupKind.Companions] == null)
             presets[GroupKind.Companions] = Native("Item_" + ItemID.MechdusaSummon, warn);
-        if (presets[GroupKind.Debuff] == null)
-            presets[GroupKind.Debuff] = Native("Debuff_Icon", warn) ?? Native("UI/Debuff_Icon", warn);
+        var debuff = Native("Debuff_Icon", warn) ?? Native("UI/Debuff_Icon", warn);
+        if (presets[GroupKind.Debuff] == null) presets[GroupKind.Debuff] = debuff;
+
+        var extra54 = Native("Extra_54", warn);
+        var achievements = Native("UI/Achievements", warn);
+        var everything = Zenith(Native("UI/IconEverythingAnimated", warn));
+        semantic[SemanticGroupIcon.World] = everything.Valid ? everything : new(Native("UI/IconEverything", warn));
+        semantic[SemanticGroupIcon.Equipment] = Extra54(extra54, 15);
+        semantic[SemanticGroupIcon.Armor] = Achievement(achievements, "MATCHING_ATTIRE", warn);
+        semantic[SemanticGroupIcon.Accessory] = Achievement(achievements, "GET_TERRASPARK_BOOTS", warn);
+        semantic[SemanticGroupIcon.Companions] = Extra54(extra54, 7);
+        semantic[SemanticGroupIcon.Pets] = Extra54(extra54, 8);
+        semantic[SemanticGroupIcon.Debuff] = new(debuff);
+        semantic[SemanticGroupIcon.Summon] = new(Native("Item_" + ItemID.SlimeStaff, warn));
+        semantic[SemanticGroupIcon.Placeable] = new(Native("Item_" + ItemID.BewitchingTable, warn));
+        // The blue/green/yellow defaults match the three title palettes.
+        customGems[1] = new(presets[GroupKind.Accessory]);
+        customGems[2] = new(presets[GroupKind.Pets]);
+        customGems[3] = new(presets[GroupKind.Placeable]);
+        foreach (var pair in semantic)
+            if (!pair.Value.Valid) warn?.Invoke("Semantic group icon unavailable: " + pair.Key + "; using existing fallback.");
+        foreach (var pair in customGems)
+            if (!pair.Value.Valid) warn?.Invoke("Custom gem icon unavailable: " + pair.Key + "; using existing fallback.");
     }
 
     internal static void Clear()
     {
         presets.Clear();
+        semantic.Clear();
+        customGems.Clear();
         forest = null;
         unknown = null;
     }
 
-    internal readonly record struct Icon(Asset<Texture2D> Asset, Rectangle? Source = null)
+    internal readonly record struct Icon(Asset<Texture2D> Asset, Rectangle? Source = null, bool AnimateZenith = false)
     {
+        private Rectangle? CurrentSource()
+        {
+            if (!AnimateZenith || Source is not Rectangle frame) return Source;
+            // Pure visual phase: never consume Main.rand or add a game hook.
+            frame.Y += frame.Height * GroupIconPolicy.ZenithFrame(Main.GameUpdateCount);
+            return frame;
+        }
+
         internal bool Valid
         {
             get
@@ -90,7 +158,7 @@ internal static class GroupIcons
                 var texture = Asset?.Value;
                 if (texture == null || texture.IsDisposed || texture.Width <= 0 || texture.Height <= 0)
                     return false;
-                if (Source is not Rectangle source) return true;
+                if (CurrentSource() is not Rectangle source) return true;
                 return source.Width > 0 && source.Height > 0 && source.X >= 0 && source.Y >= 0 &&
                     source.Right <= texture.Width && source.Bottom <= texture.Height;
             }
@@ -100,7 +168,7 @@ internal static class GroupIcons
         {
             if (!Valid) return false;
             var texture = Asset.Value;
-            if (Source is not Rectangle source)
+            if (CurrentSource() is not Rectangle source)
                 return RoundedIcon.DrawFit(batch, texture, bounds, color);
             if (bounds.Width <= 0 || bounds.Height <= 0) return false;
             float fit = Math.Min((float)bounds.Width / source.Width, (float)bounds.Height / source.Height);
@@ -151,6 +219,8 @@ internal static class GroupIcons
         {
             icon = Buff(group.CustomIcon);
             if (icon.Valid) return true;
+            if (customGems.TryGetValue(GroupIconPolicy.CustomGemIndex(group.Key.Type), out icon) && icon.Valid)
+                return true;
             icon = new(unknown);
             if (icon.Valid) return true;
             // Last-resort safety only if Bestiary Unknown is unavailable.
@@ -174,6 +244,9 @@ internal static class GroupIcons
             icon = new(forest, new Rectangle(0, 0, atlas.Width / 16, atlas.Height / 5));
             if (icon.Valid) return true;
         }
+        if (semantic.TryGetValue(GroupIconPolicy.Semantic(group.Key.Kind,
+            ModContent.GetInstance<BuffHudConfig>().UseGemGroupIcons), out icon) && icon.Valid)
+            return true;
         if (presets.TryGetValue(group.Key.Kind, out var preset))
         {
             icon = new(preset);

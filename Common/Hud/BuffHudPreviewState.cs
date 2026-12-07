@@ -31,7 +31,7 @@ internal sealed class BuffHudPreviewState : UIState
     private BuffGroup[] snapshot = Array.Empty<BuffGroup>();
     private GroupKey? selected, pinned;
     private int refresh;
-    private bool lastOuterBadges, lastInnerBadges;
+    private bool lastOuterBadges, lastInnerBadges, lastGemIcons;
     private float viewportWidth, viewportHeight;
     private static string L(string key) => Language.GetTextValue("Mods.SummonBuffManager.Hud." + key);
 
@@ -193,14 +193,16 @@ internal sealed class BuffHudPreviewState : UIState
     }
 
     private static bool Same(BuffGroup[] a, BuffGroup[] b) =>
-        a.Length == b.Length && a.Zip(b, (x, y) => x.Key == y.Key && x.CustomName == y.CustomName && x.CustomIcon == y.CustomIcon &&
+        a.Length == b.Length && a.Zip(b, (x, y) => x.Key == y.Key && x.CustomName == y.CustomName && x.CustomIcon == y.CustomIcon && x.CustomColorHex == y.CustomColorHex &&
             x.Children.SequenceEqual(y.Children)).All(equal => equal);
 
     private void Refresh(bool force = false)
     {
         var config = ModContent.GetInstance<BuffHudConfig>();
         var next = BuffSnapshot.Capture(Main.LocalPlayer, config);
-        force |= lastOuterBadges != config.ShowOuterRuleBadges || lastInnerBadges != config.ShowInnerRuleBadges;
+        force |= lastOuterBadges != config.ShowOuterRuleBadges || lastInnerBadges != config.ShowInnerRuleBadges ||
+            lastGemIcons != config.UseGemGroupIcons;
+        lastGemIcons = config.UseGemGroupIcons;
         lastOuterBadges = config.ShowOuterRuleBadges;
         lastInnerBadges = config.ShowInnerRuleBadges;
         if (!force && Same(snapshot, next))

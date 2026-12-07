@@ -22,7 +22,6 @@ public sealed class CustomTitleNameElement : ConfigElement<string>
         config = (BuffHudConfig)Item;
         id = MemberInfo.Name == nameof(BuffHudConfig.Custom2GroupName) ? 2 :
             MemberInfo.Name == nameof(BuffHudConfig.Custom3GroupName) ? 3 : 1;
-        TextDisplayFunction = () => "[c/" + config.CustomColorHex(id) + ":" + Label + "]";
         var input = new NameField(this);
         input.Left.Set(10, 0);
         input.Top.Set(30, 0);
