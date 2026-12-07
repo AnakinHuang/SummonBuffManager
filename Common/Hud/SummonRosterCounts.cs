@@ -39,6 +39,35 @@ internal static class SummonRosterCounts
         _ => 0
     };
 
+    // Only a source-reviewed standard staff path is a weapon-specific
+    // forecast. No foreign CanUseItem/Shoot invocation or default-cost guess.
+    internal static bool TryPreviewStaff(Item item, out float cost)
+    {
+        cost = 0f;
+        if (item == null || item.IsAir || item.sentry || item.type <= 0 ||
+            item.type >= ItemLoader.ItemCount || item.shoot <= 0) return false;
+        if (item.type < ItemID.Count && SimpleVanilla(item.buffType) == item.shoot &&
+            ContentSamples.ProjectilesByType.TryGetValue(item.shoot, out var sample) &&
+            sample.minion && !sample.sentry && sample.minionSlots == 1f)
+            cost = 1f;
+        else if (item.ModItem is ModItem modItem && modItem.Mod.Name == "CalamityMod" &&
+            SummonCountPolicy.CalamityVersion(modItem.Mod.Version.ToString()))
+        {
+            string identity = modItem.GetType().FullName;
+            string projectile = ModContent.GetModProjectile(item.shoot)?.GetType().FullName;
+            if ((identity == "CalamityMod.Items.Weapons.DraedonsArsenal.PoleWarper" &&
+                 projectile == "CalamityMod.Projectiles.DraedonsArsenal.PoleWarperSummon") ||
+                (identity == "CalamityMod.Items.Weapons.Summon.CosmicViperEngine" &&
+                 projectile == "CalamityMod.Projectiles.Summon.CosmicViperSummon"))
+                cost = 1f;
+        }
+        return cost > 0 && ItemID.Sets.StaffMinionSlotsRequired[item.type] == cost;
+    }
+
+    internal static bool IsSummonLike(Item item) => item != null && !item.IsAir &&
+        (item.sentry || item.DamageType == DamageClass.Summon ||
+         (ContentSamples.ProjectilesByType.TryGetValue(item.shoot, out var sample) && (sample.minion || sample.sentry)));
+
     private static int? VerifiedAdditional(Player player, int type, Counts counts)
     {
         if (!ContentSamples.ProjectilesByType.TryGetValue(type, out var sample) ||
@@ -91,7 +120,7 @@ internal static class SummonRosterCounts
             claims[type] = SummonCountPolicy.MergeClaim(other, buff);
         }
 
-        internal bool Unambiguous(int buff, int type)
+        internal int ClaimedBuff(int type)
         {
             if (claims == null)
             {
@@ -113,8 +142,10 @@ internal static class SummonRosterCounts
                     Claim(id, candidateType);
                 }
             }
-            return claims.TryGetValue(type, out int owner) && owner == buff;
+            return claims.TryGetValue(type, out int owner) && owner > 0 ? owner : 0;
         }
+
+        internal bool Unambiguous(int buff, int type) => ClaimedBuff(type) == buff;
     }
 
     internal readonly record struct Reading(int Projectile, string Source, int? Cached, int? Live, string Label);

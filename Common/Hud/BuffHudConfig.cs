@@ -120,6 +120,14 @@ public sealed class BuffHudConfig : ModConfig
 
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
+    public bool ShowSummonRemovalBadges = true;
+
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool ShowGroupRemovalBadges;
+
+    [DefaultValue(true)]
+    [BackgroundColor(101, 70, 50, 224)]
     public bool ColorCountersByRule = true;
 
     [DefaultValue(true)]

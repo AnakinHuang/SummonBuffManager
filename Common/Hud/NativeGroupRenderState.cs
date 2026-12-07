@@ -76,6 +76,8 @@ internal sealed class NativeGroupRenderState : UIState
         var config = ModContent.GetInstance<BuffHudConfig>();
         float opacity = Math.Clamp(config.GroupOpacity, 10, 100) / 100f;
         NativeGroupRenderer.DrawPanel(batch, panel, Math.Clamp(config.TooltipOpacity, 10, 100) / 100f);
+        var player = Main.LocalPlayer;
+        var removal = RemovalPreviewPresentation.Current(player);
         Utils.DrawBorderString(batch, L("RenderPreviewTitle") + " (" + groups.Length + ")",
             new Vector2(panel.X + 6, panel.Y + 8), SummonBuffManager.Accent, 0.8f);
         hovered = null;
@@ -86,9 +88,10 @@ internal sealed class NativeGroupRenderState : UIState
         {
             var group = groups[start + i];
             var bounds = IconBounds(i, columns);
-            var player = Main.LocalPlayer;
             string slots = group.Key.Kind == GroupKind.Summon ? player.slotsMinions.ToString("0.##") + "/" + player.maxMinions : null;
             NativeGroupRenderer.DrawGroup(batch, group, bounds, group.Key.Kind == GroupKind.Individual ? Math.Clamp(config.IndividualOpacity, 10, 100) / 100f : opacity, config.ShowOuterRuleBadges, slots, config.ColorCountersByRule);
+            if (RemovalPreviewPresentation.ShowOuter(config, group, removal))
+                RemovalPreviewPresentation.Draw(batch, bounds, group.Key.Kind == GroupKind.Individual ? Math.Clamp(config.IndividualOpacity, 10, 100) / 100f : opacity);
             if (bounds.Contains(mouse))
                 hovered = group.Key;
         }
@@ -149,9 +152,16 @@ internal sealed class NativeGroupRenderState : UIState
         var problems = group.Problems;
         var parts = RulePresentation.HeadingParts(group.Mark, problems, L);
         string explanation = RulePresentation.Explanation(group.Mark, problems, L);
+        var removal = RemovalPreviewPresentation.Current(player);
+        double groupFreed = 0d;
+        bool removalHeading = (config.ShowGroupRemovalBadges || (!textOnly && config.ShowSummonRemovalBadges)) &&
+            RemovalPreviewPresentation.TryGroupSlots(group, removal, out groupFreed);
+        if (removalHeading)
+            explanation = explanation.TrimEnd() + (string.IsNullOrEmpty(explanation) ? "" : "\n") +
+                RemovalPreviewPresentation.Body(removal, groupFreed, group: true);
         string captionHex = RulePresentation.GroupCaptionHex(group.IsDebuff);
         string surface = textOnly ? "list" : (hintKey == "CompactReadOnlyHint" || hintKey == "CompactManageHint") ? "compact" : "pixel";
-        int headLines = parts.Length == 0 ? 0 : 1;
+        int headLines = (parts.Length == 0 ? 0 : 1) + (removalHeading ? 1 : 0);
         float opacity = Math.Clamp(config.TooltipOpacity, 10, 100) / 100f;
         float memberOpacity = Math.Clamp(config.IndividualOpacity, 10, 100) / 100f;
 
@@ -189,6 +199,7 @@ internal sealed class NativeGroupRenderState : UIState
                 }
                 y += lineHeight;
             }
+            if (removalHeading) DrawLine(RemovalPreviewPresentation.Heading, new Color(255, 110, 110));
             foreach (string line in titleLines) DrawLine(line, PaintColor(captionHex));
             foreach (string line in bodyLines) DrawLine(line, Color.White);
             if (!string.IsNullOrEmpty(notice)) DrawLine(notice, Color.White);
@@ -204,6 +215,8 @@ internal sealed class NativeGroupRenderState : UIState
                     NativeGroupRenderer.DrawIcon(batch, entry.Type, cell, memberOpacity);
                     if (config.ShowInnerRuleBadges)
                         NativeGroupRenderer.DrawMarks(batch, cell, RulePresentation.NormalizeMark(entry.Mark, entry.Problems), Math.Min(1f, memberOpacity * 1.2f));
+                    if (RemovalPreviewPresentation.ShowMember(config, entry, removal))
+                        RemovalPreviewPresentation.Draw(batch, cell, memberOpacity);
                     if (summon)
                     {
                         string count = SummonRosterCounts.Label(player, entry.Type, summonCounts);
@@ -244,7 +257,8 @@ internal sealed class NativeGroupRenderState : UIState
             // Preserve existing rich identity tags, never wrap them in a
             // nested color tag. Native fallback cannot promise pixel tint.
             if (body.Contains("[c/")) nativeTitle = body;
-            HudTooltipText.ShowWithHeadings(nativeTitle + "\n" + explanation + notice, RulePresentation.Markup(parts), footer);
+            HudTooltipText.ShowWithHeadings(nativeTitle + "\n" + explanation + notice,
+                RemovalPreviewPresentation.AppendHeading(RulePresentation.Markup(parts), removalHeading), footer);
             GroupTooltipTrace.Observe(group, surface + "-native-fallback", captionHex, parts, 0);
         }
 

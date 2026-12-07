@@ -7,6 +7,7 @@ using Terraria.GameInput;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.UI;
+using SummonBuffManager.Common.Minions;
 
 namespace SummonBuffManager.Common.Hud;
 
@@ -346,6 +347,8 @@ internal sealed class BuffHudPreviewSystem : ModSystem
                         ModContent.GetModProjectile(reading.Projectile)?.FullName;
                     Mod.Logger.Info($"[SBM][HUD][ROSTER] session={session} buff={buff} type={entry.Type} projectile={projectile} projectileType={reading.Projectile} source={reading.Source} cache={reading.Cached} live={reading.Live} label={reading.Label} budgetReliable={counts.BudgetReliable} components={SummonRosterCounts.Describe(entry.Type, reading, counts)}");
                 }
+            var removal = ModContent.GetInstance<MinionPrioritySystem>().CurrentRemovalPreview(player);
+            Mod.Logger.Info($"[SBM][HUD][REMOVAL] session={session} schema=III-B.4c-removal-v1 {(removal == null ? "state=unavailable" : removal.Describe())}");
             if (includeAccounting)
                 SummonAccountingDiagnostic.Run(player, config, groups,
                     line => Mod.Logger.Info($"[SBM][HUD][ACCOUNTING] session={session} " + line));
@@ -495,6 +498,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     }
 
     internal bool CompactActive => frameProbe?.IsCompact == true;
+    internal bool RemovalPreviewVisible => !closePending && (ui?.CurrentState != null || CompactActive);
     internal bool EquipmentCompactActive => !autoOwned && frameProbe?.IsEquipmentCompact == true;
     internal bool ManualRegularCompactActive => !autoOwned && CompactActive && !EquipmentCompactActive;
 

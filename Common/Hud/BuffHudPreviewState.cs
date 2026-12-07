@@ -157,6 +157,12 @@ internal sealed class BuffHudPreviewState : UIState
             row.PaddingLeft = row.PaddingRight = 28;
             row.Append(icon);
             icon.Left.Set(-25, 0);
+            // Legacy list uses 22px icons; badge keeps series 14px geometry.
+            var removal = new RemovalPreviewPresentation.ListBadge(id, inner, group) { IgnoresMouseInteraction = true };
+            removal.Width.Set(14, 0);
+            removal.Height.Set(14, 0);
+            removal.VAlign = 1f;
+            icon.Append(removal);
         }
         if (mark != RuleMark.None && (inner ? ModContent.GetInstance<BuffHudConfig>().ShowInnerRuleBadges : ModContent.GetInstance<BuffHudConfig>().ShowOuterRuleBadges))
         {
@@ -339,7 +345,15 @@ internal sealed class BuffHudPreviewState : UIState
         }
         string identity = id < Terraria.ID.BuffID.Count ? Terraria.ID.BuffID.Search.GetName(id) : ModContent.GetModBuff(id)?.Name;
         string footer = (string.IsNullOrEmpty(identity) ? "" : "[c/E3C989:" + L("ContentIdentity") + "] " + identity + "\n") + OwnerLine(entry.Owner);
-        ShowMarked(name + "\n" + description, entry.Mark, footer, entry.Problems);
+        var hud = ModContent.GetInstance<BuffHudConfig>();
+        var removal = RemovalPreviewPresentation.Current(player);
+        if (RemovalPreviewPresentation.ShowMember(hud, entry, removal) && removal.TryFreed(id, out double freed))
+        {
+            MarkText(entry.Mark, out string heading, out string explanation, entry.Problems);
+            HudTooltipText.ShowWithHeadings(explanation + RemovalPreviewPresentation.Body(removal, freed, group: false) +
+                "\n" + name + "\n" + description, RemovalPreviewPresentation.AppendHeading(heading, true), footer);
+        }
+        else ShowMarked(name + "\n" + description, entry.Mark, footer, entry.Problems);
         return true;
     }
 

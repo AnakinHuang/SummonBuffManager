@@ -283,3 +283,6 @@ Maintainer functional acceptance complete; 648 C# / 13 Python / 12 LMC / 48 norm
 ### III-B.4c candidate 1 — occupied slots / additional complete summons
 Maintainer-approved mixed-unit semantics. Implement read-only slot totals, conflict rejection, fractional presentation, source-pinned Ares/Mirror/TemporalUmbrella/Endogenesis/Viper and reviewed earlier adapters; add native Optic pair. Unknown generic links provide partial positive slots only. Fox lower tiers and other mod costs pending evidence, not guessed. 38 additional pure cases plus unchanged suites; targeted Build + Reload, roster dump and profiling remain pending.
 Budget agreement and sticky cross-Buff claim rejection covered in pure checks; ROSTER v1 components report actual slot weights and index/claim state. This candidate is not a claim of full ecosystem cost coverage.
+
+### III-B.4c candidate 2 — passive removal prediction
+Independent 14px left-bottom gray/red cross; individual/inner on and aggregate off by default. Shared dry-run planner, six-tick bounded refresh, known staff and labelled full-load reference, ambiguous links hidden. Add 24 pure minion preview cases; no new native hooks or actual removal mutations. Candidate 1 N/M policy remains unchanged. Combined runtime sign-off pending.

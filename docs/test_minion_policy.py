@@ -22,6 +22,7 @@ with tempfile.TemporaryDirectory(prefix="sbm_minion_tests_") as directory:
         '<RestoreIgnoreFailedSources>true</RestoreIgnoreFailedSources>'
         '</PropertyGroup></Project>\n', encoding="utf-8")
     shutil.copyfile(root / "Common/Minions/MinionPlanner.cs", p / "MinionPlanner.cs")
+    shutil.copyfile(root / "Common/Minions/RemovalPreviewPlan.cs", p / "RemovalPreviewPlan.cs")
     shutil.copyfile(root / "docs/minion_policy_tests.cs.txt", p / "Program.cs")
     subprocess.run([dotnet, "run", "--project", str(p / "PlannerTests.csproj"),
                     "--configuration", "Release"], check=True, cwd=p)

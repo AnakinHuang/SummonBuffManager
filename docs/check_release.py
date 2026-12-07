@@ -302,7 +302,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "fd65e07b0c2b1b8165bfb634428a82d9f348f0bf"
+expected_hash = "a38041f40a76e960500c128b3a790e7af1b030c9"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -424,6 +424,17 @@ for lang in ("en-US", "zh-Hans"):
 require("StatusPlacement.TryParse(args" in mod and "if (!useStatusPanel)" in status_registry and "PreferredIndex" in grouping and "StringComparer.Ordinal.Compare(left.StatusName" in grouping and "afterCollections = normal.Count" in grouping, "Generic status placement and owned opt-out")
 require("SummonCountPolicy.DisplayLabel(raw)" in renderer and "DrawSummonCounter(" in render_state and "DrawSummonCounter(" in management and 'raw == "?/?"' in read("Common/Hud/SummonCountPolicy.cs") and "Unexpected status placement and count display test count: {passed}/17" in read("docs/native_hud_layout_tests.cs.txt"), "Presentation-only unknown count suppression and dash fallback")
 require(all(token in roster_counts for token in ("IndexedRemaining", "UniqueSetRemaining", "BudgetMatches", "MergeClaim", "ambiguous-slot-claim", "projectile.minionSlots", "StaffMinionSlotsRequired", "ExoskeletonCannons", "KalandraMirrorBuff", "MagicHatBuff", "EndoCooperBuff", "CosmicViperEngineBuff")) and "Unexpected summon slot accounting cases: {passed}/38" in read("docs/native_hud_layout_tests.cs.txt"), "Actual occupied slots and bounded reviewed additional-unit rules")
+# Removal forecast is presentation-only, with independent controls and bounded cached planning.
+removal_plan = read("Common/Minions/RemovalPreviewPlan.cs")
+removal_ui = read("Common/Hud/RemovalPreviewPresentation.cs")
+require("public bool ShowSummonRemovalBadges = true;" in hud_config and re.search(r"\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*public bool ShowGroupRemovalBadges;", hud_config) is not None, "Independent removal badge defaults")
+require(all(token in system for token in ("destination: previewCandidates", "previewPlan.Select(previewCandidates", "CurrentRemovalPreview", "Stamp(player) != publishedStamp", "previewFailed = true", "fifoConflict || applying", "RemovalPreviewPlan.RefreshTicks", "ClaimedBuff(victim.Type)")) and "RefreshTicks = 6" in removal_plan and "MinionPlanner.Select(ordered, deficit, mode)" in removal_plan, "Bounded read-only planner and freshness")
+require(all(token not in removal_plan + removal_ui for token in (".Kill(", ".DelBuff(", "On_Player.", "RuleMark.Rejected", "RuleMark.Corrected")), "Removal presentation cannot mutate gameplay or rule semantics")
+require("RuleBadge.DrawFrame" in removal_ui and "cell.Bottom - 14, 14, 14" in removal_ui and "opacity * 1.2f" in removal_ui and "ShowOuter" in compact and "ShowMember" in render_state and "ShowMember" in management and "RemovalPreviewPresentation.ListBadge" in hud_state, "Consistent passive pixel badge on all owned HUD surfaces")
+require("RemovalPreviewPlan.cs" in read("docs/test_minion_policy.py") and "Unexpected removal preview test count: {passed}/24" in read("docs/minion_policy_tests.cs.txt") and "schema=III-B.4c-removal-v1" in hud_preview, "Removal dry-run cases and explicit diagnostic")
+for lang in ("en-US", "zh-Hans"):
+    loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
+    require(all(token in loc for token in ("ShowSummonRemovalBadges:", "ShowGroupRemovalBadges:", "RemovalPreviewHeading:", "RemovalPreviewBody:", "RemovalPreviewGroupBody:", "RemovalPreviewMode:", "RemovalPreviewFreed:", "RemovalPreviewReference:")), f"{lang}: removal badge localization")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):

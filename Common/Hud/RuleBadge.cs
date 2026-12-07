@@ -29,13 +29,20 @@ internal sealed class RuleBadge : UIElement
 
     private static void DrawAt(SpriteBatch spriteBatch, Rectangle r, Color fill, float opacity = 1f)
     {
+        DrawFrame(spriteBatch, r, fill, opacity);
+        var pixel = TextureAssets.MagicPixel.Value;
+        int x = r.X, y = r.Y;
+        spriteBatch.Draw(pixel, new Rectangle(x + 6, y + 3, 2, 5), Symbol * opacity);
+        spriteBatch.Draw(pixel, new Rectangle(x + 6, y + 9, 2, 2), Symbol * opacity);
+    }
+
+    internal static void DrawFrame(SpriteBatch spriteBatch, Rectangle r, Color fill, float opacity)
+    {
         var pixel = TextureAssets.MagicPixel.Value;
         int x = r.X, y = r.Y;
         spriteBatch.Draw(pixel, new Rectangle(x + 2, y, 10, 14), Outline * opacity);
         spriteBatch.Draw(pixel, new Rectangle(x, y + 2, 14, 10), Outline * opacity);
         spriteBatch.Draw(pixel, new Rectangle(x + 3, y + 1, 8, 12), fill * opacity);
         spriteBatch.Draw(pixel, new Rectangle(x + 1, y + 3, 12, 8), fill * opacity);
-        spriteBatch.Draw(pixel, new Rectangle(x + 6, y + 3, 2, 5), Symbol * opacity);
-        spriteBatch.Draw(pixel, new Rectangle(x + 6, y + 9, 2, 2), Symbol * opacity);
     }
 }

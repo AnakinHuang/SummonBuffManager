@@ -552,6 +552,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         float individualOpacity = Math.Clamp(config.IndividualOpacity, 10, 100) / 100f;
         var player = Main.LocalPlayer;
         string ratio = player.slotsMinions.ToString("0.##") + "/" + player.maxMinions;
+        var removal = RemovalPreviewPresentation.Current(player);
         for (int i = 0; i < groups.Length; i++)
         {
             var group = groups[i];
@@ -585,6 +586,8 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                     config.ShowOuterRuleBadges, ratio, config.ColorCountersByRule,
                     equipmentMode ? NativeCompactPolicy.EquipmentStep : NativeGroupRenderer.StepX,
                     equipmentMode ? NativeCompactPolicy.EquipmentStep : NativeGroupRenderer.StepY);
+            if (RemovalPreviewPresentation.ShowOuter(config, group, removal))
+                RemovalPreviewPresentation.Draw(Main.spriteBatch, bounds, group.Key.Kind == GroupKind.Individual ? individualOpacity : opacity);
         }
     }
 

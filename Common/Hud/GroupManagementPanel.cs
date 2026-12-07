@@ -384,6 +384,7 @@ internal sealed class GroupManagementPanel
         batch.Draw(pixel, new Rectangle(x, bodyY - 5, panel.Width - 2 * GroupManagementLayout.Margin, 1), gold * background);
         int y = bodyY;
         BuffEntry? hovered = null;
+        var removal = status ? null : RemovalPreviewPresentation.Current(Main.LocalPlayer);
         var counts = !status && (group.Key.Kind == GroupKind.Summon || group.Children.Any(member => member.Kind == BuffKind.Summon))
             ? new SummonRosterCounts.Counts(Main.LocalPlayer) : null;
         if (status)
@@ -441,6 +442,8 @@ internal sealed class GroupManagementPanel
                     NativeGroupRenderer.DrawIcon(batch, member.Type, cell, opacity);
                     if (config.ShowInnerRuleBadges)
                         NativeGroupRenderer.DrawMarks(batch, cell, RulePresentation.NormalizeMark(member.Mark, member.Problems), Math.Min(1f, opacity * 1.2f));
+                    if (RemovalPreviewPresentation.ShowMember(config, member, removal))
+                        RemovalPreviewPresentation.Draw(batch, cell, opacity);
                     if (member.Kind == BuffKind.Summon || group.Key.Kind == GroupKind.Summon)
                         NativeGroupRenderer.DrawSummonCounter(batch, SummonRosterCounts.Label(Main.LocalPlayer, member.Type, counts),
                             cell, Color.White, 0.9f, GroupManagementLayout.Pitch, GroupManagementLayout.RowHeight, 0.45f);

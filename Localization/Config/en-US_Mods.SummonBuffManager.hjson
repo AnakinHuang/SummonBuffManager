@@ -381,6 +381,16 @@ Configs: {
 			Tooltip: Show rule badges on group members. Default on.
 		}
 
+		ShowSummonRemovalBadges: {
+			Label: Show summon removal badges
+			Tooltip: Show a passive predicted removal badge on individual summons and group members. Default on.
+		}
+
+		ShowGroupRemovalBadges: {
+			Label: Show group removal badges
+			Tooltip: Show a predicted removal badge on groups containing a confirmed target. Default off.
+		}
+
 		ColorCountersByRule: {
 			Label: Color counters by rule status
 			Tooltip:
@@ -746,6 +756,12 @@ Hud: {
 	RuleUnresolvedShort: Unresolved
 	RuleBothProblemsBody: Some rules were not applied and others could not be resolved; review precedence, conflicts and classification evidence.
 	SummonCountHint: Occupied minion slots / additional complete summons without replacing existing minions, within shared free slots and the summon's own limit. * = confirmed partial slots; - = unknown. No count means unidentified.
+	RemovalPreviewHeading: Predicted Removal
+	RemovalPreviewBody: Some or all entities of this summon may be removed when additional slots are needed. Prediction only.
+	RemovalPreviewGroupBody: This group contains predicted removal targets. Some entities may be removed when additional slots are needed.
+	RemovalPreviewMode: "Removal Mode: {0}"
+	RemovalPreviewFreed: "Predicted Freed Slots: {0}"
+	RemovalPreviewReference: "Reference prediction: requesting one minion slot at full capacity."
 	RuleCorrected: Rule Resolved
 	RuleCorrectedBody: A manual display rule was applied or resolved.
 	BannerNativeTooltip: Hover over the original banner icon to view all active monster banner details.
