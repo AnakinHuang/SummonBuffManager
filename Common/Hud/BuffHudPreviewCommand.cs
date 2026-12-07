@@ -35,6 +35,23 @@ public sealed class BuffHudPreviewCommand : ModCommand
             }
             caller.Reply("[SBM] trace=" + system.EntryTraceStatus(), SummonBuffManager.Accent);
         }
+        else if (args.Length > 0 && args[0].Equals("trusted", System.StringComparison.OrdinalIgnoreCase))
+        {
+            string[] items = NativeCompactPolicy.TrustedCatalog.Split('\n');
+            int pages = (items.Length + NativeCompactPolicy.TrustedPageSize - 1) / NativeCompactPolicy.TrustedPageSize;
+            int page = 1;
+            if (args.Length > 2 || (args.Length == 2 && !int.TryParse(args[1], out page)) ||
+                page < 1 || page > pages)
+            {
+                caller.Reply(NativeCompactPolicy.TrustedCatalogCommand + " (1-" + pages + ")", SummonBuffManager.Accent);
+                return;
+            }
+            caller.Reply($"[SBM] {items.Length} | {page}/{pages}", SummonBuffManager.Accent);
+            int start = (page - 1) * NativeCompactPolicy.TrustedPageSize;
+            int end = System.Math.Min(items.Length, start + NativeCompactPolicy.TrustedPageSize);
+            for (int i = start; i < end; i++)
+                caller.Reply(items[i], Microsoft.Xna.Framework.Color.White);
+        }
         else if (args.Length == 1 && args[0].Equals("audit", System.StringComparison.OrdinalIgnoreCase))
         {
             system.Audit();

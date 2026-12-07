@@ -78,19 +78,91 @@ internal static class NativeCompactPolicy
     // native and LMC tooltips by tML TooltipArgs. Numeric entries refer to
     // verified Workshop item IDs, not display-name matching or a live tag query.
     internal const string TrustedCatalog =
-        "• Quality of Terraria / 更好的体验 (ImproveGame)\n" +
-        "• High FPS Support (HighFPSSupport)\n" +
-        "• Zenith Armor (ZenithArmor)\n" +
-        "• Better Blending (2816941454)\n" +
+        "• Summoners' Association (2561619075)\n" +
         "• Better Zoom (2562953970)\n" +
+        "• Magic Storage (2563309347)\n" +
         "• Cheat Sheet (2563784437)\n" +
-        "• Fancy Lighting (2822950837)\n" +
+        "• Dialogue Panel Rework (2563815443)\n" +
+        "• The Stars Above (2563862309)\n" +
         "• HP Awareness (2564503881)\n" +
-        "• Liquid Slopes Patch (3567964103)\n" +
+        "• HERO's Mod (2564645933)\n" +
+        "• Antisocial (2564872136)\n" +
+        "• Auto Trash (2565540604)\n" +
+        "• Ore Excavator (2565639705)\n" +
+        "• Chat Source (2566083800)\n" +
+        "• Ultimate Potions Mod (2566387467)\n" +
+        "• Better Friendly NPCs (2568214360)\n" +
+        "• Fargo's Mutant Mod (2570931073)\n" +
+        "• Wing Slot Extra (2597324266)\n" +
+        "• AlchemistNPC Lite (2599842771)\n" +
+        "• Armor Modifiers & Reforging (2603400287)\n" +
+        "• Example Mod (2615761271)\n" +
+        "• Recipe Browser (2619954303)\n" +
+        "• Boss Checklist (2669644269)\n" +
+        "• Lights And Shadows (2670628346)\n" +
+        "• Census - Town NPC Checklist (2687866031)\n" +
+        "• ArmamentDisplay (2763158325)\n" +
+        "• Subworld Library (2785100219)\n" +
+        "• Structure Helper (2790924965)\n" +
+        "• Colored Damage Types (2793782057)\n" +
+        "• Gravitation Don't Flip the Screen (2793971101)\n" +
+        "• Quality of Terraria / 更好的体验 (2797518634|ImproveGame)\n" +
+        "• Equipment Modifiers & Reforging (2805399398)\n" +
         "• Player Swap (2806899404)\n" +
+        "• Shared World Map (2815010161)\n" +
+        "• Vanilla Calamity Mod Music (2816188633)\n" +
+        "• Boss Cursor (2816694149)\n" +
+        "• Better Blending (2816941454)\n" +
+        "• Atmospheric Torches (2817496179)\n" +
+        "• Pylons Prevent Evils (2820025575)\n" +
+        "• Fancy Lighting (2822950837)\n" +
+        "• Calamity Mod (2824688072)\n" +
+        "• Calamity Mod Music (2824688266)\n" +
+        "• 灾厄Mod-汉化补丁 (2825151264)\n" +
+        "• More Accessory Slots (2825583251)\n" +
+        "• DPSExtreme (2827999994)\n" +
+        "• UnNerfs Calamity (2828997816)\n" +
+        "• Aimbot (2831179995)\n" +
         "• Wikithis (2832487441)\n" +
-        "• Lights And Shadows (2670628346)";
+        "• Exotic Life Fruits (2836321449)\n" +
+        "• Basic Automated (Vein) Mining (2838188064)\n" +
+        "• WorldGen Previewer (2843258712)\n" +
+        "• Chinese Patch for Fargo's Mutant Mod & Fargo's Souls Mod (2847120725)\n" +
+        "• Snatcher from AlchemistNPC (2859362196)\n" +
+        "• Smarter Cursor (2877850919)\n" +
+        "• absoluteAquarian Utilities (2908170107)\n" +
+        "• Shoe Slot (2917091521)\n" +
+        "• Pinyin Search Support for Recipe Browser (2938711389)\n" +
+        "• DragonLens (2939737748)\n" +
+        "• Extra Accessory Slot (2984386500)\n" +
+        "• In-game Translate (3001536716)\n" +
+        "• Disable Meteor Dropping (3009011436)\n" +
+        "• Bank Buttons (3010989007)\n" +
+        "• True Tooltips (3014421997)\n" +
+        "• Magic Builder (3024322683)\n" +
+        "• Magic Storage Pinyin Search (3025497808)\n" +
+        "• Zenith Armor (3036601662|ZenithArmor)\n" +
+        "• Cursor Indicator (3045309304)\n" +
+        "• UltraSonic (3046264015)\n" +
+        "• High FPS Support (3119712528|HighFPSSupport)\n" +
+        "• More Accessories CN (3128243548)\n" +
+        "• Generated Housing (3141716573)\n" +
+        "• InfraSonic (3148310222)\n" +
+        "• Ultimate Potions-汉化 (3170319792)\n" +
+        "• MooMoo's MegaMap (3213525145)\n" +
+        "• Armor Pockets (3241704749)\n" +
+        "• Off Hand Slot (3293218222)\n" +
+        "• SilkyUI (3403460014)\n" +
+        "• BetterChatBox (3429640606)\n" +
+        "• Surge Protector 电涌保护器 (3434540432)\n" +
+        "• ExoticFruits汉化 (3542415511)\n" +
+        "• Liquid Slopes Patch (3567964103)\n" +
+        "• Movement Speed Limiter 移动速度限制器 (3849511589)\n" +
+        "• Projectile Summon & Effect Opacity Controller (3850014669)\n" +
+        "• Live Mod Config 模组实时配置器 (3850561384)";
 
+    internal const string TrustedCatalogCommand = "/sbmhud trusted [page]";
+    internal const int TrustedPageSize = 12;
     private static readonly HashSet<string> CatalogKeys = BuildCatalogKeys();
     private static HashSet<string> BuildCatalogKeys()
     {
@@ -99,7 +171,8 @@ internal static class NativeCompactPolicy
         {
             int start = line.LastIndexOf('(');
             if (start >= 0 && line.EndsWith(")", StringComparison.Ordinal))
-                result.Add(line.Substring(start + 1, line.Length - start - 2));
+                foreach (string key in line.Substring(start + 1, line.Length - start - 2).Split('|'))
+                    result.Add(key);
         }
         return result;
     }

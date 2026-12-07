@@ -1,4 +1,5 @@
 using System;
+using AnakinsQoL.Internal;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria.GameContent;
@@ -11,7 +12,7 @@ namespace SummonBuffManager.Common.Hud;
 // config semantics, no global ColorElement detour or foreign UI writes.
 public sealed class CustomTitleColorElement : ConfigElement<Color>
 {
-    private const int SwatchSize = 24, RightInset = 10, HeaderHeight = 30;
+    private const int SwatchSize = ConfigControlFrame.Size, RightInset = 10, HeaderHeight = 30;
 
     public override void OnBind()
     {
@@ -40,10 +41,8 @@ public sealed class CustomTitleColorElement : ConfigElement<Color>
         var square = new Rectangle(bounds.Right - RightInset - SwatchSize,
             bounds.Y + (HeaderHeight - SwatchSize) / 2, SwatchSize, SwatchSize);
         if (square.X < bounds.X) return;
-        spriteBatch.Draw(TextureAssets.MagicPixel.Value, square, Color.Black);
-        square.Inflate(-1, -1);
         Color rgb = Value;
-        spriteBatch.Draw(TextureAssets.MagicPixel.Value, square, new Color(rgb.R, rgb.G, rgb.B, (byte)255));
+        ConfigControlFrame.Draw(spriteBatch, square, new Color(96, 111, 138), new Color(rgb.R, rgb.G, rgb.B, (byte)255));
     }
 
     private sealed class Channels(CustomTitleColorElement owner)

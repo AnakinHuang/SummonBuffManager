@@ -52,3 +52,7 @@ Archive captured 11:05:25 +08:00, SHA256 129eba16f7a67735eebb2e4093ebd38380ffcb5
 | 3119712528 | High FPS Support |
 | 3148310222 | InfraSonic |
 | 3567964103 | Liquid Slopes Patch |
+
+## Maintainer approval — 2026-12-07
+The maintainer manually checked the Steam Developer's Choice page and the export, and explicitly approved all 82 deduplicated Workshop items following extended play testing. Supersedes the prior no-expansion decision. The source archive hash and original evidence statuses above remain historical; only 20 items are Choice candidates, the remainder are maintainer-approved, not claimed to be official Developer's Choice. The authoritative 82 ID lines and three original internal-name aliases are in NativeCompactPolicy.TrustedCatalog. Only exact loaded assembly-owned audited outer hooks may be admitted; no broader callback or transaction bypass. No private account information or raw inventory archive committed.
+The expanded catalog is read through /sbmhud trusted [page] (12 entries per page, dynamic count and page bounds). Native and LMC tooltips point to that command rather than embedding an 82-line tooltip that cannot fit the viewport.

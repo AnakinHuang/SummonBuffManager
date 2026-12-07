@@ -506,3 +506,10 @@ Check("gem mode restores existing preset path", Enum.GetValues<GroupKind>().All(
 Check("three numbered custom gems and invalid fallback", GroupIconPolicy.CustomGemIndex(1) == 1 && GroupIconPolicy.CustomGemIndex(2) == 2 && GroupIconPolicy.CustomGemIndex(3) == 3 && GroupIconPolicy.CustomGemIndex(0) == 0 && GroupIconPolicy.CustomGemIndex(4) == 0);
 Check("zenith phase bounded and wraps", GroupIconPolicy.ZenithFrame(0) == 0 && GroupIconPolicy.ZenithFrame(5) == 0 && GroupIconPolicy.ZenithFrame(6) == 1 && GroupIconPolicy.ZenithFrame(95) == 15 && GroupIconPolicy.ZenithFrame(96) == 0 && GroupIconPolicy.ZenithFrame(ulong.MaxValue) < 16);
 Console.WriteLine($"Semantic and gem icon policy: {passed}/8 PASS");
+
+passed = 0;
+Check("maintainer catalog all 82 unique Workshop IDs", NativeCompactPolicy.TrustedCatalog.Split('\n').Length == 82 && NativeCompactPolicy.TrustedCatalog.Split('\n').Select(line => line.Substring(line.LastIndexOf('(') + 1).TrimEnd(')').Split('|')[0]).Distinct().Count() == 82);
+Check("approved installed and additional choice IDs", NativeCompactPolicy.TrustedCatalogOwner("CalamityMod", 2824688072UL) && NativeCompactPolicy.TrustedCatalogOwner("DialogueTweak", 2563815443UL) && NativeCompactPolicy.TrustedCatalogOwner("ExampleMod", 2615761271UL));
+Check("canonical reviewed aliases retain numeric identity", NativeCompactPolicy.TrustedCatalogOwner("ImproveGame", 0) && NativeCompactPolicy.TrustedCatalogOwner("QoT", 2797518634UL) && NativeCompactPolicy.TrustedCatalogOwner("ZenithArmor", 0) && NativeCompactPolicy.TrustedCatalogOwner("HighFPSSupport", 0));
+Check("approved catalog still fails closed for unknown owner", !NativeCompactPolicy.TrustedCatalogOwner("CalamityMod", 0) && !NativeCompactPolicy.TrustedCatalogOwner("Unknown", 9999999999UL));
+Console.WriteLine($"Maintainer approved catalog: {passed}/4 PASS");

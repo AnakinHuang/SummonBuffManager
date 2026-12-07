@@ -1,3 +1,4 @@
+using AnakinsQoL.Internal;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -85,10 +86,10 @@ public sealed class CustomTitleNameElement : ConfigElement<string>
 
             var bounds = GetDimensions().ToRectangle();
             if (bounds.Width <= 12 || bounds.Height <= 4) return;
-            var pixel = TextureAssets.MagicPixel.Value;
-            spriteBatch.Draw(pixel, bounds, Color.Black);
-            bounds.Inflate(-1, -1);
-            spriteBatch.Draw(pixel, bounds, new Color(24, 30, 42));
+            ConfigControlFrame.Draw(spriteBatch, bounds,
+                focused ? new Color(226, 192, 110) : new Color(96, 111, 138),
+                new Color(24, 30, 42));
+            bounds.Inflate(-ConfigControlFrame.Border, -ConfigControlFrame.Border);
             var position = new Vector2(bounds.X + 6, bounds.Y + 4);
             float width = bounds.Width - 12;
             Color palette = owner.config.CustomColor(owner.id);

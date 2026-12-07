@@ -169,7 +169,7 @@ Configs: {
 				Unknown owners, unsupported callbacks and unsafe layouts
 				still fall back to native rendering.
 
-				Trusted mods:
+				View the current trusted mod list (12 entries per page):
 				{0}
 				'''
 		}

@@ -49,15 +49,6 @@ internal static class GroupIcons
         }
     }
 
-    // Native ItemSlot uses a 3 x 6 atlas with a two-pixel trailing gutter.
-    private static Icon Extra54(Asset<Texture2D> asset, int index)
-    {
-        if (asset?.Value is not Texture2D texture || index < 0 || index >= 18 ||
-            texture.Width % 3 != 0 || texture.Height % 6 != 0) return default;
-        int w = texture.Width / 3, h = texture.Height / 6;
-        return new(asset, new Rectangle(index % 3 * w, index / 3 * h, w - 2, h - 2));
-    }
-
     // Match UIAchievementListItem: unlocked half, eight columns,
     // 64px art on a 66px stride. The registry supplies the real index.
     private static Icon Achievement(Asset<Texture2D> asset, string key, Action<string> warn)
@@ -107,19 +98,17 @@ internal static class GroupIcons
         unknown = Native("UI/Bestiary/Icon_Locked", warn);
         if (presets[GroupKind.Companions] == null)
             presets[GroupKind.Companions] = Native("Item_" + ItemID.MechdusaSummon, warn);
-        var debuff = Native("Debuff_Icon", warn) ?? Native("UI/Debuff_Icon", warn);
-        if (presets[GroupKind.Debuff] == null) presets[GroupKind.Debuff] = debuff;
-
-        var extra54 = Native("Extra_54", warn);
         var achievements = Native("UI/Achievements", warn);
         var everything = Zenith(Native("UI/IconEverythingAnimated", warn));
         semantic[SemanticGroupIcon.World] = everything.Valid ? everything : new(Native("UI/IconEverything", warn));
-        semantic[SemanticGroupIcon.Equipment] = Extra54(extra54, 15);
+        semantic[SemanticGroupIcon.Equipment] = Achievement(achievements, "DIE_TO_DEAD_MANS_CHEST", warn);
         semantic[SemanticGroupIcon.Armor] = Achievement(achievements, "MATCHING_ATTIRE", warn);
         semantic[SemanticGroupIcon.Accessory] = Achievement(achievements, "GET_TERRASPARK_BOOTS", warn);
-        semantic[SemanticGroupIcon.Companions] = Extra54(extra54, 7);
-        semantic[SemanticGroupIcon.Pets] = Extra54(extra54, 8);
-        semantic[SemanticGroupIcon.Debuff] = new(debuff);
+        semantic[SemanticGroupIcon.Companions] = Achievement(achievements, "PET_THE_PET", warn);
+        // Interdimensional Recycling is a 1.4.5 achievement; use the
+        // related Junimo pet item on the current 1.4.4 runtime.
+        semantic[SemanticGroupIcon.Pets] = new(Native("Item_" + ItemID.JunimoPetItem, warn));
+        semantic[SemanticGroupIcon.Debuff] = Achievement(achievements, "GO_LAVA_FISHING", warn);
         semantic[SemanticGroupIcon.Summon] = new(Native("Item_" + ItemID.SlimeStaff, warn));
         semantic[SemanticGroupIcon.Placeable] = new(Native("Item_" + ItemID.BewitchingTable, warn));
         // The blue/green/yellow defaults match the three title palettes.
