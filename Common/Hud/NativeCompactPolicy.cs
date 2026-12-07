@@ -58,6 +58,27 @@ internal static class NativeCompactPolicy
          h.Method == "ClickBuff" && h.Token == 0x06001039 &&
          h.Hash == "7ACEE6FF90A5ADBA0B63F25192BAE4B8F5A29EBE8813417A5F55C39DAFE99426");
 
+    // Explicit maintainer opt-in: allow only these loaded Mod.Code identities,
+    // on the audited outer method, not arbitrary hooks from a trusted mod.
+    // Version/fingerprint differences remain visible in the hook diagnostic.
+    internal static bool NamedOuterHook(NativeHookIdentity h, bool equipment) =>
+        h.AssemblyMatches && !string.IsNullOrEmpty(h.Version) &&
+        (equipment && h.Detour && h.Mod == "ZenithArmor" &&
+         h.Type == "ZenithArmor.Content.Items.BrokenHero.HeroArmorBag" && h.Method == "On_Main_DrawInventory" ||
+         equipment && !h.Detour && h.Mod == "HighFPSSupport" &&
+         h.Type == "HighFPSSupport.TickRateModifier" && h.Method == "PatchDrawInventory" ||
+         !h.Detour && h.Mod == "ImproveGame" &&
+         h.Type == "ImproveGame.Modules.InfiniteBuff.HideGlobalBuff" &&
+         (h.Method == (equipment ? "IL_Main_DrawInventory" : "IL_Main_DrawInterface_Resources_Buffs") ||
+          h.Method == "ClickBuff"));
+
+    internal static bool AdmitOuterHook(bool exactReviewed, bool namedTrust, NativeHookIdentity hook, bool equipment) =>
+        exactReviewed || (namedTrust && NamedOuterHook(hook, equipment));
+
+    internal static bool QoTLayoutAllowed(bool reviewedPair, bool compatibility) => reviewedPair && compatibility;
+    internal static bool QoTExperimentalAllowed(bool reviewedPair, bool compatibility, bool experimental) =>
+        QoTLayoutAllowed(reviewedPair, compatibility) && experimental;
+
     // Vanilla chest indices and four vanilla personal banks are ordinary inventory contexts.
     // Unknown negative custom storage (including HeroArmorBag) retains isolation.
     internal static bool EquipmentStorageClear(int chest) => chest >= -5;

@@ -151,11 +151,24 @@ Configs: {
 			Label: Enable native HUD integration
 			Tooltip:
 				'''
-				Automatically group the regular and equipment Buff HUD when
-				reviewed and safe.
-				Default off. Unsupported layouts remain native.
-				Right-click a group to open or close it.
+				Automatically group the regular and equipment Buff HUD.
+				Default off; unsupported hooks or layouts remain native.
+				Left-click a group to open or close its management panel.
 				Right-click an individual or member to request native removal.
+				'''
+		}
+
+		TrustedHudHookAllowlist: {
+			Label: "[c/FF9696:Trusted HUD hook allowlist]"
+			Tooltip:
+				'''
+				[c/FF6E6E:［Use at your own risk］]
+				Default off. On trusts specific known HUD hooks from
+				Quality of Terraria, High FPS Support and Zenith Armor,
+				even when their version or binary fingerprint changes.
+				Off retains the existing strict reviewed compatibility.
+				Unknown hooks and unsafe native layouts still fall back.
+				Applies only to native compact HUD integration.
 				'''
 		}
 
@@ -163,10 +176,10 @@ Configs: {
 			Label: Quality of Terraria equipment Buff layout compatibility
 			Tooltip:
 				'''
-				Default on. Reuse observed equipment grid cells
-				for reviewed Quality of Terraria versions.
-				Preserves all permitted Buffs and visibility settings.
-				Unsupported layouts remain native.
+				Default on. Reuse observed equipment grid cells for
+				admitted Quality of Terraria HUD hooks.
+				Preserves permitted Buffs and native visibility settings.
+				Off also disables the experimental layout override.
 				'''
 		}
 
@@ -176,8 +189,9 @@ Configs: {
 				'''
 				[c/FF6E6E:［Use at your own risk］]
 				Default on during development.
-				Allows irregular observed equipment grid positions
-				for reviewed Quality of Terraria hooks only.
+				Requires the Quality of Terraria equipment compatibility
+				switch and its admitted HUD hooks.
+				Allows irregular observed equipment grid positions only.
 				Membership, callback, resource and overlap checks remain.
 				Insufficient space still falls back to native rendering.
 				'''

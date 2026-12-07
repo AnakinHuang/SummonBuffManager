@@ -133,6 +133,9 @@ internal sealed class NativeFrameProbe : IDisposable
             if (!config.Enabled || !config.NativeIntegration) return "master-disabled";
         }
         string block = ContextBlock(equipmentMode);
+        if (block == null && compact != null &&
+            compact.TrustedHudHookAllowlist != ModContent.GetInstance<BuffHudConfig>().TrustedHudHookAllowlist)
+            return "compatibility-changed";
         if (block == null && IsEquipmentCompact && !NativeCompactPolicy.EquipmentStorageClear(Main.LocalPlayer.chest))
             return "storage-open";
         return block;

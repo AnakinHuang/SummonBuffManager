@@ -21,6 +21,10 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     public bool NativeIntegration;
 
+    [DefaultValue(false)]
+    [BackgroundColor(116, 46, 53)]
+    public bool TrustedHudHookAllowlist;
+
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
     public bool QoTEquipmentCompatibility = true;
@@ -167,6 +171,7 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     [DefaultValue(typeof(Color), "110, 168, 255, 255")]
     [ColorNoAlpha]
+    [CustomModConfigItem(typeof(CustomTitleColorElement))]
     public Color CustomGroupColor { get; set; } = new(110, 168, 255);
 
     [BackgroundColor(101, 70, 50, 224)]
@@ -190,6 +195,7 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     [DefaultValue(typeof(Color), "133, 214, 140, 255")]
     [ColorNoAlpha]
+    [CustomModConfigItem(typeof(CustomTitleColorElement))]
     public Color Custom2GroupColor { get; set; } = new(133, 214, 140);
 
     [BackgroundColor(101, 70, 50, 224)]
@@ -213,6 +219,7 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     [DefaultValue(typeof(Color), "246, 215, 91, 255")]
     [ColorNoAlpha]
+    [CustomModConfigItem(typeof(CustomTitleColorElement))]
     public Color Custom3GroupColor { get; set; } = new(246, 215, 91);
 
     [BackgroundColor(101, 70, 50, 224)]

@@ -457,3 +457,19 @@ Check("entry trace 60 seconds limit", SummonEntryTracePolicy.Expired(60000, 60, 
 Check("entry trace sample limit", SummonEntryTracePolicy.Expired(1, 60, SummonEntryTracePolicy.SampleLimit));
 Check("entry trace row limit", SummonEntryTracePolicy.CanRecord(4095) && !SummonEntryTracePolicy.CanRecord(4096));
 Console.WriteLine($"Summon entry trace bounds: {passed}/8 PASS");
+
+passed = 0;
+Check("strict reviewed admission remains when allowlist off", NativeCompactPolicy.AdmitOuterHook(true, false, zen, true));
+Check("allowlist disabled rejects changed hook", !NativeCompactPolicy.AdmitOuterHook(false, false, zen with { Version = "0.9" }, true));
+Check("allowlist accepts named Zenith equipment hook", NativeCompactPolicy.AdmitOuterHook(false, true, zen with { Version = "0.9", Hash = "changed" }, true));
+Check("allowlist accepts named FPS equipment IL", NativeCompactPolicy.AdmitOuterHook(false, true, fps with { Version = "0.7", Mvid = "changed" }, true));
+Check("allowlist rejects wrong scope", !NativeCompactPolicy.NamedOuterHook(zen, false) && !NativeCompactPolicy.NamedOuterHook(fps, false));
+Check("allowlist rejects arbitrary method or foreign assembly", !NativeCompactPolicy.NamedOuterHook(zen with { Method = "Other" }, true) && !NativeCompactPolicy.NamedOuterHook(fps with { AssemblyMatches = false }, true));
+Check("allowlist rejects wrong kind and unloaded version", !NativeCompactPolicy.NamedOuterHook(zen with { Detour = false }, true) && !NativeCompactPolicy.NamedOuterHook(fps with { Version = null }, true));
+var namedQot = new NativeHookIdentity(false, true, "ImproveGame", "1.9", "ImproveGame.Modules.InfiniteBuff.HideGlobalBuff", "IL_Main_DrawInventory", "", 0, "");
+Check("QoT named equipment outer only", NativeCompactPolicy.NamedOuterHook(namedQot, true) && !NativeCompactPolicy.NamedOuterHook(namedQot, false));
+Check("QoT named regular outer only", NativeCompactPolicy.NamedOuterHook(namedQot with { Method = "IL_Main_DrawInterface_Resources_Buffs" }, false) && !NativeCompactPolicy.NamedOuterHook(namedQot with { Method = "IL_Main_DrawInterface_Resources_Buffs" }, true));
+Check("QoT named click hook in both scopes", NativeCompactPolicy.NamedOuterHook(namedQot with { Method = "ClickBuff" }, false) && NativeCompactPolicy.NamedOuterHook(namedQot with { Method = "ClickBuff" }, true));
+Check("QoT primary toggle controls layout", NativeCompactPolicy.QoTLayoutAllowed(true, true) && !NativeCompactPolicy.QoTLayoutAllowed(true, false) && !NativeCompactPolicy.QoTLayoutAllowed(false, true));
+Check("QoT experimental subordinate to primary and admitted pair", NativeCompactPolicy.QoTExperimentalAllowed(true, true, true) && !NativeCompactPolicy.QoTExperimentalAllowed(true, false, true) && !NativeCompactPolicy.QoTExperimentalAllowed(false, true, true) && !NativeCompactPolicy.QoTExperimentalAllowed(true, true, false));
+Console.WriteLine($"Named hook allowlist and compatibility hierarchy: {passed}/12 PASS");

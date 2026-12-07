@@ -27,9 +27,12 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     private const string EquipmentHash = "247024D8348DFCE3B8AD1B2C3D821E2BF4BCAA7E95E91A29C4506D3810C3FF38";
     private readonly bool equipmentMode, reviewedQoTEquipment;
     internal bool ReviewedQoTEquipment => equipmentMode && reviewedQoTEquipment;
-    internal bool ExperimentalQoTLayout => ReviewedQoTEquipment && ModContent.GetInstance<BuffHudConfig>().ExperimentalQoTLayout;
-    internal bool QoTLayoutEnabled => ReviewedQoTEquipment &&
-        (ModContent.GetInstance<BuffHudConfig>().QoTEquipmentCompatibility || ExperimentalQoTLayout);
+    internal bool TrustedHudHookAllowlist { get; }
+    internal bool QoTLayoutEnabled => NativeCompactPolicy.QoTLayoutAllowed(ReviewedQoTEquipment,
+        ModContent.GetInstance<BuffHudConfig>().QoTEquipmentCompatibility);
+    internal bool ExperimentalQoTLayout => NativeCompactPolicy.QoTExperimentalAllowed(ReviewedQoTEquipment,
+        ModContent.GetInstance<BuffHudConfig>().QoTEquipmentCompatibility,
+        ModContent.GetInstance<BuffHudConfig>().ExperimentalQoTLayout);
     internal bool ManagementSearchActive => management?.CanKeepSearch == true;
     internal void ProcessManagementInput() => management?.ProcessInput();
     private readonly GroupManagementPanel management;
@@ -89,12 +92,13 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         if (automaticMode) management = new GroupManagementPanel(log);
         if (!Fingerprint(draw, IconHash) || !Fingerprint(outer, equipmentMode ? EquipmentHash : OuterHash))
             throw new InvalidOperationException("Unreviewed native IL fingerprint");
-        globalGate = GlobalGate();
+        TrustedHudHookAllowlist = ModContent.GetInstance<BuffHudConfig>().TrustedHudHookAllowlist;
+        globalGate = GlobalGate(TrustedHudHookAllowlist);
         // Do not install the call-site edit at all for unreviewed global drawing.
         if (globalGate != null)
             throw new InvalidOperationException(globalGate);
-        reviewedQoTEquipment = CheckExistingHooks(draw, outer, preDraw, equipmentMode, log);
-        if (equipmentMode) log($"[SBM][HUD][COMPACT] qot-layout-reviewed={reviewedQoTEquipment}");
+        reviewedQoTEquipment = CheckExistingHooks(draw, outer, preDraw, equipmentMode, TrustedHudHookAllowlist, log);
+        log($"[SBM][HUD][COMPACT] named-hook-allowlist={TrustedHudHookAllowlist} qot-layout-reviewed={reviewedQoTEquipment}");
         hook = new ILHook(draw, Edit, null, false);
         try { hook.Apply(); }
         catch { hook.Dispose(); hook = null; throw; }
@@ -102,7 +106,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
 
     // Inspect only the concrete native entry points at session start. Other
     // native hooks and dynamic installation during this manual session are not certified.
-    private static bool CheckExistingHooks(MethodInfo draw, MethodInfo outer, MethodInfo preDraw, bool equipmentMode, Action<string> log)
+    private static bool CheckExistingHooks(MethodInfo draw, MethodInfo outer, MethodInfo preDraw, bool equipmentMode, bool namedTrust, Action<string> log)
     {
         const BindingFlags flags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         var post = typeof(BuffLoader).GetMethod("PostDraw", flags);
@@ -117,33 +121,40 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 if (!detour.IsApplied) continue;
                 var entry = detour.Entry;
                 var identity = HookIdentity(entry, true, "ZenithArmor");
-                bool reviewed = equipmentMode && method == outer && NativeCompactPolicy.ReviewedEquipmentHook(identity);
+                bool exactReviewed = equipmentMode && NativeCompactPolicy.ReviewedEquipmentHook(identity);
+                bool reviewed = method == outer && NativeCompactPolicy.AdmitOuterHook(
+                    exactReviewed, namedTrust, identity, equipmentMode);
                 string description = DescribeHook(entry, identity);
-                if (equipmentMode || !reviewed)
-                    log($"[SBM][HUD][COMPACT] hook target={method.Name} kind=detour reviewed={reviewed} {description}");
+                string admission = !reviewed ? "rejected" : exactReviewed ? "reviewed" : "named";
+                if (equipmentMode || namedTrust || !reviewed)
+                    log($"[SBM][HUD][COMPACT] hook target={method.Name} kind=detour reviewed={reviewed} admission={admission} {description}");
                 if (!reviewed) rejected ??= "unreviewed-detour:" + method.Name + "/" + description;
             }
             foreach (var il in info.ILHooks)
             {
                 if (!il.IsApplied) continue;
                 var manipulator = il.ManipulatorMethod;
-                bool reviewedOuter = method == outer &&
-                    manipulator.DeclaringType?.FullName == "ImproveGame.Modules.InfiniteBuff.HideGlobalBuff" &&
+                bool qotIdentity = manipulator.DeclaringType?.FullName == "ImproveGame.Modules.InfiniteBuff.HideGlobalBuff";
+                var identity = HookIdentity(manipulator, false, qotIdentity ? "ImproveGame" : "HighFPSSupport");
+                bool reviewedOuter = method == outer && qotIdentity && identity.AssemblyMatches &&
                     (manipulator.Name == (equipmentMode ? "IL_Main_DrawInventory" : "IL_Main_DrawInterface_Resources_Buffs") || manipulator.Name == "ClickBuff") &&
                     ModLoader.TryGetMod("ImproveGame", out var qot) &&
                     qot.Version.Major == 1 && qot.Version.Minor == 8 && qot.Version.Build == 3;
-                if (equipmentMode && method == outer && reviewedOuter &&
-                    NativeCompactPolicy.ReviewedQoTEquipmentHook(HookIdentity(manipulator, false, "ImproveGame")))
+                bool exactPairHook = NativeCompactPolicy.ReviewedQoTEquipmentHook(identity);
+                bool namedPairHook = namedTrust && NativeCompactPolicy.NamedOuterHook(identity, equipmentMode);
+                if (equipmentMode && method == outer && qotIdentity &&
+                    (reviewedOuter && exactPairHook || namedPairHook))
                 {
                     if (manipulator.Name == "IL_Main_DrawInventory") qotLayout++;
                     else if (manipulator.Name == "ClickBuff") qotClick++;
                 }
-                var identity = HookIdentity(manipulator, false, "HighFPSSupport");
-                bool reviewed = reviewedOuter || (equipmentMode && method == outer &&
-                    NativeCompactPolicy.ReviewedEquipmentHook(identity));
+                bool exactReviewed = reviewedOuter || (equipmentMode && NativeCompactPolicy.ReviewedEquipmentHook(identity));
+                bool reviewed = method == outer && NativeCompactPolicy.AdmitOuterHook(
+                    exactReviewed, namedTrust, identity, equipmentMode);
                 string description = DescribeHook(manipulator, identity);
-                if (equipmentMode || !reviewed)
-                    log($"[SBM][HUD][COMPACT] hook target={method.Name} kind=il reviewed={reviewed} {description}");
+                string admission = !reviewed ? "rejected" : exactReviewed ? "reviewed" : "named";
+                if (equipmentMode || namedTrust || !reviewed)
+                    log($"[SBM][HUD][COMPACT] hook target={method.Name} kind=il reviewed={reviewed} admission={admission} {description}");
                 if (!reviewed) rejected ??= "unreviewed-il:" + method.Name + "/" + description;
             }
         }
@@ -189,7 +200,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     private static bool Overrides(Type type, Type root, string name) =>
         type.GetMethod(name, BindingFlags.Instance | BindingFlags.Public)?.DeclaringType != root;
 
-    private static string GlobalGate()
+    private static string GlobalGate(bool namedTrust)
     {
         foreach (var buff in ModContent.GetContent<GlobalBuff>())
         {
@@ -203,7 +214,8 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             // no extra drawing. Narrow candidate contract, not a binary proof.
             if (pre && !post && buff.Mod.Name == "ImproveGame" &&
                 type.FullName == "ImproveGame.Modules.InfiniteBuff.HideGlobalBuff" &&
-                version.Major == 1 && version.Minor == 8 && version.Build == 3)
+                buff.Mod.Code == type.Assembly &&
+                (namedTrust || (version.Major == 1 && version.Minor == 8 && version.Build == 3)))
                 continue;
             return "unreviewed-global:" + buff.Mod.Name + "/" + type.FullName;
         }

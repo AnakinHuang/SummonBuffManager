@@ -38,6 +38,19 @@ public sealed class SummonBuffManager : Mod
             Logger.Warn("[SBM] A different mod requested more buff slots; native maximum mode preserves the larger capacity.");
         if (ModLoader.HasMod("LansUnlimitedBuffSlots"))
             Logger.Warn("[SBM] Lan's Unlimited Buff Slots is loaded. Its independent buff-pruning behavior may still remove buffs; SBM does not suppress it.");
+        // The optional LMC registration declares a scalar editor; it never
+        // executes the native UI from LMC and introduces no mod dependency.
+        if (!Main.dedServ && ModLoader.TryGetMod("LiveModConfig", out var lmc))
+        {
+            try
+            {
+                if (lmc.Call("GetScalarEditorApiVersion") is int version && version == 1 &&
+                    lmc.Call("RegisterScalarEditor", this, typeof(CustomTitleColorElement), typeof(Color)) is true)
+                    Logger.Info("[SBM] Registered custom title RGB scalar editor with LMC.");
+                else Logger.Warn("[SBM] LMC scalar editor registration unavailable; native RGB editor remains available.");
+            }
+            catch (Exception ex) { Logger.Warn("[SBM] LMC scalar editor registration failed: " + ex.GetType().Name); }
+        }
     }
 
     public override object Call(params object[] args)

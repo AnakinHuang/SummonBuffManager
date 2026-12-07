@@ -24,12 +24,14 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     private SummonEntryTrace entryTrace;
     private bool closePending;
     private bool autoRequested, autoOwned, autoSuppressed;
+    private bool? observedHookAllowlist;
+    private string lastInstallFailure = "hook-unavailable";
     private readonly Dictionary<NativeHudScope, string> autoRejected = new();
     private string nativeState = "Stopped", nativeReason = "not-enabled";
     private NativeHudScope nativeScope;
     private string lastDebugContext;
     private (string State, NativeHudScope Scope, string Reason, bool Master, bool Integration,
-        bool Order, bool Compatibility, bool Experimental, int Chest, int Width, int Height)? lastDebugKey;
+        bool Order, bool Compatibility, bool Experimental, bool HookAllowlist, int Chest, int Width, int Height)? lastDebugKey;
     private long nextDebugSample;
     private string lastRejectionNotice;
 
@@ -121,6 +123,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         if (!HasPlayer() || entryTrace != null || !SummonEntryTracePolicy.ValidDuration(seconds))
             return false;
         nextEntryTraceSeconds = seconds;
+        Mod.Logger.Info($"[SBM][HUD][ENTRY] armed-next-world seconds={seconds}");
         return true;
     }
 
@@ -164,6 +167,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         {
             Mod.Logger.Info($"[SBM][HUD][ENTRY] trace={entryTraceSequence} finalDumpSession={dumpSequence + 1}");
             bool ok = Dump(includeAccounting: true, armTooltip: false);
+            Mod.Logger.Info($"[SBM][HUD][ENTRY] trace={entryTraceSequence} state={EntryTraceStatus()} finalDumpOk={ok}");
             if (HasPlayer())
                 Main.NewText(Language.GetTextValue("Mods.SummonBuffManager.Hud." +
                     (ok ? "DumpComplete" : "DumpFailed")), SummonBuffManager.Accent);
@@ -456,6 +460,11 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         }
         catch (Exception ex)
         {
+            lastInstallFailure = ex is InvalidOperationException &&
+                (ex.Message.StartsWith("unreviewed-detour:", StringComparison.Ordinal) ||
+                 ex.Message.StartsWith("unreviewed-il:", StringComparison.Ordinal) ||
+                 ex.Message.StartsWith("unreviewed-global:", StringComparison.Ordinal))
+                ? "unreviewed-hook" : "hook-unavailable";
             Mod.Logger.Warn((compactMode ? "[SBM][HUD][COMPACT]" : "[SBM][HUD][FRAME]") + " unavailable: " + ex);
             return false;
         }
@@ -490,6 +499,16 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     {
         if (ui == null || !HasPlayer()) return;
         var config = ModContent.GetInstance<BuffHudConfig>();
+        if (observedHookAllowlist.HasValue && observedHookAllowlist.Value != config.TrustedHudHookAllowlist)
+        {
+            if (CompactActive) StopFrameProbe("compatibility-changed");
+            foreach (var rejectedScope in new[] { NativeHudScope.Regular, NativeHudScope.Equipment })
+                if (autoRejected.TryGetValue(rejectedScope, out string rejectionReason) && rejectionReason == "unreviewed-hook")
+                    autoRejected.Remove(rejectedScope);
+            lastRejectionNotice = null;
+            Mod.Logger.Info($"[SBM][HUD][COMPACT] named-hook-allowlist-changed={config.TrustedHudHookAllowlist}");
+        }
+        observedHookAllowlist = config.TrustedHudHookAllowlist;
         if (config.NativeIntegration != autoRequested)
         {
             autoRequested = config.NativeIntegration;
@@ -549,8 +568,8 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         {
             if (!InstallFrameProbe(true, scope == NativeHudScope.Equipment, true))
             {
-                autoRejected[scope] = "hook-unavailable";
-                PublishNativeStatus("Rejected", scope, "hook-unavailable");
+                autoRejected[scope] = lastInstallFailure;
+                PublishNativeStatus("Rejected", scope, lastInstallFailure);
                 return;
             }
         }
@@ -591,13 +610,13 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             return;
         }
         var key = (state, scope, reason, config.Enabled, config.NativeIntegration,
-            config.NativeOrder, config.QoTEquipmentCompatibility, config.ExperimentalQoTLayout,
+            config.NativeOrder, config.QoTEquipmentCompatibility, config.ExperimentalQoTLayout, config.TrustedHudHookAllowlist,
             Main.LocalPlayer.chest, Main.screenWidth, Main.screenHeight);
         long now = Environment.TickCount64;
         if (lastDebugKey.HasValue && lastDebugKey.Value == key && now < nextDebugSample) return;
         lastDebugKey = key;
         nextDebugSample = now + NativeCompactPolicy.PassiveRetryMilliseconds;
-        string context = $"state={state} scope={scope} reason={reason} master={config.Enabled} nativeIntegration={config.NativeIntegration} nativeOrder={config.NativeOrder} qotCompatibility={config.QoTEquipmentCompatibility} experimentalQoT={config.ExperimentalQoTLayout} chest={Main.LocalPlayer.chest} qotHide={ReadQoTHide()} screen={Main.screenWidth}x{Main.screenHeight}";
+        string context = $"state={state} scope={scope} reason={reason} master={config.Enabled} nativeIntegration={config.NativeIntegration} nativeOrder={config.NativeOrder} qotCompatibility={config.QoTEquipmentCompatibility} experimentalQoT={config.ExperimentalQoTLayout} namedHookAllowlist={config.TrustedHudHookAllowlist} chest={Main.LocalPlayer.chest} qotHide={ReadQoTHide()} screen={Main.screenWidth}x{Main.screenHeight}";
         if (context != lastDebugContext)
         {
             lastDebugContext = context;
@@ -646,6 +665,8 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         lastDebugKey = null;
         lastRejectionNotice = null;
         nextDebugSample = 0;
+        observedHookAllowlist = null;
+        lastInstallFailure = "hook-unavailable";
         FinishEntryTrace("world-unload", false);
     }
 

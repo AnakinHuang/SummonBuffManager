@@ -299,7 +299,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "c4fb6f8c899c36c4ee97910d1c84021d6ea100db"
+expected_hash = "5b25b44643a938149b46e3fe7b516e0482a14118"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -367,6 +367,13 @@ require(all(token in entry_trace for token in ("p.owner != player.whoAmI", "Summ
 # Preserve native cleanup priority; entry trace flushing must follow existing teardown.
 entry_unload = re.search(r'public override void OnWorldUnload\(\)\s*\{(?P<body>.*?)\n    \}', hud_preview, re.S)
 require(entry_unload is not None and re.search(r'^\s*StopFrameProbe\("world-unload"\);.*?GroupTooltipTrace\.Clear\(\);.*?FinishEntryTrace\("world-unload", false\);\s*$', entry_unload.group("body"), re.S) is not None, "Native teardown precedes entry trace flush")
+# Native color editor and opt-in named admission; preserve strict path and teardown.
+color_editor = read("Common/Hud/CustomTitleColorElement.cs")
+require(hud_config.count("[CustomModConfigItem(typeof(CustomTitleColorElement))]") == 3 and "SwatchSize = 24, RightInset = 10, HeaderHeight = 30" in color_editor and "Color.Black" in color_editor and "square.Inflate(-1, -1)" in color_editor and "PrimitiveRangeElement<byte>" in color_editor and "RegisterScalarEditor" in mod, "Native right-aligned RGB preview and optional LMC scalar registration")
+require(re.search(r"\[DefaultValue\(false\)\]\s*\[BackgroundColor\(116, 46, 53\)\]\s*public bool TrustedHudHookAllowlist;", hud_config) is not None and "NamedOuterHook" in compact_policy and "AdmitOuterHook" in compact_policy and "method == outer && NativeCompactPolicy.AdmitOuterHook" in compact and "h.AssemblyMatches" in compact_policy and "QoTLayoutAllowed" in compact_policy and "QoTExperimentalAllowed" in compact_policy and "QoTLayoutAllowed(reviewedPair, compatibility) && experimental" in compact_policy and "compact.TrustedHudHookAllowlist !=" in frame and 'StopFrameProbe("compatibility-changed")' in hud_preview, "Scoped named hook admission and dependent compatibility settings")
+for lang in ("en-US", "zh-Hans"):
+    require("TrustedHudHookAllowlist:" in read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson"), f"{lang}: named allowlist localization")
+require("armed-next-world seconds={seconds}" in hud_preview and "state={EntryTraceStatus()} finalDumpOk={ok}" in hud_preview and "admission={admission}" in compact, "Explicit entry status and reviewed versus named hook admission evidence")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):
