@@ -92,5 +92,11 @@ internal static class SummonRosterCounts
         return new(type, source, counts.Cached(type), live, SummonCountPolicy.Format(live, capacity, !verified));
     }
 
-    internal static string Label(Player player, int buff, Counts counts) => Read(player, buff, counts).Label;
+    internal static string Label(Player player, int buff, Counts counts)
+    {
+        var sample = HudRuntimeProfile.Begin(HudRuntimeProfile.Path.RosterMember);
+        string label = Read(player, buff, counts).Label;
+        sample.Complete();
+        return label;
+    }
 }

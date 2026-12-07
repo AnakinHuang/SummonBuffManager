@@ -35,6 +35,25 @@ public sealed class BuffHudPreviewCommand : ModCommand
             }
             caller.Reply("[SBM] trace=" + system.EntryTraceStatus(), SummonBuffManager.Accent);
         }
+        else if (args.Length > 0 && args[0].Equals("profile", System.StringComparison.OrdinalIgnoreCase))
+        {
+            if (args.Length == 2 && args[1].Equals("stop", System.StringComparison.OrdinalIgnoreCase))
+                system.StopRuntimeProfile("manual-stop");
+            else if (args.Length == 2 && args[1].Equals("status", System.StringComparison.OrdinalIgnoreCase))
+            { }
+            else if (args.Length <= 2 && (args.Length == 1 || int.TryParse(args[1], out _)))
+            {
+                int seconds = args.Length == 1 ? 60 : int.Parse(args[1]);
+                if (!system.StartRuntimeProfile(seconds))
+                    caller.Reply("[SBM] profile rejected (45/60 seconds; no concurrent entry trace)", SummonBuffManager.Accent);
+            }
+            else
+            {
+                caller.Reply("/sbmhud profile [45|60] | status | stop", SummonBuffManager.Accent);
+                return;
+            }
+            caller.Reply("[SBM] profile=" + system.RuntimeProfileStatus(), SummonBuffManager.Accent);
+        }
         else if (args.Length > 0 && args[0].Equals("trusted", System.StringComparison.OrdinalIgnoreCase))
         {
             string[] items = NativeCompactPolicy.TrustedCatalog.Split('\n');

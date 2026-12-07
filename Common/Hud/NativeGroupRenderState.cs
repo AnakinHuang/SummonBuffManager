@@ -29,7 +29,7 @@ internal sealed class NativeGroupRenderState : UIState
 
     private void Refresh()
     {
-        groups = BuffSnapshot.Capture(Main.LocalPlayer, ModContent.GetInstance<BuffHudConfig>());
+        groups = BuffSnapshot.CaptureLive(Main.LocalPlayer, ModContent.GetInstance<BuffHudConfig>());
     }
 
     private void Layout(out int columns, out int visibleRows)

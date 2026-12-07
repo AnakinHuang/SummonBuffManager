@@ -253,7 +253,7 @@ internal sealed class NativeFrameProbe : IDisposable
                     if (!config.Enabled || (automaticMode && !config.NativeIntegration)) reason = "master-disabled";
                     else if (automaticMode && !Eligible()) reason = "context-changed";
                     else if (!invalid && SessionContextBlock() == null && NativeVisibilityPlanner.TryPlan(true, visibility,
-                        BuffSnapshot.Capture(Main.LocalPlayer, config), config.Options, out _, out _, out reason, compact.EquipmentLayoutCompatibility, compact.ExperimentalEquipmentLayout))
+                        BuffSnapshot.CaptureLive(Main.LocalPlayer, config), config.Options, out _, out _, out reason, compact.EquipmentLayoutCompatibility, compact.ExperimentalEquipmentLayout))
                         reason = !equipmentMode || NativeCompactPolicy.EquipmentLayoutAccepted(visibility, compact.EquipmentLayoutCompatibility, compact.ExperimentalEquipmentLayout) ? null : "unreviewed-equipment-grid";
                     equipmentReady = reason == null;
                     string state = reason ?? "ready";
@@ -316,7 +316,7 @@ internal sealed class NativeFrameProbe : IDisposable
         try
         {
             var config = ModContent.GetInstance<BuffHudConfig>();
-            var groups = BuffSnapshot.Capture(Main.LocalPlayer, config);
+            var groups = BuffSnapshot.CaptureLive(Main.LocalPlayer, config);
             bool planned = NativeHudLayoutPlanner.TryPlan(config.Enabled, samples, groups,
                 out var positions, out string reason);
             string gate = !config.Enabled ? "master-disabled" : invalid ? "invalid-call" :

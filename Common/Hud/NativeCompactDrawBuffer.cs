@@ -401,7 +401,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             if (!config.Enabled) reason = "master-disabled";
             else if (!contextValid) reason = "context-changed";
             else if (valid && NativeVisibilityPlanner.TryPlan(true, samples,
-                BuffSnapshot.Capture(Main.LocalPlayer, config), config.Options,
+                BuffSnapshot.CaptureLive(Main.LocalPlayer, config), config.Options,
                 out groups, out positions, out reason, EquipmentLayoutCompatibility, ExperimentalEquipmentLayout))
             {
                 var counts = commands.GroupBy(c => c.Slot)

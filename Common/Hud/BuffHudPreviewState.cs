@@ -199,7 +199,7 @@ internal sealed class BuffHudPreviewState : UIState
     private void Refresh(bool force = false)
     {
         var config = ModContent.GetInstance<BuffHudConfig>();
-        var next = BuffSnapshot.Capture(Main.LocalPlayer, config);
+        var next = BuffSnapshot.CaptureLive(Main.LocalPlayer, config);
         force |= lastOuterBadges != config.ShowOuterRuleBadges || lastInnerBadges != config.ShowInnerRuleBadges ||
             lastGemIcons != config.UseGemGroupIcons;
         lastGemIcons = config.UseGemGroupIcons;

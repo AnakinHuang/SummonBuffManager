@@ -121,7 +121,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
 
     internal bool ArmEntryTrace(int seconds)
     {
-        if (!HasPlayer() || entryTrace != null || !SummonEntryTracePolicy.ValidDuration(seconds))
+        if (!HasPlayer() || entryTrace != null || HudRuntimeProfile.Active || !SummonEntryTracePolicy.ValidDuration(seconds))
             return false;
         nextEntryTraceSeconds = seconds;
         Mod.Logger.Info($"[SBM][HUD][ENTRY] armed-next-world seconds={seconds}");
@@ -143,8 +143,22 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         Mod.Logger.Info($"[SBM][HUD][ENTRY] trace={entryTraceSequence} armed-world seconds={entryTrace.Seconds} modMVID={typeof(BuffHudPreviewSystem).Module.ModuleVersionId}");
     }
 
+    internal string RuntimeProfileStatus() => HudRuntimeProfile.Status;
+
+    internal bool StartRuntimeProfile(int seconds)
+    {
+        if (!HasPlayer() || entryTrace != null || nextEntryTraceSeconds != 0 || !HudRuntimeProfile.Start(seconds))
+            return false;
+        Mod.Logger.Info($"[SBM][HUD][PROFILE] started seconds={seconds} mode=production-calls");
+        return true;
+    }
+
+    internal void StopRuntimeProfile(string reason) =>
+        HudRuntimeProfile.Stop(reason, line => Mod.Logger.Info("[SBM][HUD][PROFILE] " + line));
+
     public override void PostUpdateEverything()
     {
+        if (HudRuntimeProfile.Expired) StopRuntimeProfile("window-complete");
         if (entryTrace == null || !HasPlayer()) return;
         try
         {
@@ -682,6 +696,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         observedHookAllowlist = null;
         observedLayoutSettings = null;
         lastInstallFailure = "hook-unavailable";
+        StopRuntimeProfile("world-unload");
         FinishEntryTrace("world-unload", false);
     }
 

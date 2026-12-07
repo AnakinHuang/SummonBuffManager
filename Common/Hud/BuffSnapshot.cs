@@ -454,6 +454,15 @@ internal static class BuffSnapshot
         return true;
     }
 
+    // Production UI call sites only; explicit dump/replay continues to call Capture directly.
+    internal static BuffGroup[] CaptureLive(Player player, BuffHudConfig config)
+    {
+        var sample = HudRuntimeProfile.Begin(HudRuntimeProfile.Path.Snapshot);
+        var result = Capture(player, config);
+        sample.Complete();
+        return result;
+    }
+
     internal static BuffGroup[] Capture(Player player, BuffHudConfig config, Action<string> diagnostic = null)
     {
         EnsureContentIndex();
