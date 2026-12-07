@@ -29,6 +29,8 @@ internal sealed class GroupManagementPanel
     private bool dragging;
     private bool hasLayout;
     private ManagementRow[] rows = Array.Empty<ManagementRow>();
+    private StatusBuffRow[] cachedStatusRows;
+    private StatusDisplayRow[] statusRows = Array.Empty<StatusDisplayRow>();
     private BuffEntry[] cachedMembers = Array.Empty<BuffEntry>();
     private int cachedColumns;
     private const string ScrollOwner = "SummonBuffManager/GroupManagement";
@@ -146,6 +148,9 @@ internal sealed class GroupManagementPanel
         BlurSearch();
         SetQuery("");
         selected = key;
+        StatusBuffRegistry.SetOpen(key.Kind == GroupKind.Status ? key.Type : 0);
+        cachedStatusRows = null;
+        statusRows = Array.Empty<StatusDisplayRow>();
         firstRow = 0;
         dragging = hasLayout = false;
         cachedMembers = Array.Empty<BuffEntry>();
@@ -159,6 +164,9 @@ internal sealed class GroupManagementPanel
         BlurSearch();
         SetQuery("");
         selected = null;
+        StatusBuffRegistry.SetOpen(0);
+        cachedStatusRows = null;
+        statusRows = Array.Empty<StatusDisplayRow>();
         searchBounds = Rectangle.Empty;
         panel = Rectangle.Empty;
         firstRow = maxRow = cachedColumns = 0;
@@ -228,7 +236,19 @@ internal sealed class GroupManagementPanel
         hasLayout = true;
         int columns = GroupManagementLayout.Columns(panel.Width);
         string culture = Language.ActiveCulture.Name;
-        if (cachedColumns != columns || cachedQuery != query || cachedCulture != culture ||
+        bool status = key.Kind == GroupKind.Status;
+        if (status)
+        {
+            var content = StatusBuffRegistry.Rows(key.Type);
+            if (!ReferenceEquals(cachedStatusRows, content) || cachedQuery != query || cachedCulture != culture)
+            {
+                statusRows = StatusBuffPolicy.Filter(content, query);
+                cachedStatusRows = content;
+                cachedQuery = query;
+                cachedCulture = culture;
+            }
+        }
+        else if (cachedColumns != columns || cachedQuery != query || cachedCulture != culture ||
             !cachedMembers.AsSpan().SequenceEqual(group.Children.AsSpan()))
         {
             var filtered = string.IsNullOrWhiteSpace(query) ? group.Children :
@@ -240,7 +260,8 @@ internal sealed class GroupManagementPanel
             cachedCulture = culture;
         }
         int bodyHeight = GroupManagementLayout.BodyHeight(panel.Height);
-        maxRow = GroupManagementLayout.MaxFirstRow(rows, bodyHeight);
+        maxRow = status ? StatusBuffPolicy.MaxFirst(statusRows.Length, bodyHeight) :
+            GroupManagementLayout.MaxFirstRow(rows, bodyHeight);
         firstRow = GroupManagementLayout.ScrollRow(firstRow, 0, maxRow);
         int x = panel.X + GroupManagementLayout.Margin;
         int listX = panel.X + GroupManagementLayout.ListInset(panel.Width);
@@ -251,7 +272,8 @@ internal sealed class GroupManagementPanel
         searchBounds = new Rectangle(clear.Right + 6, clear.Y, panel.Right - clear.Right - 14, 26);
         var track = new Rectangle(listX + listWidth + GroupManagementLayout.TrackGap, bodyY,
             GroupManagementLayout.TrackWidth, bodyHeight);
-        int thumbHeight = Math.Clamp((int)(track.Height * (double)Math.Max(1, rows.Length - maxRow) / Math.Max(1, rows.Length)), 16, track.Height);
+        int rowCount = status ? statusRows.Length : rows.Length;
+        int thumbHeight = Math.Clamp((int)(track.Height * (double)Math.Max(1, rowCount - maxRow) / Math.Max(1, rowCount)), 16, track.Height);
         int travel = track.Height - thumbHeight;
         var mouse = new Point(Main.mouseX, Main.mouseY);
         bool inside = panel.Contains(mouse);
@@ -300,7 +322,7 @@ internal sealed class GroupManagementPanel
         NativeGroupRenderer.DrawPanel(batch, panel, background);
         var pixel = TextureAssets.MagicPixel.Value;
         var gold = new Color(227, 201, 137);
-        string title = BuffHudPreviewState.GroupName(group) + " [" + group.Children.Length + "]";
+        string title = BuffHudPreviewState.GroupName(group) + (status ? "" : " [" + group.Children.Length + "]");
         var titleColor = group.IsDebuff ? new Color(255, 150, 150) : SummonBuffManager.Accent;
         int titleWidth = panel.Right - close.Right - 16;
         if (group.Key.Kind is GroupKind.Custom or GroupKind.Mod)
@@ -346,7 +368,7 @@ internal sealed class GroupManagementPanel
         searchSkin.Draw(batch);
         if (CanKeepSearch) { ClaimSearch(); Main.instance.HandleIME(); }
         else if (searchFocused) BlurSearch();
-        string display = searchFocused ? query + "|" : string.IsNullOrEmpty(query) ? L("ManagementSearch") : query;
+        string display = searchFocused ? query + "|" : string.IsNullOrEmpty(query) ? L(status ? "StatusSearch" : "ManagementSearch") : query;
         bool placeholder = string.IsNullOrEmpty(query) && !searchFocused;
         int searchX = searchBounds.X + 6, searchWidth = searchBounds.Width - 12;
         if (placeholder)
@@ -362,10 +384,35 @@ internal sealed class GroupManagementPanel
         batch.Draw(pixel, new Rectangle(x, bodyY - 5, panel.Width - 2 * GroupManagementLayout.Margin, 1), gold * background);
         int y = bodyY;
         BuffEntry? hovered = null;
-        var counts = group.Key.Kind == GroupKind.Summon || group.Children.Any(member => member.Kind == BuffKind.Summon)
+        var counts = !status && (group.Key.Kind == GroupKind.Summon || group.Children.Any(member => member.Kind == BuffKind.Summon))
             ? new SummonRosterCounts.Counts(Main.LocalPlayer) : null;
-        if (rows.Length == 0) Text(batch, L("ManagementNoResults"), listX, bodyY + 8, listWidth, Color.Silver);
-        int end = GroupManagementLayout.EndRow(rows, firstRow, bodyHeight);
+        if (status)
+        {
+            if (statusRows.Length == 0)
+                Text(batch, L(cachedStatusRows?.Length > 0 ? "StatusNoResults" : "StatusNoData"), listX, bodyY + 8, listWidth, Color.Silver);
+            int statusEnd = Math.Min(statusRows.Length, firstRow + bodyHeight / StatusBuffPolicy.RowHeight);
+            for (int i = firstRow; i < statusEnd; i++, y += StatusBuffPolicy.RowHeight)
+            {
+                var item = statusRows[i];
+                if (item.Header)
+                {
+                    Text(batch, item.Row.Section, listX, y + 4, listWidth, SummonBuffManager.Accent, 0.75f);
+                    batch.Draw(pixel, new Rectangle(listX, y + StatusBuffPolicy.RowHeight - 3, listWidth, 1), gold * background);
+                    continue;
+                }
+                int labelWidth = Math.Max(1, listWidth / 2 - 4);
+                int valueX = listX + labelWidth + 8, valueWidth = Math.Max(1, listWidth - labelWidth - 8);
+                Text(batch, item.Row.Label, listX, y + 4, labelWidth, Color.White, 0.76f);
+                float valueSize = FontAssets.MouseText.Value.MeasureString(item.Row.Value).X;
+                float fit = Math.Min(0.76f, valueWidth / Math.Max(1f, valueSize));
+                int rightX = valueX + Math.Max(0, (int)(valueWidth - valueSize * fit));
+                Text(batch, item.Row.Value, rightX, y + 4, Math.Max(1, valueX + valueWidth - rightX), gold, fit);
+                if (allowInteraction && !searchFocused && new Rectangle(listX, y, listWidth, StatusBuffPolicy.RowHeight).Contains(mouse) &&
+                    !string.IsNullOrEmpty(item.Row.Tooltip)) UICommon.TooltipMouseText(item.Row.Tooltip);
+            }
+        }
+        else if (rows.Length == 0) Text(batch, L("ManagementNoResults"), listX, bodyY + 8, listWidth, Color.Silver);
+        int end = status ? firstRow : GroupManagementLayout.EndRow(rows, firstRow, bodyHeight);
         for (int i = firstRow; i < end; i++)
         {
             var row = rows[i];
@@ -411,7 +458,7 @@ internal sealed class GroupManagementPanel
             Color.Black * background, Color.White * background);
         batch.Draw(pixel, new Rectangle(x, panel.Bottom - GroupManagementLayout.Bottom,
             panel.Width - 2 * GroupManagementLayout.Margin, 1), gold * background);
-        Text(batch, L("ManagementCancelHint"), x, panel.Bottom - 25, panel.Width - 2 * GroupManagementLayout.Margin, Color.White, 0.75f);
+        Text(batch, L(status ? "StatusReadOnlyHint" : "ManagementCancelHint"), x, panel.Bottom - 25, panel.Width - 2 * GroupManagementLayout.Margin, Color.White, 0.75f);
         if (hovered is BuffEntry entry)
             BuffHudPreviewState.ShowBuffTooltip(Main.LocalPlayer, entry, compact: true);
         return request && !searchFocused ? hovered : null;

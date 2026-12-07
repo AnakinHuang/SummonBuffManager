@@ -353,6 +353,8 @@ internal static class BuffSnapshot
         var result = new List<string>();
         foreach (int id in ids)
         {
+            // Explicit status providers never participate in semantic rules.
+            if (StatusBuffRegistry.Contains(id)) continue;
             var (count, kind) = rules.Category(id);
             var decision = BuffClassification.Decide(new BuffEvidence(
                 RegisteredOwner(id) != null && NativeClass(id) != "Unknown", id == BuffID.MonsterBanner,
@@ -508,6 +510,12 @@ internal static class BuffSnapshot
             string owner = !Valid(id) ? null : id < BuffID.Count ? "Terraria" : modBuff?.Mod.Name;
             bool known = Valid(id) && owner != null && Main.debuff != null && id < Main.debuff.Length;
             bool nativeDebuff = Has(Main.debuff, id);
+            if (options.Enabled && known && !nativeDebuff && StatusBuffRegistry.Contains(id))
+            {
+                entries.Add(new BuffEntry(slot, id, owner, BuffKind.Unknown, StatusBuff: true));
+                diagnostic?.Invoke($"slot={slot} id={id} key={StableKey(id)} owner={Safe(owner)} kind=Status reason=registered-status-provider");
+                continue;
+            }
             bool noTime = Has(Main.buffNoTimeDisplay, id);
             bool noSave = Has(Main.buffNoSave, id);
             bool pet = Has(Main.vanityPet, id);

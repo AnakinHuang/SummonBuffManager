@@ -136,6 +136,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
 
     public override void OnWorldLoad()
     {
+        StatusBuffRegistry.ClearWorld();
         if (Main.dedServ || nextEntryTraceSeconds == 0) return;
         entryTrace = new SummonEntryTrace(nextEntryTraceSeconds);
         nextEntryTraceSeconds = 0;
@@ -689,6 +690,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     public override void OnWorldUnload()
     {
         StopFrameProbe("world-unload");
+        StatusBuffRegistry.ClearWorld();
         StopProbe();
         CloseNow();
         auditRequested = false;

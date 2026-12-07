@@ -219,7 +219,7 @@ internal static class GroupIcons
             icon = Buff(BuffID.Confused);
             return icon.Valid;
         }
-        if (group.Key.Kind == GroupKind.Mod && ModLoader.TryGetMod(group.Key.Owner, out var source))
+        if ((group.Key.Kind is GroupKind.Mod or GroupKind.Status) && ModLoader.TryGetMod(group.Key.Owner, out var source))
         {
             icon = new(source.SmallModIcon);
             if (icon.Valid) return true;

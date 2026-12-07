@@ -58,8 +58,9 @@ require("OnSpawn(" in tracker and "OnKill(" in tracker and "record.Sequence == c
 require("MinionCannotBeFreed" in system and "NativeSpecial" in system and "nativeOnly.Contains" in system and "p.Kill();" in system and 'ModLoader.HasMod("FIFO_Minions")' in system, "Native compatibility and kill path")
 require("MinionPlanner.Select" in system and "if (count == 0)" in system and "StillMatches" in system and "collect: false" in system, "Preflight and revalidation")
 require("Epsilon" in planner and "a.Sequence.CompareTo(b.Sequence)" in planner and "b.Sequence.CompareTo(a.Sequence)" in planner and "ranks.TryAdd" in planner, "Deterministic strict FIFO/FILO planner")
-require("MinionRemovalMode RemovalMode = MinionRemovalMode.FIFO;" in priority and "MinionPlanner.Select(candidates, deficit, mode)" in system and "SmartStateLimit = 4096, SmartWorkLimit = 131072" in planner and "OptimizeRank" in planner and "Earlier" in planner and "available + Epsilon < deficit" in planner and "CoupledModType" in system and "!item.sentry" in system and "roster changed during smart plan; native fallback" in system, "Rank-preserving bounded smart removal and native safety")
-require("passed != 37" in read("docs/minion_policy_tests.cs.txt"), "Explicit minion planner test count")
+require("MinionRemovalMode RemovalMode = MinionRemovalMode.FILO;" in priority and "MinionPlanner.Select(candidates, deficit, mode)" in system and "SmartStateLimit = 4096, SmartWorkLimit = 131072" in planner and "OptimizeRank" in planner and "Earlier" in planner and "available + Epsilon < deficit" in planner and "CoupledModType" in system and "!item.sentry" in system and "roster changed during smart plan; native fallback" in system, "Rank-preserving bounded smart removal and native safety")
+require("passed != 43" in read("docs/minion_policy_tests.cs.txt"), "Explicit minion planner test count")
+require("MinionRemovalMode.FILO)]" in priority and "JsonConverter(typeof(MinionRemovalModeJsonConverter))" in priority and "FILO = 0,\n    SmartFILO = 1,\n    FIFO = 2,\n    SmartFIFO = 3" in planner and "MinionRemovalModeEncoding.FromWire" in read("Common/Minions/MinionRemovalModeJsonConverter.cs") and "MinionRemovalModeEncoding.ToWire" in read("Common/Minions/MinionRemovalModeJsonConverter.cs"), "Strict FILO default, native/LMC order, independent stable wire encoding")
 require((root / "docs/test_minion_policy.py").is_file() and (root / "docs/minion_policy_tests.cs.txt").is_file(), "Independent C# planner tests")
 # Lexical regression guard, not a substitute for semantic C# review.
 # Python raw regex strings use a single backslash for regex escapes.
@@ -136,7 +137,7 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
     single_headers = {"Configs.BuffCapacityConfig.Headers.Capacity",
                       "Configs.MinionAuthorityConfig.Headers.Policy"}
     priority_header = "Configs.MinionPriorityConfig.Headers"
-    priority_paths = {priority_header + "." + name for name in ("Policy", "Priority", "Compatibility")}
+    priority_paths = {priority_header + "." + name for name in ("Policy", "Priority", "Compatibility", "Diagnostics")}
     require(set(dotted_headers) == single_headers and len(dotted_headers) == len(single_headers),
             f"{lang}: native single-child dotted Headers")
     require("Configs.BuffHudConfig.Headers" in paths and all("Configs.BuffHudConfig.Headers." + name in paths for name in ("General", "Grouping", "Appearance", "Rules", "Custom", "Diagnostics")), f"{lang}: HUD native sections")
@@ -301,7 +302,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "ef638b8202849037a631c0ef0604a45d2eb9779e"
+expected_hash = "1fa37998798854320783747f0c592154dd3166a7"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -400,7 +401,7 @@ require("HudRuntimeProfile.Begin(HudRuntimeProfile.Path.Snapshot)" in snapshot a
 require("HudRuntimeProfile.Active" in hud_preview and "nextEntryTraceSeconds != 0 || !HudRuntimeProfile.Start(seconds)" in hud_preview and 'StopRuntimeProfile("world-unload")' in hud_preview and "HudRuntimeProfile.Expired" in hud_preview and "current = null;" in runtime_profile and "this.profileSession = profileSession;" in runtime_profile and "Environment.CurrentManagedThreadId" in runtime_profile and "Limit = 8192" in read("Common/Hud/HudRuntimeProfilePolicy.cs"), "Bounded opt-in main-thread profiling and independent lifecycle")
 trace_analysis = read("docs/analyze_summon_trace.py")
 require(all(token in trace_analysis for token in ("ROW_LIMIT = 4096", "SAMPLE_LIMIT = 7200", "GAP = 2", "dropped rows", "missing initial baseline", "repeated-isolated", "conflicted", "no automatic mapping")), "Offline bounded candidate evidence from existing ENTRY trace; no gameplay authority")
-require("const int expected = 194;" in read("docs/buff_grouping_tests.cs.txt") and "if (passed != expected)" in read("docs/buff_grouping_tests.cs.txt"), "Exact grouping count gate")
+require("const int expected = 200;" in read("docs/buff_grouping_tests.cs.txt") and "if (passed != expected)" in read("docs/buff_grouping_tests.cs.txt"), "Exact grouping count gate")
 require("EmptyRuleSet" in snapshot and "AnyOwned(candidates, player.ownedProjectileCounts)" in snapshot and "source.OrderBy(e => e.Slot)" in grouping and "BuffGrouping.BuildOrdered(entries, options)" in snapshot and "return Build(source, options)" in grouping and ".GroupBy(" not in grouping, "Allocation reduction without cross-frame cache")
 require("ReviewedComplex" in roster_counts and "SummonCountPolicy.CalamityVersion(calamity.Version.ToString())" in roster_counts and "stars.Version.ToString() == \"2.1.8.4\"" in roster_counts and "SummonRosterCounts.ClearReviewedLinks()" in snapshot and "projectile.GetType().FullName == clr" in roster_counts and all(token in roster_counts for token in ("SummonCountPolicy.PolePairs", "SummonCountPolicy.LilyPair", "SummonCountPolicy.FoxTier", "projectile.minion && !projectile.sentry")), "Version-pinned read-only complex summon shape validation")
 require(all("DrawLabel = false;" in editor and "TextDisplayFunction()" in editor and "dimensions.Y + 12f" in editor for editor in (name_editor, color_editor)), "Scoped padded native labels, native panel and tooltip retained")
@@ -409,6 +410,17 @@ require("command-status={status}" in hud_preview and "rejected seconds={seconds}
 require("TooltipCatalogPage.Decorate" in read("Common/UI/TooltipCatalogPager.cs") and "GetPublishIdLocal" in read("Common/UI/TooltipCatalogPager.cs") and "mod.DisplayName" in read("Common/UI/TooltipCatalogPager.cs") and "page.Render(display)" in read("Common/UI/TooltipCatalogPager.cs"), "Identity-separated local rich catalog names")
 require("GroupKind.Mod => OwnerTitle(group.Key.Owner)" in hud_state and "BuffHudPreviewState.OwnerTitle(row.Owner)" in management and "BuffHudPreviewState.OwnerSectionName(entry.Owner)" in management, "Rich owner captions with plain search identity")
 require("HudRuntimeProfilePolicy.ParseCommand(args, out int seconds)" in read("Common/Hud/BuffHudPreviewCommand.cs") and "command-action={action}" in read("Common/Hud/BuffHudPreviewCommand.cs") and "CommandAction.Invalid" in read("Common/Hud/HudRuntimeProfilePolicy.cs"), "Explicit opt-in profile dispatch and command evidence")
+# Status providers are independent from ordinary Buff group membership and mutations.
+status_registry = read("Common/Hud/StatusBuffRegistry.cs")
+status_policy = read("Common/Hud/StatusBuffPolicy.cs")
+require(all(token in mod for token in ("GetStatusBuffApiVersion", "RegisterStatusBuffV1", "UnregisterStatusBuffV1", "IsStatusBuffPanelOpenV1", "PublishStatusBuffRowsV1", "StatusBuffRegistry.ClearAll()")), "Versioned data-only status Buff contract")
+require(all(token in status_registry for token in ("ReferenceEquals(ModContent.GetModBuff(type)?.Mod, source)", "Flag(Main.buffNoSave, type)", "Flag(Main.buffNoTimeDisplay, type)", "Main.dedServ", "StatusBuffPolicy.TryCopy", "180UL", "StatusBuffPolicy.MaxProviders")) and "MaxProviders = 32, MaxRows = 256" in status_policy and "row.Length != 5" in status_policy and "ids.Add(row[0])" in status_policy and "char.IsControl(c)" in status_policy, "Owned registered status Buff, bounded copied plain rows and freshness")
+require("StatusBuffRegistry.ClearWorld()" in hud_preview and "StatusBuffRegistry.Contains(id)" in snapshot and "entry.StatusBuff" in grouping and 'a.Key.Owner == "MovementSpeedLimiter"' in grouping and "GroupKind.Status" in renderer and "GroupKind.Status" in group_icons and "source.SmallModIcon" in group_icons, "Separate pinned status cell and load/world lifecycle")
+require("StatusBuffRegistry.SetOpen" in management and "StatusBuffPolicy.Filter" in management and "StatusBuffPolicy.RowHeight" in management and "StatusReadOnlyHint" in management and "StatusBuffRegistry.Contains(type)" in cancellation, "Shared committed management shell, read-only status rows, cancellation guard")
+require("Unexpected status provider test count: {passed}/16" in read("docs/native_hud_layout_tests.cs.txt") and "StatusBuffPolicy.cs" in read("docs/test_native_hud_layout.py"), "Status data and native visibility regression cases")
+for lang in ("en-US", "zh-Hans"):
+    loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
+    require(all(token in loc for token in ("StatusOpenHint:", "StatusReadOnlyHint:", "StatusNoData:", "StatusSearch:", "StatusNoResults:", "SM FILO", "SM FIFO")), f"{lang}: status and removal mode localization")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):

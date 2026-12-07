@@ -76,6 +76,16 @@ public sealed class SummonBuffManager : Mod
 
     public override object Call(params object[] args)
     {
+        if (args is { Length: 1 } && args[0] is "GetStatusBuffApiVersion") return 1;
+        if (args is { Length: 3 } && args[1] is Mod source && args[2] is int type)
+        {
+            if (args[0] is "RegisterStatusBuffV1") return StatusBuffRegistry.Register(source, type);
+            if (args[0] is "UnregisterStatusBuffV1") return StatusBuffRegistry.Unregister(source, type);
+            if (args[0] is "IsStatusBuffPanelOpenV1") return StatusBuffRegistry.IsOpen(source, type);
+        }
+        if (args is { Length: 4 } && args[0] is "PublishStatusBuffRowsV1" &&
+            args[1] is Mod provider && args[2] is int buffType && args[3] is string[][] data)
+            return StatusBuffRegistry.Publish(provider, buffType, data);
         if (args is { Length: 1 } && args[0] is "GetBuffStatisticsApiVersion") return 1;
         if (args is { Length: 1 } && args[0] is "GetBuffStatisticsRowsV1") return BuffStatistics.GetRows();
         return null;
@@ -83,6 +93,7 @@ public sealed class SummonBuffManager : Mod
 
     public override void Unload()
     {
+        StatusBuffRegistry.ClearAll();
         exactHook?.Dispose();
         exactHook = null;
     }

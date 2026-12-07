@@ -93,6 +93,8 @@ internal static class NativeGroupRenderer
             RoundedIcon.DrawRing(batch, pixel, bounds, radius, outline);
             RoundedIcon.DrawRing(batch, pixel, Inset(bounds, 1), radius - 1, Gold * opacity);
             RoundedIcon.DrawRing(batch, pixel, Inset(bounds, 2), radius - 2, outline);
+            // A status cell shares the frame, never the group count or occupancy.
+            if (group.Key.Kind == GroupKind.Status) return;
             Color count = !colorCounters ? Color.White : (mark & RuleMark.Rejected) != 0 || group.IsDebuff ? new Color(255, 150, 150) :
                 (mark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
             Utils.DrawBorderString(batch, group.Children.Length.ToString(),

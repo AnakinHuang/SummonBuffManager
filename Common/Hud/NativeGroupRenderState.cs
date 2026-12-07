@@ -6,6 +6,7 @@ using Terraria.GameContent;
 using Terraria.GameInput;
 using Terraria.Localization;
 using Terraria.ModLoader;
+using Terraria.ModLoader.UI;
 using Terraria.UI;
 using Terraria.UI.Chat;
 
@@ -118,6 +119,13 @@ internal sealed class NativeGroupRenderState : UIState
     internal static void ShowGroupTooltip(SpriteBatch batch, BuffGroup group, BuffHudConfig config,
         Rectangle anchor, string hintKey, bool textOnly = false)
     {
+        if (group.Key.Kind == GroupKind.Status)
+        {
+            string statusName = BuffHudPreviewState.GroupName(group);
+            string statusHint = config.ShowUsageHints && hintKey == "CompactManageHint" ? "\n" + L("StatusOpenHint") : "";
+            UICommon.TooltipMouseText(statusName + statusHint);
+            return;
+        }
         float scale = Math.Max(0.1f, Main.UIScale);
         int w = (int)(Main.screenWidth / scale);
         int h = (int)(Main.screenHeight / scale);

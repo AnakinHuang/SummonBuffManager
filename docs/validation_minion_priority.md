@@ -36,3 +36,11 @@ Use a disposable character/world, backups, and the actual installed tML 1.4.4 St
 - [ ] MSL/LMC/OTC independent and combined smoke test; LMC edits supported scalars only.
 - [ ] Profile large projectile counts; no full scan per player per tick, no idle log flood.
 - [ ] Review final metadata, stable identities, pending HUD ordering plan and release gate.
+
+## r6 removal mode configuration and status API
+- [ ] Fresh/missing or reset local config defaults to strict FILO; native and LMC display FILO, SM FILO, FIFO, SM FIFO in that order, both languages.
+- [ ] Existing explicitly saved numbers 0/1/2/3 retain FIFO/FILO/SmartFIFO/SmartFILO respectively; named inputs preserved; invalid number yields native handling. Test save/reload after changing each mode. A prior omitted default becomes FILO by design.
+- [ ] Debug Mode appears in Diagnostics; old settings retain values and authority; both new-summon and capacity-drop paths use the chosen mode.
+- [ ] Complete remaining r4 strict FILO staff, explicit ranks/native-only, sentry independence, and settled roster checks. Preserve prior PROFILE and historical logs; no automatic mapping from priority events.
+- [ ] Test isolated provider and no-provider native regression per status_buff_api.md; both locales, scale/search/scroll, close/unload and native safety. No new direct gameplay writes by SBM.
+- [ ] Review actual target serializer output against both candidate HJSON before accepting or changing hashes; no reset/stash or automatic reformat.

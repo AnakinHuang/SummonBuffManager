@@ -672,3 +672,27 @@ Check("profile trailing arguments rejected", HudRuntimeProfilePolicy.ParseComman
 Check("profile unrelated command rejected", HudRuntimeProfilePolicy.ParseCommand(new[] { "dump" }, out _) == HudRuntimeProfilePolicy.CommandAction.Invalid && HudRuntimeProfilePolicy.ParseCommand(Array.Empty<string>(), out _) == HudRuntimeProfilePolicy.CommandAction.Invalid);
 if (passed != 10) throw new Exception($"Unexpected profile command dispatch count: {passed}/10.");
 Console.WriteLine($"Explicit profile command dispatch: {passed}/10 PASS");
+
+passed = 0;
+string[][] statusInput = { new[] { "Luck", "World", "Luck", "0.25", "Read-only" }, new[] { "Fish", "World", "Fishing power", "100", "" }, new[] { "Speed", "Movement", "Speed", "125%", "[i:1]" } };
+Check("status copies valid five-column rows", StatusBuffPolicy.TryCopy(statusInput, out var statusCopy) && statusCopy.Length == 3);
+statusInput[0][3] = "mutated";
+Check("status copy does not retain mutable input array", statusCopy[0].Value == "0.25");
+Check("provider markup is plain text", statusCopy[2].Tooltip == "［i:1］");
+Check("status sections ordered, no forced content", StatusBuffPolicy.Filter(statusCopy, "").Length == 5 && StatusBuffPolicy.Filter(statusCopy, "")[0].Header && StatusBuffPolicy.Filter(statusCopy, "")[3].Row.Section == "Movement");
+Check("status search returns matching rows and section", StatusBuffPolicy.Filter(statusCopy, "fishing 100").Length == 2);
+Check("status search excludes nonmatching section", StatusBuffPolicy.Filter(statusCopy, "missing").Length == 0);
+Check("status rejects duplicate IDs", !StatusBuffPolicy.TryCopy(new[] { statusInput[0], statusInput[0] }, out _));
+Check("status rejects malformed row", !StatusBuffPolicy.TryCopy(new[] { new[] { "X" } }, out _));
+Check("status rejects oversized array", !StatusBuffPolicy.TryCopy(new string[StatusBuffPolicy.MaxRows + 1][], out _));
+Check("status rejects control injection", !StatusBuffPolicy.TryCopy(new[] { new[] { "Id", "S", "L\nX", "V", "" } }, out _));
+Check("status rejects oversized value", !StatusBuffPolicy.TryCopy(new[] { new[] { "Id", "S", "L", new string('x', 129), "" } }, out _));
+Check("status accepts empty snapshot, rejects null", StatusBuffPolicy.TryCopy(Array.Empty<string[]>(), out var emptyStatus) && emptyStatus.Length == 0 && !StatusBuffPolicy.TryCopy(null, out _));
+Check("status scroll has no partial row at tail", StatusBuffPolicy.MaxFirst(10, 91) == 7 && StatusBuffPolicy.MaxFirst(2, 91) == 0);
+var pinnedStatusEntries = entries.Select(e => e.Slot == 2 ? e with { StatusBuff = true, Owner = "MovementSpeedLimiter" } : e).ToArray();
+var pinnedStatusGroups = BuffGrouping.Build(pinnedStatusEntries, options with { NativeOrder = true });
+Check("visible status is pinned even in native order", NativeVisibilityPlanner.TryPlan(true, v, pinnedStatusGroups, options with { NativeOrder = true }, out var pinnedVisible, out var pinnedPositions, out _) && pinnedVisible[0].Key.Kind == GroupKind.Status && pinnedPositions[0].X == samples[0].X);
+Check("native hide veto does not synthesize status", NativeVisibilityPlanner.TryPlan(true, new[] { v[0], v[1] with { Allowed = false, EmptyHitbox = true }, v[2] }, pinnedStatusGroups, options, out var noStatus, out _, out _) && noStatus.All(g => g.Key.Kind != GroupKind.Status));
+Check("status cannot bypass custom draw safety", !NativeVisibilityPlanner.TryPlan(true, new[] { v[0], v[1] with { Allowed = false }, v[2] }, pinnedStatusGroups, options, out _, out _, out var statusReject) && statusReject == "custom-draw-veto");
+if (passed != 16) throw new Exception($"Unexpected status provider test count: {passed}/16.");
+Console.WriteLine($"Status provider data and panel policy: {passed}/16 PASS");

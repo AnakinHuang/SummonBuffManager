@@ -7,12 +7,12 @@ namespace SummonBuffManager.Common.Hud;
 
 // No Terraria dependency. Slots are snapshot identities, not cancellation targets.
 internal enum BuffKind { Ordinary, Debuff, Summon, Equipment, Pet, LightPet, Mount, Banner, Unknown, Armor, Accessory, Placeable }
-internal enum GroupKind { Debuff, Terraria, Mod, Summon, Equipment, Companions, Individual, Armor, Accessory, Placeable, Custom, Ordinary, Pets }
+internal enum GroupKind { Debuff, Terraria, Mod, Summon, Equipment, Companions, Individual, Armor, Accessory, Placeable, Custom, Ordinary, Pets, Status }
 [Flags]
 internal enum RuleMark { None = 0, Corrected = 1, Rejected = 2 }
 [Flags]
 internal enum RuleProblem { None = 0, NotApplied = 1, Unresolved = 2 }
-internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false, bool InvalidEquipmentRule = false, RuleMark Mark = RuleMark.None, int CustomMask = 0, RuleProblem Problems = RuleProblem.None, bool ManualCategoryResolved = false);
+internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false, bool InvalidEquipmentRule = false, RuleMark Mark = RuleMark.None, int CustomMask = 0, RuleProblem Problems = RuleProblem.None, bool ManualCategoryResolved = false, bool StatusBuff = false);
 internal readonly record struct GroupOptions(bool Enabled, bool Terraria, bool Mods, bool Summon,
     bool Equipment, bool Debuff, bool NativeOrder, bool SplitEquipment = false, bool Placeables = false, bool CustomEnabled = false, bool OrdinaryAcrossMods = false, bool SplitCompanions = false, bool SplitPets = false, bool Companions = true, bool Custom2Enabled = false, bool Custom3Enabled = false)
 {
@@ -51,6 +51,9 @@ internal static class RulePresentation
 
     internal static BuffEntry ResolveEntry(BuffEntry entry, GroupOptions options)
     {
+        if (options.Enabled && entry.StatusBuff)
+            return entry with { Kind = BuffKind.Unknown, Excluded = false, InvalidEquipmentRule = false,
+                Mark = RuleMark.None, CustomMask = 0, Problems = RuleProblem.None, ManualCategoryResolved = false };
         var problems = NormalizeProblems(entry.Mark, entry.Problems);
         if (CustomGroupPolicy.OverridesRule(entry.CustomMask, entry.Excluded, options) ||
             PlacementMasked(entry, options))
@@ -340,6 +343,8 @@ internal static class BuffGrouping
         var individual = new GroupKey(GroupKind.Individual, entry.Owner, entry.Type, duplicate ? entry.Slot : -1);
         if (!o.Enabled)
             return individual;
+        if (entry.StatusBuff)
+            return new GroupKey(GroupKind.Status, entry.Owner, entry.Type, duplicate ? entry.Slot : -1);
         int custom = CustomGroupPolicy.Selected(entry.CustomMask, o);
         if (custom != 0)
             return new GroupKey(GroupKind.Custom, "", custom, -1);
@@ -402,6 +407,18 @@ internal static class BuffGrouping
 
     private static int Compare(BuffGroup a, BuffGroup b, GroupOptions o)
     {
+        if (o.Enabled && (a.Key.Kind == GroupKind.Status || b.Key.Kind == GroupKind.Status))
+        {
+            bool aStatus = a.Key.Kind == GroupKind.Status, bStatus = b.Key.Kind == GroupKind.Status;
+            if (aStatus != bStatus) return aStatus ? -1 : 1;
+            // MSL is the series status anchor. Other providers use stable identity order.
+            int priority = (a.Key.Owner == "MovementSpeedLimiter" ? 0 : 1).CompareTo(b.Key.Owner == "MovementSpeedLimiter" ? 0 : 1);
+            if (priority != 0) return priority;
+            int owner = StringComparer.Ordinal.Compare(a.Key.Owner, b.Key.Owner);
+            if (owner != 0) return owner;
+            int type = a.Key.Type.CompareTo(b.Key.Type);
+            return type != 0 ? type : a.Anchor.CompareTo(b.Anchor);
+        }
         if (o.Enabled && !o.NativeOrder)
         {
             int rank = Rank(a).CompareTo(Rank(b));

@@ -54,6 +54,7 @@ Configs: {
 			Policy: "[i:1309] 召唤物策略"
 			Priority: "[i:753] 移除优先级"
 			Compatibility: "[i:3099] 兼容性"
+			Diagnostics: "[i:3099] 诊断"
 		}
 
 		Enabled: {
@@ -85,21 +86,15 @@ Configs: {
 				'''
 		}
 
-		DebugMode: {
-			Label: 调试模式
-			Tooltip:
-				'''
-				在 client.log 中记录回收计划及原生回退。
-				默认关闭。
-				'''
-		}
-
 		RemovalMode: {
 			Label: 移除模式
 			Tooltip:
 				'''
-				FIFO/FILO 严格遵循召唤顺序；智能模式在同一优先级内优先减少多余释放栏位，其次减少移除个体数量。
-				优先移除、未列出、最后移除及原生排除规则仍优先。默认 FIFO；适用于两个已启用的替换路径。
+				默认 FILO：优先移除最后召唤的个体。
+				智能模式优先减少多余释放栏位及移除数量，
+				相同时遵循所选召唤顺序。
+				原生排除及有序优先级名单仍优先。
+				适用于两个已启用的移除路径。
 				'''
 		}
 
@@ -133,25 +128,44 @@ Configs: {
 				必要时原生机制仍可能将其移除。
 				'''
 		}
+
+		DebugMode: {
+			Label: 调试模式
+			Tooltip:
+				'''
+				在 client.log 中记录回收计划及原生回退。
+				默认关闭。
+				'''
+		}
 	}
 
 	MinionRemovalMode: {
 		Tooltip: ""
-		FIFO: {
-			Label: FIFO（先进先出）
-			Tooltip: 同一优先级内严格优先移除最早召唤的个体。
-		}
 		FILO: {
-			Label: FILO（先进后出）
-			Tooltip: 同一优先级内严格优先移除最近召唤的个体。
-		}
-		SmartFIFO: {
-			Label: 智能 FIFO
-			Tooltip: 优先减少多余释放栏位，其次减少移除数量；相同时偏向较早召唤的个体。采用有界尽力搜索。
+			Label: FILO（后召先移）
+			Tooltip: 同一优先级内严格优先移除最后召唤的个体。
 		}
 		SmartFILO: {
-			Label: 智能 FILO
-			Tooltip: 优先减少多余释放栏位，其次减少移除数量；相同时偏向较晚召唤的个体。采用有界尽力搜索。
+			Label: SM FILO（智能后召先移）
+			Tooltip:
+				'''
+				优先减少多余释放栏位，其次减少移除数量。
+				相同时优先移除最近召唤的个体。
+				采用有界尽力搜索。
+				'''
+		}
+		FIFO: {
+			Label: FIFO（先召先移）
+			Tooltip: 同一优先级内严格优先移除最早召唤的个体。
+		}
+		SmartFIFO: {
+			Label: SM FIFO（智能先召先移）
+			Tooltip:
+				'''
+				优先减少多余释放栏位，其次减少移除数量。
+				相同时优先移除最早召唤的个体。
+				采用有界尽力搜索。
+				'''
 		}
 	}
 
@@ -182,8 +196,9 @@ Configs: {
 				'''
 				自动分组常规及装备页面的 Buff HUD。
 				默认关闭；不兼容的 Hook 或布局保持原生显示。
-				左键打开或关闭合集管理窗口。
-				右键独立 Buff 或成员请求原生取消。
+				右键打开或关闭合集及已注册状态 Buff 窗口。
+				右键独立 Buff 或合集成员请求原生取消。
+				状态 Buff 只读，不执行取消。
 				'''
 		}
 
@@ -233,6 +248,7 @@ Configs: {
 				开启后按最早占用的原生槽位排序。
 				关闭时按固定合集分段及自定义合集编号排序，
 				独立 Buff 置底，其中独立 Debuff 最后。
+				已注册状态 Buff 始终置顶，不参与分组。
 				'''
 		}
 
@@ -638,6 +654,11 @@ Hud: {
 	ManagementSearch: 搜索 Buff
 	ManagementClearSearch: 清空搜索
 	ManagementNoResults: 没有匹配的 Buff
+	StatusOpenHint: 右键打开或关闭状态信息窗口。
+	StatusReadOnlyHint: 只读信息，由状态 Buff 所属模组提供。
+	StatusNoData: 暂无状态数据
+	StatusSearch: 搜索状态参数
+	StatusNoResults: 没有匹配的参数
 	NativeStatus: 原生 HUD：{0} / {1} / {2}
 	NativeStateArmed: 等待激活
 	NativeStateActive: 生效中

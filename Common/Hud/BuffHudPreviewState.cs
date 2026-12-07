@@ -125,7 +125,7 @@ internal sealed class BuffHudPreviewState : UIState
     internal static string GroupName(BuffGroup group) => group.Key.Kind switch
     {
         GroupKind.Mod => OwnerTitle(group.Key.Owner),
-        GroupKind.Individual => Name(group.Children[0].Type),
+        GroupKind.Individual or GroupKind.Status => Name(group.Children[0].Type),
         GroupKind.Custom => CustomGroupNames.Caption(group.Key.Type, group.CustomName,
             Language.GetTextValue("Mods.SummonBuffManager.Hud.Custom", group.Key.Type), group.CustomColorHex),
         _ => L(group.Key.Kind.ToString())
@@ -217,7 +217,7 @@ internal sealed class BuffHudPreviewState : UIState
         foreach (BuffGroup group in snapshot)
         {
             GroupKey key = group.Key;
-            var row = Row(GroupName(group) + " (" + group.Children.Length + ")", 0,
+            var row = Row(GroupName(group) + (group.Key.Kind == GroupKind.Status ? "" : " (" + group.Children.Length + ")"), 0,
                 RulePresentation.NormalizeMark(group.Mark, group.Problems), group: group);
             row.TextColor = RowColor(RulePresentation.NormalizeMark(group.Mark, group.Problems), group.IsDebuff);
             row.OnLeftClick += (_, _) =>
@@ -239,6 +239,8 @@ internal sealed class BuffHudPreviewState : UIState
         BuffGroup group = snapshot.FirstOrDefault(g => g.Key == (pinned ?? selected));
         if (group == null)
             return;
+        // Diagnostic browser does not turn an external status into a Buff roster.
+        if (group.Key.Kind == GroupKind.Status) return;
         foreach (BuffEntry entry in group.Children)
         {
             var row = Row(Name(entry.Type), entry.Type, RulePresentation.NormalizeMark(entry.Mark, entry.Problems), true);

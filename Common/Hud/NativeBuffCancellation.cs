@@ -40,6 +40,7 @@ internal static class NativeBuffCancellation
         try
         {
             if (!ContextValid(player, equipment)) { Report("context-blocked"); return; }
+            if (StatusBuffRegistry.Contains(type)) { Report("registered-status-read-only"); return; }
             slot = Resolve(player, type);
             if (slot < 0) { Report("ineligible-or-ambiguous"); return; }
             // Match the native DrawBuffIcon right-click path. A veto may

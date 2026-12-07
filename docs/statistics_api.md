@@ -10,3 +10,5 @@ Optional client-side Mod.Call API. No compile-time LMC/MSL dependency. Call on t
 This API is an experimental development candidate until runtime acceptance. Consumers must not assume localization, display format or the presence of a specific row in every context. No mutations or cancellation requests are exposed.
 
 Additional V1 rows: Buffs.Requested, Buffs.Actual, Buffs.Mode. Requested and configured mode are configuration values; actual capacity is the loaded native value. Reload-required fields remain excluded from LMC editing. Existing row IDs are unchanged.
+
+The independent status-Buff panel V1 uses the same five-column data shape, but is provider-owned, push-only and rendered through the existing SBM group management shell. See [Status Buff API](status_buff_api.md). Neither contract changes the other's version or returns live game objects.

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.ComponentModel;
+using Newtonsoft.Json;
 using Terraria.ModLoader.Config;
 
 namespace SummonBuffManager.Common.Minions;
@@ -22,14 +23,11 @@ public sealed class MinionPriorityConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     public bool HandleCapacityDrop = true;
 
-    [DefaultValue(false)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool DebugMode;
-
     [Header("Priority")]
-    [DefaultValue(MinionRemovalMode.FIFO)]
+    [DefaultValue(MinionRemovalMode.FILO)]
+    [JsonConverter(typeof(MinionRemovalModeJsonConverter))]
     [BackgroundColor(101, 70, 50, 224)]
-    public MinionRemovalMode RemovalMode = MinionRemovalMode.FIFO;
+    public MinionRemovalMode RemovalMode = MinionRemovalMode.FILO;
 
     [BackgroundColor(101, 70, 50, 224)]
     public List<ProjectileDefinition> DropFirst = new();
@@ -40,6 +38,11 @@ public sealed class MinionPriorityConfig : ModConfig
     [Header("Compatibility")]
     [BackgroundColor(101, 70, 50, 224)]
     public List<ProjectileDefinition> NativeOnly = new();
+
+    [Header("Diagnostics")]
+    [DefaultValue(false)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool DebugMode;
 
     internal static int Revision { get; private set; }
 

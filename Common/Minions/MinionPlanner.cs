@@ -7,13 +7,29 @@ namespace SummonBuffManager.Common.Minions;
 internal readonly record struct MinionCandidate(
     int Slot, int Identity, int Type, long Sequence, float Slots, int Rank);
 
-// Stable serialized values. Legacy/missing settings retain strict FIFO.
+// Numeric order controls both native and LMC UI. Persisted encoding is independent.
 public enum MinionRemovalMode
 {
-    FIFO = 0,
-    FILO = 1,
-    SmartFIFO = 2,
-    SmartFILO = 3
+    FILO = 0,
+    SmartFILO = 1,
+    FIFO = 2,
+    SmartFIFO = 3
+}
+
+internal static class MinionRemovalModeEncoding
+{
+    internal static MinionRemovalMode FromWire(long value) => value switch
+    {
+        0 => MinionRemovalMode.FIFO, 1 => MinionRemovalMode.FILO,
+        2 => MinionRemovalMode.SmartFIFO, 3 => MinionRemovalMode.SmartFILO,
+        _ => (MinionRemovalMode)(-1)
+    };
+    internal static int ToWire(MinionRemovalMode mode) => mode switch
+    {
+        MinionRemovalMode.FIFO => 0, MinionRemovalMode.FILO => 1,
+        MinionRemovalMode.SmartFIFO => 2, MinionRemovalMode.SmartFILO => 3,
+        _ => -1
+    };
 }
 
 internal static class MinionPlanner
@@ -50,7 +66,7 @@ internal static class MinionPlanner
     // Exhaust earlier insufficient ranks; optimize only the first sufficient
     // rank. Never return a partial plan if the eligible total is insufficient.
     internal static int Select(List<MinionCandidate> candidates, double deficit,
-        MinionRemovalMode mode = MinionRemovalMode.FIFO)
+        MinionRemovalMode mode = MinionRemovalMode.FILO)
     {
         if (!double.IsFinite(deficit) || deficit <= Epsilon ||
             mode is not (MinionRemovalMode.FIFO or MinionRemovalMode.FILO or MinionRemovalMode.SmartFIFO or MinionRemovalMode.SmartFILO))

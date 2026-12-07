@@ -53,6 +53,7 @@ Configs: {
 			Policy: "[i:1309] Summon Policy"
 			Priority: "[i:753] Removal Priority"
 			Compatibility: "[i:3099] Compatibility"
+			Diagnostics: "[i:3099] Diagnostics"
 		}
 
 		Enabled: {
@@ -84,21 +85,15 @@ Configs: {
 				'''
 		}
 
-		DebugMode: {
-			Label: Debug mode
-			Tooltip:
-				'''
-				Log removal plans and native fallbacks in client.log.
-				Default off.
-				'''
-		}
-
 		RemovalMode: {
 			Label: Removal mode
 			Tooltip:
 				'''
-				FIFO/FILO follow strict spawn order. Smart modes prefer freeing only the slots needed, then fewer victims, within the same priority rank.
-				Drop first, unlisted, drop last and native exclusions still take precedence. Default FIFO; applies to both enabled replacement paths.
+				Default FILO: remove the newest summons first.
+				Smart modes minimize excess slots, then victim count.
+				Spawn order breaks ties within the same priority rank.
+				Native exclusions and ordered priority lists still win.
+				Applies to both enabled removal paths.
 				'''
 		}
 
@@ -132,25 +127,42 @@ Configs: {
 				Native behavior may still remove them when necessary.
 				'''
 		}
+
+		DebugMode: {
+			Label: Debug mode
+			Tooltip:
+				'''
+				Log removal plans and native fallbacks in client.log.
+				Default off.
+				'''
+		}
 	}
 
 	MinionRemovalMode: {
 		Tooltip: ""
-		FIFO: {
-			Label: FIFO (Oldest first)
-			Tooltip: Strict oldest-first removal within each rank.
-		}
 		FILO: {
 			Label: FILO (Newest first)
 			Tooltip: Strict newest-first removal within each rank.
 		}
-		SmartFIFO: {
-			Label: Smart FIFO
-			Tooltip: Minimize excess freed slots, then victims; prefer older summons on ties. Bounded best-effort search.
-		}
 		SmartFILO: {
-			Label: Smart FILO
-			Tooltip: Minimize excess freed slots, then victims; prefer newer summons on ties. Bounded best-effort search.
+			Label: SM FILO (Smart newest)
+			Tooltip:
+				'''
+				Minimize excess freed slots, then the number of victims.
+				Prefer newer summons on ties. Bounded best-effort search.
+				'''
+		}
+		FIFO: {
+			Label: FIFO (Oldest first)
+			Tooltip: Strict oldest-first removal within each rank.
+		}
+		SmartFIFO: {
+			Label: SM FIFO (Smart oldest)
+			Tooltip:
+				'''
+				Minimize excess freed slots, then the number of victims.
+				Prefer older summons on ties. Bounded best-effort search.
+				'''
 		}
 	}
 
@@ -182,8 +194,9 @@ Configs: {
 				'''
 				Automatically group the regular and equipment Buff HUD.
 				Default off; unsupported hooks or layouts remain native.
-				Left-click a group to open or close its management panel.
-				Right-click an individual or member to request native removal.
+				Right-click a group or registered status to open its panel.
+				Right-click an individual or group member to request
+				native removal. Status panels are read-only.
 				'''
 		}
 
@@ -234,6 +247,7 @@ Configs: {
 				Use earliest occupied native slot when enabled. Otherwise use
 				semantic group bands, numbered custom groups, then individual
 				buffs (individual debuffs last).
+				Registered status Buffs always appear first, ungrouped.
 				'''
 		}
 
@@ -655,6 +669,11 @@ Hud: {
 	ManagementSearch: Search Buffs
 	ManagementClearSearch: Clear search
 	ManagementNoResults: No matching Buffs
+	StatusOpenHint: Right-click to open or close the status panel.
+	StatusReadOnlyHint: Read-only information from the owning Mod.
+	StatusNoData: No status data available
+	StatusSearch: Search status parameters
+	StatusNoResults: No matching parameters
 	NativeStatus: Native HUD: {0} / {1} / {2}
 	NativeStateArmed: Armed
 	NativeStateActive: Active

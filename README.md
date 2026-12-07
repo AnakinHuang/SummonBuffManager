@@ -20,11 +20,11 @@ The public abbreviation is SBM; the final internal name is `SummonBuffManager`. 
 
 ## Minion priority / 召唤物优先级
 
-The 2.0.0 candidate implements two independent paths: standard staff replacement and capacity reduction before projectile updates. Server-side permission defaults on; per-player local settings default on with FIFO, ordered DropFirst/DropLast lists, NativeOnly exclusions and optional debug logging. All lists use native ProjectileDefinition keys. First-list entries outrank unlisted FIFO, then last-list entries; first occurrence wins and NativeOnly overrides both lists. Last-to-drop is not immunity.
+The 2.0.0 candidate implements two independent paths: standard staff replacement and capacity reduction before projectile updates. Server-side permission defaults on; per-player local settings default on with strict FILO (latest summon first), ordered DropFirst/DropLast lists, NativeOnly exclusions and optional debug logging. All lists use native ProjectileDefinition keys. First-list entries outrank unlisted entries, then last-list entries; FILO, SmartFILO, FIFO and SmartFIFO apply within the same rank; first occurrence wins and NativeOnly overrides both lists. Last-to-drop is not immunity.
 
 Only local projectile owners perform native Kill; no custom packets or capacity mutation. Standard candidates require positive slots, native sacrificial metadata, known spawn identity and a safe type. Known paired/stacked/linked native minions, protected/untracked/unknown types and explicit exclusions remain native. Mod-specific composite behavior may require NativeOnly. If eligible slots cannot cover the deficit, do not proactively remove a partial plan. Staff replacement always delegates to vanilla afterward; FIFO Minions takes precedence on the staff path. Pre-projectile checks run on capacity decreases, initial enable or configuration revisions; spawn/death alone never triggers a proactive prune, avoiding repeated auto-resummon loops. Native special paths and mods changing slots later can still choose their own victims. Actual 2.0.0 build and multiplayer validation are pending.
 
-2.0.0 候选实现标准召唤杖替换及召唤栏下降两条路径。服务端允许、本地总开关及两条路径默认开启，默认按生成时间 FIFO。优先移除、最后移除、仅原生处理采用原生弹幕定义选择器。仅原生处理优先于两份名单，最后移除不等于免除回收。仅弹幕所有者调用原生 Kill，不修改栏位、Buff、伤害、AI 或直接写 active。特殊、未知、复合及未跟踪召唤物保留原生处理。FIFO Minions 已加载时让其接管法杖替换路径。无法释放足够栏位则不预先执行不完整计划。具体大型模组的特殊机制仍需实机验收。
+2.0.0 候选实现标准召唤杖替换及召唤栏下降两条路径。服务端允许、本地总开关及两条路径默认开启，默认严格 FILO（最后召唤的最先移除），可按 FILO → SM FILO → FIFO → SM FIFO 顺序切换；智能模式仅在同一优先级内尽量避免多释放槽位。优先移除、最后移除、仅原生处理采用原生弹幕定义选择器。仅原生处理优先于两份名单，最后移除不等于免除回收。仅弹幕所有者调用原生 Kill，不修改栏位、Buff、伤害、AI 或直接写 active。特殊、未知、复合及未跟踪召唤物保留原生处理。FIFO Minions 已加载时让其接管法杖替换路径。无法释放足够栏位则不预先执行不完整计划。具体大型模组的特殊机制仍需实机验收。
 
 Run `python docs/test_minion_policy.py` for the pure C# planner tests (requires an installed .NET SDK 8+); see [Phase II validation](docs/validation_minion_priority.md).
 
@@ -39,6 +39,12 @@ HUD 总开关默认开启，原版普通 Buff 默认归入 Terraria 合集，普
 Default semantic layout: debuffs first (one group if enabled, otherwise native relative order), Terraria ordinary group, mod groups sorted by stable internal mod name (ordinal ignore-case with ordinal tie-break), then optional summon, equipment, Companions groups, then remaining individual positive buffs in native relative order. No reserved empty slots. Keep child order native; duration refresh does not trigger reordering. Pin/focus by stable group identity. Optional Native Order uses the earliest occupied native slot of each group as anchor, with stable identity tie-breaks. Do not sort by localized names or remaining duration by default. Rebuild only on membership/config/viewport change.
 
 默认按固定类别顺序：Debuff → Terraria → Mod 合集（按内部名称排序）→ 召唤 → 装备 → 随从 → 其他单独显示项（保持原生相对顺序）。不预留空位；Buff 刷新计时不触发重排，子项保留原生顺序。可选原生顺序模式以每个合集最早的原生槽位作为排序锚点；固定列表及焦点依赖稳定身份而非显示索引。
+
+## Current III-B.4b-2-r6 candidate / 当前候选版本
+
+The historical HUD plan above records the original prototype scope. Current implementation and acceptance gates are governed by the shared [Development Standard](docs/development_standard.md) and [native integration validation](docs/validation_native_integration.md). The optional read-only [Status Buff API](docs/status_buff_api.md) is independent of MSL; future MSL owns its actual status Buff and supplies player statistics. Explicit old numeric modes retain their meaning; missing/reset settings now default to FILO.
+
+以上 HUD 规划是原型阶段记录；当前实现及验收以统一 DS 和原生集成验收文档为准。新增状态 Buff API 不依赖 MSL，也不会创建或取消其他 Mod 的 Buff。未来 MSL 自行提供状态 Buff 及人物参数。已明确保存的旧移除模式保持语义，缺失或恢复默认的配置采用 FILO。
 
 ## Internal-name migration / 内部名称迁移
 

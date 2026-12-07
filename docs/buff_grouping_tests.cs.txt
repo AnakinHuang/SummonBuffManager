@@ -255,6 +255,16 @@ var sameSlot = new[] { E(0), E(0, BuffKind.Debuff), E(1) };
 Check("ordered path retains first-wins duplicate slots", Equivalent(BuffGrouping.BuildOrdered(sameSlot, all), B(all, sameSlot)));
 var sameType = new[] { new BuffEntry(0, 12, "A", BuffKind.Unknown), new BuffEntry(3, 12, "A", BuffKind.Unknown) };
 Check("ordered path retains duplicate identities", Equivalent(BuffGrouping.BuildOrdered(sameType, all), B(all, sameType)));
-const int expected = 194;
+// Status is an individual nonsemantic cell, not a group/member rule.
+var mslStatus = E(9, BuffKind.Ordinary, "MovementSpeedLimiter") with { StatusBuff = true, CustomMask = 1, Excluded = true, Mark = RuleMark.Rejected };
+var otherStatus = E(7, BuffKind.Summon, "AProvider") with { StatusBuff = true };
+var statusGroups = B(three, E(0), mslStatus, otherStatus);
+Check("MSL status first regardless of native slot", statusGroups[0].Key.Kind == GroupKind.Status && statusGroups[0].Key.Owner == "MovementSpeedLimiter");
+Check("other status precedes ordinary and remains single", statusGroups[1].Key.Kind == GroupKind.Status && statusGroups[1].Children.Length == 1 && statusGroups.Length == 3);
+Check("status ignores manual category, custom membership and exclusion", statusGroups[0].Children[0].Kind == BuffKind.Unknown && statusGroups[0].Mark == RuleMark.None && statusGroups[0].Problems == RuleProblem.None);
+Check("status priority survives native order", B(three with { NativeOrder = true }, E(0), otherStatus, mslStatus)[0].Key.Owner == "MovementSpeedLimiter");
+Check("master disabled does not create a status group", B(three with { Enabled = false }, E(0), mslStatus).All(g => g.Key.Kind == GroupKind.Individual));
+Check("status ordered production and general paths agree", Equivalent(BuffGrouping.BuildOrdered(new[] { E(0), otherStatus, mslStatus }, three), statusGroups));
+const int expected = 200;
 if (passed != expected) throw new Exception($"Unexpected grouping test count: {passed}/{expected}.");
 Console.WriteLine($"Buff grouping: {passed}/{expected} PASS");
