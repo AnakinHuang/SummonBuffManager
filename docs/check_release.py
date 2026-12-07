@@ -396,6 +396,8 @@ require("TooltipFunction = ()" in read("Common/Hud/TrustedCatalogElement.cs") an
 runtime_profile = read("Common/Hud/HudRuntimeProfile.cs")
 require("HudRuntimeProfile.Begin(HudRuntimeProfile.Path.Snapshot)" in snapshot and "BuffSnapshot.CaptureLive(" in frame and "BuffSnapshot.CaptureLive(" in compact and "BuffSnapshot.CaptureLive(" in render_state and "BuffSnapshot.CaptureLive(" in hud_state and "HudRuntimeProfile.Begin(HudRuntimeProfile.Path.RosterMember)" in roster_counts and "BuffSnapshot.Capture(player, config)" in accounting, "Real production call-site sampling separate from explicit replay")
 require("HudRuntimeProfile.Active" in hud_preview and "nextEntryTraceSeconds != 0 || !HudRuntimeProfile.Start(seconds)" in hud_preview and 'StopRuntimeProfile("world-unload")' in hud_preview and "HudRuntimeProfile.Expired" in hud_preview and "current = null;" in runtime_profile and "Environment.CurrentManagedThreadId" in runtime_profile and "Limit = 8192" in read("Common/Hud/HudRuntimeProfilePolicy.cs"), "Bounded opt-in main-thread profiling and independent lifecycle")
+trace_analysis = read("docs/analyze_summon_trace.py")
+require(all(token in trace_analysis for token in ("ROW_LIMIT = 4096", "SAMPLE_LIMIT = 7200", "GAP = 2", "dropped rows", "missing initial baseline", "repeated-isolated", "conflicted", "no automatic mapping")), "Offline bounded candidate evidence from existing ENTRY trace; no gameplay authority")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):
