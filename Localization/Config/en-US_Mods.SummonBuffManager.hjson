@@ -759,9 +759,9 @@ Hud: {
 	RemovalPreviewHeading: Predicted Removal
 	RemovalPreviewBody: Some or all entities of this summon may be removed when additional slots are needed. Prediction only.
 	RemovalPreviewGroupBody: This group contains predicted removal targets. Some entities may be removed when additional slots are needed.
-	RemovalPreviewMode: "Removal Mode: {0}"
-	RemovalPreviewFreed: "Predicted Freed Slots: {0}"
-	RemovalPreviewReference: "Reference prediction: requesting one minion slot at full capacity."
+	RemovalPreviewMode: Removal Mode: {0}
+	RemovalPreviewFreed: Predicted Freed Slots: {0}
+	RemovalPreviewReference: Reference prediction: requesting one minion slot at full capacity.
 	RuleCorrected: Rule Resolved
 	RuleCorrectedBody: A manual display rule was applied or resolved.
 	BannerNativeTooltip: Hover over the original banner icon to view all active monster banner details.

@@ -744,8 +744,8 @@ Hud: {
 	RemovalPreviewHeading: 预计移除
 	RemovalPreviewBody: 需要腾出召唤栏位时，此召唤物的部分或全部实体可能被移除。仅为预测。
 	RemovalPreviewGroupBody: 此合集包含预计移除目标。需要腾出召唤栏位时，部分实体可能被移除。
-	RemovalPreviewMode: "移除模式：{0}"
-	RemovalPreviewFreed: "预计释放栏位：{0}"
+	RemovalPreviewMode: 移除模式：{0}
+	RemovalPreviewFreed: 预计释放栏位：{0}
 	RemovalPreviewReference: 参考预测：满载时请求一个召唤栏位。
 	RuleCorrected: 规则已解析
 	RuleCorrectedBody: 手动显示规则已生效或成功解析。
