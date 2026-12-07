@@ -382,12 +382,12 @@ Configs: {
 
 		ShowSummonRemovalBadges: {
 			Label: 显示召唤物移除预测角标
-			Tooltip: 在独立召唤物及合集成员上显示被动移除预测角标，默认开启。
+			Tooltip: 即使还有空余召唤栏位，也在独立召唤物及合集成员上显示潜在移除目标，默认开启。
 		}
 
 		ShowGroupRemovalBadges: {
 			Label: 显示合集移除预测角标
-			Tooltip: 在包含已确认预测目标的合集上显示移除预测角标，默认关闭。
+			Tooltip: 仅在召唤栏位已满且合集包含已确认预测目标时显示合集角标，默认开启。
 		}
 
 		ColorCountersByRule: {
@@ -746,7 +746,7 @@ Hud: {
 	RemovalPreviewGroupBody: 此合集包含预计移除目标。需要腾出召唤栏位时，部分实体可能被移除。
 	RemovalPreviewMode: 移除模式：{0}
 	RemovalPreviewFreed: 预计释放栏位：{0}
-	RemovalPreviewReference: 参考预测：满载时请求一个召唤栏位。
+	RemovalPreviewReference: 参考预测：假设需要腾出一个召唤栏位（即使当前还有空余栏位）。
 	RuleCorrected: 规则已解析
 	RuleCorrectedBody: 手动显示规则已生效或成功解析。
 	BannerNativeTooltip: 将鼠标悬停于原生旗帜图标，查看所有当前生效的怪物旗帜详情。

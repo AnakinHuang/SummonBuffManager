@@ -32,11 +32,15 @@ internal static class RemovalPreviewPresentation
         if (snapshot == null || group.Key.Kind == GroupKind.Status) return false;
         if (group.Key.Kind == GroupKind.Individual)
             return group.Children.Length == 1 && ShowMember(config, group.Children[0], snapshot);
-        if (!config.ShowGroupRemovalBadges) return false;
+        if (!config.ShowGroupRemovalBadges || !snapshot.FullCapacity) return false;
         foreach (var member in group.Children)
             if (!member.StatusBuff && snapshot.TryFreed(member.Type, out _)) return true;
         return false;
     }
+
+    internal static bool ShowGroupHeading(BuffHudConfig config, RemovalPreviewSnapshot snapshot, bool textOnly) =>
+        snapshot != null && ((config.ShowGroupRemovalBadges && snapshot.FullCapacity) ||
+            (!textOnly && config.ShowSummonRemovalBadges));
 
     // Tooltip only; distinct native Buff identity avoids duplicate slot totals.
     internal static bool TryGroupSlots(BuffGroup group, RemovalPreviewSnapshot snapshot, out double total)
@@ -78,16 +82,16 @@ internal static class RemovalPreviewPresentation
     {
         RuleBadge.DrawFrame(batch, bounds, Fill, alpha);
         var pixel = TextureAssets.MagicPixel.Value;
-        // Crisp two-pixel diagonal strokes, each surrounded by dark pixels.
-        for (int i = 0; i < 7; i++)
+        // Smaller centered six-pixel cross; preserve two-pixel stroke and dark outline.
+        for (int i = 0; i < 5; i++)
         {
-            batch.Draw(pixel, new Rectangle(bounds.X + 2 + i, bounds.Y + 2 + i, 4, 4), Outline * alpha);
-            batch.Draw(pixel, new Rectangle(bounds.X + 8 - i, bounds.Y + 2 + i, 4, 4), Outline * alpha);
+            batch.Draw(pixel, new Rectangle(bounds.X + 3 + i, bounds.Y + 3 + i, 4, 4), Outline * alpha);
+            batch.Draw(pixel, new Rectangle(bounds.X + 7 - i, bounds.Y + 3 + i, 4, 4), Outline * alpha);
         }
-        for (int i = 0; i < 7; i++)
+        for (int i = 0; i < 5; i++)
         {
-            batch.Draw(pixel, new Rectangle(bounds.X + 3 + i, bounds.Y + 3 + i, 2, 2), Cross * alpha);
-            batch.Draw(pixel, new Rectangle(bounds.X + 9 - i, bounds.Y + 3 + i, 2, 2), Cross * alpha);
+            batch.Draw(pixel, new Rectangle(bounds.X + 4 + i, bounds.Y + 4 + i, 2, 2), Cross * alpha);
+            batch.Draw(pixel, new Rectangle(bounds.X + 8 - i, bounds.Y + 4 + i, 2, 2), Cross * alpha);
         }
     }
 

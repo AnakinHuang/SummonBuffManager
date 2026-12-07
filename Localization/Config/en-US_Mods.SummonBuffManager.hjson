@@ -383,12 +383,12 @@ Configs: {
 
 		ShowSummonRemovalBadges: {
 			Label: Show summon removal badges
-			Tooltip: Show a passive predicted removal badge on individual summons and group members. Default on.
+			Tooltip: Show the potential removal target on individual summons and group members even with free slots. Default on.
 		}
 
 		ShowGroupRemovalBadges: {
 			Label: Show group removal badges
-			Tooltip: Show a predicted removal badge on groups containing a confirmed target. Default off.
+			Tooltip: Show a predicted removal badge on groups containing a confirmed target only when minion slots are full. Default on.
 		}
 
 		ColorCountersByRule: {
@@ -761,7 +761,7 @@ Hud: {
 	RemovalPreviewGroupBody: This group contains predicted removal targets. Some entities may be removed when additional slots are needed.
 	RemovalPreviewMode: Removal Mode: {0}
 	RemovalPreviewFreed: Predicted Freed Slots: {0}
-	RemovalPreviewReference: Reference prediction: requesting one minion slot at full capacity.
+	RemovalPreviewReference: Reference prediction: assuming one minion slot must be freed (even with free slots).
 	RuleCorrected: Rule Resolved
 	RuleCorrectedBody: A manual display rule was applied or resolved.
 	BannerNativeTooltip: Hover over the original banner icon to view all active monster banner details.

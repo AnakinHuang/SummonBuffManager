@@ -122,9 +122,9 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     public bool ShowSummonRemovalBadges = true;
 
-    [DefaultValue(false)]
+    [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
-    public bool ShowGroupRemovalBadges;
+    public bool ShowGroupRemovalBadges = true;
 
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]

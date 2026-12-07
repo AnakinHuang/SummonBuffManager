@@ -21,8 +21,20 @@ internal sealed class RemovalPreviewPlan
         if (capacity < 0 || !double.IsFinite(used) || used < 0 ||
             !float.IsFinite(cost) || cost <= 0 || cost > capacity)
             return 0;
-        if (reference && used < capacity - MinionPlanner.Epsilon) return 0;
-        return Math.Max(0d, used - (capacity - (double)cost));
+        // A reference requests freed slots even when spare capacity exists.
+        // At/above capacity retain the real overfill contribution.
+        double deficit = used - (capacity - (double)cost);
+        return reference ? Math.Max(cost, deficit) : Math.Max(0d, deficit);
+    }
+
+    internal static bool IsFull(int capacity, double used) =>
+        capacity > 0 && double.IsFinite(used) && used >= capacity - MinionPlanner.Epsilon;
+
+    internal static double ResolveDeficit(int capacity, double used, float verifiedCost, out bool reference)
+    {
+        double actual = Deficit(capacity, used, verifiedCost, false);
+        reference = actual <= MinionPlanner.Epsilon;
+        return reference ? Deficit(capacity, used, 1f, true) : actual;
     }
 
     internal int Select(IReadOnlyList<MinionCandidate> input, double deficit, MinionRemovalMode mode)
@@ -56,20 +68,21 @@ internal sealed class RemovalPreviewSnapshot
     private readonly Dictionary<int, double> byBuff;
     internal MinionRemovalMode Mode { get; }
     internal bool Reference { get; }
+    internal bool FullCapacity { get; }
     internal double Deficit { get; }
     internal double Freed { get; }
     internal int Victims { get; }
     internal int Unmapped { get; }
     internal RemovalPreviewSnapshot(Dictionary<int, double> values, MinionRemovalMode mode, bool reference,
-        double deficit, double freed, int victims, int unmapped)
+        double deficit, double freed, int victims, int unmapped, bool fullCapacity)
     {
         byBuff = new(values);
-        Mode = mode; Reference = reference; Deficit = deficit; Freed = freed; Victims = victims; Unmapped = unmapped;
+        Mode = mode; Reference = reference; FullCapacity = fullCapacity; Deficit = deficit; Freed = freed; Victims = victims; Unmapped = unmapped;
     }
     internal bool TryFreed(int buff, out double slots) => byBuff.TryGetValue(buff, out slots) && slots > 0d;
     internal string Describe()
     {
-        var text = new StringBuilder(FormattableString.Invariant($"state=ready mode={Mode} reference={Reference} deficit={Deficit:G} freed={Freed:G} victims={Victims} unmapped={Unmapped} buffs="));
+        var text = new StringBuilder(FormattableString.Invariant($"state=ready mode={Mode} reference={Reference} full={FullCapacity} deficit={Deficit:G} freed={Freed:G} victims={Victims} unmapped={Unmapped} buffs="));
         foreach (var pair in byBuff) text.Append(pair.Key).Append(':').Append(pair.Value.ToString("G", CultureInfo.InvariantCulture)).Append(';');
         return text.ToString();
     }

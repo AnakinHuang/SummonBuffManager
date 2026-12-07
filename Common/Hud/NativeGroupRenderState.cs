@@ -154,7 +154,7 @@ internal sealed class NativeGroupRenderState : UIState
         string explanation = RulePresentation.Explanation(group.Mark, problems, L);
         var removal = RemovalPreviewPresentation.Current(player);
         double groupFreed = 0d;
-        bool removalHeading = (config.ShowGroupRemovalBadges || (!textOnly && config.ShowSummonRemovalBadges)) &&
+        bool removalHeading = RemovalPreviewPresentation.ShowGroupHeading(config, removal, textOnly) &&
             RemovalPreviewPresentation.TryGroupSlots(group, removal, out groupFreed);
         if (removalHeading)
             explanation = explanation.TrimEnd() + (string.IsNullOrEmpty(explanation) ? "" : "\n") +

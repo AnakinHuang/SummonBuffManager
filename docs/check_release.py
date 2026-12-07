@@ -303,7 +303,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "a38041f40a76e960500c128b3a790e7af1b030c9"
+expected_hash = "caee9dfda2fe0106033d77af908794e045170813"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -428,17 +428,18 @@ require(all(token in roster_counts for token in ("IndexedRemaining", "UniqueSetR
 # Removal forecast is presentation-only, with independent controls and bounded cached planning.
 removal_plan = read("Common/Minions/RemovalPreviewPlan.cs")
 removal_ui = read("Common/Hud/RemovalPreviewPresentation.cs")
-require("public bool ShowSummonRemovalBadges = true;" in hud_config and re.search(r"\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*public bool ShowGroupRemovalBadges;", hud_config) is not None, "Independent removal badge defaults")
+require("public bool ShowSummonRemovalBadges = true;" in hud_config and re.search(r"\[DefaultValue\(true\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*public bool ShowGroupRemovalBadges = true;", hud_config) is not None, "Independent removal badge defaults")
 require(all(token in system for token in ("destination: previewCandidates", "previewPlan.Select(previewCandidates", "CurrentRemovalPreview", "Stamp(player) != publishedStamp", "previewFailed = true", "if (fifoConflict)", "if (applying)", "RemovalPreviewPlan.RefreshTicks", "ClaimedBuff(victim.Type)")) and "RefreshTicks = 6" in removal_plan and "MinionPlanner.Select(ordered, deficit, mode)" in removal_plan, "Bounded read-only planner and freshness")
 require(all(token not in removal_plan + removal_ui for token in (".Kill(", ".DelBuff(", "On_Player.", "RuleMark.Rejected", "RuleMark.Corrected")), "Removal presentation cannot mutate gameplay or rule semantics")
 require("RuleBadge.DrawFrame" in removal_ui and "cell.Bottom - 14, 14, 14" in removal_ui and "opacity * 1.2f" in removal_ui and "ShowOuter" in compact and "ShowMember" in render_state and "ShowMember" in management and "RemovalPreviewPresentation.ListBadge" in hud_state, "Consistent passive pixel badge on all owned HUD surfaces")
-require("RemovalPreviewPlan.cs" in read("docs/test_minion_policy.py") and "Unexpected removal preview test count: {passed}/24" in read("docs/minion_policy_tests.cs.txt") and "schema=III-B.4c-removal-v1" in hud_preview, "Removal dry-run cases and explicit diagnostic")
+require("RemovalPreviewPlan.cs" in read("docs/test_minion_policy.py") and "Unexpected removal preview test count: {passed}/32" in read("docs/minion_policy_tests.cs.txt") and "schema=III-B.4c-removal-v1" in hud_preview, "Removal dry-run cases and explicit diagnostic")
 for lang in ("en-US", "zh-Hans"):
     loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
     require(all(token in loc for token in ("ShowSummonRemovalBadges:", "ShowGroupRemovalBadges:", "RemovalPreviewHeading:", "RemovalPreviewBody:", "RemovalPreviewGroupBody:", "RemovalPreviewMode:", "RemovalPreviewFreed:", "RemovalPreviewReference:")), f"{lang}: removal badge localization")
+require("ResolveDeficit(player.maxMinions, total, cost, out bool reference)" in system and "Math.Max(cost, deficit)" in removal_plan and "FullCapacity" in removal_plan and "!config.ShowGroupRemovalBadges || !snapshot.FullCapacity" in removal_ui and "ShowGroupHeading(config, removal, textOnly)" in render_state, "Persistent hypothetical member target and full-only aggregate badge")
 # Forecast must sample the completed world tick, not the reset native slot counter.
 preview_pre, preview_post = system.split("public override void PostUpdateEverything()", 1)
-require("Apply(player, limit, staff: false)" in preview_pre.split("public override void PreUpdateProjectiles()", 1)[1] and "UpdateRemovalPreview(player)" not in preview_pre.split("public override void PreUpdateProjectiles()", 1)[1] and "try { UpdateRemovalPreview(player); }" in preview_post and "DescribeRemovalPreview(player)" in hud_preview and all(token in system for token in ("previewAttemptPreUsed", "previewAttemptPostUsed", "previewAttemptMeasured", "budget-mismatch", "no-deficit", "unsupported-held-summon", "insufficient-eligible-slots", "stamp-changed")), "Forecast uses completed native budget and explicit reason evidence")
+require("Apply(player, limit, staff: false)" in preview_pre.split("public override void PreUpdateProjectiles()", 1)[1] and "UpdateRemovalPreview(player)" not in preview_pre.split("public override void PreUpdateProjectiles()", 1)[1] and "try { UpdateRemovalPreview(player); }" in preview_post and "DescribeRemovalPreview(player)" in hud_preview and all(token in system for token in ("previewAttemptPreUsed", "previewAttemptPostUsed", "previewAttemptMeasured", "budget-mismatch", "no-deficit", "group-only-not-full", "insufficient-eligible-slots", "stamp-changed")), "Forecast uses completed native budget and explicit reason evidence")
 # Shared canonical localization lint (read-only, never rewrite translations).
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):

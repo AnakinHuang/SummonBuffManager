@@ -286,3 +286,6 @@ Budget agreement and sticky cross-Buff claim rejection covered in pure checks; R
 
 ### III-B.4c candidate 2 — passive removal prediction
 Independent 14px left-bottom gray/red cross; individual/inner on and aggregate off by default. Shared dry-run planner, six-tick bounded refresh, known staff and labelled full-load reference, ambiguous links hidden. Add 24 pure minion preview cases; no new native hooks or actual removal mutations. Candidate 1 N/M policy remains unchanged. Combined runtime sign-off pending.
+
+### III-B.4c candidate 2-r2 — acceptance and final badge tweaks
+r1 focused 5/5 reported by maintainer, strict HJSON 8/8; no independent ready dump supplied. Persistent member one-slot hypothetical forecast, real verified deficit preferred, group mark full-only and new default on, smaller cross. Add eight pure cases; next phase combined runtime and strict checks, no standalone retest requested.

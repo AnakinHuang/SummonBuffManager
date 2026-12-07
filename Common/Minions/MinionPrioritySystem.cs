@@ -424,21 +424,16 @@ public sealed class MinionPrioritySystem : ModSystem
         previewAttemptMeasured = double.NaN;
         previewAttemptEligible = 0;
         previewAttemptItem = item.type;
-        bool reference = !SummonRosterCounts.TryPreviewStaff(item, out float cost);
-        if (reference)
+        // Verified staff with a real deficit gets an exact cost forecast.
+        // Otherwise use a hypothetical one-slot release, never assume a
+        // foreign weapon's cost or simulate its use.
+        bool verifiedStaff = SummonRosterCounts.TryPreviewStaff(item, out float cost) &&
+            StandardType(item.shoot) && !item.sentry && cost == ItemID.Sets.StaffMinionSlotsRequired[item.type];
+        if (!verifiedStaff) cost = 0f;
+        var hud = ModContent.GetInstance<BuffHudConfig>();
+        if (!hud.ShowSummonRemovalBadges && !RemovalPreviewPlan.IsFull(player.maxMinions, player.slotsMinions))
         {
-            // Unknown minion/sentry staff, summon-class item or special UI: no
-            // fabricated held-weapon forecast. For other items use a full-load reference.
-            if (SummonRosterCounts.IsSummonLike(item))
-            {
-                previewAttempt = "unsupported-held-summon";
-                return;
-            }
-            cost = 1f;
-        }
-        else if (!StandardType(item.shoot) || item.sentry || cost != ItemID.Sets.StaffMinionSlotsRequired[item.type])
-        {
-            previewAttempt = "staff-admission-rejected";
+            previewAttempt = "group-only-not-full";
             return;
         }
 
@@ -453,7 +448,7 @@ public sealed class MinionPrioritySystem : ModSystem
             previewAttempt = "budget-mismatch";
             return;
         }
-        double deficit = RemovalPreviewPlan.Deficit(player.maxMinions, total, cost, reference);
+        double deficit = RemovalPreviewPlan.ResolveDeficit(player.maxMinions, total, cost, out bool reference);
         if (deficit <= MinionPlanner.Epsilon)
         {
             previewAttempt = "no-deficit";
@@ -488,7 +483,8 @@ public sealed class MinionPrioritySystem : ModSystem
             byBuff[buff] = value + victim.Slots;
         }
         publishedStamp = stamp;
-        preview = new RemovalPreviewSnapshot(byBuff, stamp.Mode, reference, deficit, freed, count, unmapped);
+        preview = new RemovalPreviewSnapshot(byBuff, stamp.Mode, reference, deficit, freed, count, unmapped,
+            RemovalPreviewPlan.IsFull(player.maxMinions, total));
         previewAttempt = byBuff.Count == 0 ? "ready-unmapped" : "ready";
     }
 
