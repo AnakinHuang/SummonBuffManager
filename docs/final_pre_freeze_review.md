@@ -38,3 +38,6 @@ Maintainer signed 8/8 final freeze, including 519/519 focused tests (48 normaliz
 
 ## IV-D-r1 consumer-driven presentation follow-up (candidate)
 Maintainer accepted MSL IV-D 32/32, Strict HJSON 8/8, and reported readability issues on real Status Panel. This explicitly scoped follow-up does not reopen core grouping, native admission, input, summon priority, capacity, prediction, registration, or V1 data contract. Native-size text when possible, prefix fitting, light single shadow, read-only section bands, full hover label/value/description and owner footer. Preserve panel geometry and hit targets. No new hooks or global sampler changes. Visual acceptance pending; shared DS revision only after candidate confirmation.
+
+## Post-consumer final global audit (2026-12-08)
+MSL IV-D-r1-r2 accepted after the scoped presentation follow-up, Strict HJSON PASS at 03:07:05 +08:00. Full-tree comparison and 68-file structural/targeted review completed; seven presentation C# changes from the original frozen runtime, 61 unchanged. See [final_global_audit.md](final_global_audit.md) for actual evidence, performance and compatibility boundaries, and no-runtime-change cleanup decision. The accepted current SBM runtime target is 74d8c0cac3076868aabe3a9863ca95a67a3bf6c3; shared DS/checker consolidation follows separately. No public release approval.
