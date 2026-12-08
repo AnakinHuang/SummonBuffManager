@@ -421,6 +421,16 @@ Configs: {
 				'''
 		}
 
+		ShowSourceMod: {
+			Label: Show source mod
+			Tooltip:
+				'''
+				Default on.
+				Show the owning mod in tooltips for external content.
+				Does not affect warnings or the content itself.
+				'''
+		}
+
 		ExcludedBuffs: {
 			Label: Excluded buffs
 			Tooltip:

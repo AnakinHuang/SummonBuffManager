@@ -134,6 +134,10 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     public bool ShowUsageHints = true;
 
+    [DefaultValue(true)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool ShowSourceMod = true;
+
     [Header("Rules")]
     [BackgroundColor(101, 70, 50, 224)]
     public List<BuffDefinition> ExcludedBuffs = new();

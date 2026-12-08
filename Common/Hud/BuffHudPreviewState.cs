@@ -304,6 +304,9 @@ internal sealed class BuffHudPreviewState : UIState
 
     internal static string OwnerLine(string owner)
     {
+        if (!ModContent.GetInstance<BuffHudConfig>().ShowSourceMod ||
+            string.Equals(owner, "SummonBuffManager", StringComparison.Ordinal))
+            return "";
         string title = OwnerTitle(owner);
         foreach (Match boundary in Regex.Matches(title, @"(?<=\]) +(?=\[c/[0-9a-fA-F]{6}:[\u3400-\u9FFF])"))
         {
@@ -324,6 +327,13 @@ internal sealed class BuffHudPreviewState : UIState
         if (slot < 0 || slot >= player.buffType.Length || player.buffType[slot] != id ||
             id <= 0 || id >= BuffLoader.BuffCount)
             return false;
+        // Registered status entries never use the arbitrary BuffLoader tooltip
+        // callback path, even when reached from a roster or preview.
+        if (entry.StatusBuff || StatusBuffRegistry.Contains(id))
+        {
+            NativeGroupRenderState.ShowStatusTooltip(player, entry, false, entry.Mark, entry.Problems);
+            return true;
+        }
         // Only the committed compact target can request native banner rendering.
         // Use the exact native hover path, not a reconstructed monster list.
         if (compact && id == Terraria.ID.BuffID.MonsterBanner)
@@ -352,7 +362,9 @@ internal sealed class BuffHudPreviewState : UIState
             BuffLoader.ModifyBuffText(id, ref name, ref description, ref rare);
         }
         string identity = id < Terraria.ID.BuffID.Count ? Terraria.ID.BuffID.Search.GetName(id) : ModContent.GetModBuff(id)?.Name;
-        string footer = (string.IsNullOrEmpty(identity) ? "" : "[c/E3C989:" + L("ContentIdentity") + "] " + identity + "\n") + OwnerLine(entry.Owner);
+        string footer = string.Join("\n", new[] {
+            string.IsNullOrEmpty(identity) ? "" : "[c/E3C989:" + L("ContentIdentity") + "] " + identity,
+            OwnerLine(entry.Owner) }.Where(value => !string.IsNullOrEmpty(value)));
         var hud = ModContent.GetInstance<BuffHudConfig>();
         var removal = RemovalPreviewPresentation.Current(player);
         if (RemovalPreviewPresentation.ShowMember(hud, entry, removal) && removal.TryFreed(id, out double freed))

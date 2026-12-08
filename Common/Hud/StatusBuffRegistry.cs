@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Terraria;
 using Terraria.ModLoader;
 
@@ -72,6 +73,60 @@ internal static class StatusBuffRegistry
 
     internal static string OwnerName(int type) =>
         registrations.TryGetValue(type, out var registration) ? registration.Source.Name : null;
+
+    internal static bool HasLiveStatusSlot(Player player, BuffEntry entry)
+    {
+        int type = entry.Type, slot = entry.Slot;
+        return !Main.dedServ && !Main.gameMenu && player != null &&
+            ReferenceEquals(player, Main.LocalPlayer) && player.active && !player.dead &&
+            entry.StatusBuff && slot >= 0 && slot < player.buffType.Length && slot < player.buffTime.Length &&
+            player.buffType[slot] == type && player.buffTime[slot] > 0 &&
+            registrations.TryGetValue(type, out var registration) &&
+            entry.Owner == registration.Source.Name && Owns(registration.Source, type) &&
+            NativeCompactPolicy.CancellationSlot(player.buffType, player.buffTime, type,
+                registered: true, nativeDebuff: Flag(Main.debuff, type)) == slot;
+    }
+
+    // Registration alone never authorizes a foreign tooltip invocation.
+    // Exact reviewed identity plus explicit local presentation capability;
+    // older series builds and arbitrary V1 registrants keep the generic path.
+    internal static bool TryReviewedTooltip(Player player, BuffEntry entry, out string name, out string summary)
+    {
+        name = summary = "";
+        if (!HasLiveStatusSlot(player, entry)) return false;
+        int type = entry.Type;
+        var registration = registrations[type];
+        var buff = ModContent.GetModBuff(type);
+        string expected = registration.Source.Name switch
+        {
+            "MovementSpeedLimiter" when registration.Interaction == StatusInteraction.Panel =>
+                "MovementSpeedLimiter.Common.Status.MovementStatusBuff",
+            "ProjectileEffectOpacity" when registration.Interaction == StatusInteraction.Panel =>
+                "ProjectileEffectOpacity.Common.Status.OpacityStatusBuff",
+            "LiveModConfig" when registration.Interaction == StatusInteraction.NativeAction =>
+                "LiveModConfig.Common.Status.LiveConfigStatusBuff",
+            _ => ""
+        };
+        if (expected.Length == 0 || buff.GetType().FullName != expected) return false;
+        try
+        {
+            var contract = buff.GetType().GetField("SeriesTooltipContract",
+                BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+            if (contract == null || !contract.IsLiteral || contract.FieldType != typeof(int) ||
+                contract.GetRawConstantValue() is not int version || version != 1) return false;
+            name = Lang.GetBuffName(type) ?? "";
+            int rare = Main.meleeBuff[type] ? -10 : 0;
+            // Empty hint: the reviewed override supplies only its summary.
+            // No GlobalBuff dispatch, API row polling or rich-text parsing.
+            buff.ModifyBuffText(ref name, ref summary, ref rare);
+            return !string.IsNullOrWhiteSpace(summary) && HasLiveStatusSlot(player, entry);
+        }
+        catch (Exception)
+        {
+            name = summary = "";
+            return false;
+        }
+    }
 
     internal static bool Contains(int type) => registrations.ContainsKey(type);
     internal static StatusInteraction Interaction(int type) =>

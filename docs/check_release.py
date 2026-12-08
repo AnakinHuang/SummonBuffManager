@@ -303,7 +303,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "92167d690ae9726e42bf0260192a7da316955f47"
+expected_hash = "cb56f90391bb53d6355fdde5333693bc04f42e16"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -493,6 +493,9 @@ for path in ("Common/Hud/BuffHudConfig.cs", "Common/Minions/MinionPriorityConfig
     require(ordered_config.rfind('[Header("Diagnostics")]') == ordered_config.rfind("[Header("), "Final SBM diagnostics section " + path)
 
 require("Dump(includeAccounting: false, armTooltip: false)" in hud_preview and "internal bool Dump() => Dump(includeAccounting: true);" in hud_preview, "Automatic preview snapshot separate from explicit trace")
+require("TryReviewedTooltip" in status_registry and "buff.ModifyBuffText(ref name, ref summary, ref rare)" in status_registry and "buff.GetType().FullName != expected" in status_registry and "SeriesTooltipContract" in status_registry and "contract.GetRawConstantValue()" in status_registry and "player.buffType[slot] == type" in status_registry and "TryReviewedTooltip" in render_state, "Reviewed native status summary, capability and live slot guard")
+require("ShowSourceMod = true" in read("Common/Hud/BuffHudConfig.cs") and "ShowSourceMod" in read("Common/Hud/BuffHudPreviewState.cs"), "Optional external owner footer")
+require("NativeCompactPolicy.CancellationSlot" in status_registry and "NativeGroupRenderState.ShowStatusTooltip" in hud_state and "ShowMarked(statusName" in render_state, "Unique live status slot and safe preview routing with rule headings")
 for error in errors:
     print("ERROR:", error)
 if errors:

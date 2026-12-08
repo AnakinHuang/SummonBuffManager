@@ -116,6 +116,25 @@ internal sealed class NativeGroupRenderState : UIState
         _ => Color.White
     };
 
+    internal static void ShowStatusTooltip(Player player, BuffEntry entry, bool showAction,
+        RuleMark mark, RuleProblem problems)
+    {
+        string statusName = BuffHudPreviewState.StatusTitle(entry.Type);
+        bool nativeAction = StatusBuffRegistry.UsesNativeAction(entry.Type);
+        bool reviewed = StatusBuffRegistry.TryReviewedTooltip(player, entry,
+            out string providerName, out string providerSummary);
+        if (reviewed && !string.IsNullOrEmpty(providerName)) statusName = providerName;
+        string statusBody = reviewed ? providerSummary :
+            L(nativeAction ? "StatusNativeActionBody" : "StatusReadOnlyHint");
+        string statusHint = "";
+        if (showAction && StatusBuffRegistry.HasLiveStatusSlot(player, entry))
+            statusHint = "\n" + (reviewed && nativeAction ?
+                Main.GetBuffTooltip(player, entry.Type) :
+                L(nativeAction ? "StatusNativeActionHint" : "StatusOpenHint"));
+        BuffHudPreviewState.ShowMarked(statusName + "\n" + statusBody + statusHint,
+            mark, BuffHudPreviewState.OwnerLine(entry.Owner), problems);
+    }
+
     // All group surfaces use the same content, measured heading segments
     // and identity palette. The text-only mode is also the constrained
     // viewport fallback; no separate legacy warning renderer.
@@ -124,12 +143,8 @@ internal sealed class NativeGroupRenderState : UIState
     {
         if (group.Key.Kind == GroupKind.Status)
         {
-            string statusName = BuffHudPreviewState.StatusTitle(group.Children[0].Type);
-            bool nativeAction = StatusBuffRegistry.UsesNativeAction(group.Children[0].Type);
-            string statusHint = config.ShowUsageHints && hintKey == "CompactManageHint" ? "\n[c/E3C989:" +
-                L(nativeAction ? "StatusNativeActionHint" : "StatusOpenHint") + "]" : "";
-            HudTooltipText.ShowWithHeadings(statusName + "\n" + L(nativeAction ? "StatusNativeActionBody" : "StatusReadOnlyHint") + statusHint, "",
-                BuffHudPreviewState.OwnerLine(group.Key.Owner));
+            ShowStatusTooltip(Main.LocalPlayer, group.Children[0],
+                config.ShowUsageHints && hintKey == "CompactManageHint", group.Mark, group.Problems);
             return;
         }
         float scale = Math.Max(0.1f, Main.UIScale);

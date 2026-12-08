@@ -409,6 +409,16 @@ Configs: {
 			Tooltip: 在合集悬停信息底部显示使用提示，默认开启。
 		}
 
+		ShowSourceMod: {
+			Label: 显示所属模组
+			Tooltip:
+				'''
+				默认开启。
+				在外部内容的悬停提示中显示其所属模组。
+				不影响警告提示及内容本身。
+				'''
+		}
+
 		ExcludedBuffs: {
 			Label: 排除 Buff
 			Tooltip:
