@@ -34,7 +34,15 @@ Configs: {
 
 	MinionAuthorityConfig: {
 		DisplayName: 召唤物策略（服务端）
-		Headers.Policy: "[i:1309] 召唤物策略"
+		Headers: {
+			General: "[i:509] 常规设置"
+			Policy: "[i:1309] 召唤物策略"
+		}
+
+		RestrictServerConfigChanges: {
+			Label: 仅允许房主修改服务端设置
+			Tooltip: 默认开启，适用于本模组所有服务端设置。关闭后普通玩家可申请普通修改；仅房主或离线服务器管理员可修改此限制。
+		}
 
 		AllowPriority: {
 			Label: 允许召唤物优先级
@@ -184,6 +192,11 @@ Configs: {
 			Rules: "[i:753] 手动规则"
 			Custom: "[i:289] 自定义合集"
 			Diagnostics: "[i:3099] 调试诊断"
+		}
+
+		ShowWelcomeMessage: {
+			Label: 显示欢迎语
+			Tooltip: 默认开启；进入世界时显示简短操作指南，独立于调试模式。
 		}
 
 		Enabled: {
@@ -803,3 +816,17 @@ Hud: {
 	RuleCorrectedBody: 手动显示规则已生效或成功解析。
 	BannerNativeTooltip: 将鼠标悬停于原生旗帜图标，查看所有当前生效的怪物旗帜详情。
 }
+
+Welcome: {
+	Title: "[c/F0A66E:［SBM］召唤与Buff][c/E3C989:管理器]"
+	Greeting: "欢迎使用！"
+	Separator: "；"
+	End: "。"
+	Groups: "左键 Buff 合集开关管理面板、右键可取消的 Buff 以取消"
+	Toggle: "按 {0} 开关统计窗口"
+	Print: "按 {0} 打印统计"
+	Command: "输入 /sbmhud stats 打印统计"
+	Settings: "在模组设置中管理 Buff 与召唤物"
+}
+
+Authority.HostOnly: 仅房主可执行此服务端设置修改。

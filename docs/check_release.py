@@ -135,8 +135,9 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
     paths, dotted_headers = keys(data)
     require(len(paths) == len(set(paths)), f"{lang}: unique localization paths")
     # The native serializer preserves dotted single-child sections.
-    single_headers = {"Configs.BuffCapacityConfig.Headers.Capacity",
-                      "Configs.MinionAuthorityConfig.Headers.Policy"}
+    single_headers = {"Configs.BuffCapacityConfig.Headers.Capacity"}
+    require(all("Configs.MinionAuthorityConfig.Headers." + section in paths for section in ("General", "Policy")),
+            f"{lang}: nested server policy headers")
     priority_header = "Configs.MinionPriorityConfig.Headers"
     priority_paths = {priority_header + "." + name for name in ("Policy", "Priority", "Compatibility", "Diagnostics")}
     require(set(dotted_headers) == single_headers and len(dotted_headers) == len(single_headers),

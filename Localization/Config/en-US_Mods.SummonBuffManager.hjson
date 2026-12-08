@@ -33,7 +33,15 @@ Configs: {
 
 	MinionAuthorityConfig: {
 		DisplayName: Summon Policy (Server)
-		Headers.Policy: "[i:1309] Summon Policy"
+		Headers: {
+			General: "[i:509] General"
+			Policy: "[i:1309] Summon Policy"
+		}
+
+		RestrictServerConfigChanges: {
+			Label: Restrict server config changes to host
+			Tooltip: Default on, for all this mod's server settings. Off allows ordinary guest requests. Only the host or offline server operator can change this restriction.
+		}
 
 		AllowPriority: {
 			Label: Allow minion priority
@@ -181,6 +189,11 @@ Configs: {
 			Rules: "[i:753] Manual Rules"
 			Custom: "[i:289] Custom Group"
 			Diagnostics: "[i:3099] Diagnostics"
+		}
+
+		ShowWelcomeMessage: {
+			Label: Show welcome message
+			Tooltip: Default on. Show a short entry guide on entering a world, independently of Debug Mode.
 		}
 
 		Enabled: {
@@ -827,3 +840,17 @@ Hud: {
 	RuleCorrectedBody: A manual display rule was applied or resolved.
 	BannerNativeTooltip: Hover over the original banner icon to view all active monster banner details.
 }
+
+Welcome: {
+	Title: "[c/F0A66E:［SBM］ Summon & Buff] [c/E3C989:Manager]"
+	Greeting: "Welcome! "
+	Separator: "; "
+	End: "."
+	Groups: "Left-click Buff groups to toggle management and right-click cancellable Buffs to cancel"
+	Toggle: "Press {0} to toggle statistics"
+	Print: "Press {0} to print statistics"
+	Command: "Enter /sbmhud stats to print statistics"
+	Settings: "manage Buffs and summons in Mod Configuration"
+}
+
+Authority.HostOnly: Only the host may make this server configuration change.

@@ -15,6 +15,10 @@ public sealed class BuffHudConfig : ModConfig
     [Header("General")]
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
+    public bool ShowWelcomeMessage = true;
+
+    [DefaultValue(true)]
+    [BackgroundColor(101, 70, 50, 224)]
     public bool Enabled = true;
 
     [DefaultValue(false)]

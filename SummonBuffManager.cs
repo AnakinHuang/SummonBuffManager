@@ -76,6 +76,9 @@ public sealed class SummonBuffManager : Mod
 
     public override object Call(params object[] args)
     {
+        if (args is { Length: 2 } && args[0] is "GetServerConfigGuestEditV1" &&
+            args[1] is nameof(BuffCapacityConfig) or nameof(global::SummonBuffManager.Common.Minions.MinionAuthorityConfig))
+            return global::SummonBuffManager.Common.Minions.MinionAuthorityConfig.GuestEditsAllowed;
         if (args is { Length: 1 } && args[0] is "GetStatusBuffApiVersion") return 1;
         if (args is { Length: 1 } && args[0] is "GetStatusBuffNativeActionApiVersion") return 1;
         if (args is { Length: >= 1 } && args[0] is "RegisterStatusBuffNativeActionV1")

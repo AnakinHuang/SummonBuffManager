@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using Terraria.Localization;
+using SummonBuffManager.Common.Minions;
 using Terraria.ModLoader.Config;
 
 namespace SummonBuffManager.Common;
@@ -21,4 +23,12 @@ public sealed class BuffCapacityConfig : ModConfig
     [ReloadRequired]
     [BackgroundColor(116, 46, 53)]
     public bool ExactCapacity = true;
+
+    public override bool AcceptClientChanges(ModConfig pendingConfig, int whoAmI, ref NetworkText message)
+    {
+        if (pendingConfig is BuffCapacityConfig && MinionAuthorityConfig.CanRequest(whoAmI))
+            return base.AcceptClientChanges(pendingConfig, whoAmI, ref message);
+        message = NetworkText.FromKey("Mods.SummonBuffManager.Authority.HostOnly");
+        return false;
+    }
 }
