@@ -167,13 +167,17 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                     else if (manipulator.Name == "ClickBuff") qotClick++;
                 }
                 bool exactReviewed = reviewedOuter || (equipmentMode && NativeCompactPolicy.ReviewedEquipmentHook(identity));
-                bool catalog = method == outer && namedTrust && TrustedOuterOwner(identity, trustedOwners, log);
+                bool seriesPath = method == outer && namedTrust &&
+                    NativeCompactPolicy.NamedSeriesEquipmentHook(identity, equipmentMode);
+                bool catalog = method == outer && namedTrust &&
+                    (seriesPath || TrustedOuterOwner(identity, trustedOwners, log));
                 if (method == outer) { trustedSeen |= catalog; otherSeen |= !catalog; }
                 bool reviewed = method == outer && (NativeCompactPolicy.AdmitOuterHook(
                     exactReviewed, namedTrust, identity, equipmentMode, catalog) ||
                     NativeCompactPolicy.ExperimentalOuterHook(mode, identity));
                 string description = DescribeHook(manipulator, identity);
-                string admission = !reviewed ? "rejected" : exactReviewed ? "reviewed" : catalog ? "trusted" : "experimental-outer";
+                string admission = !reviewed ? "rejected" : exactReviewed ? "reviewed" :
+                    seriesPath ? "trusted-series-outer" : catalog ? "trusted" : "experimental-outer";
                 if (equipmentMode || namedTrust || !reviewed)
                     log($"[SBM][HUD][COMPACT] hook target={method.Name} kind=il reviewed={reviewed} admission={admission} {description}");
                 if (!reviewed) rejected ??= "unreviewed-il:" + method.Name + "/" + description;

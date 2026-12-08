@@ -33,6 +33,7 @@ Configs: {
 
 	MinionAuthorityConfig: {
 		DisplayName: Summon Policy (Server)
+
 		Headers: {
 			General: "[i:509] General"
 			Policy: "[i:1309] Summon Policy"
@@ -689,6 +690,38 @@ Configs: {
 				'''
 		}
 	}
+
+	HudCompatibilityMode: {
+		Conservative: {
+			Label: Conservative
+			Tooltip: Strict native layout checks and passive recovery. The trusted catalog may still elevate verified paths.
+		}
+
+		Standard: {
+			Label: Standard (default)
+			Tooltip: Accept known gaps and repeated positions. Recover harmless geometry changes without passive preflight.
+		}
+
+		Enhanced: {
+			Label: Enhanced
+			Tooltip: Accept irregular native layouts and reflow near the observed Buff region. Keep all native safety gates.
+		}
+
+		Experimental: {
+			Label: "[c/FF9696:Experimental]"
+			Tooltip:
+				'''
+				[c/FF6E6E:Use at your own risk.]
+				Prioritize SBM even if another interface overlaps.
+				Permit verified Mod-owned outer hooks and native
+				pass-through for custom Buffs; never repeat callbacks.
+				Invalid membership, resources, hook structure and
+				unsafe input still retain native protection.
+				'''
+		}
+
+		Tooltip: ""
+	}
 }
 
 Diagnostics: {
@@ -849,30 +882,3 @@ Welcome: {
 }
 
 Authority.HostOnly: Only the host may make this server configuration change.
-
-Configs.HudCompatibilityMode: {
-	Conservative: {
-		Label: Conservative
-		Tooltip: Strict native layout checks and passive recovery. The trusted catalog may still elevate verified paths.
-	}
-	Standard: {
-		Label: Standard (default)
-		Tooltip: Accept known gaps and repeated positions. Recover harmless geometry changes without passive preflight.
-	}
-	Enhanced: {
-		Label: Enhanced
-		Tooltip: Accept irregular native layouts and reflow near the observed Buff region. Keep all native safety gates.
-	}
-	Experimental: {
-		Label: "[c/FF9696:Experimental]"
-		Tooltip:
-			'''
-			[c/FF6E6E:Use at your own risk.]
-			Prioritize SBM even if another interface overlaps.
-			Permit verified Mod-owned outer hooks and native
-			pass-through for custom Buffs; never repeat callbacks.
-			Invalid membership, resources, hook structure and
-			unsafe input still retain native protection.
-			'''
-	}
-}

@@ -499,6 +499,10 @@ require("ShowSourceMod = true" in read("Common/Hud/BuffHudConfig.cs") and "ShowS
 require("NativeCompactPolicy.CancellationSlot" in status_registry and "NativeGroupRenderState.ShowStatusTooltip" in hud_state and "ShowMarked(statusName" in render_state, "Unique live status slot and safe preview routing with rule headings")
 require("WelcomeDelayTicks = 30" in read("Common/Hud/WelcomePlayer.cs") and "PlayerDisconnect()" in read("Common/Hud/WelcomePlayer.cs") and "[c/AAAAAA:- v" in read("Common/Hud/WelcomePlayer.cs"), "Delayed multiline local welcome candidate")
 require("TryReflow" in shadow and "ExperimentalOuterHook" in compact_policy and "catalogPath = trustedSeen && !otherSeen" in compact and "compact?.OwnershipEnabled != true" in frame and "PassthroughSlot" in compact and "NativeHudLayoutPlanner.Reservations" in compact and "OwnershipRetryDelay" in frame and "DrawConflictMarkers(samples)" in compact and "ShowHudConflictMarkers = true" in hud_config and "Unexpected ownership V2 cases: {passed}/20" in read("docs/native_hud_layout_tests.cs.txt"), "Scoped ownership and bounded geometry")
+require("NamedSeriesEquipmentHook" in compact_policy and
+        "method == outer && namedTrust" in compact and "trusted-series-outer" in compact and
+        "Unexpected series equipment cases: {passed}/4" in read("docs/native_hud_layout_tests.cs.txt"),
+        "Scoped EVS equipment outer coexistence; catalog enabled")
 for error in errors:
     print("ERROR:", error)
 if errors:

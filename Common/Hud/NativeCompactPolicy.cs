@@ -138,6 +138,14 @@ internal static class NativeCompactPolicy
          (h.Method == (equipment ? "IL_Main_DrawInventory" : "IL_Main_DrawInterface_Resources_Buffs") ||
           h.Method == "ClickBuff"));
 
+    // Reviewed sibling integration: only the actual EVS armor inventory
+    // manipulator, only on DrawInventory's equipment outer, only when
+    // catalog trust is enabled by the caller. Not a general EVS exemption.
+    internal static bool NamedSeriesEquipmentHook(NativeHookIdentity h, bool equipment) =>
+        equipment && !h.Detour && h.AssemblyMatches && h.Mod == "EquipmentVanitySwitch" &&
+        !string.IsNullOrEmpty(h.Version) && !string.IsNullOrEmpty(h.Hash) &&
+        h.Type == "EquipmentVanitySwitch.Common.Vanity.ArmorVanityHooks" && h.Method == "EditInventory";
+
     // Single release-pinned catalog. Native, LMC and chat all derive pages
     // from this literal; admission derives keys from the same data. Entries refer to
     // verified Workshop item IDs, not display-name matching or a live tag query.

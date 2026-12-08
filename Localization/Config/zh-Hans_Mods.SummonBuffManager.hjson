@@ -34,6 +34,7 @@ Configs: {
 
 	MinionAuthorityConfig: {
 		DisplayName: 召唤物策略（服务端）
+
 		Headers: {
 			General: "[i:509] 常规设置"
 			Policy: "[i:1309] 召唤物策略"
@@ -666,6 +667,37 @@ Configs: {
 				'''
 		}
 	}
+
+	HudCompatibilityMode: {
+		Conservative: {
+			Label: 保守模式
+			Tooltip: 严格验证原生布局并被动恢复。白名单仍可提升已确认的路径。
+		}
+
+		Standard: {
+			Label: 默认兼容
+			Tooltip: 允许已知间隔与重复坐标，无需被动预检即可恢复无害布局变化。
+		}
+
+		Enhanced: {
+			Label: 强兼容
+			Tooltip: 接受不规则原生布局并在观测到的 Buff 区域附近重排，保留原生安全检查。
+		}
+
+		Experimental: {
+			Label: "[c/FF9696:实验性兼容]"
+			Tooltip:
+				'''
+				[c/FF6E6E:后果自负。]
+				即使其他界面重叠，也优先保持 SBM 接管。
+				允许已确认归属的模组外层 Hook，
+				特殊 Buff 保留原生绘制，不重复回调。
+				无效成员、资源、Hook 结构及不安全交互仍受保护。
+				'''
+		}
+
+		// Tooltip: ""
+	}
 }
 
 Diagnostics: {
@@ -826,29 +858,3 @@ Welcome: {
 }
 
 Authority.HostOnly: 仅房主可执行此服务端设置修改。
-
-Configs.HudCompatibilityMode: {
-	Conservative: {
-		Label: 保守模式
-		Tooltip: 严格验证原生布局并被动恢复。白名单仍可提升已确认的路径。
-	}
-	Standard: {
-		Label: 默认兼容
-		Tooltip: 允许已知间隔与重复坐标，无需被动预检即可恢复无害布局变化。
-	}
-	Enhanced: {
-		Label: 强兼容
-		Tooltip: 接受不规则原生布局并在观测到的 Buff 区域附近重排，保留原生安全检查。
-	}
-	Experimental: {
-		Label: "[c/FF9696:实验性兼容]"
-		Tooltip:
-			'''
-			[c/FF6E6E:后果自负。]
-			即使其他界面重叠，也优先保持 SBM 接管。
-			允许已确认归属的模组外层 Hook，
-			特殊 Buff 保留原生绘制，不重复回调。
-			无效成员、资源、Hook 结构及不安全交互仍受保护。
-			'''
-	}
-}

@@ -941,3 +941,24 @@ Check("ownership absent mode migrates legacy values", NativeCompactPolicy.Resolv
     NativeCompactPolicy.ResolveSavedMode((HudCompatibilityMode)(-1), null, null) == HudCompatibilityMode.Standard);
 if (passed != 20) throw new Exception($"Unexpected ownership V2 cases: {passed}/20.");
 Console.WriteLine($"HUD ownership V2: {passed}/20 PASS");
+
+passed = 0;
+var evsOuter = new NativeHookIdentity(false, true, "EquipmentVanitySwitch", "0.1.0",
+    "EquipmentVanitySwitch.Common.Vanity.ArmorVanityHooks", "EditInventory",
+    "8df9bd4f-e4f7-4d31-98b6-a59ac39bc0e1", 0x06000042,
+    "9353FED07FB7873CF99605114EC07A630F091D640597EC85F984C5FFB2845E88");
+Check("series EVS exact named equipment outer", NativeCompactPolicy.NamedSeriesEquipmentHook(evsOuter, true) &&
+    !NativeCompactPolicy.NamedSeriesEquipmentHook(evsOuter, false));
+Check("series EVS loaded owner and method required",
+    !NativeCompactPolicy.NamedSeriesEquipmentHook(evsOuter with { AssemblyMatches = false }, true) &&
+    !NativeCompactPolicy.NamedSeriesEquipmentHook(evsOuter with { Method = "Other" }, true) &&
+    !NativeCompactPolicy.NamedSeriesEquipmentHook(evsOuter with { Mod = "Foreign" }, true));
+Check("series EVS only IL, actual method evidence",
+    !NativeCompactPolicy.NamedSeriesEquipmentHook(evsOuter with { Detour = true }, true) &&
+    !NativeCompactPolicy.NamedSeriesEquipmentHook(evsOuter with { Hash = null }, true));
+Check("series EVS catalog opt-in still required",
+    NativeCompactPolicy.AdmitOuterHook(false, true, evsOuter, true,
+        NativeCompactPolicy.NamedSeriesEquipmentHook(evsOuter, true)) &&
+    !NativeCompactPolicy.AdmitOuterHook(false, false, evsOuter, true, true));
+if (passed != 4) throw new Exception($"Unexpected series equipment cases: {passed}/4.");
+Console.WriteLine($"Series equipment coexistence: {passed}/4 PASS");
