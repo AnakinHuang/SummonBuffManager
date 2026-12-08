@@ -133,8 +133,9 @@ Configs: {
 			Label: 调试模式
 			Tooltip:
 				'''
-				在 client.log 中记录回收计划及原生回退。
-				默认关闭。
+				默认关闭。将本地实际回收计划、结果及原生回退
+				记录到 client.log。
+				不改变召唤物优先级或服务端权限。
 				'''
 		}
 	}
@@ -640,10 +641,9 @@ Configs: {
 			Label: 调试模式
 			Tooltip:
 				'''
-				打开预览时将当前 Buff 分类记录到 client.log。
-
-				使用 /sbmhud dump 随时主动获取一次快照。
-				默认关闭，不逐帧记录。
+				默认关闭。打开预览时记录 Buff 分类，并将原生
+				HUD 上下文变化记录到 client.log，不逐帧输出。
+				/sbmhud dump 可独立获取快照并开启限时提示追踪。
 				'''
 		}
 	}

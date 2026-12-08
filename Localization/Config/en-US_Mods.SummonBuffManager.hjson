@@ -132,8 +132,9 @@ Configs: {
 			Label: Debug Mode
 			Tooltip:
 				'''
-				Log removal plans and native fallbacks in client.log.
-				Default off.
+				Default off. Log actual local removal plans, outcomes
+				and native fallbacks in client.log.
+				Does not change summon priority or server permissions.
 				'''
 		}
 	}
@@ -663,9 +664,10 @@ Configs: {
 			Label: Debug Mode
 			Tooltip:
 				'''
-				Log the current buff classification when opening the preview.
-				Use /sbmhud dump for an explicit snapshot at any time.
-				Default off; no per-frame logging.
+				Default off. Log Buff classification on preview opening
+				and changed native HUD context in client.log.
+				No per-frame log; /sbmhud dump works independently
+				and arms a bounded tooltip trace.
 				'''
 		}
 	}

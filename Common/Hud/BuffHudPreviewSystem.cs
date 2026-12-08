@@ -67,7 +67,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             {
                 if (CompactActive) StopFrameProbe("preview-switch");
                 if (ModContent.GetInstance<BuffHudConfig>().DebugMode)
-                    Dump(includeAccounting: false);
+                    Dump(includeAccounting: false, armTooltip: false);
                 ui.SetState(new BuffHudPreviewState(Close, () => ui.MousePosition));
             }
             catch (Exception ex) { FailPreview(ex); }

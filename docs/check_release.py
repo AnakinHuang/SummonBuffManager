@@ -303,7 +303,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "58e8e6e658c69a4e2d82419b106b98eab56a2ebc"
+expected_hash = "92167d690ae9726e42bf0260192a7da316955f47"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -363,7 +363,7 @@ for path in root.rglob("*.cs"):
         require("Main.TryRemovingBuff(" not in source and "BuffLoader.RightClick(" not in source, f"Native cancellation dispatch isolated: {path.name}")
 require("ShouldUseOwnerSections(group)" in management and "group.Key.Kind == GroupKind.Ordinary && HasMultipleOwners(group.Children)" in management_layout and "row.Owner != null" in management and "OwnerSectionName" in hud_state and "bool byOwner = false" in management_layout and "Color.Black * background, Color.White * background" in management and "searchX += Math.Max" in management, "Owner sections, centered placeholder and standard scrollbar")
 accounting = read("Common/Hud/SummonAccountingDiagnostic.cs")
-require("Dump(includeAccounting: false)" in hud_preview and "internal bool Dump() => Dump(includeAccounting: true);" in hud_preview and "if (includeAccounting)" in hud_preview and "SummonAccountingDiagnostic.Run(player, config, groups" in hud_preview, "Explicit accounting dump only")
+require("Dump(includeAccounting: false, armTooltip: false)" in hud_preview and "internal bool Dump() => Dump(includeAccounting: true);" in hud_preview and "if (includeAccounting)" in hud_preview and "SummonAccountingDiagnostic.Run(player, config, groups" in hud_preview, "Explicit accounting dump only")
 require(all(token in accounting for token in ("projectile.owner != player.whoAmI", "projectile.minionSlots", "player.slotsMinions", "player.maxMinions", "RowLimit = 256", "ReplaySamples = 8", "Stopwatch.GetTimestamp()", "GC.GetAllocatedBytesForCurrentThread()", "mode=synchronous-replay")), "Bounded read-only accounting and replay evidence")
 entry_trace = read("Common/Hud/SummonEntryTrace.cs")
 require("public override void PostUpdateEverything()" in hud_preview and "public override void OnWorldLoad()" in hud_preview and 'FinishEntryTrace("world-unload", false)' in hud_preview and "nextEntryTraceSeconds = entryTraceSequence = 0" in hud_preview and "Dump(includeAccounting: true, armTooltip: false)" in hud_preview, "One-shot entry trace lifecycle")
@@ -492,6 +492,7 @@ for path in ("Common/Hud/BuffHudConfig.cs", "Common/Minions/MinionPriorityConfig
     ordered_config = read(path)
     require(ordered_config.rfind('[Header("Diagnostics")]') == ordered_config.rfind("[Header("), "Final SBM diagnostics section " + path)
 
+require("Dump(includeAccounting: false, armTooltip: false)" in hud_preview and "internal bool Dump() => Dump(includeAccounting: true);" in hud_preview, "Automatic preview snapshot separate from explicit trace")
 for error in errors:
     print("ERROR:", error)
 if errors:
