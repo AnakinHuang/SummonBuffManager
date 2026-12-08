@@ -880,3 +880,64 @@ Check("context session cap and new probe", contextLogCount == 32 &&
     new NativeContextLog().ShouldReport("regular", "regular", 0));
 if (passed != 8) throw new Exception($"Unexpected context log debounce cases: {passed}/8.");
 Console.WriteLine($"Context log debounce: {passed}/8 PASS");
+
+passed = 0;
+Check("ownership legacy conservative", NativeCompactPolicy.MigrateMode(false, true) == HudCompatibilityMode.Conservative);
+Check("ownership legacy default", NativeCompactPolicy.MigrateMode(null, null) == HudCompatibilityMode.Standard &&
+    NativeCompactPolicy.MigrateMode(true, false) == HudCompatibilityMode.Standard);
+Check("ownership legacy enhanced", NativeCompactPolicy.MigrateMode(true, true) == HudCompatibilityMode.Enhanced);
+Check("ownership invalid enum falls back to Standard", NativeCompactPolicy.NormalizeMode((HudCompatibilityMode)99) == HudCompatibilityMode.Standard);
+Check("ownership catalog scoped elevation", NativeCompactPolicy.EffectiveMode(HudCompatibilityMode.Conservative, true) == HudCompatibilityMode.Experimental &&
+    NativeCompactPolicy.EffectiveMode(HudCompatibilityMode.Conservative, false) == HudCompatibilityMode.Conservative);
+Check("ownership progressive geometry", !NativeCompactPolicy.OwnLayout(HudCompatibilityMode.Conservative) &&
+    NativeCompactPolicy.OwnLayout(HudCompatibilityMode.Standard) && !NativeCompactPolicy.ReflowLayout(HudCompatibilityMode.Standard) &&
+    NativeCompactPolicy.ReflowLayout(HudCompatibilityMode.Enhanced) && NativeCompactPolicy.ReflowLayout(HudCompatibilityMode.Experimental));
+Check("ownership unknown outer only at explicit experimental",
+    NativeCompactPolicy.ExperimentalOuterHook(HudCompatibilityMode.Experimental,
+        new NativeHookIdentity(false, true, "TestMod", "1.0", "T", "M", "", 0, "")) &&
+    !NativeCompactPolicy.ExperimentalOuterHook(HudCompatibilityMode.Enhanced,
+        new NativeHookIdentity(false, true, "TestMod", "1.0", "T", "M", "", 0, "")) &&
+    !NativeCompactPolicy.ExperimentalOuterHook(HudCompatibilityMode.Experimental, default));
+Check("ownership empty reflow", NativeHudLayoutPlanner.TryReflow(Array.Empty<NativeHudSample>(), Array.Empty<BuffGroup>(),
+    false, 100, 100, out var emptyReflow) && emptyReflow.Length == 0);
+Check("ownership invalid capacity rejects", !NativeHudLayoutPlanner.TryReflow(Array.Empty<NativeHudSample>(),
+    new BuffGroup[1], true, 100, 100, out _));
+Check("ownership bounded regular reflow", NativeHudLayoutPlanner.TryReflow(samples, groups, false, 400, 300,
+    out var ownershipRegular) && ownershipRegular.Length == 2 && ownershipRegular[0].X == 32 && ownershipRegular[1].X == 70);
+Check("ownership observed cell reservation skipped", NativeHudLayoutPlanner.TryReflow(samples, groups, false, 400, 300,
+    out var ownershipSkip, false, new[] { new NativeHudReservation(32, 76, 38, 50) }) &&
+    ownershipSkip[0].X == 70 && ownershipSkip[1].X == 108);
+Check("ownership equipment direction and narrow screen", NativeHudLayoutPlanner.TryReflow(
+    samples.Select(s => s with { X = 200, Y = 60 }).ToArray(), groups, true, 400, 110,
+    out var ownershipEquipment) && ownershipEquipment[0].X == 200 && ownershipEquipment[1].X == 154 &&
+    !NativeHudLayoutPlanner.TryReflow(samples, groups, true, 46, 100, out _));
+Check("ownership cannot reflow stale membership", !NativeHudLayoutPlanner.TryReflow(
+    samples.Select(s => s.Slot == 0 ? s with { Type = 99 } : s).ToArray(), groups, false, 400, 300, out _));
+Check("ownership native passthrough policy", NativeCompactPolicy.AllowPassthrough(HudCompatibilityMode.Experimental, false) &&
+    NativeCompactPolicy.AllowPassthrough(HudCompatibilityMode.Conservative, true) &&
+    !NativeCompactPolicy.AllowPassthrough(HudCompatibilityMode.Enhanced, false));
+var ownershipPass = v.Select((s, i) => i == 0 ? s with { Passthrough = true,
+    Reservation = new NativeHudReservation(32, 76, 32, 32) } : s).ToArray();
+Check("ownership passthrough retains membership but not grouping", NativeVisibilityPlanner.TryPlan(true, ownershipPass,
+    groups, options, out var ownershipGroups, out _, out _, true, true, true, false, 400, 300, true) &&
+    ownershipGroups.Sum(g => g.Children.Length) == 2 && ownershipGroups.All(g => g.Children.All(e => e.Slot != 0)));
+Check("ownership passthrough commands must not be captured", NativeCompactPolicy.Reject(true, false, ownershipPass,
+    new[] { new NativeDrawCount(0, 1, 0), new NativeDrawCount(2, 1, 0), new NativeDrawCount(3, 1, 0) }, 2) == "passthrough-captured" &&
+    NativeCompactPolicy.Reject(true, false, ownershipPass, new[] { new NativeDrawCount(2, 1, 0),
+    new NativeDrawCount(3, 1, 0) }, 2) == null);
+Check("ownership passthrough does not bypass callback validation", NativeCompactPolicy.Reject(true, false,
+    ownershipPass.Select((s,i) => i == 0 ? s with { PreCount = 2 } : s).ToArray(),
+    new[] { new NativeDrawCount(2, 1, 0), new NativeDrawCount(3, 1, 0) }, 2) == "callback-mismatch");
+Check("ownership retry immediate then bounded cooldown",
+    NativeCompactPolicy.OwnershipRetryDelay(true, 1) == 0 &&
+    NativeCompactPolicy.OwnershipRetryDelay(true, 2) == 0 &&
+    NativeCompactPolicy.OwnershipRetryDelay(true, 3) == 1000 &&
+    NativeCompactPolicy.OwnershipRetryDelay(false, 1) == 1000);
+Check("ownership explicit Standard overrides legacy flags", NativeCompactPolicy.ResolveSavedMode(
+    HudCompatibilityMode.Standard, false, true) == HudCompatibilityMode.Standard &&
+    NativeCompactPolicy.ResolveSavedMode(HudCompatibilityMode.Experimental, false, false) == HudCompatibilityMode.Experimental);
+Check("ownership absent mode migrates legacy values", NativeCompactPolicy.ResolveSavedMode(
+    (HudCompatibilityMode)(-1), true, true) == HudCompatibilityMode.Enhanced &&
+    NativeCompactPolicy.ResolveSavedMode((HudCompatibilityMode)(-1), null, null) == HudCompatibilityMode.Standard);
+if (passed != 20) throw new Exception($"Unexpected ownership V2 cases: {passed}/20.");
+Console.WriteLine($"HUD ownership V2: {passed}/20 PASS");

@@ -12,6 +12,8 @@ internal readonly record struct NativeHookIdentity(bool Detour, bool AssemblyMat
 // No Terraria dependency and no claim that GPU submission can be rolled back.
 internal enum NativeHudScope { None, Regular, Equipment }
 
+public enum HudCompatibilityMode { Conservative, Standard, Enhanced, Experimental }
+
 // Per-probe diagnostic state only. Never use this for input or draw eligibility.
 internal struct NativeContextLog
 {
@@ -53,6 +55,29 @@ internal struct NativeContextLog
 
 internal static class NativeCompactPolicy
 {
+    internal static HudCompatibilityMode NormalizeMode(HudCompatibilityMode mode) =>
+        (int)mode >= (int)HudCompatibilityMode.Conservative && (int)mode <= (int)HudCompatibilityMode.Experimental
+            ? mode : HudCompatibilityMode.Standard;
+
+    internal static HudCompatibilityMode MigrateMode(bool? compatibility, bool? experimental) =>
+        compatibility == false ? HudCompatibilityMode.Conservative :
+        experimental == true ? HudCompatibilityMode.Enhanced : HudCompatibilityMode.Standard;
+
+    internal static HudCompatibilityMode ResolveSavedMode(HudCompatibilityMode mode, bool? compatibility, bool? experimental) =>
+        (int)mode == -1 ? MigrateMode(compatibility, experimental) : NormalizeMode(mode);
+
+    internal static HudCompatibilityMode EffectiveMode(HudCompatibilityMode mode, bool catalogPath) =>
+        catalogPath ? HudCompatibilityMode.Experimental : NormalizeMode(mode);
+
+    internal static bool OwnLayout(HudCompatibilityMode mode) => NormalizeMode(mode) != HudCompatibilityMode.Conservative;
+    internal static bool ReflowLayout(HudCompatibilityMode mode) => (int)NormalizeMode(mode) >= (int)HudCompatibilityMode.Enhanced;
+    internal static bool AllowPassthrough(HudCompatibilityMode mode, bool verifiedCatalogOwner) =>
+        verifiedCatalogOwner || NormalizeMode(mode) == HudCompatibilityMode.Experimental;
+
+    internal static bool ExperimentalOuterHook(HudCompatibilityMode mode, NativeHookIdentity hook) =>
+        NormalizeMode(mode) == HudCompatibilityMode.Experimental && hook.AssemblyMatches &&
+        !string.IsNullOrEmpty(hook.Mod) && !string.IsNullOrEmpty(hook.Version);
+
     internal static bool AllowNativeHit(bool capturing, bool nativeHit) => !capturing && nativeHit;
     internal static bool AllowInteraction(bool focused, bool chatting, bool textEntry = false) =>
         focused && !chatting && !textEntry;
@@ -257,6 +282,11 @@ internal static class NativeCompactPolicy
     internal static bool OrderNeedsPreflight(bool ready, bool? previous, bool current) =>
         ready && previous.HasValue && previous.Value != current;
     internal const long PassiveRetryMilliseconds = 1000;
+    // Routine geometry gets two immediate recovery attempts. Persistent
+    // inability to construct a valid frame stays native during a short
+    // cooldown rather than spending every draw on a doomed transaction.
+    internal static long OwnershipRetryDelay(bool ownership, int consecutiveFailures) =>
+        ownership && consecutiveFailures < 3 ? 0 : PassiveRetryMilliseconds;
     internal static bool PassiveDue(long now, long deadline) => now >= deadline;
 
     internal const int EquipmentStep = 46, EquipmentCounterHeight = 14;
@@ -312,6 +342,13 @@ internal static class NativeCompactPolicy
             if (!seen.Add(sample.Native.Slot)) return "command-membership";
             if (sample.PreCount != 1 || sample.PostCount != 1) return "callback-mismatch";
             slots.TryGetValue(sample.Native.Slot, out var count);
+            // Explicit native pass-through is never grouped or captured.
+            // It still participates in membership and callback validation.
+            if (sample.Passthrough)
+            {
+                if (count.Icons != 0 || count.Times != 0) return "passthrough-captured";
+                continue;
+            }
             if (!sample.Allowed)
             {
                 if (!sample.EmptyHitbox || count.Icons != 0 || count.Times != 0)

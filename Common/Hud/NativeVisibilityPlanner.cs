@@ -7,13 +7,16 @@ namespace SummonBuffManager.Common.Hud;
 // Pure candidate plan. A veto with an empty hitbox is not proof that
 // custom drawing did not occur. Never authorize suppression here.
 internal readonly record struct NativeVisibilitySample(NativeHudSample Native,
-    int PreCount, int PostCount, bool Allowed, bool EmptyHitbox, bool Adjusted);
+    int PreCount, int PostCount, bool Allowed, bool EmptyHitbox, bool Adjusted,
+    bool Passthrough = false, NativeHudReservation Reservation = default);
 
 internal static class NativeVisibilityPlanner
 {
     internal static bool TryPlan(bool enabled, IReadOnlyList<NativeVisibilitySample> samples,
         IReadOnlyList<BuffGroup> allGroups, GroupOptions options,
-        out BuffGroup[] visibleGroups, out NativeHudPosition[] positions, out string reason, bool reuseEquipmentCells = false, bool experimentalEquipment = false)
+        out BuffGroup[] visibleGroups, out NativeHudPosition[] positions, out string reason, bool reuseEquipmentCells = false, bool experimentalEquipment = false,
+        bool ownership = false, bool equipment = false, int viewportWidth = 0, int viewportHeight = 0,
+        bool extended = false)
     {
         visibleGroups = Array.Empty<BuffGroup>();
         positions = Array.Empty<NativeHudPosition>();
@@ -43,6 +46,7 @@ internal static class NativeVisibilityPlanner
                 entry.Type != sample.Type) return false;
             reason = "callback-mismatch";
             if (item.PreCount != 1 || item.PostCount != 1) return false;
+            if (item.Passthrough) continue;
             if (!item.Allowed)
             {
                 reason = "custom-draw-veto";
@@ -76,10 +80,16 @@ internal static class NativeVisibilityPlanner
             }
         // Validate the raw grid including vetoed calls for known layout
         // changes. Only permitted members and their observed cells are used.
-        bool reuse = reuseEquipmentCells && NativeCompactPolicy.EquipmentLayoutAccepted(
-            samples, true, experimentalEquipment);
+        bool reuse = reuseEquipmentCells && (ownership && !equipment ||
+            NativeCompactPolicy.EquipmentLayoutAccepted(samples, true, experimentalEquipment));
         if (!NativeHudLayoutPlanner.TryPlan(true, visible, groups, out positions, out reason, reuse))
-            return false;
+        {
+            if ((!ownership && !samples.Any(s => s.Passthrough)) || !reuse ||
+                !NativeCompactPolicy.LayoutRejectionCanRetry(reason) ||
+                !NativeHudLayoutPlanner.TryReflow(visible, groups, equipment, viewportWidth, viewportHeight,
+                    out positions, extended, NativeHudLayoutPlanner.Reservations(samples, equipment)))
+                return false;
+        }
         visibleGroups = groups;
         reason = "visible-candidate-only";
         return true;

@@ -26,14 +26,14 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     private bool closePending;
     private bool autoRequested, autoOwned, autoSuppressed;
     private bool? observedHookAllowlist;
-    private (bool Compatibility, bool Experimental)? observedLayoutSettings;
+    private HudCompatibilityMode? observedLayoutSettings;
     private string lastInstallFailure = "hook-unavailable";
     private readonly Dictionary<NativeHudScope, string> autoRejected = new();
     private string nativeState = "Stopped", nativeReason = "not-enabled";
     private NativeHudScope nativeScope;
     private string lastDebugContext;
     private (string State, NativeHudScope Scope, string Reason, bool Master, bool Integration,
-        bool Order, bool Compatibility, bool Experimental, bool HookAllowlist, int Chest, int Width, int Height)? lastDebugKey;
+        bool Order, HudCompatibilityMode Compatibility, bool HookAllowlist, int Chest, int Width, int Height)? lastDebugKey;
     private long nextDebugSample;
     private string lastRejectionNotice;
 
@@ -543,23 +543,27 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         {
             if (CompactActive) StopFrameProbe("compatibility-changed");
             foreach (var rejectedScope in new[] { NativeHudScope.Regular, NativeHudScope.Equipment })
-                if (autoRejected.TryGetValue(rejectedScope, out string rejectionReason) && rejectionReason == "unreviewed-hook")
+                if (autoRejected.TryGetValue(rejectedScope, out string rejectionReason) &&
+                    (rejectionReason == "unreviewed-hook" || rejectionReason.StartsWith("unreviewed-buff:", StringComparison.Ordinal)))
                     autoRejected.Remove(rejectedScope);
             lastRejectionNotice = null;
             Mod.Logger.Info($"[SBM][HUD][COMPACT] named-hook-allowlist-changed={config.TrustedHudHookAllowlist}");
         }
         observedHookAllowlist = config.TrustedHudHookAllowlist;
-        var layoutSettings = (config.QoTEquipmentCompatibility,
-            config.QoTEquipmentCompatibility && config.ExperimentalQoTLayout);
+        var layoutSettings = NativeCompactPolicy.NormalizeMode(config.CompatibilityMode);
         if (observedLayoutSettings.HasValue && observedLayoutSettings.Value != layoutSettings)
         {
-            if (autoRejected.TryGetValue(NativeHudScope.Equipment, out string layoutRejection) &&
-                NativeCompactPolicy.LayoutRejectionCanRetry(layoutRejection))
-            {
-                autoRejected.Remove(NativeHudScope.Equipment);
-                lastRejectionNotice = null;
-            }
-            Mod.Logger.Info($"[SBM][HUD][COMPACT] equipment-layout-settings-changed compatibility={layoutSettings.Item1} experimental={layoutSettings.Item2}");
+            if (CompactActive) StopFrameProbe("compatibility-changed");
+            foreach (var rejectedScope in new[] { NativeHudScope.Regular, NativeHudScope.Equipment })
+                if (autoRejected.TryGetValue(rejectedScope, out string layoutRejection) &&
+                    (NativeCompactPolicy.LayoutRejectionCanRetry(layoutRejection) ||
+                     layoutRejection == "unreviewed-hook" ||
+                     layoutRejection.StartsWith("unreviewed-buff:", StringComparison.Ordinal) ||
+                     layoutRejection.StartsWith("unreviewed-il:", StringComparison.Ordinal) ||
+                     layoutRejection.StartsWith("unreviewed-detour:", StringComparison.Ordinal)))
+                    autoRejected.Remove(rejectedScope);
+            lastRejectionNotice = null;
+            Mod.Logger.Info($"[SBM][HUD][COMPACT] ownership-mode-changed={layoutSettings}");
         }
         observedLayoutSettings = layoutSettings;
         if (config.NativeIntegration != autoRequested)
@@ -663,13 +667,13 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             return;
         }
         var key = (state, scope, reason, config.Enabled, config.NativeIntegration,
-            config.NativeOrder, config.QoTEquipmentCompatibility, config.ExperimentalQoTLayout, config.TrustedHudHookAllowlist,
+            config.NativeOrder, config.CompatibilityMode, config.TrustedHudHookAllowlist,
             Main.LocalPlayer.chest, Main.screenWidth, Main.screenHeight);
         long now = Environment.TickCount64;
         if (lastDebugKey.HasValue && lastDebugKey.Value == key && now < nextDebugSample) return;
         lastDebugKey = key;
         nextDebugSample = now + NativeCompactPolicy.PassiveRetryMilliseconds;
-        string context = $"state={state} scope={scope} reason={reason} master={config.Enabled} nativeIntegration={config.NativeIntegration} nativeOrder={config.NativeOrder} equipmentLayoutCompatibility={config.QoTEquipmentCompatibility} experimentalEquipmentLayout={config.ExperimentalQoTLayout} namedHookAllowlist={config.TrustedHudHookAllowlist} chest={Main.LocalPlayer.chest} qotHide={ReadQoTHide()} screen={Main.screenWidth}x{Main.screenHeight}";
+        string context = $"state={state} scope={scope} reason={reason} master={config.Enabled} nativeIntegration={config.NativeIntegration} nativeOrder={config.NativeOrder} compatibilityMode={config.CompatibilityMode} namedHookAllowlist={config.TrustedHudHookAllowlist} chest={Main.LocalPlayer.chest} qotHide={ReadQoTHide()} screen={Main.screenWidth}x{Main.screenHeight}";
         if (context != lastDebugContext)
         {
             lastDebugContext = context;

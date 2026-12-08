@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Runtime.Serialization;
+using Newtonsoft.Json;
 using System.ComponentModel;
 using Microsoft.Xna.Framework;
 using Terraria.Localization;
@@ -31,13 +33,33 @@ public sealed class BuffHudConfig : ModConfig
     [CustomModConfigItem(typeof(TrustedCatalogElement))]
     public bool TrustedHudHookAllowlist = true;
 
-    [DefaultValue(true)]
+    [DefaultValue(HudCompatibilityMode.Standard)]
     [BackgroundColor(101, 70, 50, 224)]
-    public bool QoTEquipmentCompatibility = true;
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
+    public HudCompatibilityMode CompatibilityMode = HudCompatibilityMode.Standard;
 
-    [DefaultValue(false)]
-    [BackgroundColor(116, 46, 53)]
-    public bool ExperimentalQoTLayout;
+    // Deserialization-only migration of the original two layout switches.
+    // Never expose the legacy switches as native/LMC settings or save them.
+    private bool? legacyCompatibility, legacyExperimental;
+    [JsonProperty("QoTEquipmentCompatibility")]
+    private bool? LegacyCompatibility { set => legacyCompatibility = value; }
+    [JsonProperty("ExperimentalQoTLayout")]
+    private bool? LegacyExperimental { set => legacyExperimental = value; }
+
+    [OnDeserializing]
+    private void BeginCompatibilityMigration(StreamingContext context)
+    {
+        CompatibilityMode = (HudCompatibilityMode)(-1);
+        legacyCompatibility = legacyExperimental = null;
+    }
+
+    [OnDeserialized]
+    private void MigrateCompatibility(StreamingContext context)
+    {
+        CompatibilityMode = NativeCompactPolicy.ResolveSavedMode(
+            CompatibilityMode, legacyCompatibility, legacyExperimental);
+        legacyCompatibility = legacyExperimental = null;
+    }
 
     [DefaultValue(false)]
     [BackgroundColor(101, 70, 50, 224)]
@@ -113,6 +135,10 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     [SliderColor(240, 166, 110)]
     public int IndividualOpacity = 100;
+
+    [DefaultValue(true)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool ShowHudConflictMarkers = true;
 
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]

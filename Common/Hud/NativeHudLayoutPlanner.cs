@@ -6,6 +6,14 @@ namespace SummonBuffManager.Common.Hud;
 // Shadow layout only. Sampled coordinates do not establish visible hitboxes.
 internal readonly record struct NativeHudSample(int Slot, int Type, int X, int Y);
 internal readonly record struct NativeHudPosition(GroupKey Key, int X, int Y);
+internal readonly record struct NativeHudReservation(int X, int Y, int Width, int Height)
+{
+    internal bool Valid => Width > 0 && Height > 0 &&
+        X >= 0 && Y >= 0 && (long)X + Width <= int.MaxValue && (long)Y + Height <= int.MaxValue;
+    internal bool Intersects(NativeHudReservation other) =>
+        Valid && other.Valid && X < (long)other.X + other.Width && other.X < (long)X + Width &&
+        Y < (long)other.Y + other.Height && other.Y < (long)Y + Height;
+}
 
 internal static class NativeHudLayoutPlanner
 {
@@ -55,6 +63,82 @@ internal static class NativeHudLayoutPlanner
             planned[i] = new(groups[i].Key, cells[i].X, cells[i].Y);
         positions = planned;
         reason = "shadow-ready";
+        return true;
+    }
+
+    internal static NativeHudReservation[] Reservations(IReadOnlyList<NativeVisibilitySample> samples, bool equipment)
+    {
+        var reserved = new List<NativeHudReservation>();
+        foreach (var sample in samples)
+        {
+            if (!sample.Passthrough) continue;
+            var native = new NativeHudReservation(Math.Max(0, sample.Native.X - (equipment ? 7 : 0)),
+                sample.Native.Y, equipment ? 46 : 38, equipment ? 46 : 50);
+            if (native.Valid) reserved.Add(native);
+            if (sample.Reservation.Valid) reserved.Add(sample.Reservation);
+        }
+        return reserved.ToArray();
+    }
+
+    // Geometry only, never an alternative membership/authority decision.
+    // Normal recovery extends the observed region by one row/column.
+    // Experimental ownership may continue farther in the native direction.
+    // Every known occupied cell is skipped, no repeated interactive targets.
+    internal static bool TryReflow(IReadOnlyList<NativeHudSample> samples,
+        IReadOnlyList<BuffGroup> groups, bool equipment, int viewportWidth, int viewportHeight,
+        out NativeHudPosition[] positions, bool extended = false, IReadOnlyList<NativeHudReservation> reserved = null)
+    {
+        positions = Array.Empty<NativeHudPosition>();
+        if (groups.Count == 0) return true;
+        if (samples.Count == 0 || groups.Count > samples.Count ||
+            viewportWidth < (equipment ? 53 : 38) || viewportHeight < (equipment ? 46 : 50) ||
+            groups.Count > 256 || samples.Count > 256) return false;
+        var members = new Dictionary<int, int>();
+        int lowX = int.MaxValue, highX = 0, highY = 0;
+        foreach (var sample in samples)
+        {
+            if (sample.Slot < 0 || sample.Type <= 0 || sample.X < 0 || sample.Y < 0 ||
+                !members.TryAdd(sample.Slot, sample.Type)) return false;
+            lowX = Math.Min(lowX, sample.X);
+            highX = Math.Max(highX, sample.X);
+            highY = Math.Max(highY, sample.Y);
+        }
+        var seen = new HashSet<int>();
+        var keys = new HashSet<GroupKey>();
+        foreach (var group in groups)
+        {
+            if (group.Children.Length == 0 || !keys.Add(group.Key)) return false;
+            foreach (var entry in group.Children)
+                if (!members.TryGetValue(entry.Slot, out int type) || type != entry.Type || !seen.Add(entry.Slot))
+                    return false;
+        }
+        if (seen.Count != members.Count) return false;
+
+        int sx = equipment ? 46 : 38, sy = equipment ? 46 : 50;
+        int maxX = viewportWidth - sx, maxY = viewportHeight - sy;
+        int x0 = Math.Clamp(samples[0].X, equipment ? 7 : 0, maxX);
+        int y0 = Math.Clamp(samples[0].Y, 0, maxY);
+        int endY = extended ? maxY : (int)Math.Min(maxY, Math.Max((long)y0, (long)highY) + sy);
+        int endX = extended ? (equipment ? 7 : maxX) :
+            equipment ? (int)Math.Max(7, Math.Min((long)x0, (long)lowX) - sx) :
+            (int)Math.Min(maxX, Math.Max((long)x0, (long)highX) + sx);
+        int across = equipment ? (x0 - endX) / sx + 1 : (endX - x0) / sx + 1;
+        int down = (endY - y0) / sy + 1;
+        long limit = Math.Min(4096L, (long)across * down);
+        var result = new List<NativeHudPosition>(groups.Count);
+        for (long i = 0; i < limit && result.Count < groups.Count; i++)
+        {
+            int x = equipment ? x0 - (int)(i / down) * sx : x0 + (int)(i % across) * sx;
+            int y = equipment ? y0 + (int)(i % down) * sy : y0 + (int)(i / across) * sy;
+            var cell = new NativeHudReservation(x - (equipment ? 7 : 0), y, sx, sy);
+            bool free = true;
+            if (reserved != null)
+                foreach (var other in reserved)
+                    if (cell.Intersects(other)) { free = false; break; }
+            if (free) result.Add(new(groups[result.Count].Key, x, y));
+        }
+        if (result.Count != groups.Count) return false;
+        positions = result.ToArray();
         return true;
     }
 }

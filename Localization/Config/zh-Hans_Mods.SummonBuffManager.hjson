@@ -213,7 +213,8 @@ Configs: {
 			Tooltip:
 				'''
 				自动分组常规及装备页面的 Buff HUD。
-				默认关闭；不兼容的 Hook 或布局保持原生显示。
+				默认关闭；开启后按兼容模式接管 Buff HUD。
+				无法安全接入或提交时保留原生显示。
 				右键打开或关闭合集及面板模式状态 Buff 的窗口。
 				原生操作模式状态 Buff 使用所属模组的快捷入口。
 				右键独立 Buff 或合集成员请求原生取消。
@@ -228,8 +229,9 @@ Configs: {
 				[c/FF6E6E:［后果自负］]
 				默认开启。允许名单内模组的外层 HUD Hook，
 				即使其版本或方法发生变化。
-				关闭后保留严格审阅的兼容机制。
-				未知归属、不支持的回调及不安全布局仍保持原生显示。
+				关闭后遵循所选模式及严格审阅的 Hook 兼容机制。
+				名单内实际外层 Hook 路径享受实验性兼容；混合或未知归属不继承此待遇。
+				不支持的回调及无效接入仍保持原生显示。
 
 				悬停时按 Page Up / Page Down 翻页；
 				根据可用屏幕空间，每页显示 1–4 项。
@@ -238,27 +240,16 @@ Configs: {
 				'''
 		}
 
-		QoTEquipmentCompatibility: {
-			Label: 装备布局兼容
+		CompatibilityMode: {
+			Label: HUD 兼容模式
 			Tooltip:
 				'''
-				默认开启。原生装备 Buff 网格存在间隔或重复位置时，
-				允许复用实际观测到的网格位置。
-				在 Hook 准入后生效，不依赖白名单开关。
-				保留所有允许显示的 Buff 及原生可见性设置。
-				关闭后同时禁用实验性布局兼容。
-				'''
-		}
-
-		ExperimentalQoTLayout: {
-			Label: "[c/FF9696:实验性装备布局兼容]"
-			Tooltip:
-				'''
-				[c/FF6E6E:［后果自负］]
-				默认关闭。需要开启装备布局兼容。
-				进一步允许复用实际观测到的不规则装备网格。
-				成员、回调、资源及重叠检查仍然生效。
-				空间不足时仍恢复原生显示。
+				默认：默认兼容。保守模式保留严格原生布局检查。
+				默认兼容允许已知间隔与重复坐标。
+				强兼容可重排不规则原生布局。
+				[c/FF6E6E:实验性兼容——后果自负。]
+				优先保持 SBM 接管；可能与其他界面视觉重叠。
+				成员、Hook、资源及取消安全检查始终保留。
 				'''
 		}
 
@@ -386,6 +377,11 @@ Configs: {
 				调节 SBM 界面中独立及合集成员 Buff 图标，
 				默认 100%。原生回退和计时不受影响。
 				'''
+		}
+
+		ShowHudConflictMarkers: {
+			Label: 显示 HUD 冲突标记
+			Tooltip: 默认开启。以红色虚线标记已观测到的原生直通栏位。关闭后仅隐藏标记，不改变预留位置或原生交互。
 		}
 
 		ShowOuterRuleBadges: {
@@ -819,14 +815,40 @@ Hud: {
 
 Welcome: {
 	Title: "[c/F0A66E:［SBM］召唤与Buff][c/E3C989:管理器]"
-	Greeting: "欢迎使用！"
-	Separator: "；"
-	End: "。"
-	Groups: "左键 Buff 合集开关管理面板、右键可取消的 Buff 以取消"
+	Greeting: 欢迎使用！
+	Groups: 右键 Buff 合集打开或关闭管理面板
+	Cancel: 右键可取消的 Buff 以取消
 	Toggle: 按 {0} 开关统计窗口
 	Print: 按 {0} 打印统计
-	Command: "输入 /sbmhud stats 打印统计"
+	Preview: 输入 /sbmhud 打开只读预览
+	Command: 输入 /sbmhud stats 打印统计
 	Settings: 在模组设置中管理 Buff 与召唤物
 }
 
 Authority.HostOnly: 仅房主可执行此服务端设置修改。
+
+Configs.HudCompatibilityMode: {
+	Conservative: {
+		Label: 保守模式
+		Tooltip: 严格验证原生布局并被动恢复。白名单仍可提升已确认的路径。
+	}
+	Standard: {
+		Label: 默认兼容
+		Tooltip: 允许已知间隔与重复坐标，无需被动预检即可恢复无害布局变化。
+	}
+	Enhanced: {
+		Label: 强兼容
+		Tooltip: 接受不规则原生布局并在观测到的 Buff 区域附近重排，保留原生安全检查。
+	}
+	Experimental: {
+		Label: "[c/FF9696:实验性兼容]"
+		Tooltip:
+			'''
+			[c/FF6E6E:后果自负。]
+			即使其他界面重叠，也优先保持 SBM 接管。
+			允许已确认归属的模组外层 Hook，
+			特殊 Buff 保留原生绘制，不重复回调。
+			无效成员、资源、Hook 结构及不安全交互仍受保护。
+			'''
+	}
+}

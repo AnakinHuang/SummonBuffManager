@@ -211,7 +211,8 @@ Configs: {
 			Tooltip:
 				'''
 				Automatically group the regular and equipment Buff HUD.
-				Default off; unsupported hooks or layouts remain native.
+				Default off; takes ownership according to the selected mode.
+				Unsafe or unavailable native paths retain native display.
 				Right-click a group or panel-mode status to toggle its panel.
 				Native-action statuses use their owning mod's shortcut.
 				Right-click individual buffs or group members to request
@@ -224,11 +225,11 @@ Configs: {
 			Tooltip:
 				'''
 				[c/FF6E6E:［Use at your own risk］]
-				Default on. Admit outer HUD hooks owned by listed mods,
-				even if the hook version or method has changed.
-				Off retains strictly reviewed compatibility.
-				Unknown owners, unsupported callbacks and unsafe layouts
-				still fall back to native rendering.
+				Default on. Verified catalog paths receive Experimental
+				treatment, including updated owned outer HUD hooks.
+				Off follows the selected mode and exact reviewed hooks.
+				Mixed/unknown owners do not inherit catalog elevation.
+				Unsupported global/inner hooks retain native protection.
 
 				Hover: Page Up / Page Down; 1–4 entries per page,
 				depending on available screen space.
@@ -237,27 +238,16 @@ Configs: {
 				'''
 		}
 
-		QoTEquipmentCompatibility: {
-			Label: Equipment layout compatibility
+		CompatibilityMode: {
+			Label: HUD compatibility mode
 			Tooltip:
 				'''
-				Default on. Reuse observed equipment Buff grid cells
-				when the native grid contains gaps or repeated positions.
-				Applies after hook admission, independently of the allowlist.
-				Preserves permitted Buffs and visibility choices.
-				Off also disables the experimental layout override.
-				'''
-		}
-
-		ExperimentalQoTLayout: {
-			Label: "[c/FF9696:Experimental equipment layout compatibility]"
-			Tooltip:
-				'''
-				[c/FF6E6E:［Use at your own risk］]
-				Default off. Requires equipment layout compatibility.
-				Also permits irregular observed equipment grid shapes.
-				Membership, callback, resource and overlap checks remain.
-				Insufficient space still falls back to native rendering.
+				Default: Standard. Conservative keeps strict native layout checks.
+				Standard accepts known gaps and repeated positions.
+				Enhanced can reflow irregular native layouts.
+				[c/FF6E6E:Experimental — Use at your own risk.]
+				Prioritizes SBM; other interfaces may overlap visually.
+				Native membership, hook, asset and cancellation checks remain.
 				'''
 		}
 
@@ -386,6 +376,11 @@ Configs: {
 				Adjust individual and group member Buff icons in SBM surfaces,
 				default 100%. Native fallback and timers are unchanged.
 				'''
+		}
+
+		ShowHudConflictMarkers: {
+			Label: Show HUD conflict markers
+			Tooltip: Default on. Mark observed native pass-through slots with a red dashed outline. Off hides the marker, not the reserved cell or native input.
 		}
 
 		ShowOuterRuleBadges: {
@@ -843,14 +838,41 @@ Hud: {
 
 Welcome: {
 	Title: "[c/F0A66E:［SBM］ Summon & Buff] [c/E3C989:Manager]"
-	Greeting: "Welcome! "
-	Separator: "; "
-	End: "."
-	Groups: Left-click Buff groups to toggle management and right-click cancellable Buffs to cancel
+	Greeting: Welcome!
+	Groups: Right-click Buff groups to open or close management
+	Cancel: Right-click removable Buffs to cancel them
 	Toggle: Press {0} to toggle statistics
 	Print: Press {0} to print statistics
-	Command: "Enter /sbmhud stats to print statistics"
-	Settings: manage Buffs and summons in Mod Configuration
+	Preview: Enter /sbmhud to open the read-only preview
+	Command: Enter /sbmhud stats to print statistics
+	Settings: Manage Buffs and summons in Mod Configuration
 }
 
 Authority.HostOnly: Only the host may make this server configuration change.
+
+Configs.HudCompatibilityMode: {
+	Conservative: {
+		Label: Conservative
+		Tooltip: Strict native layout checks and passive recovery. The trusted catalog may still elevate verified paths.
+	}
+	Standard: {
+		Label: Standard (default)
+		Tooltip: Accept known gaps and repeated positions. Recover harmless geometry changes without passive preflight.
+	}
+	Enhanced: {
+		Label: Enhanced
+		Tooltip: Accept irregular native layouts and reflow near the observed Buff region. Keep all native safety gates.
+	}
+	Experimental: {
+		Label: "[c/FF9696:Experimental]"
+		Tooltip:
+			'''
+			[c/FF6E6E:Use at your own risk.]
+			Prioritize SBM even if another interface overlaps.
+			Permit verified Mod-owned outer hooks and native
+			pass-through for custom Buffs; never repeat callbacks.
+			Invalid membership, resources, hook structure and
+			unsafe input still retain native protection.
+			'''
+	}
+}

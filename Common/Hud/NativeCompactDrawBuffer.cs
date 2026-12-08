@@ -28,13 +28,11 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     private readonly bool equipmentMode, reviewedQoTEquipment;
     internal bool ReviewedQoTEquipment => equipmentMode && reviewedQoTEquipment;
     internal bool TrustedHudHookAllowlist { get; }
-    // Legacy serialized names are retained; layout policy is independent of
-    // QoT and of hook allowlist admission. All transaction guards still apply.
-    internal bool EquipmentLayoutCompatibility => NativeCompactPolicy.EquipmentLayoutAllowed(equipmentMode,
-        ModContent.GetInstance<BuffHudConfig>().QoTEquipmentCompatibility);
-    internal bool ExperimentalEquipmentLayout => NativeCompactPolicy.ExperimentalEquipmentAllowed(equipmentMode,
-        ModContent.GetInstance<BuffHudConfig>().QoTEquipmentCompatibility,
-        ModContent.GetInstance<BuffHudConfig>().ExperimentalQoTLayout);
+    internal HudCompatibilityMode RequestedMode { get; }
+    internal HudCompatibilityMode EffectiveMode { get; }
+    internal bool OwnershipEnabled => NativeCompactPolicy.OwnLayout(EffectiveMode);
+    internal bool EquipmentLayoutCompatibility => OwnershipEnabled;
+    internal bool ExperimentalEquipmentLayout => NativeCompactPolicy.ReflowLayout(EffectiveMode);
     internal bool ManagementSearchActive => management?.CanKeepSearch == true;
     private ulong lastCommittedTick;
     private bool hasCommitted;
@@ -47,9 +45,13 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     private readonly Action<string> log;
     private readonly List<DrawCommand> commands = new(256);
     private readonly Dictionary<int, string> typeGate = new();
+    private readonly HashSet<int> passthroughTypes = new();
+    private readonly Dictionary<string, bool> trustedBuffOwners = new(StringComparer.Ordinal);
+    internal bool PassthroughSlot { get; private set; }
     private readonly string globalGate;
     private ILHook hook;
     private bool buffering, failed;
+    private string frameTypeRejection;
     private int slot = -1, compactFrames, fallbackFrames, events;
     private int hoverFrames, blockedNativeHits, consumedLeft, consumedRight;
     private string lastState;
@@ -57,10 +59,10 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     internal bool Failed => failed;
     internal string LastReason { get; private set; }
     private bool collisionRestored;
-    internal void ResetForPreflight()
+    internal void ResetForPreflight(bool clearLog = true)
     {
         CloseManagement("preflight");
-        lastState = null;
+        if (clearLog) lastState = null;
         LastReason = null;
         hasCommitted = false;
     }
@@ -69,7 +71,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         if (!failed || !collisionRestored || !NativeCompactPolicy.RetryCollision(LastReason, EquipmentLayoutCompatibility)) return false;
         collisionRestored = false;
         failed = false;
-        ResetForPreflight();
+        ResetForPreflight(clearLog: !OwnershipEnabled);
         return true;
     }
 
@@ -104,7 +106,11 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         // Do not install the call-site edit at all for unreviewed global drawing.
         if (globalGate != null)
             throw new InvalidOperationException(globalGate);
-        reviewedQoTEquipment = CheckExistingHooks(draw, outer, preDraw, equipmentMode, TrustedHudHookAllowlist, log);
+        RequestedMode = NativeCompactPolicy.NormalizeMode(ModContent.GetInstance<BuffHudConfig>().CompatibilityMode);
+        reviewedQoTEquipment = CheckExistingHooks(draw, outer, preDraw, equipmentMode, TrustedHudHookAllowlist,
+            RequestedMode, log, out bool catalogPath);
+        EffectiveMode = NativeCompactPolicy.EffectiveMode(RequestedMode, catalogPath);
+        log($"[SBM][HUD][COMPACT] ownership requested={RequestedMode} effective={EffectiveMode} catalog-path={catalogPath}");
         log($"[SBM][HUD][COMPACT] named-hook-allowlist={TrustedHudHookAllowlist} qot-layout-reviewed={reviewedQoTEquipment}");
         hook = new ILHook(draw, Edit, null, false);
         try { hook.Apply(); }
@@ -113,8 +119,9 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
 
     // Inspect only the concrete native entry points at session start. Other
     // native hooks and dynamic installation during this manual session are not certified.
-    private static bool CheckExistingHooks(MethodInfo draw, MethodInfo outer, MethodInfo preDraw, bool equipmentMode, bool namedTrust, Action<string> log)
+    private static bool CheckExistingHooks(MethodInfo draw, MethodInfo outer, MethodInfo preDraw, bool equipmentMode, bool namedTrust, HudCompatibilityMode mode, Action<string> log, out bool catalogPath)
     {
+        bool trustedSeen = false, otherSeen = false;
         const BindingFlags flags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         var post = typeof(BuffLoader).GetMethod("PostDraw", flags);
         if (post == null) throw new InvalidOperationException("Native PostDraw missing");
@@ -130,11 +137,13 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 var entry = detour.Entry;
                 var identity = HookIdentity(entry, true, "ZenithArmor");
                 bool exactReviewed = equipmentMode && NativeCompactPolicy.ReviewedEquipmentHook(identity);
-                bool reviewed = method == outer && NativeCompactPolicy.AdmitOuterHook(
-                    exactReviewed, namedTrust, identity, equipmentMode,
-                    namedTrust && !exactReviewed && TrustedOuterOwner(identity, trustedOwners, log));
+                bool catalog = method == outer && namedTrust && TrustedOuterOwner(identity, trustedOwners, log);
+                if (method == outer) { trustedSeen |= catalog; otherSeen |= !catalog; }
+                bool reviewed = method == outer && (NativeCompactPolicy.AdmitOuterHook(
+                    exactReviewed, namedTrust, identity, equipmentMode, catalog) ||
+                    NativeCompactPolicy.ExperimentalOuterHook(mode, identity));
                 string description = DescribeHook(entry, identity);
-                string admission = !reviewed ? "rejected" : exactReviewed ? "reviewed" : "trusted";
+                string admission = !reviewed ? "rejected" : exactReviewed ? "reviewed" : catalog ? "trusted" : "experimental-outer";
                 if (equipmentMode || namedTrust || !reviewed)
                     log($"[SBM][HUD][COMPACT] hook target={method.Name} kind=detour reviewed={reviewed} admission={admission} {description}");
                 if (!reviewed) rejected ??= "unreviewed-detour:" + method.Name + "/" + description;
@@ -158,11 +167,13 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                     else if (manipulator.Name == "ClickBuff") qotClick++;
                 }
                 bool exactReviewed = reviewedOuter || (equipmentMode && NativeCompactPolicy.ReviewedEquipmentHook(identity));
-                bool reviewed = method == outer && NativeCompactPolicy.AdmitOuterHook(
-                    exactReviewed, namedTrust, identity, equipmentMode,
-                    namedTrust && !exactReviewed && TrustedOuterOwner(identity, trustedOwners, log));
+                bool catalog = method == outer && namedTrust && TrustedOuterOwner(identity, trustedOwners, log);
+                if (method == outer) { trustedSeen |= catalog; otherSeen |= !catalog; }
+                bool reviewed = method == outer && (NativeCompactPolicy.AdmitOuterHook(
+                    exactReviewed, namedTrust, identity, equipmentMode, catalog) ||
+                    NativeCompactPolicy.ExperimentalOuterHook(mode, identity));
                 string description = DescribeHook(manipulator, identity);
-                string admission = !reviewed ? "rejected" : exactReviewed ? "reviewed" : "trusted";
+                string admission = !reviewed ? "rejected" : exactReviewed ? "reviewed" : catalog ? "trusted" : "experimental-outer";
                 if (equipmentMode || namedTrust || !reviewed)
                     log($"[SBM][HUD][COMPACT] hook target={method.Name} kind=il reviewed={reviewed} admission={admission} {description}");
                 if (!reviewed) rejected ??= "unreviewed-il:" + method.Name + "/" + description;
@@ -171,6 +182,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         // Report all existing hooks before rejecting; never install the icon
         // transaction when any unreviewed entry remains.
         if (rejected != null) throw new InvalidOperationException(rejected);
+        catalogPath = trustedSeen && !otherSeen;
         return equipmentMode && qotLayout == 1 && qotClick == 1;
     }
 
@@ -269,19 +281,37 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         return null;
     }
 
+    private string ClassifyType(int type)
+    {
+        if (type <= 0) return null;
+        if (typeGate.TryGetValue(type, out string reason)) return reason;
+        var buff = ModContent.GetModBuff(type);
+        if (buff != null && (Overrides(buff.GetType(), typeof(ModBuff), "PreDraw") ||
+            Overrides(buff.GetType(), typeof(ModBuff), "PostDraw")))
+        {
+            bool verifiedOwner = false;
+            if (TrustedHudHookAllowlist && buff.Mod.Code == buff.GetType().Assembly)
+            {
+                var identity = new NativeHookIdentity(false, true, buff.Mod.Name,
+                    buff.Mod.Version.ToString(), buff.GetType().FullName, null, null, 0, null);
+                verifiedOwner = TrustedOuterOwner(identity, trustedBuffOwners, log);
+            }
+            if (NativeCompactPolicy.AllowPassthrough(EffectiveMode, verifiedOwner))
+            {
+                passthroughTypes.Add(type);
+                log($"[SBM][HUD][COMPACT] native-slot-passthrough type={type} owner={buff.Mod.Name} trusted={verifiedOwner}");
+            }
+            else reason = "unreviewed-buff:" + buff.Mod.Name + "/" + buff.Name;
+        }
+        typeGate[type] = reason;
+        return reason;
+    }
+
     private string ActiveTypeGate()
     {
         foreach (int type in Main.LocalPlayer.buffType)
         {
-            if (type <= 0) continue;
-            if (!typeGate.TryGetValue(type, out string reason))
-            {
-                var buff = ModContent.GetModBuff(type);
-                reason = buff != null && (Overrides(buff.GetType(), typeof(ModBuff), "PreDraw") ||
-                    Overrides(buff.GetType(), typeof(ModBuff), "PostDraw"))
-                    ? "unreviewed-buff:" + buff.Mod.Name + "/" + buff.Name : null;
-                typeGate[type] = reason;
-            }
+            string reason = ClassifyType(type);
             if (reason != null) return reason;
         }
         return null;
@@ -335,8 +365,8 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
 
     private bool NativeHit(bool hit)
     {
-        if (buffering && hit) blockedNativeHits++;
-        return NativeCompactPolicy.AllowNativeHit(buffering, hit);
+        if (buffering && !PassthroughSlot && hit) blockedNativeHits++;
+        return NativeCompactPolicy.AllowNativeHit(buffering && !PassthroughSlot, hit);
     }
 
     internal bool Begin()
@@ -357,6 +387,8 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             }
             commands.Clear();
             slot = -1;
+            PassthroughSlot = false;
+            frameTypeRejection = null;
             buffering = true;
             return true;
         }
@@ -370,14 +402,36 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         }
     }
 
-    internal void SetSlot(int value) => slot = value;
+    internal void SetSlot(int value)
+    {
+        slot = value;
+        PassthroughSlot = false;
+        if (value >= 0 && value < Main.LocalPlayer.buffType.Length)
+        {
+            try
+            {
+                int type = Main.LocalPlayer.buffType[value];
+                string rejection = ClassifyType(type);
+                // A newly introduced type after Begin must not silently enter
+                // a managed group. Preserve its native draw and reject the
+                // candidate if this type is outside the admitted policy.
+                if (buffering && rejection != null) frameTypeRejection ??= rejection;
+                PassthroughSlot = passthroughTypes.Contains(type) || (buffering && rejection != null);
+            }
+            catch (Exception)
+            {
+                if (buffering) frameTypeRejection ??= "type-classification-exception";
+                PassthroughSlot = buffering;
+            }
+        }
+    }
 
     private void Icon(SpriteBatch batch, Texture2D texture, Vector2 position, Rectangle? source,
         Color color, float rotation, Vector2 origin, float scale, SpriteEffects effects, float depth)
     {
         var command = new DrawCommand(slot, batch, texture, null, null, position, source,
             color, rotation, origin, scale, effects, depth);
-        if (buffering) commands.Add(command);
+        if (buffering && !PassthroughSlot) commands.Add(command);
         else command.Draw(Vector2.Zero);
     }
 
@@ -386,7 +440,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     {
         var command = new DrawCommand(slot, batch, null, font, text, position, null,
             color, rotation, origin, scale, effects, depth);
-        if (buffering) commands.Add(command);
+        if (buffering && !PassthroughSlot) commands.Add(command);
         else command.Draw(Vector2.Zero);
     }
 
@@ -394,6 +448,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     {
         buffering = false;
         slot = -1;
+        PassthroughSlot = false;
         string reason = "invalid-frame";
         BuffGroup[] groups = Array.Empty<BuffGroup>();
         NativeHudPosition[] positions = Array.Empty<NativeHudPosition>();
@@ -405,15 +460,36 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             config = ModContent.GetInstance<BuffHudConfig>();
             if (!config.Enabled) reason = "master-disabled";
             else if (!contextValid) reason = "context-changed";
+            else if (frameTypeRejection != null) reason = frameTypeRejection;
             else if (valid && NativeVisibilityPlanner.TryPlan(true, samples,
                 BuffSnapshot.CaptureLive(Main.LocalPlayer, config), config.Options,
-                out groups, out positions, out reason, EquipmentLayoutCompatibility, ExperimentalEquipmentLayout))
+                out groups, out positions, out reason, EquipmentLayoutCompatibility, ExperimentalEquipmentLayout,
+                OwnershipEnabled, equipmentMode, Main.screenWidth, Main.screenHeight,
+                EffectiveMode == HudCompatibilityMode.Experimental))
             {
                 var counts = commands.GroupBy(c => c.Slot)
                     .Select(g => new NativeDrawCount(g.Key, g.Count(c => c.IsIcon), g.Count(c => !c.IsIcon))).ToArray();
-                reason = NativeCompactPolicy.Reject(valid, hover, samples, counts, groups.Length);
-                if (reason == null && equipmentMode && !NativeCompactPolicy.EquipmentLayoutAccepted(samples, EquipmentLayoutCompatibility, ExperimentalEquipmentLayout)) reason = "unreviewed-equipment-grid";
-                if (reason == null) reason = CheckAssets(groups, positions, out hovered, out anchor);
+                bool hasPassthrough = samples.Any(s => s.Passthrough);
+                reason = NativeCompactPolicy.Reject(valid, hover && !OwnershipEnabled && !hasPassthrough, samples, counts, groups.Length);
+                // A native hover or uncertain custom hitbox belongs to the
+                // native/foreign UI. Never let SBM consume the same input.
+                if (hover || samples.Any(s => s.Passthrough && (s.EmptyHitbox || s.Adjusted)))
+                    allowInteraction = false;
+                bool gridAccepted = !equipmentMode || NativeCompactPolicy.EquipmentLayoutAccepted(samples, EquipmentLayoutCompatibility, ExperimentalEquipmentLayout);
+                if (reason == null && !gridAccepted) reason = "unreviewed-equipment-grid";
+                var reserved = NativeHudLayoutPlanner.Reservations(samples, equipmentMode);
+                if (reason == null) reason = CheckAssets(groups, positions, reserved, out hovered, out anchor);
+                // The first allocation uses observed cells. Only a geometry
+                // rejection may try a second, bounded native-oriented layout.
+                if ((OwnershipEnabled || hasPassthrough) && gridAccepted &&
+                    NativeCompactPolicy.LayoutRejectionCanRetry(reason) &&
+                    NativeHudLayoutPlanner.TryReflow(samples.Where(s => s.Allowed && !s.Passthrough).Select(s => s.Native).ToArray(),
+                        groups, equipmentMode, Main.screenWidth, Main.screenHeight, out var reflow,
+                        EffectiveMode == HudCompatibilityMode.Experimental, reserved))
+                {
+                    positions = reflow;
+                    reason = CheckAssets(groups, positions, reserved, out hovered, out anchor);
+                }
             }
         }
         catch (Exception ex)
@@ -440,6 +516,8 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             else
             {
                 DrawCompact(config, groups, positions, samples);
+                if (config.ShowHudConflictMarkers)
+                    DrawConflictMarkers(samples);
                 if (equipmentMode)
                 {
                     bool reuse = EquipmentLayoutCompatibility && samples.Count(s => s.Allowed) >
@@ -489,7 +567,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     }
 
     private string CheckAssets(BuffGroup[] groups, NativeHudPosition[] positions,
-        out int hovered, out Rectangle anchor)
+        IReadOnlyList<NativeHudReservation> reserved, out int hovered, out Rectangle anchor)
     {
         hovered = -1;
         anchor = Rectangle.Empty;
@@ -497,7 +575,9 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         if (groups.Length != positions.Length || commands.Any(c => c.Batch != Main.spriteBatch ||
             (c.IsIcon ? c.Texture.IsDisposed : c.Font == null)))
             return "invalid-assets";
-        var occupied = new List<Rectangle>(groups.Length);
+        var occupied = new List<Rectangle>(groups.Length + reserved.Count);
+        foreach (var cell in reserved)
+            occupied.Add(new Rectangle(cell.X, cell.Y, cell.Width, cell.Height));
         for (int i = 0; i < groups.Length; i++)
         {
             var group = groups[i];
@@ -535,6 +615,9 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             int extra = hasLowerCounter ? (equipmentMode ? NativeCompactPolicy.EquipmentCounterHeight : 18) : 0;
             var cell = new Rectangle(p.X, p.Y, width, height + extra);
             if (equipmentMode && !NativeCompactPolicy.EquipmentCellFits(cell.X, cell.Y, cell.Width, cell.Height, Main.screenWidth, Main.screenHeight))
+                return "equipment-cell-out-of-bounds";
+            if (!equipmentMode && OwnershipEnabled &&
+                (cell.X < 0 || cell.Y < 0 || cell.Right > Main.screenWidth || cell.Bottom > Main.screenHeight))
                 return "equipment-cell-out-of-bounds";
             if (equipmentMode && group.Key.Kind == GroupKind.Summon &&
                 !NativeCompactPolicy.EquipmentCellFits(p.X - 7, p.Y, NativeCompactPolicy.EquipmentStep,
@@ -596,6 +679,37 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         }
     }
 
+    // Mark only real, native-passthrough occupied cells. Never claim
+    // to detect an arbitrary foreign interface's geometry. Marker is
+    // decorative only; it adds no click target or mouse ownership.
+    private static void DrawConflictMarkers(IReadOnlyList<NativeVisibilitySample> samples)
+    {
+        var pixel = TextureAssets.MagicPixel.Value;
+        var color = new Color(255, 110, 110) * 0.85f;
+        foreach (var sample in samples)
+        {
+            if (!sample.Passthrough) continue;
+            var rect = sample.Reservation.Valid ? sample.Reservation :
+                new NativeHudReservation(sample.Native.X, sample.Native.Y, 32, 32);
+            if (!rect.Valid || rect.X >= Main.screenWidth || rect.Y >= Main.screenHeight) continue;
+            int w = Math.Min(Math.Min(rect.Width, 46), Main.screenWidth - rect.X);
+            int h = Math.Min(Math.Min(rect.Height, 50), Main.screenHeight - rect.Y);
+            if (w < 2 || h < 2) continue;
+            for (int x = 0; x < w; x += 7)
+            {
+                int length = Math.Min(4, w - x);
+                Main.spriteBatch.Draw(pixel, new Rectangle(rect.X + x, rect.Y, length, 1), color);
+                Main.spriteBatch.Draw(pixel, new Rectangle(rect.X + x, rect.Y + h - 1, length, 1), color);
+            }
+            for (int y = 0; y < h; y += 7)
+            {
+                int length = Math.Min(4, h - y);
+                Main.spriteBatch.Draw(pixel, new Rectangle(rect.X, rect.Y + y, 1, length), color);
+                Main.spriteBatch.Draw(pixel, new Rectangle(rect.X + w - 1, rect.Y + y, 1, length), color);
+            }
+        }
+    }
+
     // Only a same-frame committed visible cell owns the HUD interaction.
     // Right-click toggles a group or requests cancellation of one individual.
     private BuffEntry? PresentHover(BuffGroup group, Rectangle anchor, BuffHudConfig config)
@@ -635,6 +749,8 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         CloseManagement("native-scope-incomplete");
         buffering = false;
         slot = -1;
+        PassthroughSlot = false;
+        frameTypeRejection = null;
         commands.Clear();
         collisionRestored = false;
         LastReason = "native-scope-incomplete";
