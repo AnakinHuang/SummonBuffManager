@@ -383,12 +383,20 @@ Configs: {
 
 		ShowSummonRemovalBadges: {
 			Label: Show summon removal badges
-			Tooltip: Show the potential removal target on individual summons and group members even with free slots. Default on.
+			Tooltip:
+				'''
+				Show potential removal targets on individual summons and
+				group members even with free slots. Default on.
+				'''
 		}
 
 		ShowGroupRemovalBadges: {
 			Label: Show group removal badges
-			Tooltip: Show a predicted removal badge on groups containing a confirmed target only when minion slots are full. Default on.
+			Tooltip:
+				'''
+				Show a predicted removal badge on groups with a confirmed
+				target only when minion slots are full. Default on.
+				'''
 		}
 
 		ColorCountersByRule: {
@@ -491,8 +499,8 @@ Configs: {
 			Tooltip:
 				'''
 				Default off. Requires the main grouping switch.
-				If several enabled custom groups contain the same buff, 1 > 2 >
-				3.
+				If several enabled custom groups contain the same buff,
+				priority is 1 > 2 > 3.
 				Explicit membership overrides exclusions and other groups;
 				disabling retains settings.
 				'''
@@ -545,8 +553,8 @@ Configs: {
 			Tooltip:
 				'''
 				Default off. Requires the main grouping switch.
-				If several enabled custom groups contain the same buff, 1 > 2 >
-				3.
+				If several enabled custom groups contain the same buff,
+				priority is 1 > 2 > 3.
 				Explicit membership overrides exclusions and other groups;
 				disabling retains settings.
 				'''
@@ -599,8 +607,8 @@ Configs: {
 			Tooltip:
 				'''
 				Default off. Requires the main grouping switch.
-				If several enabled custom groups contain the same buff, 1 > 2 >
-				3.
+				If several enabled custom groups contain the same buff,
+				priority is 1 > 2 > 3.
 				Explicit membership overrides exclusions and other groups;
 				disabling retains settings.
 				'''
