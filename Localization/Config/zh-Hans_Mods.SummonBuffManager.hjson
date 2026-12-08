@@ -823,10 +823,10 @@ Welcome: {
 	Separator: "；"
 	End: "。"
 	Groups: "左键 Buff 合集开关管理面板、右键可取消的 Buff 以取消"
-	Toggle: "按 {0} 开关统计窗口"
-	Print: "按 {0} 打印统计"
+	Toggle: 按 {0} 开关统计窗口
+	Print: 按 {0} 打印统计
 	Command: "输入 /sbmhud stats 打印统计"
-	Settings: "在模组设置中管理 Buff 与召唤物"
+	Settings: 在模组设置中管理 Buff 与召唤物
 }
 
 Authority.HostOnly: 仅房主可执行此服务端设置修改。

@@ -304,13 +304,13 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "cb56f90391bb53d6355fdde5333693bc04f42e16"
+expected_hash = "b3524bf71b317dd1cb01977d52721b456a51c1da"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
         raw = standard.read_bytes()
         actual_hash = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
-        require(actual_hash == expected_hash, f"Canonical four-mod standard blob: expected {expected_hash}, got {actual_hash}. Check branch/upstream and run python docs/normalize_text.py; do not bypass this check.")
+        require(actual_hash == expected_hash, f"Canonical five-mod standard blob: expected {expected_hash}, got {actual_hash}. Check branch/upstream and run python docs/normalize_text.py; do not bypass this check.")
 else:
     print("SOURCE-ONLY: shared standard not checked; not an actual release check.")
 workshop = read("description_workshop.txt").replace("\n", "\r\n").encode("utf-8")

@@ -846,11 +846,11 @@ Welcome: {
 	Greeting: "Welcome! "
 	Separator: "; "
 	End: "."
-	Groups: "Left-click Buff groups to toggle management and right-click cancellable Buffs to cancel"
-	Toggle: "Press {0} to toggle statistics"
-	Print: "Press {0} to print statistics"
+	Groups: Left-click Buff groups to toggle management and right-click cancellable Buffs to cancel
+	Toggle: Press {0} to toggle statistics
+	Print: Press {0} to print statistics
 	Command: "Enter /sbmhud stats to print statistics"
-	Settings: "manage Buffs and summons in Mod Configuration"
+	Settings: manage Buffs and summons in Mod Configuration
 }
 
 Authority.HostOnly: Only the host may make this server configuration change.
