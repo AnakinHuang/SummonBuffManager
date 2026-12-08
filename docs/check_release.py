@@ -303,7 +303,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "2a48fc4d06ebd98b18cbcf121b23286369e75ffc"
+expected_hash = "58e8e6e658c69a4e2d82419b106b98eab56a2ebc"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -477,6 +477,21 @@ for lang in ("en-US", "zh-Hans"):
 for loc in sorted((root / "Localization").rglob("*.hjson")):
     for issue in localization_issues(loc.read_bytes()):
         require(False, f"{loc.relative_to(root)}: {issue}")
+
+value_palette_raw = (root / "Common/UI/SeriesValueColor.cs").read_bytes()
+require(hashlib.sha1(b"blob " + str(len(value_palette_raw)).encode() + b"\0" + value_palette_raw).hexdigest() == "b4539cde726dfa87c0dd8350fc32dbf32c251e92", "Shared provider value palette")
+require("SeriesValueColor.ForOwner(StatusBuffRegistry.OwnerName(group.Key.Type), gold)" in read("Common/Hud/GroupManagementPanel.cs") and "valueColor, fit);" in read("Common/Hud/GroupManagementPanel.cs") and "registration.Source.Name" in read("Common/Hud/StatusBuffRegistry.cs"), "Status values use actual registered provider palette")
+
+for lang, hover, chat in (("en-US", "1–4 entries per page", "(12 entries per page)"), ("zh-Hans", "每页显示 1–4 项", "（每页 12 项）")):
+    loc = read("Localization/Config/" + lang + "_Mods.SummonBuffManager.hjson")
+    require(hover in loc and chat in loc, lang + ": distinct adaptive hover and fixed chat paging")
+for lang in ("en-US", "zh-Hans"):
+    loc = read("Localization/Config/" + lang + "_Mods.SummonBuffManager.hjson")
+    require('General: "[i:509]' in loc and loc.count('Diagnostics: "[i:3099]') == 2, lang + ": shared icons")
+for path in ("Common/Hud/BuffHudConfig.cs", "Common/Minions/MinionPriorityConfig.cs"):
+    ordered_config = read(path)
+    require(ordered_config.rfind('[Header("Diagnostics")]') == ordered_config.rfind("[Header("), "Final SBM diagnostics section " + path)
+
 for error in errors:
     print("ERROR:", error)
 if errors:

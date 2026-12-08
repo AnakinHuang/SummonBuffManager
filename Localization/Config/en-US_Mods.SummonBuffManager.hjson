@@ -129,7 +129,7 @@ Configs: {
 		}
 
 		DebugMode: {
-			Label: Debug mode
+			Label: Debug Mode
 			Tooltip:
 				'''
 				Log removal plans and native fallbacks in client.log.
@@ -174,7 +174,7 @@ Configs: {
 		DisplayName: Buff HUD Grouping
 
 		Headers: {
-			General: "[i:289] General"
+			General: "[i:509] General"
 			Grouping: "[i:289] Grouping"
 			Appearance: "[i:289] Appearance"
 			Rules: "[i:753] Manual Rules"
@@ -198,8 +198,9 @@ Configs: {
 				'''
 				Automatically group the regular and equipment Buff HUD.
 				Default off; unsupported hooks or layouts remain native.
-				Right-click a group or registered status to open its panel.
-				Right-click an individual or group member to request
+				Right-click a group or panel-mode status to toggle its panel.
+				Native-action statuses use their owning mod's shortcut.
+				Right-click individual buffs or group members to request
 				native removal. Status panels are read-only.
 				'''
 		}
@@ -215,8 +216,10 @@ Configs: {
 				Unknown owners, unsupported callbacks and unsafe layouts
 				still fall back to native rendering.
 
-				Hover: Page Up / Page Down to browse the list.
-				Chat (12 entries per page): {0}
+				Hover: Page Up / Page Down; 1–4 entries per page,
+				depending on available screen space.
+				Range / total (page / page count).
+				Chat: {0} (12 entries per page).
 				'''
 		}
 
@@ -657,7 +660,7 @@ Configs: {
 		}
 
 		DebugMode: {
-			Label: Debug mode
+			Label: Debug Mode
 			Tooltip:
 				'''
 				Log the current buff classification when opening the preview.

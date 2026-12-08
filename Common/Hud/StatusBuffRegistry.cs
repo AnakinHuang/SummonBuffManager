@@ -70,6 +70,9 @@ internal static class StatusBuffRegistry
         return false;
     }
 
+    internal static string OwnerName(int type) =>
+        registrations.TryGetValue(type, out var registration) ? registration.Source.Name : null;
+
     internal static bool Contains(int type) => registrations.ContainsKey(type);
     internal static StatusInteraction Interaction(int type) =>
         registrations.TryGetValue(type, out var registration) ? registration.Interaction : StatusInteraction.Panel;

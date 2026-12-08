@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using AnakinsQoL.Internal;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -406,6 +407,7 @@ internal sealed class GroupManagementPanel
         {
             if (statusRows.Length == 0)
                 Text(batch, L(cachedStatusRows?.Length > 0 ? "StatusNoResults" : "StatusNoData"), listX, bodyY + 8, listWidth, Color.Silver);
+            Color valueColor = SeriesValueColor.ForOwner(StatusBuffRegistry.OwnerName(group.Key.Type), gold);
             int statusEnd = Math.Min(statusRows.Length, firstRow + bodyHeight / StatusBuffPolicy.RowHeight);
             for (int i = firstRow; i < statusEnd; i++, y += StatusBuffPolicy.RowHeight)
             {
@@ -425,7 +427,7 @@ internal sealed class GroupManagementPanel
                 float fit = Math.Min(1f, 22f / Math.Max(1f, font.MeasureString("Ag").Y));
                 string displayValue = StatisticsWindowPolicy.FitText(item.Row.Value, valueWidth / fit, v => font.MeasureString(v).X);
                 int rightX = valueX + Math.Max(0, (int)(valueWidth - font.MeasureString(displayValue).X * fit));
-                Text(batch, displayValue, rightX, y + 4, Math.Max(1, valueX + valueWidth - rightX), gold, fit);
+                Text(batch, displayValue, rightX, y + 4, Math.Max(1, valueX + valueWidth - rightX), valueColor, fit);
                 if (inside && allowInteraction && !searchFocused && new Rectangle(listX, y, listWidth, StatusBuffPolicy.RowHeight).Contains(mouse))
                     HudTooltipText.ShowWithHeadings(item.Row.Label + ": " + item.Row.Value +
                         (string.IsNullOrEmpty(item.Row.Tooltip) ? "" : "\n" + item.Row.Tooltip), "",

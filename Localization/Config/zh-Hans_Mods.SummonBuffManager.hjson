@@ -54,7 +54,7 @@ Configs: {
 			Policy: "[i:1309] 召唤物策略"
 			Priority: "[i:753] 移除优先级"
 			Compatibility: "[i:3099] 兼容性"
-			Diagnostics: "[i:3099] 诊断"
+			Diagnostics: "[i:3099] 调试诊断"
 		}
 
 		Enabled: {
@@ -177,12 +177,12 @@ Configs: {
 		DisplayName: Buff HUD 分组
 
 		Headers: {
-			General: "[i:289] 通用"
+			General: "[i:509] 常规设置"
 			Grouping: "[i:289] 分组设置"
 			Appearance: "[i:289] 外观"
 			Rules: "[i:753] 手动规则"
 			Custom: "[i:289] 自定义合集"
-			Diagnostics: "[i:3099] 诊断"
+			Diagnostics: "[i:3099] 调试诊断"
 		}
 
 		Enabled: {
@@ -200,9 +200,10 @@ Configs: {
 				'''
 				自动分组常规及装备页面的 Buff HUD。
 				默认关闭；不兼容的 Hook 或布局保持原生显示。
-				右键打开或关闭合集及已注册状态 Buff 窗口。
+				右键打开或关闭合集及面板模式状态 Buff 的窗口。
+				原生操作模式状态 Buff 使用所属模组的快捷入口。
 				右键独立 Buff 或合集成员请求原生取消。
-				状态 Buff 只读，不执行取消。
+				状态面板只读，不执行取消。
 				'''
 		}
 
@@ -216,8 +217,10 @@ Configs: {
 				关闭后保留严格审阅的兼容机制。
 				未知归属、不支持的回调及不安全布局仍保持原生显示。
 
-				悬停时按 Page Up / Page Down 翻页查看名单。
-				聊天查询（每页 12 项）：{0}
+				悬停时按 Page Up / Page Down 翻页；
+				根据可用屏幕空间，每页显示 1–4 项。
+				条目范围 / 总数（当前页 / 总页数）。
+				聊天查询：{0}（每页 12 项）。
 				'''
 		}
 
