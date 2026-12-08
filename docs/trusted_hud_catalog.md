@@ -64,3 +64,5 @@ Existing 82 Workshop IDs and reviewed aliases remain unchanged. Catalog elevatio
 ## Series equipment outer coexistence — 2026-12-08
 
 The r2 actual installed EVS armor inventory manipulator is reviewed separately from the 82 Workshop IDs (EVS is currently a local development package with ID 0). With trusted catalog enabled, admit only loaded EVS-owned ArmorVanityHooks.EditInventory on the actual equipment outer IL method, not arbitrary EVS hooks, detours, Regular, inner Buff drawing, or unknown callbacks. Preserve incoming structural validation, transaction, native cancellation and independent mixed-owner elevation rules. Log trusted-series-outer and actual binary identity; catalog off restores the selected mode's normal admission rules. No general whitelist expansion.
+
+R3 acceptance: actual 21:35:52.867 client log records trusted-series-outer, followed by active Equipment compact; maintainer joint scope passed. EVS is not yet a Workshop catalog row, but is trusted through this explicitly reviewed series-owned outer path. Add real publication ID when available; do not use synthetic IDs or grant a general exemption.

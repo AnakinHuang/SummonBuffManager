@@ -95,6 +95,7 @@ for path in root.rglob("*.cs"):
 def keys(data):
     paths = []
     dotted_headers = []
+    empty_enum_tooltips = set()
     groups = []
     multiline = False
     for line in data.splitlines():
@@ -110,11 +111,16 @@ def keys(data):
             key, value = match.groups()
             path = ".".join(groups + [key])
             paths.append(path)
+            # tML emits an empty enum-type tooltip in its default language
+            # and a commented placeholder in a translated language.
+            # Never exempt an enum member tooltip or nonempty translation.
+            if path == "Configs.HudCompatibilityMode.Tooltip" and value.strip() == '""':
+                empty_enum_tooltips.add(path)
             if key.startswith("Headers."):
                 dotted_headers.append(path)
             if value == "{":
                 groups.append(key)
-    return paths, dotted_headers
+    return paths, dotted_headers, empty_enum_tooltips
 
 
 require(root.name == "SummonBuffManager", "Source folder must be SummonBuffManager")
@@ -122,6 +128,7 @@ require((root / "SummonBuffManager.csproj").is_file() and "class SummonBuffManag
 require(not (root / "BuffSummonManager.csproj").exists() and not (root / "BuffSummonManager.cs").exists(), "No obsolete internal identity")
 require({p.relative_to(root).as_posix() for p in (root / "Localization").rglob("*.hjson")} == {"Localization/Config/en-US_Mods.SummonBuffManager.hjson", "Localization/Config/zh-Hans_Mods.SummonBuffManager.hjson"}, "Exact native localization paths; review and back up obsolete duplicates")
 localized = []
+localized_empty = []
 for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自负")):
     p = root / "Localization/Config" / f"{lang}_Mods.SummonBuffManager.hjson"
     raw = p.read_bytes()
@@ -132,7 +139,7 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
     require(data.splitlines()[0] == f'DisplayName: "{expected_title}"', f"{lang}: bilingual title")
     require('[i:289]' in data and f'[c/FF6E6E:［{warning}］]' in data, f"{lang}: native section/risk tooltip")
     require("[c/FF9696:" in data, f"{lang}: risk label")
-    paths, dotted_headers = keys(data)
+    paths, dotted_headers, empty_enum_tooltips = keys(data)
     require(len(paths) == len(set(paths)), f"{lang}: unique localization paths")
     # The native serializer preserves dotted single-child sections.
     single_headers = {"Configs.BuffCapacityConfig.Headers.Capacity"}
@@ -146,7 +153,13 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
     require(priority_header in paths and priority_paths.issubset(paths),
             f"{lang}: native nested summon priority Headers")
     localized.append(paths)
-require(localized[0] == localized[1], "HJSON key order parity (actual serializer still required)")
+    localized_empty.append(empty_enum_tooltips)
+# Ignore only a genuinely empty optional enum-type tooltip when absent
+# in the other language. Keep duplicate, member, nonempty, and order checks.
+parity_paths = [[path for path in paths if not (
+    path in localized_empty[i] and path not in localized[1 - i])]
+    for i, paths in enumerate(localized)]
+require(parity_paths[0] == parity_paths[1], "HJSON key order parity (actual serializer still required)")
 hud_config = read("Common/Hud/BuffHudConfig.cs")
 hud_preview = read("Common/Hud/BuffHudPreviewSystem.cs")
 require("ConfigScope.ClientSide" in hud_config and "public bool Enabled = true" in hud_config and "public bool GroupTerraria = true" in hud_config and "public bool GroupMods = true" in hud_config, "Client HUD grouping defaults")
