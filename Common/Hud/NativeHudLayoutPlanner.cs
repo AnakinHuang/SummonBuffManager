@@ -10,6 +10,18 @@ internal readonly record struct NativeHudReservation(int X, int Y, int Width, in
 {
     internal bool Valid => Width > 0 && Height > 0 &&
         X >= 0 && Y >= 0 && (long)X + Width <= int.MaxValue && (long)Y + Height <= int.MaxValue;
+    // Actual observed axis-aligned draw bounds; clip negative offscreen
+    // portions, reject nonfinite or unrepresentable geometry.
+    internal static NativeHudReservation FromBounds(double x, double y, double width, double height)
+    {
+        if (!double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(width) || !double.IsFinite(height) ||
+            width <= 0 || height <= 0) return default;
+        double left = Math.Max(0, Math.Floor(x)), top = Math.Max(0, Math.Floor(y));
+        double right = Math.Ceiling(x + width), bottom = Math.Ceiling(y + height);
+        if (right <= left || bottom <= top || right > int.MaxValue || bottom > int.MaxValue) return default;
+        return new((int)left, (int)top, (int)(right - left), (int)(bottom - top));
+    }
+
     internal bool Intersects(NativeHudReservation other) =>
         Valid && other.Valid && X < (long)other.X + other.Width && other.X < (long)X + Width &&
         Y < (long)other.Y + other.Height && other.Y < (long)Y + Height;
@@ -76,6 +88,8 @@ internal static class NativeHudLayoutPlanner
                 sample.Native.Y, equipment ? 46 : 38, equipment ? 46 : 50);
             if (native.Valid) reserved.Add(native);
             if (sample.Reservation.Valid) reserved.Add(sample.Reservation);
+            if (sample.IconReservation.Valid) reserved.Add(sample.IconReservation);
+            if (sample.DurationReservation.Valid) reserved.Add(sample.DurationReservation);
         }
         return reserved.ToArray();
     }

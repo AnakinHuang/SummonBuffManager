@@ -8,7 +8,8 @@ namespace SummonBuffManager.Common.Hud;
 // custom drawing did not occur. Never authorize suppression here.
 internal readonly record struct NativeVisibilitySample(NativeHudSample Native,
     int PreCount, int PostCount, bool Allowed, bool EmptyHitbox, bool Adjusted,
-    bool Passthrough = false, NativeHudReservation Reservation = default);
+    bool Passthrough = false, NativeHudReservation Reservation = default,
+    NativeHudReservation IconReservation = default, NativeHudReservation DurationReservation = default);
 
 internal static class NativeVisibilityPlanner
 {

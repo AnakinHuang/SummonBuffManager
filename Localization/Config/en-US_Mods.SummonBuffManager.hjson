@@ -227,11 +227,10 @@ Configs: {
 				'''
 				[c/FF6E6E:［Use at your own risk］]
 				Default on. Admit catalog-owned outer HUD hooks.
-				In Default mode, select the experimental path only when
-				all observed foreign outer hooks are catalog-owned.
-				Mixed or unknown owners do not inherit elevation.
+				In Default mode, select experimental compatibility when
+				all observed relevant HUD hooks and global draw extensions
+				are catalog-owned. Mixed or unknown owners do not elevate.
 				Safe mode stays Safe, retaining known compatibility adapters.
-				In A.1 the experimental path executes the Default policy.
 				Off follows the selected mode and exact reviewed hooks.
 
 				Hover: Page Up / Page Down; 1–4 entries per page,
@@ -249,9 +248,10 @@ Configs: {
 				Default supports irregular layouts, verified Mod-owned
 				outer hooks and native pass-through for custom Buffs.
 				[c/FF6E6E:［Use at your own risk］]
-				Experimental selects the new native-first path;
-				in A.1 it still executes the Default policy.
-				All modes retain SBM transaction and input recovery.
+				Experimental attempts native extensions without legacy
+				foreign-hook admission gates. Custom geometry stays native.
+				Unknown foreign drawing may overlap; all modes retain
+				SBM's attachment, transaction and input recovery.
 				'''
 		}
 
@@ -716,8 +716,11 @@ Configs: {
 			Tooltip:
 				'''
 				[c/FF6E6E:［Use at your own risk］]
-				New native-first compatibility path. In A.1 it executes
-				the Default policy; additional compatibility is not enabled.
+				Native-first compatibility: attempt foreign hooks and global
+				draw extensions on the observed HUD path without prior review.
+				Keep custom slots native; skip known occupied cells.
+				Unobservable foreign drawing may overlap.
+				SBM retains structural, membership and input recovery.
 				'''
 		}
 

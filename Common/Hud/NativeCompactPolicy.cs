@@ -86,9 +86,8 @@ internal static class NativeCompactPolicy
     internal static HudCompatibilityMode ResolveSavedMode(HudCompatibilityMode mode, bool? compatibility, bool? experimental) =>
         (int)mode == -1 ? MigrateMode(compatibility, experimental) : NormalizeMode(mode);
 
-    // A.1 establishes selection/elevation only. A.2 will implement the
-    // additional NativeFirst policy; until then it uses the old Experimental
-    // behavior, now Default. Never elevate an explicitly selected Safe mode.
+    // Only a fully catalog-owned observed extension scope may elevate Default.
+    // Explicit Safe never elevates; explicit NativeFirst is independent of catalog.
     internal static HudCompatibilityMode EffectiveMode(HudCompatibilityMode mode, bool catalogPath) =>
         NormalizeMode(mode) == HudCompatibilityMode.Default && catalogPath
             ? HudCompatibilityMode.NativeFirst : NormalizeMode(mode);
@@ -102,6 +101,29 @@ internal static class NativeCompactPolicy
     internal static bool ExperimentalOuterHook(HudCompatibilityMode mode, NativeHookIdentity hook) =>
         OwnLayout(mode) && hook.AssemblyMatches &&
         !string.IsNullOrEmpty(hook.Mod) && !string.IsNullOrEmpty(hook.Version);
+
+    internal static bool NativeFirst(HudCompatibilityMode mode) =>
+        NormalizeMode(mode) == HudCompatibilityMode.NativeFirst;
+
+    // NativeFirst is not an authorization check on foreign code. This only
+    // chooses whether SBM attempts its own structurally verified attachment.
+    internal static bool TryExtensionScope(HudCompatibilityMode requested, bool catalogPath, bool legacyAccepted) =>
+        legacyAccepted || NativeFirst(EffectiveMode(requested, catalogPath));
+
+    // A genuine native veto with an empty hitbox remains hidden, not a
+    // synthesized SBM member. A visible custom veto or changed drawable/hit
+    // geometry belongs to the original native slot.
+    internal static bool NativeFirstPassthrough(bool nativeFirst, bool allowed, bool empty, bool adjusted) =>
+        nativeFirst && (allowed ? empty || adjusted : !empty);
+
+    internal static bool NativeFirstVetoDuration(bool nativeFirst, bool hiddenVeto) =>
+        nativeFirst && hiddenVeto;
+
+    internal static bool SuspendCompactInput(bool nativeFirst, bool nativeHover, bool uncertainPassthrough) =>
+        nativeHover || (!nativeFirst && uncertainPassthrough);
+
+    internal static bool RetryNativeTransition(bool nativeFirst, bool nativeHover, bool hasPassthrough, string reason) =>
+        nativeFirst && nativeHover && hasPassthrough && reason == "membership-mismatch";
 
     internal static bool AllowNativeHit(bool capturing, bool nativeHit) => !capturing && nativeHit;
     internal static bool AllowInteraction(bool focused, bool chatting, bool textEntry = false) =>
@@ -309,6 +331,7 @@ internal static class NativeCompactPolicy
             "equipment-cell-out-of-bounds" or "equipment-counter-out-of-bounds" or "overlapping-compact-cells";
     internal static bool RetryCollision(string reason, bool layoutCompatibility = false) =>
         reason == "ambiguous-native-coordinate" || reason == "context-changed" || reason == "no-sample" ||
+        reason == "native-first-slot-retry" || reason == "native-first-membership-transition" ||
         (layoutCompatibility && LayoutRejectionCanRetry(reason));
     internal static bool RetryPassive(string reason, bool layoutCompatibility = false) =>
         RetryCollision(reason, layoutCompatibility) || reason == "master-disabled" || reason == "no-sample" || reason == "context-changed";

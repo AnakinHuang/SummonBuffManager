@@ -62,7 +62,7 @@ internal sealed class NativeFrameProbe : IDisposable
     internal bool PublicCommitted => CompactCommitted && Eligible() && compact.RecentCommit;
     internal bool PublicPanelVisible(bool status) => PublicCommitted && compact.PanelVisible(status);
     private bool scoped, finished, invalid, hidden, adjusted;
-    private int currentSlot = -1, currentType, postCount, missingPost, duplicatePost;
+    private int currentSlot = -1, currentType, currentX, currentY, postCount, missingPost, duplicatePost;
     private BuffDrawParams final;
     private static NativeFrameProbe active;
     private NativeContextLog contextLog;
@@ -383,15 +383,24 @@ internal sealed class NativeFrameProbe : IDisposable
             return orig(hover, slot, x, y);
         }
         currentSlot = slot;
+        currentX = x; currentY = y;
         compact?.SetSlot(slot);
         bool passthrough = compact?.PassthroughSlot == true;
+        NativeHudReservation nativeIcon = default, nativeDuration = default;
         currentType = Main.LocalPlayer.buffType[slot];
         postCount = 0;
         preCount = 0;
         allowed = false;
         int result;
         try { result = orig(hover, slot, x, y); }
-        finally { currentSlot = -1; compact?.SetSlot(-1); }
+        finally
+        {
+            passthrough |= compact?.PassthroughSlot == true;
+            nativeIcon = compact?.NativeIconReservation ?? default;
+            nativeDuration = compact?.NativeDurationReservation ?? default;
+            currentSlot = -1;
+            compact?.SetSlot(-1);
+        }
         try
         {
             samples.Add(new(slot, currentType, x, y));
@@ -401,8 +410,10 @@ internal sealed class NativeFrameProbe : IDisposable
                 final.MouseRectangle.Width != final.SourceRectangle.Width ||
                 final.MouseRectangle.Height != final.SourceRectangle.Height);
             Rectangle nativeRect = postCount == 1 ? final.MouseRectangle : Rectangle.Empty;
+            compact?.ObserveNativeLate(slot, currentType, preCount, postCount, allowed, empty, geometry, passthrough);
             visibility.Add(new(new(slot, currentType, x, y), preCount, postCount, allowed, empty, geometry,
-                passthrough, new NativeHudReservation(nativeRect.X, nativeRect.Y, nativeRect.Width, nativeRect.Height)));
+                passthrough, new NativeHudReservation(nativeRect.X, nativeRect.Y, nativeRect.Width, nativeRect.Height),
+                nativeIcon, nativeDuration));
             if (compact != null)
             {
                 nativeHover |= result >= 0;
@@ -433,6 +444,17 @@ internal sealed class NativeFrameProbe : IDisposable
             if (currentType != type) invalid = true;
             preCount++;
             allowed = result;
+            if (compact?.NativeFirstEnabled == true && currentType == type && preCount == 1)
+            {
+                bool empty = parameters.MouseRectangle.Width <= 0 || parameters.MouseRectangle.Height <= 0;
+                bool geometry = parameters.Position != new Vector2(currentX, currentY) ||
+                    parameters.MouseRectangle.X != currentX || parameters.MouseRectangle.Y != currentY ||
+                    parameters.MouseRectangle.Width != parameters.SourceRectangle.Width ||
+                    parameters.MouseRectangle.Height != parameters.SourceRectangle.Height ||
+                    parameters.TextPosition != new Vector2(currentX, currentY + parameters.SourceRectangle.Height) ||
+                    (equipmentMode && (parameters.SourceRectangle.Width != 32 || parameters.SourceRectangle.Height != 32));
+                compact.ObserveNativePre(slot, result, empty, geometry);
+            }
         }
         return result;
     }

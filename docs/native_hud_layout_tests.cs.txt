@@ -1004,3 +1004,53 @@ Check("EVS real local identity only", NativeCompactPolicy.TrustedCatalogOwner("E
     !NativeCompactPolicy.TrustedCatalogOwner("Unknown", 0));
 if (passed != 12) throw new Exception($"Unexpected A.1 compatibility consolidation cases: {passed}/12.");
 Console.WriteLine($"A.1 compatibility consolidation: {passed}/12 PASS");
+
+passed = 0;
+Check("native-first explicit unknown extension", NativeCompactPolicy.TryExtensionScope(HudCompatibilityMode.NativeFirst, false, false));
+Check("native-first catalog complete extension scope", NativeCompactPolicy.TryExtensionScope(HudCompatibilityMode.Default, true, false));
+Check("native-first mixed default keeps legacy rejection", !NativeCompactPolicy.TryExtensionScope(HudCompatibilityMode.Default, false, false));
+Check("native-first safe never elevates", !NativeCompactPolicy.TryExtensionScope(HudCompatibilityMode.Conservative, true, false));
+Check("legacy accepted unaffected", Enum.GetValues<HudCompatibilityMode>().All(mode => NativeCompactPolicy.TryExtensionScope(mode, false, true)));
+Check("native-first normal allowed slot stays managed", !NativeCompactPolicy.NativeFirstPassthrough(true, true, false, false));
+Check("native-first adjusted allowed slot stays native", NativeCompactPolicy.NativeFirstPassthrough(true, true, false, true));
+Check("native-first empty allowed slot stays native", NativeCompactPolicy.NativeFirstPassthrough(true, true, true, false));
+Check("native-first custom visible veto stays native", NativeCompactPolicy.NativeFirstPassthrough(true, false, false, false));
+Check("native-first hidden veto not synthesized", !NativeCompactPolicy.NativeFirstPassthrough(true, false, true, true));
+Check("default does not adopt new geometry pass", !NativeCompactPolicy.NativeFirstPassthrough(false, true, true, true) &&
+    !NativeCompactPolicy.NativeFirstPassthrough(false, false, false, false));
+Check("native-first actual native hover owns input", NativeCompactPolicy.SuspendCompactInput(true, true, false));
+Check("native-first uncertainty elsewhere not blanket input suspension", !NativeCompactPolicy.SuspendCompactInput(true, false, true));
+Check("default uncertainty still suspends input", NativeCompactPolicy.SuspendCompactInput(false, false, true));
+Check("native transition only observed native hover and passthrough", NativeCompactPolicy.RetryNativeTransition(true, true, true, "membership-mismatch") &&
+    !NativeCompactPolicy.RetryNativeTransition(true, false, true, "membership-mismatch") &&
+    !NativeCompactPolicy.RetryNativeTransition(true, true, false, "membership-mismatch") &&
+    !NativeCompactPolicy.RetryNativeTransition(false, true, true, "membership-mismatch"));
+Check("actual structural failures not relaxed as transitions", !NativeCompactPolicy.RetryNativeTransition(true, true, true, "callback-mismatch") &&
+    !NativeCompactPolicy.RetryNativeTransition(true, true, true, "invalid-assets"));
+Check("native-first bounded restored retries", NativeCompactPolicy.RetryCollision("native-first-slot-retry", true) &&
+    NativeCompactPolicy.RetryCollision("native-first-membership-transition", true) &&
+    !NativeCompactPolicy.RetryCollision("submission-exception", true));
+Check("native passthrough preserves original native hit", NativeCompactPolicy.AllowNativeHit(false, true) &&
+    !NativeCompactPolicy.AllowNativeHit(true, true));
+Check("native-first hidden veto duration stays native only when encountered", NativeCompactPolicy.NativeFirstVetoDuration(true, true) &&
+    !NativeCompactPolicy.NativeFirstVetoDuration(true, false) && !NativeCompactPolicy.NativeFirstVetoDuration(false, true));
+Check("native draw bounds fractional and clipped", NativeHudReservation.FromBounds(-3.5, 12.5, 20, 10) == new NativeHudReservation(0, 12, 17, 11));
+Check("native draw bounds invalid remain unavailable", !NativeHudReservation.FromBounds(double.NaN, 0, 20, 20).Valid &&
+    !NativeHudReservation.FromBounds(0, 0, double.PositiveInfinity, 20).Valid &&
+    !NativeHudReservation.FromBounds(-30, 0, 20, 20).Valid &&
+    !NativeHudReservation.FromBounds(int.MaxValue, 0, 20, 20).Valid);
+var a2Reservations = NativeHudLayoutPlanner.Reservations(new[] {
+    new NativeVisibilitySample(new NativeHudSample(0, 1, 32, 76), 1, 1, true, false, true, true,
+        new NativeHudReservation(80, 90, 32, 32), new NativeHudReservation(200, 150, 32, 32),
+        new NativeHudReservation(200, 182, 40, 18))
+}, false);
+Check("native hit icon and duration all reserved", a2Reservations.Length == 4 &&
+    a2Reservations.Contains(new NativeHudReservation(80, 90, 32, 32)) &&
+    a2Reservations.Contains(new NativeHudReservation(200, 150, 32, 32)) &&
+    a2Reservations.Contains(new NativeHudReservation(200, 182, 40, 18)));
+Check("ordinary managed geometry is not reserved", NativeHudLayoutPlanner.Reservations(new[] {
+    new NativeVisibilitySample(new NativeHudSample(0, 1, 32, 76), 1, 1, true, false, false, false,
+        default, new NativeHudReservation(200, 150, 32, 32), new NativeHudReservation(200, 182, 40, 18))
+}, false).Length == 0);
+if (passed != 23) throw new Exception($"Unexpected A.2 native-first policy cases: {passed}/23.");
+Console.WriteLine($"A.2 native-first policy: {passed}/23 PASS");

@@ -528,6 +528,19 @@ require("TryNativeTooltip" in status_registry and "Main.GetBuffTooltip(player, t
 require("ShowSourceMod = true" in read("Common/Hud/BuffHudConfig.cs") and "ShowSourceMod" in read("Common/Hud/BuffHudPreviewState.cs"), "Optional external owner footer")
 require("NativeCompactPolicy.CancellationSlot" in status_registry and "NativeGroupRenderState.ShowStatusTooltip" in hud_state and "ShowMarked(body, mark" in render_state, "Unique live status slot and safe preview routing with rule headings")
 require("WelcomeDelayTicks = 30" in read("Common/Hud/WelcomePlayer.cs") and "PlayerDisconnect()" in read("Common/Hud/WelcomePlayer.cs") and "[c/AAAAAA:- v" in read("Common/Hud/WelcomePlayer.cs"), "Delayed multiline local welcome candidate")
+require("NativeCompactPolicy.TryExtensionScope(mode, catalogPath, rejected == null)" in compact and
+    "GlobalGate(namedTrust, trustedOwners, log, ref trustedSeen, ref otherSeen)" in compact and
+    "trustedSeen |= catalog; otherSeen |= !catalog;" in compact and
+    "compact.ObserveNativePre(slot, result, empty, geometry)" in frame and
+    "passthrough |= compact?.PassthroughSlot == true;" in frame and
+    "compact?.ObserveNativeLate(slot, currentType" in frame and
+    "deferredNativeSlots.TryGetValue" in compact and "deferredNativeSlots.Remove(oldSlot)" in compact and
+    "NativeCompactPolicy.SuspendCompactInput(NativeFirstEnabled, hover" in compact and
+    "NativeCompactPolicy.RetryNativeTransition(NativeFirstEnabled, hover" in compact and
+    "NativeCompactPolicy.NativeFirstVetoDuration(NativeFirstEnabled, nativeHiddenVeto)" in compact and
+    "nativeIcon, nativeDuration" in frame and "sample.IconReservation.Valid" in shadow and
+    "sample.DurationReservation.Valid" in shadow and
+    "Unexpected A.2 native-first policy cases: {passed}/23" in read("docs/native_hud_layout_tests.cs.txt"), "A.2 native-first extension scope and pre-draw slot isolation with bounded late recovery")
 require("TryReflow" in shadow and "ExperimentalOuterHook" in compact_policy and "catalogPath = trustedSeen && !otherSeen" in compact and "compact?.OwnershipEnabled != true" in frame and "PassthroughSlot" in compact and "NativeHudLayoutPlanner.Reservations" in compact and "OwnershipRetryDelay" in frame and "DrawConflictMarkers(samples)" in compact and "ShowHudConflictMarkers = true" in hud_config and "Unexpected ownership V2 cases: {passed}/20" in read("docs/native_hud_layout_tests.cs.txt"), "Scoped ownership and bounded geometry")
 require("NamedSeriesEquipmentHook" in compact_policy and
         "method == outer && namedTrust" in compact and "trusted-series-outer" in compact and
