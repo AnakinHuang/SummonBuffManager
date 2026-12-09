@@ -262,7 +262,7 @@ internal sealed class NativeFrameProbe : IDisposable
                         BuffSnapshot.CaptureLive(Main.LocalPlayer, config), config.Options, out _, out _, out reason,
                         compact.EquipmentLayoutCompatibility, compact.ExperimentalEquipmentLayout,
                         compact.OwnershipEnabled, equipmentMode, Main.screenWidth, Main.screenHeight,
-                        compact.EffectiveMode == HudCompatibilityMode.Experimental))
+                        NativeCompactPolicy.ExtendedLayout(compact.EffectiveMode)))
                         reason = !equipmentMode || NativeCompactPolicy.EquipmentLayoutAccepted(visibility, compact.EquipmentLayoutCompatibility, compact.ExperimentalEquipmentLayout) ? null : "unreviewed-equipment-grid";
                     equipmentReady = reason == null;
                     string state = reason ?? "ready";

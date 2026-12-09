@@ -532,7 +532,10 @@ if (passed != 8) throw new Exception($"Unexpected Semantic and gem icon policy c
 Console.WriteLine($"Semantic and gem icon policy: {passed}/8 PASS");
 
 passed = 0;
-Check("maintainer catalog all 82 unique Workshop IDs", NativeCompactPolicy.TrustedCatalog.Split('\n').Length == 82 && NativeCompactPolicy.TrustedCatalog.Split('\n').Select(line => line.Substring(line.LastIndexOf('(') + 1).TrimEnd(')').Split('|')[0]).Distinct().Count() == 82);
+Check("maintainer catalog 82 unique Workshop IDs and one local EVS", NativeCompactPolicy.TrustedCatalog.Split('\n').Length == 83 &&
+    NativeCompactPolicy.TrustedCatalog.Split('\n').Select(line => line.Substring(line.LastIndexOf('(') + 1).TrimEnd(')').Split('|')[0])
+        .Where(key => ulong.TryParse(key, out _)).Distinct().Count() == 82 &&
+    NativeCompactPolicy.TrustedCatalogOwner("EquipmentVanitySwitch", 0));
 Check("approved installed and additional choice IDs", NativeCompactPolicy.TrustedCatalogOwner("CalamityMod", 2824688072UL) && NativeCompactPolicy.TrustedCatalogOwner("DialogueTweak", 2563815443UL) && NativeCompactPolicy.TrustedCatalogOwner("ExampleMod", 2615761271UL));
 Check("canonical reviewed aliases retain numeric identity", NativeCompactPolicy.TrustedCatalogOwner("ImproveGame", 0) && NativeCompactPolicy.TrustedCatalogOwner("QoT", 2797518634UL) && NativeCompactPolicy.TrustedCatalogOwner("ZenithArmor", 0) && NativeCompactPolicy.TrustedCatalogOwner("HighFPSSupport", 0));
 Check("approved catalog still fails closed for unknown owner", !NativeCompactPolicy.TrustedCatalogOwner("CalamityMod", 0) && !NativeCompactPolicy.TrustedCatalogOwner("Unknown", 9999999999UL));
@@ -556,17 +559,17 @@ Console.WriteLine($"Ordered native achievement fallback: {passed}/10 PASS");
 passed = 0;
 var r8Catalog = NativeCompactPolicy.TrustedCatalog.Split('\n');
 var r8Page = new TooltipCatalogPage(r8Catalog);
-Check("catalog first page and dynamic count", r8Page.Page == 1 && r8Page.Count == 82 && r8Page.PageCount == 21 && r8Page.Text.Contains(r8Catalog[0]) && r8Page.Text.Contains(r8Catalog[3]) && !r8Page.Text.Contains(r8Catalog[4]));
+Check("catalog first page and dynamic count", r8Page.Page == 1 && r8Page.Count == 83 && r8Page.PageCount == 21 && r8Page.Text.Contains(r8Catalog[0]) && r8Page.Text.Contains(r8Catalog[3]) && !r8Page.Text.Contains(r8Catalog[4]));
 r8Page.Move(-1);
 Check("catalog clamps first page", r8Page.Page == 1);
 for (int i = 0; i < 30; i++) r8Page.Move(1);
-Check("catalog clamps last partial page", r8Page.Page == 21 && r8Page.Text.Contains(r8Catalog[80]) && r8Page.Text.Contains(r8Catalog[81]) && !r8Page.Text.Contains(r8Catalog[79]));
+Check("catalog clamps last partial page", r8Page.Page == 21 && r8Page.Text.Contains(r8Catalog[80]) && r8Page.Text.Contains(r8Catalog[81]) && r8Page.Text.Contains(r8Catalog[82]) && !r8Page.Text.Contains(r8Catalog[79]));
 r8Page.Move(-1);
 Check("catalog previous page", r8Page.Page == 20 && r8Page.Text.Contains(r8Catalog[76]));
 r8Page.Resize(2);
-Check("catalog constrained viewport preserves anchor", r8Page.PageCount == 41 && r8Page.Page == 39 && r8Page.Text.Contains(r8Catalog[76]));
+Check("catalog constrained viewport preserves anchor", r8Page.PageCount == 42 && r8Page.Page == 39 && r8Page.Text.Contains(r8Catalog[76]));
 r8Page.Resize(1);
-Check("catalog single entry pagination", r8Page.PageCount == 82 && r8Page.Page == 77 && r8Page.Text.Contains(r8Catalog[76]));
+Check("catalog single entry pagination", r8Page.PageCount == 83 && r8Page.Page == 77 && r8Page.Text.Contains(r8Catalog[76]));
 Check("catalog metadata rejects empty and markup", !TooltipCatalogPage.Valid(Array.Empty<string>()) && !TooltipCatalogPage.Valid(new[] { "[i:1]" }) && !TooltipCatalogPage.Valid(new[] { "a\nb" }));
 var r8Mutable = new[] { "original", "second" };
 var r8Isolated = new TooltipCatalogPage(r8Mutable);
@@ -895,21 +898,23 @@ Console.WriteLine($"Context log debounce: {passed}/8 PASS");
 
 passed = 0;
 Check("ownership legacy conservative", NativeCompactPolicy.MigrateMode(false, true) == HudCompatibilityMode.Conservative);
-Check("ownership legacy default", NativeCompactPolicy.MigrateMode(null, null) == HudCompatibilityMode.Standard &&
-    NativeCompactPolicy.MigrateMode(true, false) == HudCompatibilityMode.Standard);
-Check("ownership legacy enhanced", NativeCompactPolicy.MigrateMode(true, true) == HudCompatibilityMode.Enhanced);
-Check("ownership invalid enum falls back to Standard", NativeCompactPolicy.NormalizeMode((HudCompatibilityMode)99) == HudCompatibilityMode.Standard);
-Check("ownership catalog scoped elevation", NativeCompactPolicy.EffectiveMode(HudCompatibilityMode.Conservative, true) == HudCompatibilityMode.Experimental &&
-    NativeCompactPolicy.EffectiveMode(HudCompatibilityMode.Conservative, false) == HudCompatibilityMode.Conservative);
-Check("ownership progressive geometry", !NativeCompactPolicy.OwnLayout(HudCompatibilityMode.Conservative) &&
-    NativeCompactPolicy.OwnLayout(HudCompatibilityMode.Standard) && !NativeCompactPolicy.ReflowLayout(HudCompatibilityMode.Standard) &&
-    NativeCompactPolicy.ReflowLayout(HudCompatibilityMode.Enhanced) && NativeCompactPolicy.ReflowLayout(HudCompatibilityMode.Experimental));
-Check("ownership unknown outer only at explicit experimental",
-    NativeCompactPolicy.ExperimentalOuterHook(HudCompatibilityMode.Experimental,
+Check("ownership legacy default", NativeCompactPolicy.MigrateMode(null, null) == HudCompatibilityMode.Default &&
+    NativeCompactPolicy.MigrateMode(true, false) == HudCompatibilityMode.Default);
+Check("ownership legacy enhanced migrates to default", NativeCompactPolicy.MigrateMode(true, true) == HudCompatibilityMode.Default);
+Check("ownership invalid enum falls back to Default", NativeCompactPolicy.NormalizeMode((HudCompatibilityMode)99) == HudCompatibilityMode.Default);
+Check("ownership catalog scoped elevation", NativeCompactPolicy.EffectiveMode(HudCompatibilityMode.Default, true) == HudCompatibilityMode.NativeFirst &&
+    NativeCompactPolicy.EffectiveMode(HudCompatibilityMode.Default, false) == HudCompatibilityMode.Default &&
+    NativeCompactPolicy.EffectiveMode(HudCompatibilityMode.Conservative, true) == HudCompatibilityMode.Conservative);
+Check("ownership former experimental geometry promoted to default", !NativeCompactPolicy.OwnLayout(HudCompatibilityMode.Conservative) &&
+    !NativeCompactPolicy.ReflowLayout(HudCompatibilityMode.Conservative) &&
+    NativeCompactPolicy.OwnLayout(HudCompatibilityMode.Default) && NativeCompactPolicy.ReflowLayout(HudCompatibilityMode.Default) &&
+    NativeCompactPolicy.ExtendedLayout(HudCompatibilityMode.Default) && NativeCompactPolicy.ExtendedLayout(HudCompatibilityMode.NativeFirst));
+Check("ownership verified outer permitted by default and native-first",
+    NativeCompactPolicy.ExperimentalOuterHook(HudCompatibilityMode.Default,
         new NativeHookIdentity(false, true, "TestMod", "1.0", "T", "M", "", 0, "")) &&
-    !NativeCompactPolicy.ExperimentalOuterHook(HudCompatibilityMode.Enhanced,
+    !NativeCompactPolicy.ExperimentalOuterHook(HudCompatibilityMode.Conservative,
         new NativeHookIdentity(false, true, "TestMod", "1.0", "T", "M", "", 0, "")) &&
-    !NativeCompactPolicy.ExperimentalOuterHook(HudCompatibilityMode.Experimental, default));
+    !NativeCompactPolicy.ExperimentalOuterHook(HudCompatibilityMode.NativeFirst, default));
 Check("ownership empty reflow", NativeHudLayoutPlanner.TryReflow(Array.Empty<NativeHudSample>(), Array.Empty<BuffGroup>(),
     false, 100, 100, out var emptyReflow) && emptyReflow.Length == 0);
 Check("ownership invalid capacity rejects", !NativeHudLayoutPlanner.TryReflow(Array.Empty<NativeHudSample>(),
@@ -925,9 +930,10 @@ Check("ownership equipment direction and narrow screen", NativeHudLayoutPlanner.
     !NativeHudLayoutPlanner.TryReflow(samples, groups, true, 46, 100, out _));
 Check("ownership cannot reflow stale membership", !NativeHudLayoutPlanner.TryReflow(
     samples.Select(s => s.Slot == 0 ? s with { Type = 99 } : s).ToArray(), groups, false, 400, 300, out _));
-Check("ownership native passthrough policy", NativeCompactPolicy.AllowPassthrough(HudCompatibilityMode.Experimental, false) &&
+Check("ownership native passthrough policy", NativeCompactPolicy.AllowPassthrough(HudCompatibilityMode.Default, false) &&
+    NativeCompactPolicy.AllowPassthrough(HudCompatibilityMode.NativeFirst, false) &&
     NativeCompactPolicy.AllowPassthrough(HudCompatibilityMode.Conservative, true) &&
-    !NativeCompactPolicy.AllowPassthrough(HudCompatibilityMode.Enhanced, false));
+    !NativeCompactPolicy.AllowPassthrough(HudCompatibilityMode.Conservative, false));
 var ownershipPass = v.Select((s, i) => i == 0 ? s with { Passthrough = true,
     Reservation = new NativeHudReservation(32, 76, 32, 32) } : s).ToArray();
 Check("ownership passthrough retains membership but not grouping", NativeVisibilityPlanner.TryPlan(true, ownershipPass,
@@ -945,12 +951,12 @@ Check("ownership retry immediate then bounded cooldown",
     NativeCompactPolicy.OwnershipRetryDelay(true, 2) == 0 &&
     NativeCompactPolicy.OwnershipRetryDelay(true, 3) == 1000 &&
     NativeCompactPolicy.OwnershipRetryDelay(false, 1) == 1000);
-Check("ownership explicit Standard overrides legacy flags", NativeCompactPolicy.ResolveSavedMode(
-    HudCompatibilityMode.Standard, false, true) == HudCompatibilityMode.Standard &&
-    NativeCompactPolicy.ResolveSavedMode(HudCompatibilityMode.Experimental, false, false) == HudCompatibilityMode.Experimental);
+Check("ownership explicit mode overrides legacy flags", NativeCompactPolicy.ResolveSavedMode(
+    HudCompatibilityMode.Default, false, true) == HudCompatibilityMode.Default &&
+    NativeCompactPolicy.ResolveSavedMode(HudCompatibilityMode.NativeFirst, false, false) == HudCompatibilityMode.NativeFirst);
 Check("ownership absent mode migrates legacy values", NativeCompactPolicy.ResolveSavedMode(
-    (HudCompatibilityMode)(-1), true, true) == HudCompatibilityMode.Enhanced &&
-    NativeCompactPolicy.ResolveSavedMode((HudCompatibilityMode)(-1), null, null) == HudCompatibilityMode.Standard);
+    (HudCompatibilityMode)(-1), true, true) == HudCompatibilityMode.Default &&
+    NativeCompactPolicy.ResolveSavedMode((HudCompatibilityMode)(-1), null, null) == HudCompatibilityMode.Default);
 if (passed != 20) throw new Exception($"Unexpected ownership V2 cases: {passed}/20.");
 Console.WriteLine($"HUD ownership V2: {passed}/20 PASS");
 
@@ -974,3 +980,27 @@ Check("series EVS catalog opt-in still required",
     !NativeCompactPolicy.AdmitOuterHook(false, false, evsOuter, true, true));
 if (passed != 4) throw new Exception($"Unexpected series equipment cases: {passed}/4.");
 Console.WriteLine($"Series equipment coexistence: {passed}/4 PASS");
+
+passed = 0;
+Check("three exposed stable enum values", Enum.GetNames(typeof(HudCompatibilityMode)).SequenceEqual(new[] { "Conservative", "Default", "NativeFirst" }) &&
+    (int)HudCompatibilityMode.Conservative == 0 && (int)HudCompatibilityMode.Default == 3 && (int)HudCompatibilityMode.NativeFirst == 4);
+Check("legacy numeric values", new[] { "1", "2", "3" }.All(v => NativeCompactPolicy.ParseSavedMode(v) == HudCompatibilityMode.Default));
+Check("legacy names migrate to default", new[] { "Standard", "Enhanced", "Experimental", " experimental " }.All(v => NativeCompactPolicy.ParseSavedMode(v) == HudCompatibilityMode.Default));
+Check("explicit Safe persists", NativeCompactPolicy.ParseSavedMode("0") == HudCompatibilityMode.Conservative &&
+    NativeCompactPolicy.ParseSavedMode("Conservative") == HudCompatibilityMode.Conservative);
+Check("new explicit native-first persists", NativeCompactPolicy.ParseSavedMode("4") == HudCompatibilityMode.NativeFirst &&
+    NativeCompactPolicy.ParseSavedMode("NativeFirst") == HudCompatibilityMode.NativeFirst);
+Check("new default persists", NativeCompactPolicy.ParseSavedMode("Default") == HudCompatibilityMode.Default);
+Check("malformed saved mode defaults", new[] { null, "", "-1", "99", "invalid", "1.5", "9223372036854775808", "Conservative,NativeFirst" }
+    .All(v => NativeCompactPolicy.ParseSavedMode(v) == HudCompatibilityMode.Default));
+Check("safe mode cannot be elevated", NativeCompactPolicy.EffectiveMode(HudCompatibilityMode.Conservative, true) == HudCompatibilityMode.Conservative);
+Check("mixed or no catalog path stays default", NativeCompactPolicy.EffectiveMode(HudCompatibilityMode.Default, false) == HudCompatibilityMode.Default);
+Check("all catalog path selects native-first", NativeCompactPolicy.EffectiveMode(HudCompatibilityMode.Default, true) == HudCompatibilityMode.NativeFirst);
+Check("explicit native-first independent of catalog", NativeCompactPolicy.EffectiveMode(HudCompatibilityMode.NativeFirst, false) == HudCompatibilityMode.NativeFirst &&
+    NativeCompactPolicy.EffectiveMode(HudCompatibilityMode.NativeFirst, true) == HudCompatibilityMode.NativeFirst);
+Check("EVS real local identity only", NativeCompactPolicy.TrustedCatalogOwner("EquipmentVanitySwitch", 0) &&
+    !NativeCompactPolicy.TrustedCatalogOwner("Equipment & Vanity Switch", 0) &&
+    !NativeCompactPolicy.TrustedCatalogOwner("equipmentvanityswitch", 0) &&
+    !NativeCompactPolicy.TrustedCatalogOwner("Unknown", 0));
+if (passed != 12) throw new Exception($"Unexpected A.1 compatibility consolidation cases: {passed}/12.");
+Console.WriteLine($"A.1 compatibility consolidation: {passed}/12 PASS");

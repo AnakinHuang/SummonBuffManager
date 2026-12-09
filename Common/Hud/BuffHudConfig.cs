@@ -33,10 +33,11 @@ public sealed class BuffHudConfig : ModConfig
     [CustomModConfigItem(typeof(TrustedCatalogElement))]
     public bool TrustedHudHookAllowlist = true;
 
-    [DefaultValue(HudCompatibilityMode.Standard)]
+    [DefaultValue(HudCompatibilityMode.Default)]
     [BackgroundColor(101, 70, 50, 224)]
     [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
-    public HudCompatibilityMode CompatibilityMode = HudCompatibilityMode.Standard;
+    [JsonConverter(typeof(HudCompatibilityModeConverter))]
+    public HudCompatibilityMode CompatibilityMode = HudCompatibilityMode.Default;
 
     // Deserialization-only migration of the original two layout switches.
     // Never expose the legacy switches as native/LMC settings or save them.
@@ -305,4 +306,23 @@ public sealed class BuffHudConfig : ModConfig
     }
 
     internal BuffDefinition CustomIcon(int id) => id switch { 2 => Custom2GroupIcon, 3 => Custom3GroupIcon, _ => CustomGroupIcon };
+}
+
+// Field-local serialization compatibility. Obsolete enum names remain readable
+// but are not public enum values, native/LMC choices or newly serialized names.
+public sealed class HudCompatibilityModeConverter : JsonConverter
+{
+    public override bool CanConvert(System.Type objectType) => objectType == typeof(HudCompatibilityMode);
+
+    public override object ReadJson(JsonReader reader, System.Type objectType, object existingValue, JsonSerializer serializer)
+    {
+        if (reader.TokenType == JsonToken.String || reader.TokenType == JsonToken.Integer)
+            return NativeCompactPolicy.ParseSavedMode(System.Convert.ToString(reader.Value, System.Globalization.CultureInfo.InvariantCulture));
+        // Consume an invalid composite value so the remaining config is readable.
+        reader.Skip();
+        return HudCompatibilityMode.Default;
+    }
+
+    public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer) =>
+        writer.WriteValue(NativeCompactPolicy.NormalizeMode((HudCompatibilityMode)value).ToString());
 }

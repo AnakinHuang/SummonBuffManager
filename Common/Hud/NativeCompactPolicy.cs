@@ -12,7 +12,9 @@ internal readonly record struct NativeHookIdentity(bool Detour, bool AssemblyMat
 // No Terraria dependency and no claim that GPU submission can be rolled back.
 internal enum NativeHudScope { None, Regular, Equipment }
 
-public enum HudCompatibilityMode { Conservative, Standard, Enhanced, Experimental }
+// Persisted values: 1/2/3 were old Standard/Enhanced/Experimental.
+// 4 is a new opt-in, never an alias for the old Experimental value.
+public enum HudCompatibilityMode { Conservative = 0, Default = 3, NativeFirst = 4 }
 
 // Per-probe diagnostic state only. Never use this for input or draw eligibility.
 internal struct NativeContextLog
@@ -55,27 +57,50 @@ internal struct NativeContextLog
 
 internal static class NativeCompactPolicy
 {
-    internal static HudCompatibilityMode NormalizeMode(HudCompatibilityMode mode) =>
-        (int)mode >= (int)HudCompatibilityMode.Conservative && (int)mode <= (int)HudCompatibilityMode.Experimental
-            ? mode : HudCompatibilityMode.Standard;
+    internal static HudCompatibilityMode NormalizeMode(HudCompatibilityMode mode) => mode switch
+    {
+        HudCompatibilityMode.Conservative => HudCompatibilityMode.Conservative,
+        HudCompatibilityMode.NativeFirst => HudCompatibilityMode.NativeFirst,
+        _ => HudCompatibilityMode.Default
+    };
+
+    // Parse old names and numbers without keeping obsolete UI enum members.
+    internal static HudCompatibilityMode ParseSavedMode(string value)
+    {
+        switch (value?.Trim().ToUpperInvariant())
+        {
+            case "CONSERVATIVE": return HudCompatibilityMode.Conservative;
+            case "STANDARD":
+            case "ENHANCED":
+            case "EXPERIMENTAL":
+            case "DEFAULT": return HudCompatibilityMode.Default;
+            case "NATIVEFIRST": return HudCompatibilityMode.NativeFirst;
+        }
+        return int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number)
+            ? NormalizeMode((HudCompatibilityMode)number) : HudCompatibilityMode.Default;
+    }
 
     internal static HudCompatibilityMode MigrateMode(bool? compatibility, bool? experimental) =>
-        compatibility == false ? HudCompatibilityMode.Conservative :
-        experimental == true ? HudCompatibilityMode.Enhanced : HudCompatibilityMode.Standard;
+        compatibility == false ? HudCompatibilityMode.Conservative : HudCompatibilityMode.Default;
 
     internal static HudCompatibilityMode ResolveSavedMode(HudCompatibilityMode mode, bool? compatibility, bool? experimental) =>
         (int)mode == -1 ? MigrateMode(compatibility, experimental) : NormalizeMode(mode);
 
+    // A.1 establishes selection/elevation only. A.2 will implement the
+    // additional NativeFirst policy; until then it uses the old Experimental
+    // behavior, now Default. Never elevate an explicitly selected Safe mode.
     internal static HudCompatibilityMode EffectiveMode(HudCompatibilityMode mode, bool catalogPath) =>
-        catalogPath ? HudCompatibilityMode.Experimental : NormalizeMode(mode);
+        NormalizeMode(mode) == HudCompatibilityMode.Default && catalogPath
+            ? HudCompatibilityMode.NativeFirst : NormalizeMode(mode);
 
     internal static bool OwnLayout(HudCompatibilityMode mode) => NormalizeMode(mode) != HudCompatibilityMode.Conservative;
-    internal static bool ReflowLayout(HudCompatibilityMode mode) => (int)NormalizeMode(mode) >= (int)HudCompatibilityMode.Enhanced;
+    internal static bool ReflowLayout(HudCompatibilityMode mode) => OwnLayout(mode);
+    internal static bool ExtendedLayout(HudCompatibilityMode mode) => OwnLayout(mode);
     internal static bool AllowPassthrough(HudCompatibilityMode mode, bool verifiedCatalogOwner) =>
-        verifiedCatalogOwner || NormalizeMode(mode) == HudCompatibilityMode.Experimental;
+        verifiedCatalogOwner || OwnLayout(mode);
 
     internal static bool ExperimentalOuterHook(HudCompatibilityMode mode, NativeHookIdentity hook) =>
-        NormalizeMode(mode) == HudCompatibilityMode.Experimental && hook.AssemblyMatches &&
+        OwnLayout(mode) && hook.AssemblyMatches &&
         !string.IsNullOrEmpty(hook.Mod) && !string.IsNullOrEmpty(hook.Version);
 
     internal static bool AllowNativeHit(bool capturing, bool nativeHit) => !capturing && nativeHit;
@@ -147,8 +172,9 @@ internal static class NativeCompactPolicy
         h.Type == "EquipmentVanitySwitch.Common.Vanity.ArmorVanityHooks" && h.Method == "EditInventory";
 
     // Single release-pinned catalog. Native, LMC and chat all derive pages
-    // from this literal; admission derives keys from the same data. Entries refer to
-    // verified Workshop item IDs, not display-name matching or a live tag query.
+    // from this literal; admission derives keys from the same data. Published
+    // items use verified Workshop IDs; the unpublished EVS uses its actual
+    // internal Mod name. No display-name matching or live tag query.
     internal const string TrustedCatalog =
         "• Summoners' Association (2561619075)\n" +
         "• Better Zoom (2562953970)\n" +
@@ -231,7 +257,8 @@ internal static class NativeCompactPolicy
         "• Liquid Slopes Patch (3567964103)\n" +
         "• Movement Speed Limiter 移动速度限制器 (3849511589)\n" +
         "• Projectile Summon & Effect Opacity Controller (3850014669)\n" +
-        "• Live Mod Config 模组实时配置器 (3850561384)";
+        "• Live Mod Config 模组实时配置器 (3850561384)\n" +
+        "• Equipment & Vanity Switch 装备与时装切换器 (EquipmentVanitySwitch)";
 
     internal const string TrustedCatalogCommand = "/sbmhud trusted [page]";
     internal const int TrustedPageSize = 12;

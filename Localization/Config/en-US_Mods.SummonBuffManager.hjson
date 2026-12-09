@@ -226,11 +226,13 @@ Configs: {
 			Tooltip:
 				'''
 				[c/FF6E6E:［Use at your own risk］]
-				Default on. Verified catalog paths receive Experimental
-				treatment, including updated owned outer HUD hooks.
+				Default on. Admit catalog-owned outer HUD hooks.
+				In Default mode, select the experimental path only when
+				all observed foreign outer hooks are catalog-owned.
+				Mixed or unknown owners do not inherit elevation.
+				Safe mode stays Safe, retaining known compatibility adapters.
+				In A.1 the experimental path executes the Default policy.
 				Off follows the selected mode and exact reviewed hooks.
-				Mixed/unknown owners do not inherit catalog elevation.
-				Unsupported global/inner hooks retain native protection.
 
 				Hover: Page Up / Page Down; 1–4 entries per page,
 				depending on available screen space.
@@ -243,12 +245,13 @@ Configs: {
 			Label: HUD compatibility mode
 			Tooltip:
 				'''
-				Default: Standard. Conservative keeps strict native layout checks.
-				Standard accepts known gaps and repeated positions.
-				Enhanced can reflow irregular native layouts.
-				[c/FF6E6E:Experimental — Use at your own risk.]
-				Prioritizes SBM; other interfaces may overlap visually.
-				Native membership, hook, asset and cancellation checks remain.
+				Default: Default mode. Safe mode retains strict layout checks.
+				Default supports irregular layouts, verified Mod-owned
+				outer hooks and native pass-through for custom Buffs.
+				[c/FF6E6E:［Use at your own risk］]
+				Experimental selects the new native-first path;
+				in A.1 it still executes the Default policy.
+				All modes retain SBM transaction and input recovery.
 				'''
 		}
 
@@ -693,30 +696,28 @@ Configs: {
 
 	HudCompatibilityMode: {
 		Conservative: {
-			Label: Conservative
-			Tooltip: Strict native layout checks and passive recovery. The trusted catalog may still elevate verified paths.
+			Label: Safe mode
+			Tooltip: Strict native layout checks and passive recovery. The catalog does not elevate this mode.
 		}
 
-		Standard: {
-			Label: Standard (default)
-			Tooltip: Accept known gaps and repeated positions. Recover harmless geometry changes without passive preflight.
-		}
-
-		Enhanced: {
-			Label: Enhanced
-			Tooltip: Accept irregular native layouts and reflow near the observed Buff region. Keep all native safety gates.
-		}
-
-		Experimental: {
-			Label: "[c/FF9696:Experimental]"
+		Default: {
+			Label: Default mode
 			Tooltip:
 				'''
-				[c/FF6E6E:Use at your own risk.]
-				Prioritize SBM even if another interface overlaps.
-				Permit verified Mod-owned outer hooks and native
-				pass-through for custom Buffs; never repeat callbacks.
-				Invalid membership, resources, hook structure and
-				unsafe input still retain native protection.
+				Former Experimental compatibility. Supports reflow,
+				verified Mod-owned outer hooks and native pass-through.
+				Other interfaces may overlap visually. Retains membership,
+				attachment, resource and interaction checks.
+				'''
+		}
+
+		NativeFirst: {
+			Label: "[c/FF9696:Experimental compatibility]"
+			Tooltip:
+				'''
+				[c/FF6E6E:［Use at your own risk］]
+				New native-first compatibility path. In A.1 it executes
+				the Default policy; additional compatibility is not enabled.
 				'''
 		}
 

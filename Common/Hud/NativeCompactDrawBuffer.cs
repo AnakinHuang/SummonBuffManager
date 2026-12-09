@@ -469,7 +469,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 BuffSnapshot.CaptureLive(Main.LocalPlayer, config), config.Options,
                 out groups, out positions, out reason, EquipmentLayoutCompatibility, ExperimentalEquipmentLayout,
                 OwnershipEnabled, equipmentMode, Main.screenWidth, Main.screenHeight,
-                EffectiveMode == HudCompatibilityMode.Experimental))
+                NativeCompactPolicy.ExtendedLayout(EffectiveMode)))
             {
                 var counts = commands.GroupBy(c => c.Slot)
                     .Select(g => new NativeDrawCount(g.Key, g.Count(c => c.IsIcon), g.Count(c => !c.IsIcon))).ToArray();
@@ -489,7 +489,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                     NativeCompactPolicy.LayoutRejectionCanRetry(reason) &&
                     NativeHudLayoutPlanner.TryReflow(samples.Where(s => s.Allowed && !s.Passthrough).Select(s => s.Native).ToArray(),
                         groups, equipmentMode, Main.screenWidth, Main.screenHeight, out var reflow,
-                        EffectiveMode == HudCompatibilityMode.Experimental, reserved))
+                        NativeCompactPolicy.ExtendedLayout(EffectiveMode), reserved))
                 {
                     positions = reflow;
                     reason = CheckAssets(groups, positions, reserved, out hovered, out anchor);
