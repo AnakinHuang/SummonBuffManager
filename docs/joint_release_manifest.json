@@ -323,7 +323,7 @@
       "id": "MovementSpeedLimiter",
       "repo": "MovementSpeedLimiter",
       "branch": "dev/v3.0.1",
-      "head": "cd39f7cf62e45b491cdaa3f0edd39b2548e3bbe8",
+      "head": "5aef83562ce0a16e1982f4c92957a7ae074c6eee",
       "rows": 76,
       "tests": [
         {
@@ -403,7 +403,7 @@
       "id": "EquipmentVanitySwitch",
       "repo": "EquipmentVanitySwitch",
       "branch": "feature/v4.1.1-antisocial-style-equipment",
-      "head": "82d28e03a65c4fa8c262a7f56406a4ada09ba2b8",
+      "head": "56296145547dafd7c7a64fb66c59ed405f5f1d2f",
       "rows": 46,
       "tests": [
         {
