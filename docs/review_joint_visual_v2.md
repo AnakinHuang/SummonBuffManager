@@ -1,0 +1,5 @@
+# Joint II-V.2 — switch labels and exact native input
+
+Source candidate; target acceptance pending. Five real master switches, ordinary enable and actual visibility labels, exact permission/eligibility actions retained. 44 bounded numeric members (16 MSL, 20 OTC, 4 SBM, 2 LMC, 2 EVS), and 15 native RGB channels (three SBM colors, two OTC colors), are the review inventory, not a runtime pass. Preserve every range, default, step, config identity and save/reload contract. All integer editors use the same actual pending member; no global native UI hooks. LMC own exact input and plus/minus above its slider, old safe discovery unchanged except explicitly owned scalar declarations. No new gameplay setting or protocol. Temporary SBM/EVS icons are development placeholders; release asset acceptance remains separate.
+
+Native labels use measured available width, retaining the native reload marker. Integer precision tests (24 authored cases) cover the actual supported ranges, steps, endpoints, sentinel and overflow boundaries. Target UI and lifecycle are separate manual gates.

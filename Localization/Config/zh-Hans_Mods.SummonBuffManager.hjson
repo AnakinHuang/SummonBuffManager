@@ -18,7 +18,7 @@ Configs: {
 		}
 
 		ExactCapacity: {
-			Label: "[c/FF9696:实验性强制容量]"
+			Label: "[c/FF9696:启用实验性强制容量]"
 			Tooltip:
 				'''
 				[c/FF6E6E:［后果自负］]
@@ -46,7 +46,7 @@ Configs: {
 		}
 
 		AllowPriority: {
-			Label: 允许召唤物优先级
+			Label: 允许使用召唤物优先级
 			Tooltip:
 				'''
 				允许玩家使用各自的召唤物移除优先级。
@@ -67,7 +67,7 @@ Configs: {
 		}
 
 		Enabled: {
-			Label: 启用召唤物优先级
+			Label: 启用召唤物优先级（总开关）
 			Tooltip:
 				'''
 				采用本地玩家的有序移除名单及所选移除模式。
@@ -76,7 +76,7 @@ Configs: {
 		}
 
 		HandleNewSummons: {
-			Label: 新召唤物替换优先级
+			Label: 启用新召唤物替换优先级
 			Tooltip:
 				'''
 				标准召唤杖需要腾出栏位时按优先级处理。
@@ -86,7 +86,7 @@ Configs: {
 		}
 
 		HandleCapacityDrop: {
-			Label: 召唤栏下降优先级
+			Label: 启用召唤栏减少处理
 			Tooltip:
 				'''
 				召唤栏减少时在弹幕更新前按优先级处理。
@@ -139,7 +139,7 @@ Configs: {
 		}
 
 		DebugMode: {
-			Label: 调试模式
+			Label: 启用调试模式
 			Tooltip:
 				'''
 				默认关闭。将本地实际回收计划、结果及原生回退
@@ -202,7 +202,7 @@ Configs: {
 		}
 
 		Enabled: {
-			Label: 启用分组
+			Label: 启用 Buff 分组（总开关）
 			Tooltip:
 				'''
 				分组预览和原生集成的总开关，默认开启。
@@ -225,7 +225,7 @@ Configs: {
 		}
 
 		TrustedHudHookAllowlist: {
-			Label: "[c/7DDC9B:受信任 HUD Hook 白名单]"
+			Label: "[c/7DDC9B:启用受信任 HUD Hook 白名单]"
 			Tooltip:
 				'''
 				[c/7DDC9B:［持续更新］]
@@ -258,7 +258,7 @@ Configs: {
 		}
 
 		NativeOrder: {
-			Label: 原生槽位顺序
+			Label: 启用原生栏位排序
 			Tooltip:
 				'''
 				开启后按最早占用的原生槽位排序。
@@ -271,17 +271,17 @@ Configs: {
 		}
 
 		GroupTerraria: {
-			Label: 泰拉瑞亚 Buff 分组
+			Label: 启用原版 Buff 分组
 			Tooltip: 将识别出的普通原版正面 Buff 分组。
 		}
 
 		GroupMods: {
-			Label: 模组 Buff 分组
+			Label: 启用模组 Buff 分组
 			Tooltip: 将普通正面 Buff 按所属模组分组。
 		}
 
 		GroupOrdinaryAcrossMods: {
-			Label: 跨模组普通 Buff 合集
+			Label: 启用跨模组普通 Buff 分组
 			Tooltip:
 				'''
 				将已识别的普通正面 Buff 合为一个合集，优先于按来源分组，
@@ -290,17 +290,17 @@ Configs: {
 		}
 
 		GroupSummons: {
-			Label: 召唤物分组
+			Label: 启用召唤物分组
 			Tooltip: 将识别出的召唤物 Buff 跨模组分组。
 		}
 
 		GroupEquipment: {
-			Label: 装备分组
+			Label: 启用装备分组
 			Tooltip: 将识别出的装备或套装 Buff 跨模组分组。
 		}
 
 		SplitEquipment: {
-			Label: 拆分盔甲与饰品
+			Label: 启用盔甲与饰品独立分组
 			Tooltip:
 				'''
 				需要开启装备分组。
@@ -309,7 +309,7 @@ Configs: {
 		}
 
 		GroupPlaceables: {
-			Label: 放置物增益分组
+			Label: 启用放置物增益分组
 			Tooltip:
 				'''
 				跨模组归类已确认的正面放置物增益。
@@ -318,7 +318,7 @@ Configs: {
 		}
 
 		GroupCompanions: {
-			Label: 随从合集
+			Label: 启用随从分组
 			Tooltip:
 				'''
 				默认开启，将已识别的普通宠物、光照宠物及坐骑归组。
@@ -327,7 +327,7 @@ Configs: {
 		}
 
 		SplitCompanions: {
-			Label: 拆分宠物与坐骑
+			Label: 启用宠物与坐骑独立分组
 			Tooltip:
 				'''
 				需要开启随从合集。坐骑单独显示，普通与光照宠物合为一组。
@@ -336,7 +336,7 @@ Configs: {
 		}
 
 		SplitPets: {
-			Label: 进一步拆分普通宠物与光照宠物
+			Label: 启用普通宠物与光照宠物独立分组
 			Tooltip:
 				'''
 				需要开启随从合集及宠物与坐骑拆分。普通宠物、
@@ -345,12 +345,12 @@ Configs: {
 		}
 
 		GroupDebuffs: {
-			Label: Debuff 分组
+			Label: 启用 Debuff 分组
 			Tooltip: 将 Debuff 分组；关闭时仍单独显示。
 		}
 
 		UseGemGroupIcons: {
-			Label: 使用宝石合集图标
+			Label: 启用宝石合集图标
 			Tooltip:
 				'''
 				默认关闭。开启后使用经典大宝石预设，
@@ -361,12 +361,12 @@ Configs: {
 		}
 
 		GroupOpacity: {
-			Label: 合集图标不透明度 (%)
+			Label: 合集图标不透明度（%）
 			Tooltip: 调节合集图标、背景及边框的不透明度，默认 75%。
 		}
 
 		TooltipOpacity: {
-			Label: 合集悬窗不透明度 (%)
+			Label: 合集悬窗不透明度（%）
 			Tooltip:
 				'''
 				调节合集悬窗、管理窗口及像素预览背景和边框，默认 75%。
@@ -375,7 +375,7 @@ Configs: {
 		}
 
 		IndividualOpacity: {
-			Label: 独立 Buff 图标不透明度 (%)
+			Label: 独立 Buff 图标不透明度（%）
 			Tooltip:
 				'''
 				调节 SBM 界面中独立及合集成员 Buff 图标，
@@ -409,7 +409,7 @@ Configs: {
 		}
 
 		ColorCountersByRule: {
-			Label: 数字跟随规则状态变色
+			Label: 启用计数规则状态着色
 			Tooltip:
 				'''
 				默认开启。关闭后合集数量和召唤栏比例均使用白色，
@@ -498,7 +498,7 @@ Configs: {
 		}
 
 		CustomEnabled: {
-			Label: 启用自定义合集1
+			Label: 启用自定义合集 1
 			Tooltip:
 				'''
 				默认关闭，需要启用分组总开关。
@@ -508,7 +508,7 @@ Configs: {
 		}
 
 		CustomGroupName: {
-			Label: 自定义合集1名称
+			Label: 自定义合集 1 名称
 			Tooltip:
 				'''
 				默认名称跟随当前语言，留空恢复默认。
@@ -519,7 +519,7 @@ Configs: {
 		}
 
 		CustomGroupColor: {
-			Label: 自定义合集1标题颜色
+			Label: 自定义合集 1 标题颜色
 			Tooltip:
 				'''
 				默认：[c/6EA8FF:#6EA8FF]。
@@ -529,7 +529,7 @@ Configs: {
 		}
 
 		CustomGroupIcon: {
-			Label: 自定义合集1图标
+			Label: 自定义合集 1 图标
 			Tooltip:
 				'''
 				选择任意已注册的 Buff 图标。
@@ -539,7 +539,7 @@ Configs: {
 		}
 
 		CustomBuffs: {
-			Label: 自定义合集1成员
+			Label: 自定义合集 1 成员
 			Tooltip:
 				'''
 				选择任意已注册的 Buff 或 Debuff，包括旗帜。
@@ -549,7 +549,7 @@ Configs: {
 		}
 
 		Custom2Enabled: {
-			Label: 启用自定义合集2
+			Label: 启用自定义合集 2
 			Tooltip:
 				'''
 				默认关闭，需要启用分组总开关。
@@ -559,7 +559,7 @@ Configs: {
 		}
 
 		Custom2GroupName: {
-			Label: 自定义合集2名称
+			Label: 自定义合集 2 名称
 			Tooltip:
 				'''
 				默认名称跟随当前语言，留空恢复默认。
@@ -570,7 +570,7 @@ Configs: {
 		}
 
 		Custom2GroupColor: {
-			Label: 自定义合集2标题颜色
+			Label: 自定义合集 2 标题颜色
 			Tooltip:
 				'''
 				默认：[c/85D68C:#85D68C]。
@@ -580,7 +580,7 @@ Configs: {
 		}
 
 		Custom2GroupIcon: {
-			Label: 自定义合集2图标
+			Label: 自定义合集 2 图标
 			Tooltip:
 				'''
 				选择任意已注册的 Buff 图标。
@@ -590,7 +590,7 @@ Configs: {
 		}
 
 		Custom2Buffs: {
-			Label: 自定义合集2成员
+			Label: 自定义合集 2 成员
 			Tooltip:
 				'''
 				选择任意已注册的 Buff 或 Debuff，包括旗帜。
@@ -600,7 +600,7 @@ Configs: {
 		}
 
 		Custom3Enabled: {
-			Label: 启用自定义合集3
+			Label: 启用自定义合集 3
 			Tooltip:
 				'''
 				默认关闭，需要启用分组总开关。
@@ -610,7 +610,7 @@ Configs: {
 		}
 
 		Custom3GroupName: {
-			Label: 自定义合集3名称
+			Label: 自定义合集 3 名称
 			Tooltip:
 				'''
 				默认名称跟随当前语言，留空恢复默认。
@@ -621,7 +621,7 @@ Configs: {
 		}
 
 		Custom3GroupColor: {
-			Label: 自定义合集3标题颜色
+			Label: 自定义合集 3 标题颜色
 			Tooltip:
 				'''
 				默认：[c/F6D75B:#F6D75B]。
@@ -631,7 +631,7 @@ Configs: {
 		}
 
 		Custom3GroupIcon: {
-			Label: 自定义合集3图标
+			Label: 自定义合集 3 图标
 			Tooltip:
 				'''
 				选择任意已注册的 Buff 图标。
@@ -641,7 +641,7 @@ Configs: {
 		}
 
 		Custom3Buffs: {
-			Label: 自定义合集3成员
+			Label: 自定义合集 3 成员
 			Tooltip:
 				'''
 				选择任意已注册的 Buff 或 Debuff，包括旗帜。
@@ -661,7 +661,7 @@ Configs: {
 		}
 
 		DebugMode: {
-			Label: 调试模式
+			Label: 启用调试模式
 			Tooltip:
 				'''
 				默认关闭。打开预览时记录 Buff 分类，并将原生

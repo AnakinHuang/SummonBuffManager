@@ -322,7 +322,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "476a205a198dfc9eca3bbb5780c1168fb833f3ea"
+expected_hash = "b27ef37a130bf03cc6e0f8d6a0f25c63e7912aca"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -416,7 +416,7 @@ for lang in ("en-US", "zh-Hans"):
         # The native serializer may keep or remove optional quotes.
         return any(line.strip() in ("Label: " + value, 'Label: "' + value + '"')
                    for line in block.splitlines())
-    require(exact_label(allowlist_loc, "[c/7DDC9B:" + ("受信任 HUD Hook 白名单" if is_zh else "Trusted HUD hook allowlist") + "]") and
+    require(exact_label(allowlist_loc, "[c/7DDC9B:" + ("启用受信任 HUD Hook 白名单" if is_zh else "Enable trusted HUD Hook allowlist") + "]") and
         first_tooltip_line(allowlist_loc) == maintenance and "[c/FF6E6E:" not in allowlist_loc and "[c/FF9696:" not in allowlist_loc,
         f"{lang}: green maintenance catalog on ordinary row")
     require(first_tooltip_line(mode_loc) == risk and mode_loc.count("[c/FF6E6E:") == 1 and
@@ -444,7 +444,7 @@ require(mod.count('lmc.Call("RegisterTextPalette"') == 3 and "ConfigControlFrame
 require("TrustedPageSize = 12" in compact_policy and 'TrustedCatalogCommand = "/sbmhud trusted [page]"' in compact_policy and "NativeCompactPolicy.TrustedCatalog.Split" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Bounded paged catalog from the single admission source")
 require(all(token in icon_policy for token in ('"SLAYER_OF_WORLDS"', '"YOU_AND_WHAT_ARMY"', '"ALL_TOWN_SLIMES", "INTERDIMENSIONAL_RECYCLING", "PET_THE_PET"', '"INTERDIMENSIONAL_RECYCLING", "PET_THE_PET"', '"LUCKY_BREAK"', '"MATCHING_ATTIRE"', '"GET_TERRASPARK_BOOTS"')) and "candidate => candidate.Valid" in group_icons and "ItemID.JunimoPetItem" not in group_icons and "ItemID.SlimeStaff" not in group_icons and group_icons.index("semantic.TryGetValue") < group_icons.index("presets.TryGetValue(group.Key.Kind"), "Ordered validated achievement chains then corresponding gem")
 require(name_editor.count("bounds.Center.X - size.X * scale / 2f") == 2 and name_editor.count("bounds.Center.Y - lineHeight * scale / 2f + NativeCustomEditorLayout.TextOpticalOffset") == 2, "Centered native raw and rich name input")
-require(all(token in read("Common/Hud/NativeCustomEditorLayout.cs") for token in ("HeaderTop = 14, LabelBandHeight = 22, BandGap = 4", "HeaderHeight = HeaderTop + LabelBandHeight + BandGap", "BottomInset = 4, TextInset = 2, TextOpticalOffset = 2", "InputBandHeight = 26, ChannelHeight = 30", "TextScale = 0.76f", "Math.Max(InputBandHeight")) and "input.RequiredHeight" in name_editor and "NativeCustomEditorLayout.RequiredNameHeight(lineHeight, ConfigControlFrame.Border)" in name_editor and name_editor.count("width / size.X : NativeCustomEditorLayout.TextScale;") == 2 and "NativeCustomEditorLayout.BottomInset" in name_editor and "NativeCustomEditorLayout.BottomInset" in color_editor and "NativeCustomEditorLayout.LabelBandHeight - SwatchSize" in color_editor, "Compact LMC-aligned owned native custom editor geometry")
+require(all(token in read("Common/Hud/NativeCustomEditorLayout.cs") for token in ("HeaderTop = 14, LabelBandHeight = 22, BandGap = 4", "HeaderHeight = HeaderTop + LabelBandHeight + BandGap", "BottomInset = 4, TextInset = 2, TextOpticalOffset = 2", "InputBandHeight = 26, ChannelHeight = 66", "TextScale = 0.76f", "Math.Max(InputBandHeight")) and "input.RequiredHeight" in name_editor and "NativeCustomEditorLayout.RequiredNameHeight(lineHeight, ConfigControlFrame.Border)" in name_editor and name_editor.count("width / size.X : NativeCustomEditorLayout.TextScale;") == 2 and "NativeCustomEditorLayout.BottomInset" in name_editor and "NativeCustomEditorLayout.BottomInset" in color_editor and "NativeCustomEditorLayout.LabelBandHeight - SwatchSize" in color_editor, "Compact LMC-aligned owned native custom editor geometry")
 require("TooltipFunction = ()" in read("Common/Hud/TrustedCatalogElement.cs") and "NativeCompactPolicy.TrustedCatalog.Split" in read("Common/Hud/TrustedCatalogElement.cs") and 'lmc.Call("RegisterTooltipCatalog"' in mod and "Keys.PageUp" in read("Common/UI/TooltipCatalogPager.cs") and "Keys.PageDown" in read("Common/UI/TooltipCatalogPager.cs"), "Actual hover-only native and LMC catalog pagination")
 runtime_profile = read("Common/Hud/HudRuntimeProfile.cs")
 require("HudRuntimeProfile.Begin(HudRuntimeProfile.Path.Snapshot)" in snapshot and "BuffSnapshot.CaptureLive(" in frame and "BuffSnapshot.CaptureLive(" in compact and "BuffSnapshot.CaptureLive(" in render_state and "BuffSnapshot.CaptureLive(" in hud_state and "HudRuntimeProfile.Begin(HudRuntimeProfile.Path.RosterMember)" in roster_counts and "BuffSnapshot.Capture(player, config)" in accounting, "Real production call-site sampling separate from explicit replay")
@@ -609,6 +609,12 @@ typed_raw = (root / "Common/UI/StatisticsRows.cs").read_bytes()
 require(hashlib.sha1(b"blob " + str(len(typed_raw)).encode() + b"\0" + typed_raw).hexdigest() == "ad5ac30f1b7da341b78a1c86550a9796f988ac37", "Shared V2 statistics source")
 require(all(t in mod for t in ("GetStatisticsApiVersionV2", "GetStatisticsRowsV2", "GetStatusBuffRowsApiVersionV2", "PublishStatusBuffRowsV2")), "Additive statistics and status publication")
 require("StatisticsRows.TryCopy" in status_policy and "GroupBy" in status_policy and "PublishV2" in status_registry, "Typed status data and grouped presentation")
+require(hud_config.count("[CustomModConfigItem(typeof(IntegerPrecisionElement))]") == 3 and "[CustomModConfigItem(typeof(IntegerPrecisionElement))]" in read("Common/BuffCapacityConfig.cs"), "Four native integer precision settings")
+require("NativeIntegerPrecision.Attach" in color_editor and "ChannelHeight = 66" in read("Common/Hud/NativeCustomEditorLayout.cs"), "Three RGB precision channels per palette")
+require('"RegisterScalarEditor", this, typeof(IntegerPrecisionElement), typeof(int)' in mod, "Integer scalar compatibility")
+for rel, digest in (("Common/UI/NativeIntegerPrecision.cs", "6a580e420cba861dd1eac5e2b9ab669fac4e878a"), ("Common/UI/IntegerPrecisionPolicy.cs", "d1b97fc832b3c71988073bd78a862f760766ff43")):
+    raw = (root / rel).read_bytes()
+    require(hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == digest, "Shared native precision " + rel)
 for error in errors:
     print("ERROR:", error)
 if errors:

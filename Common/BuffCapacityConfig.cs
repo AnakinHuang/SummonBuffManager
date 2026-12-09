@@ -1,3 +1,4 @@
+using SummonBuffManager.Common.Hud;
 using System.ComponentModel;
 using Terraria.Localization;
 using SummonBuffManager.Common.Minions;
@@ -17,6 +18,7 @@ public sealed class BuffCapacityConfig : ModConfig
     [ReloadRequired]
     [BackgroundColor(101, 70, 50, 224)]
     [SliderColor(240, 166, 110)]
+    [CustomModConfigItem(typeof(IntegerPrecisionElement))]
     public int TotalBuffSlots = CapacityPolicy.Default;
 
     [DefaultValue(true)]

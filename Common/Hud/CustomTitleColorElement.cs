@@ -1,3 +1,4 @@
+using Terraria.UI;
 using Terraria.UI.Chat;
 using System;
 using AnakinsQoL.Internal;
@@ -24,7 +25,7 @@ public sealed class CustomTitleColorElement : ConfigElement<Color>
         for (int i = 0; i < names.Length; i++)
         {
             var field = new PropertyFieldWrapper(typeof(Channels).GetProperty(names[i]));
-            var slider = new ChannelSlider();
+            var slider = new ChannelEditor();
             slider.Bind(field, channels, null, -1);
             slider.OnBind();
             slider.Left.Set(20, 0);
@@ -63,10 +64,50 @@ public sealed class CustomTitleColorElement : ConfigElement<Color>
         public byte B { get => owner.Value.B; set { var c = owner.Value; c.B = value; owner.Value = c; } }
     }
 
+    private sealed class ChannelEditor : ConfigElement
+    {
+        public override void OnBind()
+        {
+            base.OnBind();
+            DrawLabel = false;
+            Height.Set(NativeCustomEditorLayout.ChannelHeight, 0f);
+            int Read() => (byte)GetObject();
+            void Write(int value)
+            {
+                if (!MemberInfo.CanWrite) return;
+                byte next = (byte)IntegerPrecisionPolicy.Normalize(value, 0, 255, 1);
+                if ((byte)GetObject() != next) SetObject(next);
+            }
+
+            NativeIntegerPrecision.Attach(this, Read, Write, 0, 255, 1, MemberInfo.CanWrite, plus => new StepButton(plus));
+            var slider = new ChannelSlider();
+            slider.Bind(MemberInfo, Item, List, Index);
+            slider.OnBind();
+            slider.Top.Set(34f, 0f);
+            slider.Width.Set(0f, 1f);
+            slider.Height.Set(30f, 0f);
+            Append(slider);
+        }
+
+        protected override void DrawSelf(SpriteBatch spriteBatch)
+        {
+            base.DrawSelf(spriteBatch);
+            NativePrecisionLabel.Draw(spriteBatch, GetDimensions(), TextDisplayFunction(), MemberInfo.CanWrite, ReloadRequired && ValueChanged);
+        }
+    }
+
     private sealed class ChannelSlider : PrimitiveRangeElement<byte>
     {
         public ChannelSlider()
         {
+            Min = 0;
+            Max = 255;
+            Increment = 1;
+        }
+        public override void OnBind()
+        {
+            base.OnBind();
+            DrawLabel = false;
             Min = 0;
             Max = 255;
             Increment = 1;

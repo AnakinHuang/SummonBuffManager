@@ -121,6 +121,7 @@ public sealed class BuffHudConfig : ModConfig
     [Increment(1)]
     [BackgroundColor(101, 70, 50, 224)]
     [SliderColor(240, 166, 110)]
+    [CustomModConfigItem(typeof(IntegerPrecisionElement))]
     public int GroupOpacity = 75;
 
     [DefaultValue(75)]
@@ -128,6 +129,7 @@ public sealed class BuffHudConfig : ModConfig
     [Increment(1)]
     [BackgroundColor(101, 70, 50, 224)]
     [SliderColor(240, 166, 110)]
+    [CustomModConfigItem(typeof(IntegerPrecisionElement))]
     public int TooltipOpacity = 75;
 
     [DefaultValue(100)]
@@ -135,6 +137,7 @@ public sealed class BuffHudConfig : ModConfig
     [Increment(1)]
     [BackgroundColor(101, 70, 50, 224)]
     [SliderColor(240, 166, 110)]
+    [CustomModConfigItem(typeof(IntegerPrecisionElement))]
     public int IndividualOpacity = 100;
 
     [DefaultValue(true)]

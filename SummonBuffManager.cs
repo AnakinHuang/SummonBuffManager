@@ -48,6 +48,8 @@ public sealed class SummonBuffManager : Mod
 
             if (scalarV1)
             {
+                RegisterLmc("integer precision scalar", () =>
+                    lmc.Call("RegisterScalarEditor", this, typeof(IntegerPrecisionElement), typeof(int)));
                 bool rgb = RegisterLmc("RGB scalar", () =>
                     lmc.Call("RegisterScalarEditor", this, typeof(CustomTitleColorElement), typeof(Color)));
                 bool names = RegisterLmc("name scalar", () =>

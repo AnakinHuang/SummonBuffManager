@@ -17,7 +17,7 @@ Configs: {
 		}
 
 		ExactCapacity: {
-			Label: "[c/FF9696:Experimental exact capacity]"
+			Label: "[c/FF9696:Enable experimental exact capacity]"
 			Tooltip:
 				'''
 				[c/FF6E6E:［Use at your own risk］]
@@ -66,7 +66,7 @@ Configs: {
 		}
 
 		Enabled: {
-			Label: Enable minion priority
+			Label: Enable minion priority (master switch)
 			Tooltip:
 				'''
 				Use the local player's ordered removal lists and selected removal mode.
@@ -75,7 +75,7 @@ Configs: {
 		}
 
 		HandleNewSummons: {
-			Label: Prioritize new-summon replacement
+			Label: Enable new-summon replacement priority
 			Tooltip:
 				'''
 				Apply priority when a standard staff needs room for a new minion.
@@ -85,7 +85,7 @@ Configs: {
 		}
 
 		HandleCapacityDrop: {
-			Label: Prioritize capacity reduction
+			Label: Enable capacity reduction handling
 			Tooltip:
 				'''
 				Apply priority before projectile updates when slots decrease.
@@ -138,7 +138,7 @@ Configs: {
 		}
 
 		DebugMode: {
-			Label: Debug Mode
+			Label: Enable debug mode
 			Tooltip:
 				'''
 				Default off. Log actual local removal plans, outcomes
@@ -199,7 +199,7 @@ Configs: {
 		}
 
 		Enabled: {
-			Label: Enable grouping
+			Label: Enable Buff grouping (master switch)
 			Tooltip:
 				'''
 				Master switch for grouped previews and native integration.
@@ -223,7 +223,7 @@ Configs: {
 		}
 
 		TrustedHudHookAllowlist: {
-			Label: "[c/7DDC9B:Trusted HUD hook allowlist]"
+			Label: "[c/7DDC9B:Enable trusted HUD Hook allowlist]"
 			Tooltip:
 				'''
 				[c/7DDC9B:［Continuously updated］]
@@ -258,7 +258,7 @@ Configs: {
 		}
 
 		NativeOrder: {
-			Label: Native slot order
+			Label: Enable native slot order
 			Tooltip:
 				'''
 				Use earliest occupied native slot when enabled. Otherwise use
@@ -270,17 +270,17 @@ Configs: {
 		}
 
 		GroupTerraria: {
-			Label: Group Terraria buffs
+			Label: Enable vanilla Buff grouping
 			Tooltip: Group ordinary recognized vanilla positive buffs.
 		}
 
 		GroupMods: {
-			Label: Group mod buffs
+			Label: Enable mod Buff grouping
 			Tooltip: Group ordinary positive buffs by their owning mod.
 		}
 
 		GroupOrdinaryAcrossMods: {
-			Label: Cross-mod ordinary buffs
+			Label: Enable cross-mod ordinary Buff grouping
 			Tooltip:
 				'''
 				Merge recognized ordinary positive buffs across owners,
@@ -289,17 +289,17 @@ Configs: {
 		}
 
 		GroupSummons: {
-			Label: Group summons
+			Label: Enable summon grouping
 			Tooltip: Group recognized summon buffs across mods.
 		}
 
 		GroupEquipment: {
-			Label: Group equipment
+			Label: Enable equipment grouping
 			Tooltip: Group recognized equipment or set-bonus buffs across mods.
 		}
 
 		SplitEquipment: {
-			Label: Separate armor and accessories
+			Label: Enable separate armor and accessory groups
 			Tooltip:
 				'''
 				Requires equipment grouping.
@@ -308,7 +308,7 @@ Configs: {
 		}
 
 		GroupPlaceables: {
-			Label: Group buff stations
+			Label: Enable buff station grouping
 			Tooltip:
 				'''
 				Group verified beneficial station effects across mods.
@@ -318,7 +318,7 @@ Configs: {
 		}
 
 		GroupCompanions: {
-			Label: Group companions
+			Label: Enable companion grouping
 			Tooltip:
 				'''
 				Group all recognized pets, light pets and mounts. Default on.
@@ -327,7 +327,7 @@ Configs: {
 		}
 
 		SplitCompanions: {
-			Label: Separate pets and mounts
+			Label: Enable separate pet and mount groups
 			Tooltip:
 				'''
 				Requires companion grouping. Mounts display individually; pets
@@ -336,7 +336,7 @@ Configs: {
 		}
 
 		SplitPets: {
-			Label: Further separate pets and light pets
+			Label: Enable separate pet and light pet groups
 			Tooltip:
 				'''
 				Requires companion grouping and pets/mounts split. Pets, light
@@ -346,12 +346,12 @@ Configs: {
 		}
 
 		GroupDebuffs: {
-			Label: Group debuffs
+			Label: Enable Debuff grouping
 			Tooltip: Group debuffs; otherwise keep them individually visible.
 		}
 
 		UseGemGroupIcons: {
-			Label: Use gem group icons
+			Label: Enable gem group icons
 			Tooltip:
 				'''
 				Default off. Use the classic large gem presets instead of
@@ -418,7 +418,7 @@ Configs: {
 		}
 
 		ColorCountersByRule: {
-			Label: Color counters by rule status
+			Label: Enable rule-based counter coloring
 			Tooltip:
 				'''
 				Default on. Turn off to use white for member counts and minion
@@ -685,7 +685,7 @@ Configs: {
 		}
 
 		DebugMode: {
-			Label: Debug Mode
+			Label: Enable debug mode
 			Tooltip:
 				'''
 				Default off. Log Buff classification on preview opening

@@ -9,7 +9,7 @@ internal static class NativeCustomEditorLayout
     internal const int HeaderTop = 14, LabelBandHeight = 22, BandGap = 4;
     internal const int HeaderHeight = HeaderTop + LabelBandHeight + BandGap;
     internal const int BottomInset = 4, TextInset = 2, TextOpticalOffset = 2;
-    internal const int InputBandHeight = 26, ChannelHeight = 30;
+    internal const int InputBandHeight = 26, ChannelHeight = 66;
     internal const float TextScale = 0.76f;
 
     // Match the series' nominal scale, expanding only if the actual font
