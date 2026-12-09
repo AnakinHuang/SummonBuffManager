@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "status": "AUTHORED_NOT_EXECUTED",
-  "ds": "9b04ee5357c17ba90be7881c15654f7d9a916af5",
+  "ds": "8eb7a5eec70315ac6f9ec4126f240651ed5c018e",
   "shared_rows": "ad5ac30f1b7da341b78a1c86550a9796f988ac37",
   "target": {
     "sha256": "a77d5c150323acb3cf12dd13c5ce2b928eeced9b99768cd59f71a81a68027141",
@@ -12,7 +12,7 @@
     {
       "id": "SummonBuffManager",
       "repo": "SummonBuffManager",
-      "branch": "dev/v3.0.1",
+      "branch": "dev/v4.1.0",
       "head": "RUNNER_HEAD",
       "rows": 15,
       "tests": [
@@ -288,8 +288,8 @@
     {
       "id": "LiveModConfig",
       "repo": "LiveModConfig",
-      "branch": "dev/v3.0.1",
-      "head": "3bd226b43c1d8b74eb214b8a553cf88a73030177",
+      "branch": "dev/v4.1.0",
+      "head": "436067289c81502bf68939ba0e40607655b0f125",
       "rows": 24,
       "tests": [
         {
@@ -322,8 +322,8 @@
     {
       "id": "MovementSpeedLimiter",
       "repo": "MovementSpeedLimiter",
-      "branch": "dev/v3.0.1",
-      "head": "5aef83562ce0a16e1982f4c92957a7ae074c6eee",
+      "branch": "dev/v4.1.0",
+      "head": "07f9a37b3b9187d597639ed705a4477c62f2da2a",
       "rows": 76,
       "tests": [
         {
@@ -364,8 +364,8 @@
     {
       "id": "ProjectileEffectOpacity",
       "repo": "OpacityTransparencyController",
-      "branch": "dev/v3.0.1",
-      "head": "812c2fe19007fa7d54b02deb7645cfeb864c218f",
+      "branch": "dev/v4.1.0",
+      "head": "1a6ca3e99afb2d5a56b58ab54443512eedd59b46",
       "rows": 42,
       "tests": [
         {
@@ -402,8 +402,8 @@
     {
       "id": "EquipmentVanitySwitch",
       "repo": "EquipmentVanitySwitch",
-      "branch": "feature/v4.1.1-antisocial-style-equipment",
-      "head": "56296145547dafd7c7a64fb66c59ed405f5f1d2f",
+      "branch": "dev/v4.1.0",
+      "head": "7f4e63d62e4105f9e34536e07ccc516bbf0c2760",
       "rows": 46,
       "tests": [
         {
@@ -481,5 +481,6 @@
         }
       ]
     }
-  ]
+  ],
+  "candidate_version": "4.1.0"
 }

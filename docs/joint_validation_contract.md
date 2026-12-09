@@ -1,6 +1,8 @@
 # Joint II / III validation contract
 
-Candidate only. Use the five pinned branches; pull SBM's runner with `git pull --ff-only` first. The manifest pins the other four exact candidate commits; SBM uses the actual tracked runner HEAD and verifies that remote branch matches it. Do not change source/version/assets during this workflow. Run from any directory using the actual SBM script path.
+Candidate only. All five branches are `dev/v4.1.0` and all build versions are `4.1.0`. Preserve earlier branches and local source trees. Fresh-clone the five exact candidates into the five native source-folder identities; retain tModLoader.targets, other sources, configs, player/world data and prior evidence. Stop tML before migration. Verify the new SBM checkout against its independently recorded candidate HEAD. The manifest pins the other four exact candidate commits; SBM uses the actual tracked runner HEAD and verifies that remote branch matches it. Do not change source/version/assets during this workflow. Run from any directory using the actual SBM script path.
+
+Capture publication screenshots in external evidence, not in the candidate worktrees. See [joint acceptance checklist](acceptance_checklist_v4.1.0.md) and [screenshot capture plan](screenshot_capture_v4.1.0.md). The runner rejects unexpected index flags, a reused preflight folder and mismatched build versions. The existing 12 runner tests include extra index-flag assertions; total expected test cases remain 1,820.
 
 All phases require `--evidence <external-directory> --tml <target-tML-directory> --cecil <actual-Mono.Cecil.dll>`. The historical reviewed native fixture SHA256/MVID is pinned; mismatch stops for review, never bypass. Use a new external evidence directory for a new run. Logs and snapshots stay local, not uploaded.
 

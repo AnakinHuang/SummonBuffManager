@@ -1,5 +1,9 @@
 # Summon & Buff Manager 召唤与Buff管理器
 
+> **v4.1.0 Joint Validation Candidate / 联合验收候选** — current development checkout: `dev/v4.1.0`. Historical prototype and acceptance notes below are retained for provenance, not current release claims. / 以下历史开发记录仅作溯源，正式发行仍待联合验收。
+>
+> [Joint acceptance checklist](docs/acceptance_checklist_v4.1.0.md) · [Screenshot capture plan](docs/screenshot_capture_v4.1.0.md)
+
 **Your summons. Your buffs. Your control.**
 
 Development milestone **2.0.0** — previous capacity acceptance **20/20 PASS** reported by the user for initial commit `7868d9e`; not a public release. Final four-mod publication target: **v3.0.1 Stable** for tModLoader 1.4.4.

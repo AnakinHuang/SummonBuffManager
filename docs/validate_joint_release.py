@@ -59,6 +59,9 @@ def paths(spec):
 def allowed_dirty(entries, allowed):
     return all(x.startswith(" M ") and x[3:] in allowed for x in entries)
 
+def clean_index_flags(entries):
+    return all(entry.startswith("H ") for entry in entries)
+
 def external_evidence(root, evidence):
     return evidence != root and root not in evidence.parents and evidence not in root.parents
 
@@ -83,6 +86,8 @@ def safe_repo(root, spec):
     require(git(root, "remote", "get-url", "origin") in allowed and
             git(root, "remote", "get-url", "--push", "origin") in allowed, "Wrong origin identity")
     require(git(root, "branch", "--show-current") == spec["branch"], "Wrong/detached branch")
+    flags = git(root, "ls-files", "-v", "-z", binary=True).decode("utf-8", errors="strict")
+    require(clean_index_flags([entry for entry in flags.split("\0") if entry]), "Unexpected index flags (assume-unchanged, skip-worktree or unresolved index); inspect manually")
     for marker in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply", "sequencer"):
         location = Path(git(root, "rev-parse", "--git-path", marker))
         require(not (location if location.is_absolute() else root / location).exists(), "Git operation in progress: " + marker)
@@ -157,6 +162,7 @@ class Joint:
         for p in ("docs/validate_joint_release.py","docs/joint_release_manifest.json"):
             require(safe_file(self.runner,p).read_bytes()==git(self.runner,"show",self.runner_head+":"+p,binary=True),"Runner/manifest differs from candidate")
         self.specs=self.manifest["repos"]
+        require(self.manifest["status"]=="AUTHORED_NOT_EXECUTED" and self.manifest["candidate_version"]=="4.1.0" and len(self.specs)==5 and all(s["branch"]=="dev/v4.1.0" for s in self.specs), "Unexpected joint candidate manifest")
         self.manifest_hash=sha(MANIFEST.read_bytes())
         self.target=target_identity(args,self.manifest)
     def repo(self,spec): return self.root/spec["id"]
@@ -167,6 +173,7 @@ class Joint:
         require(r["identity"]==self.identity(),"Evidence identity differs")
         return r
     def preflight(self):
+        require(not (self.evidence/"preflight.json").exists() and not (self.evidence/"preflight-local").exists(), "Use a new evidence directory; preserve prior preflight")
         report={"identity":self.identity(),"repos":{},"status":"REVIEW_REQUIRED"}
         for spec in self.specs:
             root=self.repo(spec)
@@ -217,6 +224,8 @@ class Joint:
             require(git(root,"rev-parse","HEAD")==self.pin(spec) and not status(root),"Sync identity failure")
             require(blob(safe_file(root,"docs/development_standard.md").read_bytes())==self.manifest["ds"] and
                     blob(safe_file(root,"Common/UI/StatisticsRows.cs").read_bytes())==self.manifest["shared_rows"],"Shared source pin mismatch")
+            build=dict(line.split(" = ",1) for line in safe_file(root,"build.txt").read_text(encoding="utf-8").splitlines() if " = " in line)
+            require(build.get("version")==self.manifest["candidate_version"], "Wrong build version")
             baseline=snapshot(root,spec,self.evidence/"before-build")
             record={"head":self.pin(spec),"baseline":baseline,"tests":[]}
             report["repos"][spec["id"]]=record
