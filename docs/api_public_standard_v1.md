@@ -40,3 +40,6 @@ III-B.5b adds the Statistics surface and extends both Statistics aliases to 15 d
 
 ## III-B.5c evidence
 Explicit /sbmhud api self-check exercises the public dispatcher, alias schema, invalid args, copies, local domain and HUD state. Empty roster or unavailable preview is reported as skipped coverage, not proof of those cases. Call from a live local world; repeat at spare/full capacity with a published plan. /sbmhud stats or unbound PrintBuffStatistics prints localized rows. No automatic diagnostics, game mutation or extra planning. Final runtime acceptance remains pending.
+
+## Joint II
+Statistics V2 and Status Rows V2 are additive; see [Statistics V2](api_statistics_v2.md) and [Status Buff API](status_buff_api.md). All original HUD/Summon/Status registration and statistics aliases retain V1. Target acceptance pending.

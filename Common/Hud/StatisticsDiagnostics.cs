@@ -1,3 +1,4 @@
+using AnakinsQoL.Internal;
 using System;
 using System.Linq;
 using System.Text;
@@ -38,8 +39,8 @@ internal sealed class StatisticsDiagnostics : ModSystem
 
     private void Print()
     {
-        var rows = BuffStatistics.GetRows();
-        if (!PublicApiPolicy.ValidRows(rows) || rows.Length == 0) return;
+        var rows = BuffStatistics.GetRowsV2();
+        if (!StatisticsRows.TryCopy(rows, 128, out _) || rows.Length == 0) return;
         var text = new StringBuilder("[SBM]\n").Append(BuffStatistics.L("StatisticsTitle"));
         Main.NewText("[SBM]", SummonBuffManager.Accent);
         Main.NewText(BuffStatistics.L("StatisticsTitle"), SummonBuffManager.Accent);
@@ -53,7 +54,7 @@ internal sealed class StatisticsDiagnostics : ModSystem
                 text.Append('\n').Append(section);
             }
             string line = row[2] + ": " + row[3];
-            Main.NewText(line, Color.White);
+            Main.NewText(row[2] + ": [c/" + StatisticsRows.Hex(row, "FFFFFF") + ":" + row[3] + "]", Color.White);
             text.Append('\n').Append(line);
         }
         Mod.Logger.Info("[SBM][STATISTICS] schema=III-B.5c-v1 mvid=" +
@@ -80,6 +81,9 @@ internal sealed class StatisticsDiagnostics : ModSystem
         var legacy = Mod.Call("GetBuffStatisticsRowsV1") as string[][];
         Check("statistics-alias", PublicApiPolicy.ValidRows(rows) && PublicApiPolicy.ValidRows(legacy) &&
             rows.Length == 15 && rows.Length == legacy.Length && rows.Zip(legacy, (a,b) => a.SequenceEqual(b)).All(x => x));
+        var typed = Mod.Call("GetStatisticsRowsV2") as string[][];
+        Check("statistics-v2-version", Mod.Call("GetStatisticsApiVersionV2") is int v2 && v2 == 2 && Mod.Call("GetStatusBuffRowsApiVersionV2") is int statusV2 && statusV2 == 2);
+        Check("statistics-v2-projection", StatisticsRows.TryCopy(typed, 128, out _) && typed.Length == 15 && rows != null && rows.Length == typed.Length && rows.Zip(typed, (a,b) => a.SequenceEqual(b.Take(5))).All(x => x));
         Check("statistics-copy", rows != null && legacy != null && !ReferenceEquals(rows, legacy) &&
             rows.Zip(legacy, (a,b) => !ReferenceEquals(a,b)).All(x => x));
         var capacity = Mod.Call("GetBuffCapacityV1") as object[];

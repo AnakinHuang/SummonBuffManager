@@ -213,7 +213,7 @@ internal sealed class StatisticsWindowState : UIState
 
     private void Refresh()
     {
-        string[][] rows = AnakinsQoL.Internal.ReadOnlyStatisticsLayout.GroupRows(BuffStatistics.GetRows());
+        string[][] rows = AnakinsQoL.Internal.ReadOnlyStatisticsLayout.GroupRows(BuffStatistics.GetRowsV2());
         string culture = Terraria.Localization.Language.ActiveCulture.Name;
         bool cultureChanged = culture != cultureName;
         if (cultureChanged)

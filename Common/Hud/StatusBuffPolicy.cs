@@ -1,10 +1,12 @@
+using AnakinsQoL.Internal;
+using System.Linq;
 using System;
 using System.Collections.Generic;
 
 namespace SummonBuffManager.Common.Hud;
 
 // V1 copies data only. No UI objects, delegates, assets or mutable game data.
-internal readonly record struct StatusBuffRow(string Id, string Section, string Label, string Value, string Tooltip);
+internal readonly record struct StatusBuffRow(string Id, string Section, string Label, string Value, string Tooltip, StatisticsValueState State = StatisticsValueState.Normal);
 internal readonly record struct StatusDisplayRow(bool Header, StatusBuffRow Row);
 internal enum StatusInteraction { Panel, NativeAction }
 internal enum BuffRightClickAction { Cancel, OpenPanel, NativeAction }
@@ -79,18 +81,27 @@ internal static class StatusBuffPolicy
         return true;
     }
 
+    internal static bool TryCopyV2(string[][] source, out StatusBuffRow[] result)
+    {
+        result = Array.Empty<StatusBuffRow>();
+        if (!StatisticsRows.TryCopy(source, MaxRows, out var copy)) return false;
+        result = copy.Select(r => new StatusBuffRow(r[0], Plain(r[1]), Plain(r[2]), Plain(r[3]), Plain(r[4]),
+            Enum.Parse<StatisticsValueState>(r[5]))).ToArray();
+        return true;
+    }
+
     internal static StatusDisplayRow[] Filter(StatusBuffRow[] source, string query)
     {
         var result = new List<StatusDisplayRow>();
         string section = null;
-        foreach (var row in source)
+        foreach (var row in source.GroupBy(r => r.Section, StringComparer.Ordinal).SelectMany(group => group))
         {
             if (!GroupManagementLayout.MatchesSearch(query, row.Label, row.Id,
                     row.Section + " " + row.Value + " " + row.Tooltip)) continue;
             if (section != row.Section)
             {
                 section = row.Section;
-                result.Add(new(true, row));
+                if (section.Length != 0) result.Add(new(true, row));
             }
             result.Add(new(false, row));
         }

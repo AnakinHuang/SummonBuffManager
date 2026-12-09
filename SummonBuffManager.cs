@@ -92,6 +92,11 @@ public sealed class SummonBuffManager : Mod
         if (args is { Length: 2 } && args[0] is "GetServerConfigGuestEditV1" &&
             args[1] is nameof(BuffCapacityConfig) or nameof(global::SummonBuffManager.Common.Minions.MinionAuthorityConfig))
             return global::SummonBuffManager.Common.Minions.MinionAuthorityConfig.GuestEditsAllowed;
+        if (args is { Length: 1 } && args[0] is "GetStatisticsApiVersionV2" or "GetStatusBuffRowsApiVersionV2") return 2;
+        if (args is { Length: 1 } && args[0] is "GetStatisticsRowsV2") return BuffStatistics.GetRowsV2();
+        if (args is { Length: 4 } && args[0] is "PublishStatusBuffRowsV2" &&
+            args[1] is Mod v2Provider && args[2] is int v2Type)
+            return StatusBuffRegistry.PublishV2(v2Provider, v2Type, args[3] as string[][]);
         if (args is { Length: 1 } && args[0] is "GetStatusBuffApiVersion") return 1;
         if (args is { Length: 1 } && args[0] is "GetStatusBuffNativeActionApiVersion") return 1;
         if (args is { Length: >= 1 } && args[0] is "RegisterStatusBuffNativeActionV1")

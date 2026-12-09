@@ -1,3 +1,4 @@
+using AnakinsQoL.Internal;
 using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -14,6 +15,7 @@ internal sealed class StatisticsRow : UIElement
     private readonly UIText value = new("", 1f) { IgnoresMouseInteraction = true, TextColor = new Color(240, 166, 110) };
     private string label = "", formatted = "", tip = "";
     private float lastWidth = -1;
+    private string semanticHex = "F0A66E";
 
     internal StatisticsRow()
     {
@@ -26,7 +28,11 @@ internal sealed class StatisticsRow : UIElement
 
     internal void SetRow(string[] row)
     {
-        if (label == row[2] && formatted == row[3] && tip == row[4]) return;
+        string hex = StatisticsRows.Hex(row, "F0A66E");
+        if (label == row[2] && formatted == row[3] && tip == row[4] && semanticHex == hex) return;
+        semanticHex = hex;
+        int rgb = Convert.ToInt32(hex, 16);
+        value.TextColor = new Color((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255);
         label = row[2]; formatted = row[3]; tip = row[4];
         RefreshText();
     }
@@ -50,6 +56,6 @@ internal sealed class StatisticsRow : UIElement
 
     protected override void DrawSelf(SpriteBatch spriteBatch)
     {
-        if (IsMouseHovering) HudTooltipText.Show("[c/E3C989:" + Plain(label) + "]\n[c/F0A66E:" + Plain(formatted) + "]" + (string.IsNullOrEmpty(tip) ? "" : "\n" + Plain(tip)));
+        if (IsMouseHovering) HudTooltipText.Show("[c/E3C989:" + Plain(label) + "]\n[c/" + semanticHex + ":" + Plain(formatted) + "]" + (string.IsNullOrEmpty(tip) ? "" : "\n" + Plain(tip)));
     }
 }

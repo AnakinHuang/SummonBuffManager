@@ -1,0 +1,71 @@
+using System;
+using System.Linq;
+using AnakinsQoL.Internal;
+using S = AnakinsQoL.Internal.StatisticsValueState;
+
+int passed = 0;
+void Check(string name, bool ok) { if (!ok) throw new Exception(name); passed++; }
+string[] R(string id="A.1", string state="Normal") => new[]{id,"Section","Label","0","Tooltip",state};
+bool Valid(string[][] x,int max=128) => StatisticsRows.TryCopy(x,max,out _);
+foreach (S state in Enum.GetValues<S>())
+{
+    Check("exact state " + state, StatisticsRows.TryState(state.ToString(),out var parsed) && parsed==state);
+    Check("valid row " + state, Valid(new[]{R(state:state.ToString())}));
+}
+Check("unknown",!StatisticsRows.TryState("Unknown",out _));
+Check("case sensitive",!StatisticsRows.TryState("normal",out _));
+Check("numeric enum denied",!StatisticsRows.TryState("0",out _));
+Check("null state denied",!StatisticsRows.TryState(null,out _));
+Check("empty",Valid(Array.Empty<string[]>()));
+Check("null",!Valid(null));
+Check("wrong payload",!StatisticsRows.TryCopy(new object[0],128,out _));
+Check("null row",!Valid(new string[][]{null}));
+Check("V1 not V2",!Valid(new[]{R().Take(5).ToArray()}));
+Check("seven fields denied",!Valid(new[]{R().Append("").ToArray()}));
+Check("duplicate ID",!Valid(new[]{R(),R()}));
+Check("case distinct ID",Valid(new[]{R("a"),R("A")}));
+Check("non-ASCII ID",!Valid(new[]{R("中")}));
+Check("space ID",!Valid(new[]{R("a b")}));
+Check("empty ID",!Valid(new[]{R("")}));
+Check("valid punctuation",Valid(new[]{R("A-0_.")}));
+var row=R(new string('A',128));
+row[1]=new string('b',128);row[2]=new string('c',256);row[3]=new string('d',256);row[4]=new string('e',1024);
+Check("inclusive all lengths",Valid(new[]{row}));
+for(int i=0;i<5;i++){var tooLong=(string[])row.Clone();tooLong[i]+="x";Check("field over limit "+i,!Valid(new[]{tooLong}));}
+row=R();row[1]="";row[3]="";row[4]="";
+Check("empty optional fields",Valid(new[]{row}));
+row[2]=" ";Check("blank label denied",!Valid(new[]{row}));
+row=R();row[4]="a\r\nb\tc";Check("tooltip multiline allowed",Valid(new[]{row}));
+row[3]="a\nb";Check("value control denied",!Valid(new[]{row}));
+row=R();row[4]="a\0b";Check("tooltip NUL denied",!Valid(new[]{row}));
+row=R();row[2]=null;Check("null label denied",!Valid(new[]{row}));
+Check("128 statistics",Valid(Enumerable.Range(0,128).Select(i=>R("id"+i)).ToArray()));
+Check("129 statistics denied",!Valid(Enumerable.Range(0,129).Select(i=>R("id"+i)).ToArray()));
+Check("256 status",Valid(Enumerable.Range(0,256).Select(i=>R("id"+i)).ToArray(),256));
+Check("257 status denied",!Valid(Enumerable.Range(0,257).Select(i=>R("id"+i)).ToArray(),256));
+var input=new[]{R(state:"Observed"),R("A.2","Error")};
+Check("copy validated",StatisticsRows.TryCopy(input,128,out var copy));
+Check("nested copied",!ReferenceEquals(input,copy)&&!ReferenceEquals(input[0],copy[0]));
+copy[0][3]="mutated";Check("copy independent",input[0][3]=="0");
+Check("atomic failure",!StatisticsRows.TryCopy(new[]{R(),R("bad id")},128,out var empty)&&empty.Length==0);
+var v1=StatisticsRows.V1(input);
+Check("five fields",v1.All(r=>r.Length==5));
+Check("projection exact",v1[0].SequenceEqual(input[0].Take(5))&&v1[1].SequenceEqual(input[1].Take(5)));
+v1[0][0]="mutated";Check("projection copy",input[0][0]=="A.1");
+Check("V1 no inference",StatisticsRows.Hex(new[]{"id","","label","Error",""},"ABCDEF")=="ABCDEF");
+Check("ordinary zero",StatisticsRows.Hex(R(),"ABCDEF")=="ABCDEF");
+Check("observed",StatisticsRows.Hex(S.Observed,"ABCDEF")=="7DDC9B");
+Check("disabled",StatisticsRows.Hex(S.Disabled,"ABCDEF")=="AAAAAA");
+Check("unavailable",StatisticsRows.Hex(S.Unavailable,"ABCDEF")=="AAAAAA");
+Check("external",StatisticsRows.Hex(S.ExternalOwner,"ABCDEF")=="AAAAAA");
+Check("partial",StatisticsRows.Hex(S.Partial,"ABCDEF")=="F0A66E");
+Check("suppressed",StatisticsRows.Hex(S.Suppressed,"ABCDEF")=="F0A66E");
+Check("error",StatisticsRows.Hex(S.Error,"ABCDEF")=="FF6E6E");
+Check("actual visible normal",StatisticsRows.Hud("Visible")==S.Normal);
+Check("hidden ordinary",StatisticsRows.Hud("Hidden")==S.Normal);
+Check("suspended",StatisticsRows.Hud("Suspended")==S.Suppressed);
+Check("unavailable HUD",StatisticsRows.Hud("Unavailable")==S.Unavailable);
+Check("enabled state",StatisticsRows.Enabled(true)==S.Normal && StatisticsRows.Enabled(false)==S.Disabled);
+Check("sample validity",StatisticsRows.Available(true)==S.Normal && StatisticsRows.Available(false)==S.Unavailable);
+if(passed != 70) throw new Exception($"Unexpected V2 count: {passed}/70");
+Console.WriteLine($"Shared statistics V2: {passed}/70 PASS");

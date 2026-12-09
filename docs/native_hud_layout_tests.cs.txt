@@ -1091,3 +1091,22 @@ Check("counter reflow does not allocate a conflicting only cell",
         false, 41, 50, out _, false, new[] { new NativeHudReservation(0, 34, 3, 5) }));
 if (passed != 10) throw new Exception($"Unexpected review counter footprint cases: {passed}/10.");
 Console.WriteLine($"Review counter footprint: {passed}/10 PASS");
+
+passed = 0;
+string[] V2Row(string id, string section, string state) => new[]{id,section,id,"0","Tip",state};
+var v2Status = new[]{V2Row("X","A","Normal"),V2Row("Y","B","Partial"),V2Row("Z","A","Observed"),V2Row("W","","Unavailable")};
+Check("V2 status accepts six fields",StatusBuffPolicy.TryCopyV2(v2Status,out var v2Copy) && v2Copy.Length==4);
+Check("state preserved",v2Copy[1].State==StatisticsValueState.Partial && v2Copy[2].State==StatisticsValueState.Observed);
+var v2Grouped=StatusBuffPolicy.Filter(v2Copy,"");
+Check("first section order",v2Grouped.Where(x=>x.Header).Select(x=>x.Row.Section).SequenceEqual(new[]{"A","B"}));
+Check("within-group order",v2Grouped.Where(x=>!x.Header).Select(x=>x.Row.Id).SequenceEqual(new[]{"X","Z","Y","W"}));
+Check("source order unchanged",v2Copy.Select(x=>x.Id).SequenceEqual(new[]{"X","Y","Z","W"}));
+Check("empty section no heading",!v2Grouped.Any(x=>x.Header && x.Row.Section==""));
+Check("search after grouping",StatusBuffPolicy.Filter(v2Copy,"Z").Count(x=>!x.Header)==1);
+Check("invalid state rejected",!StatusBuffPolicy.TryCopyV2(new[]{V2Row("X","A","Bad")},out var badV2) && badV2.Length==0);
+Check("legacy accepted as ordinary",StatusBuffPolicy.TryCopy(new[]{new[]{"id","A","Label","Unavailable",""}},out var legacyV2) && legacyV2[0].State==StatisticsValueState.Normal);
+Check("literal value retained",StatusBuffPolicy.TryCopyV2(new[]{new[]{"id","A","L","[c/FF0000:X]","","Normal"}},out var literalV2) && literalV2[0].Value=="［c/FF0000:X］");
+Check("V2 does not accept V1",!StatusBuffPolicy.TryCopyV2(new[]{new[]{"id","A","L","0",""}},out _));
+Check("V2 empty",StatusBuffPolicy.TryCopyV2(Array.Empty<string[]>(),out var v2Empty)&&v2Empty.Length==0);
+if(passed != 12) throw new Exception($"Unexpected typed status rows: {passed}/12");
+Console.WriteLine($"Typed status rows: {passed}/12 PASS");

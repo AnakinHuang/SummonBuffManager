@@ -322,7 +322,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "f79c7c875c4089b9aab118b2e74c7316443e8f2f"
+expected_hash = "476a205a198dfc9eca3bbb5780c1168fb833f3ea"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -508,17 +508,17 @@ stats_window = read("Common/Hud/StatisticsWindowSystem.cs")
 stats_state = read("Common/Hud/StatisticsWindowState.cs")
 stats_layout = read("Common/Hud/StatisticsWindowLayout.cs")
 stats_policy = read("Common/Hud/StatisticsWindowPolicy.cs")
-require(all(token in stats for token in ("Buffs.Free", "Summons.Free", "Summons.Utilization", "Priority.Enabled", "Priority.Mode", "Priority.Staff", "Priority.Capacity", "Priority.Targets", "Priority.Prediction", "CurrentRemovalPreview(player)", "StatisticsWindowPolicy.FreeSlots")) and "BuffStatistics.GetRows()" in stats_state and "GetBuffStatisticsRowsV1" in compat and "SummonRosterCounts" not in stats and "UpdateRemovalPreview" not in stats, "Single expanded read-only statistics source without roster polling or forced prediction")
+require(all(token in stats for token in ("Buffs.Free", "Summons.Free", "Summons.Utilization", "Priority.Enabled", "Priority.Mode", "Priority.Staff", "Priority.Capacity", "Priority.Targets", "Priority.Prediction", "CurrentRemovalPreview(player)", "StatisticsWindowPolicy.FreeSlots")) and "BuffStatistics.GetRowsV2()" in stats_state and "GetBuffStatisticsRowsV1" in compat and "SummonRosterCounts" not in stats and "UpdateRemovalPreview" not in stats, "Single expanded read-only statistics source without roster polling or forced prediction")
 require('KeybindLoader.RegisterKeybind(Mod, "ToggleBuffStatistics", Keys.None)' in stats_window and "Player.whoAmI != Main.myPlayer" in stats_window and "CanPresent()" in stats_window and "state.OwnsPointer" in stats_window and "PublicApiPolicy.RecentCommit" in stats_window and '"Statistics"' in public_api and "StatisticsWindowSystem>().PublicState" in public_api, "Local unbound statistics window and committed public HUD state")
 require(all(token in stats_state for token in ("new StepButton", "new UIScrollbar()", "StatisticsWindowPolicy.Bounds", "StatisticsWindowPolicy.RefreshDue", "Main.LocalPlayer.mouseInterface = true", "PlayerInput.LockVanillaMouseScroll", "layout.Locked", "layout.Save(modOwner)")) and "Opacity = 75" in stats_layout and 'File.Move(temp, FilePath, true)' in stats_layout and "RefreshTicks = 6" in stats_policy and "HudTooltipText.Show" in read("Common/Hud/StatisticsRow.cs"), "Series statistics layout, bounded refresh, native scrollbar and localized row tooltip")
 read_only_section = read("Common/Hud/ReadOnlySection.cs")
 require("new ReadOnlySection(group)" in stats_state and "Height.Set(34, 0)" in read_only_section and "band.Left.Set(8, 0)" in read_only_section and 'new("", 1f)' in read("Common/Hud/StatisticsRow.cs"), "Shared read-only section and native-size typography")
-require("StatisticsWindowPolicy.FitText" in management and "fitWhole: true" in management and "item.Row.Label + \": \" + item.Row.Value" in management and "BuffHudPreviewState.OwnerLine(group.Key.Owner)" in management and "BuffHudPreviewState.StatusTitle" in render_state, "Readable status values, complete hover and native search preservation")
+require("StatisticsWindowPolicy.FitText" in management and "fitWhole: true" in management and "StatisticsRows.Hex(item.Row.State" in management and "BuffHudPreviewState.OwnerLine(group.Key.Owner)" in management and "BuffHudPreviewState.StatusTitle" in render_state, "Readable status values, complete hover and native search preservation")
 require("StatisticsWindowPolicy.cs" in read("docs/test_native_hud_layout.py") and "Unexpected statistics window cases: {passed}/15" in read("docs/native_hud_layout_tests.cs.txt"), "Pure statistics layout and numeric regression cases")
 require("!StatisticsWindowSystem.PointerOwned" in compact and "panel.Contains(mouse) && !StatisticsWindowSystem.PointerOwned" in management and "StatisticsWindowSystem.PointerOwned || !selected.HasValue" in management and "StatisticsWindowPolicy.FitText" in read("Common/Hud/StatisticsRow.cs"), "Owned overlap pointer isolation and fitted display with full tooltip")
 # III-B.5c explicit runtime contract evidence, no periodic diagnostic scan.
 statistics_diag = read("Common/Hud/StatisticsDiagnostics.cs")
-require('KeybindLoader.RegisterKeybind(Mod, "PrintBuffStatistics", Keys.None)' in stats_window and "ToggleKey = PrintKey = null;" in stats_window and "if (!printPending && !auditPending) return;" in statistics_diag and "BuffStatistics.GetRows()" in statistics_diag and "Mod.Call(" in statistics_diag and "schema=III-B.5c-v1" in statistics_diag and "public override void OnWorldUnload()" in statistics_diag and "RequestAudit()" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Explicit local completed-tick statistics and API audit lifecycle")
+require('KeybindLoader.RegisterKeybind(Mod, "PrintBuffStatistics", Keys.None)' in stats_window and "ToggleKey = PrintKey = null;" in stats_window and "if (!printPending && !auditPending) return;" in statistics_diag and "BuffStatistics.GetRowsV2()" in statistics_diag and "Mod.Call(" in statistics_diag and "schema=III-B.5c-v1" in statistics_diag and "public override void OnWorldUnload()" in statistics_diag and "RequestAudit()" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Explicit local completed-tick statistics and API audit lifecycle")
 require("Main.netMode == NetmodeID.Server" in stats and "player.whoAmI == Main.myPlayer" in stats and "player.buffTime[i] > 0" in public_api and "!budgetReliable && additional > 0" in api_policy and "Unexpected public contract cases: {passed}/12" in read("docs/native_hud_layout_tests.cs.txt"), "Local active identity and fail-closed numeric contract")
 for lang in ("en-US", "zh-Hans"):
     require(all(token in read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson") for token in ("PrintBuffStatistics.DisplayName:", "StatisticsAudit:", "StatisticsAuditFailed:")), f"{lang}: statistics diagnostics localization")
@@ -529,7 +529,7 @@ for loc in sorted((root / "Localization").rglob("*.hjson")):
 
 value_palette_raw = (root / "Common/UI/SeriesValueColor.cs").read_bytes()
 require(hashlib.sha1(b"blob " + str(len(value_palette_raw)).encode() + b"\0" + value_palette_raw).hexdigest() == "15711ae3236ea37cd24b91aebbc68494b785f4c8", "Shared provider value palette")
-require("SeriesValueColor.ForOwner(StatusBuffRegistry.OwnerName(group.Key.Type), gold)" in read("Common/Hud/GroupManagementPanel.cs") and "valueColor, fit);" in read("Common/Hud/GroupManagementPanel.cs") and "registration.Source.Name" in read("Common/Hud/StatusBuffRegistry.cs"), "Status values use actual registered provider palette")
+require("SeriesValueColor.ForOwner(StatusBuffRegistry.OwnerName(group.Key.Type), gold)" in read("Common/Hud/GroupManagementPanel.cs") and "rowColor, fit);" in read("Common/Hud/GroupManagementPanel.cs") and "registration.Source.Name" in read("Common/Hud/StatusBuffRegistry.cs"), "Status values use actual registered provider palette")
 
 for lang, hover, chat in (("en-US", "1–4 entries per page", "(12 entries per page)"), ("zh-Hans", "每页显示 1–4 项", "（每页 12 项）")):
     loc = read("Localization/Config/" + lang + "_Mods.SummonBuffManager.hjson")
@@ -605,6 +605,10 @@ require(hashlib.sha1(b"blob " + str(len(layout_raw)).encode() + b"\0" + layout_r
 
 require("RegisterLmc" in mod and "lastCulture" in read("Common/UI/TooltipCatalogPager.cs"), "F.4 independent optional registrations and culture-aware catalog")
 
+typed_raw = (root / "Common/UI/StatisticsRows.cs").read_bytes()
+require(hashlib.sha1(b"blob " + str(len(typed_raw)).encode() + b"\0" + typed_raw).hexdigest() == "ad5ac30f1b7da341b78a1c86550a9796f988ac37", "Shared V2 statistics source")
+require(all(t in mod for t in ("GetStatisticsApiVersionV2", "GetStatisticsRowsV2", "GetStatusBuffRowsApiVersionV2", "PublishStatusBuffRowsV2")), "Additive statistics and status publication")
+require("StatisticsRows.TryCopy" in status_policy and "GroupBy" in status_policy and "PublishV2" in status_registry, "Typed status data and grouped presentation")
 for error in errors:
     print("ERROR:", error)
 if errors:

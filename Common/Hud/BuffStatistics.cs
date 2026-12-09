@@ -1,3 +1,4 @@
+using AnakinsQoL.Internal;
 using System;
 using System.Globalization;
 using System.Collections.Generic;
@@ -52,7 +53,9 @@ internal static class BuffStatistics
         return result;
     }
 
-    internal static string[][] GetRows()
+    internal static string[][] GetRows() => StatisticsRows.V1(GetRowsV2());
+
+    internal static string[][] GetRowsV2()
     {
         if (!TryLocalPlayer(out Player player)) return Array.Empty<string[]>();
         int active = ActiveBuffSlots(player);
@@ -79,30 +82,41 @@ internal static class BuffStatistics
         string Flag(bool value) => L(value ? "StatisticsEnabled" : "StatisticsDisabled");
         string unavailable = L("StatisticsUnavailable");
         string Number(double value) => double.IsFinite(value) && value >= 0 ? value.ToString("0.######", culture) : unavailable;
-        void Add(string id, string section, string key, string value) =>
-            rows.Add(new[] { id, L(section), L(key), value, L(key + "Tip") });
+        void Add(string id, string section, string key, string value, StatisticsValueState state = StatisticsValueState.Normal) =>
+            rows.Add(StatisticsRows.Row(id, L(section), L(key), value, L(key + "Tip"), state));
         // Preserve the six legacy rows, IDs and relative order exactly.
         // New Buff row belongs with the Buff section, before Summons.
         rows.Insert(4, new[] { "Buffs.Free", L("StatisticsBuffs"), L("StatisticsBuffFree"),
             Math.Max(0, Player.MaxBuffs - active).ToString(culture), L("StatisticsBuffFreeTip") });
+        for (int i = 0; i < rows.Count; i++)
+        {
+            var r = rows[i];
+            rows[i] = StatisticsRows.Row(r[0],r[1],r[2],r[3],r[4],
+                r[0] == "Summons.Slots" ? StatisticsRows.Available(float.IsFinite(player.slotsMinions) && player.maxMinions >= 0) : StatisticsValueState.Normal);
+        }
+        double free = StatisticsWindowPolicy.FreeSlots(player.slotsMinions, player.maxMinions);
         Add("Summons.Free", "StatisticsSummons", "StatisticsSummonFree",
-            Number(StatisticsWindowPolicy.FreeSlots(player.slotsMinions, player.maxMinions)));
+            Number(free), StatisticsRows.Available(double.IsFinite(free) && free >= 0));
+        var utilization = StatisticsWindowPolicy.Utilization(player.slotsMinions, player.maxMinions);
         Add("Summons.Utilization", "StatisticsSummons", "StatisticsUtilization",
-            StatisticsWindowPolicy.Utilization(player.slotsMinions, player.maxMinions) is double percent
-                ? percent.ToString("0.#", culture) + "%" : unavailable);
-        Add("Priority.Enabled", "StatisticsPriority", "StatisticsPriorityEnabled", Flag(priority.PriorityEffective(player)));
+            utilization is double percent ? percent.ToString("0.#", culture) + "%" : unavailable,
+            StatisticsRows.Available(utilization.HasValue));
+        bool enabledActive = priority.PriorityEffective(player);
+        Add("Priority.Enabled", "StatisticsPriority", "StatisticsPriorityEnabled", Flag(enabledActive), StatisticsRows.Enabled(enabledActive));
         Add("Priority.Mode", "StatisticsPriority", "StatisticsRemovalMode", settings.RemovalMode switch
         {
             MinionRemovalMode.SmartFILO => "SM FILO",
             MinionRemovalMode.SmartFIFO => "SM FIFO",
             _ => settings.RemovalMode.ToString()
         });
-        Add("Priority.Staff", "StatisticsPriority", "StatisticsStaff", Flag(priority.StaffEffective(player)));
-        Add("Priority.Capacity", "StatisticsPriority", "StatisticsCapacityDrop", Flag(priority.CapacityEffective(player)));
+        bool staffActive = priority.StaffEffective(player);
+        Add("Priority.Staff", "StatisticsPriority", "StatisticsStaff", Flag(staffActive), StatisticsRows.Enabled(staffActive));
+        bool capacityActive = priority.CapacityEffective(player);
+        Add("Priority.Capacity", "StatisticsPriority", "StatisticsCapacityDrop", Flag(capacityActive), StatisticsRows.Enabled(capacityActive));
         Add("Priority.Targets", "StatisticsPriority", "StatisticsTargets",
-            preview == null ? unavailable : TargetSummary(preview));
+            preview == null ? unavailable : TargetSummary(preview), StatisticsRows.Available(preview != null));
         Add("Priority.Prediction", "StatisticsPriority", "StatisticsPrediction",
-            preview == null ? unavailable : L(preview.Reference ? "StatisticsReference" : "StatisticsActualPrediction"));
+            preview == null ? unavailable : L(preview.Reference ? "StatisticsReference" : "StatisticsActualPrediction"), StatisticsRows.Available(preview != null));
         return rows.ToArray();
     }
 }

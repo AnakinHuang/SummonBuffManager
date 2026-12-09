@@ -1,0 +1,475 @@
+{
+  "schema": 1,
+  "status": "AUTHORED_NOT_EXECUTED",
+  "ds": "476a205a198dfc9eca3bbb5780c1168fb833f3ea",
+  "shared_rows": "ad5ac30f1b7da341b78a1c86550a9796f988ac37",
+  "target": {
+    "sha256": "a77d5c150323acb3cf12dd13c5ce2b928eeced9b99768cd59f71a81a68027141",
+    "cecil_sha256": "831dca77470d85cb6ffbea3072daa7a3df5b7c9fcfd9c3f43674a9be99d4bfcf",
+    "mvid": "8805824b-0d0b-4ae4-a8c3-1512ad3fe91c"
+  },
+  "repos": [
+    {
+      "id": "SummonBuffManager",
+      "repo": "SummonBuffManager",
+      "branch": "dev/v3.0.1",
+      "head": "RUNNER_HEAD",
+      "rows": 15,
+      "tests": [
+        {
+          "path": "docs/test_buff_grouping.py",
+          "kind": "script",
+          "sections": [
+            [
+              "Buff grouping",
+              210
+            ]
+          ]
+        },
+        {
+          "path": "docs/test_minion_policy.py",
+          "kind": "script",
+          "sections": [
+            [
+              "Minion planner",
+              43
+            ],
+            [
+              "Removal preview",
+              32
+            ],
+            [
+              "Removal preview API",
+              5
+            ]
+          ]
+        },
+        {
+          "path": "docs/test_native_hud_layout.py",
+          "kind": "script",
+          "sections": [
+            [
+              "Native HUD shadow layout",
+              14
+            ],
+            [
+              "Native visibility layout",
+              17
+            ],
+            [
+              "Native compact command policy",
+              27
+            ],
+            [
+              "Group tooltip layout",
+              12
+            ],
+            [
+              "Summon roster layout",
+              3
+            ],
+            [
+              "Summon count policy",
+              10
+            ],
+            [
+              "Equipment geometry and optical padding",
+              12
+            ],
+            [
+              "Equipment hook identity and storage policy",
+              14
+            ],
+            [
+              "Automatic native context and retry policy",
+              14
+            ],
+            [
+              "Equipment native order and re-preflight",
+              8
+            ],
+            [
+              "Group management section layout",
+              16
+            ],
+            [
+              "Reviewed QoT layout and management polish",
+              16
+            ],
+            [
+              "Equipment recovery, storage and management search",
+              16
+            ],
+            [
+              "Management centered list block",
+              4
+            ],
+            [
+              "Native cancellation request policy",
+              16
+            ],
+            [
+              "Management owner sections",
+              8
+            ],
+            [
+              "Management owner section scope",
+              8
+            ],
+            [
+              "Summon accounting evidence",
+              12
+            ],
+            [
+              "Summon entry trace bounds",
+              8
+            ],
+            [
+              "Named hook allowlist and compatibility hierarchy",
+              12
+            ],
+            [
+              "Trusted catalog and independent equipment policy",
+              12
+            ],
+            [
+              "Layout settings rejection recovery",
+              4
+            ],
+            [
+              "Semantic and gem icon policy",
+              8
+            ],
+            [
+              "Maintainer approved catalog",
+              4
+            ],
+            [
+              "Ordered native achievement fallback",
+              10
+            ],
+            [
+              "Paged tooltip catalog",
+              8
+            ],
+            [
+              "Bounded production profiling",
+              8
+            ],
+            [
+              "Compact native editor metrics",
+              4
+            ],
+            [
+              "Reviewed complex summon shapes",
+              14
+            ],
+            [
+              "Additional free-slot unit semantics",
+              11
+            ],
+            [
+              "Identity-separated rich catalog presentation",
+              10
+            ],
+            [
+              "Explicit profile command dispatch",
+              10
+            ],
+            [
+              "Status provider data and panel policy",
+              16
+            ],
+            [
+              "Status placement and count display",
+              17
+            ],
+            [
+              "Native status action policy",
+              12
+            ],
+            [
+              "Native status tooltip composition",
+              8
+            ],
+            [
+              "Summon slot accounting",
+              38
+            ],
+            [
+              "Public API schema",
+              15
+            ],
+            [
+              "Statistics window",
+              15
+            ],
+            [
+              "Public contract",
+              12
+            ],
+            [
+              "Context log debounce",
+              8
+            ],
+            [
+              "HUD ownership V2",
+              20
+            ],
+            [
+              "Series equipment coexistence",
+              4
+            ],
+            [
+              "A.1 compatibility consolidation",
+              12
+            ],
+            [
+              "A.2 native-first policy",
+              23
+            ],
+            [
+              "Review counter footprint",
+              10
+            ],
+            [
+              "Typed status rows",
+              12
+            ]
+          ]
+        },
+        {
+          "path": "docs/test_rounded_icons.py",
+          "kind": "script",
+          "sections": [
+            [
+              "Rounded icon geometry",
+              12
+            ]
+          ]
+        },
+        {
+          "path": "docs/test_summon_trace_analysis.py",
+          "kind": "unittest",
+          "count": 13
+        },
+        {
+          "path": "docs/test_normalize_text.py",
+          "kind": "unittest",
+          "count": 12
+        },
+        {
+          "path": "docs/test_statistics_v2.py",
+          "kind": "script",
+          "sections": [
+            [
+              "Shared statistics V2",
+              70
+            ]
+          ]
+        },
+        {
+          "path": "docs/test_joint_runner.py",
+          "kind": "unittest",
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "LiveModConfig",
+      "repo": "LiveModConfig",
+      "branch": "dev/v3.0.1",
+      "head": "35be724c560b42022874df3d0d60e5b36c3ded52",
+      "rows": 24,
+      "tests": [
+        {
+          "path": "docs/test_lmc_policy.py",
+          "kind": "script",
+          "sections": [
+            [
+              "LMC navigation, HUD, presentation, transaction and V1 policy",
+              143
+            ]
+          ]
+        },
+        {
+          "path": "docs/test_rounded_icons.py",
+          "kind": "script",
+          "sections": [
+            [
+              "Rounded icon geometry",
+              12
+            ]
+          ]
+        },
+        {
+          "path": "docs/test_normalize_text.py",
+          "kind": "unittest",
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "MovementSpeedLimiter",
+      "repo": "MovementSpeedLimiter",
+      "branch": "dev/v3.0.1",
+      "head": "97c8f7f4e5b3d7fb040c251a62f7753a03dd462c",
+      "rows": 76,
+      "tests": [
+        {
+          "path": "docs/test_config_lifecycle.py",
+          "kind": "script",
+          "sections": [
+            [
+              "MSL D.1 config and movement policy",
+              54
+            ]
+          ]
+        },
+        {
+          "path": "docs/test_statistics_policy.py",
+          "kind": "script",
+          "sections": [
+            [
+              "MSL statistics policy",
+              15
+            ],
+            [
+              "MSL expanded statistics policy",
+              17
+            ],
+            [
+              "MSL status policy",
+              15
+            ]
+          ]
+        },
+        {
+          "path": "docs/test_normalize_text.py",
+          "kind": "unittest",
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "ProjectileEffectOpacity",
+      "repo": "OpacityTransparencyController",
+      "branch": "dev/v3.0.1",
+      "head": "66e40ed42a0374dedcf993b66aa825d2e8a84fdf",
+      "rows": 42,
+      "tests": [
+        {
+          "path": "docs/test_config_lifecycle.py",
+          "kind": "script",
+          "sections": [
+            [
+              "OTC actual config scalar lifecycle",
+              24
+            ]
+          ]
+        },
+        {
+          "path": "docs/test_statistics_policy.py",
+          "kind": "script",
+          "sections": [
+            [
+              "OTC statistics, status and map policy",
+              71
+            ],
+            [
+              "OTC global opacity policy",
+              18
+            ]
+          ]
+        },
+        {
+          "path": "docs/test_normalize_text.py",
+          "kind": "unittest",
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "EquipmentVanitySwitch",
+      "repo": "EquipmentVanitySwitch",
+      "branch": "feature/v4.1.1-antisocial-style-equipment",
+      "head": "acc39bbf73980131e50c37bb751c0588ac0b5fb3",
+      "rows": 46,
+      "tests": [
+        {
+          "path": "docs/tests/VanitySlotPolicyTests.csproj",
+          "kind": "project",
+          "count": 77
+        },
+        {
+          "path": "docs/tests/FunctionalAccessoryPolicyTests.csproj",
+          "kind": "project",
+          "count": 54
+        },
+        {
+          "path": "docs/tests/AccessoryExecutionTests.csproj",
+          "kind": "project",
+          "count": 26
+        },
+        {
+          "path": "docs/tests/AccessoryOccupancyTests.csproj",
+          "kind": "project",
+          "count": 12
+        },
+        {
+          "path": "docs/tests/FunctionalArmorPolicyTests.csproj",
+          "kind": "project",
+          "count": 31
+        },
+        {
+          "path": "docs/tests/ArmorSetPolicyTests.csproj",
+          "kind": "project",
+          "count": 78
+        },
+        {
+          "path": "docs/tests/EquipmentObservationTests.csproj",
+          "kind": "project",
+          "count": 41
+        },
+        {
+          "path": "docs/tests/AccessoryTooltipPolicyTests.csproj",
+          "kind": "project",
+          "count": 31
+        },
+        {
+          "path": "docs/tests/FullFunctionalityRuntimeTests.csproj",
+          "kind": "project",
+          "count": 18
+        },
+        {
+          "path": "docs/test_normalize_text.py",
+          "kind": "unittest",
+          "count": 12
+        },
+        {
+          "path": "docs/test_bootstrap_shared.py",
+          "kind": "unittest",
+          "count": 4
+        },
+        {
+          "kind": "native",
+          "path": "docs/native_*_tests.cs.txt",
+          "sections": [
+            [
+              "Native argument layout",
+              8
+            ],
+            [
+              "Native functional anchors",
+              8
+            ],
+            [
+              "Native armor set anchors",
+              10
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

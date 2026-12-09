@@ -173,6 +173,19 @@ internal static class StatusBuffRegistry
         return true;
     }
 
+    internal static bool PublishV2(Mod source, int type, string[][] values)
+    {
+        if (!IsOpen(source, type)) return false;
+        if (!StatusBuffPolicy.TryCopyV2(values, out var copy))
+        {
+            rows = Array.Empty<StatusBuffRow>();
+            return false;
+        }
+        if (!rows.AsSpan().SequenceEqual(copy.AsSpan())) rows = copy;
+        lastPublishTick = Main.GameUpdateCount;
+        return true;
+    }
+
     internal static void SetOpen(int type)
     {
         int next = UsesPanel(type) ? type : 0;
