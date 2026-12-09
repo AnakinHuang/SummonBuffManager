@@ -322,7 +322,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "1390b9ad751f9dbcae217c4c0083b4a1434335db"
+expected_hash = "888860f948860e26efd535728479ee37fbd92fba"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -393,7 +393,7 @@ require(entry_unload is not None and re.search(r'^\s*StopFrameProbe\("world-unlo
 # Native color editor and opt-in named admission; preserve strict path and teardown.
 color_editor = read("Common/Hud/CustomTitleColorElement.cs")
 require(hud_config.count("[CustomModConfigItem(typeof(CustomTitleColorElement))]") == 3 and "SwatchSize = ConfigControlFrame.Size, RightInset = 10, HeaderHeight = NativeCustomEditorLayout.HeaderHeight" in color_editor and "ConfigControlFrame.Draw" in color_editor and "PrimitiveRangeElement<byte>" in color_editor and "RegisterScalarEditor" in mod, "Native right-aligned RGB preview and optional LMC scalar registration")
-require(re.search(r"\[DefaultValue\(true\)\]\s*\[BackgroundColor\(116, 46, 53\)\]\s*\[TooltipArgs\(NativeCompactPolicy.TrustedCatalogCommand\)\]\s*\[CustomModConfigItem\(typeof\(TrustedCatalogElement\)\)\]\s*public bool TrustedHudHookAllowlist = true;", hud_config) is not None and "NamedOuterHook" in compact_policy and "AdmitOuterHook" in compact_policy and "method == outer && (NativeCompactPolicy.AdmitOuterHook" in compact and "h.AssemblyMatches" in compact_policy and "EquipmentLayoutAllowed" in compact_policy and "ExperimentalEquipmentAllowed" in compact_policy and "EquipmentLayoutAllowed(equipmentScope, compatibility) && experimental" in compact_policy and "compact.TrustedHudHookAllowlist !=" in frame and 'StopFrameProbe("compatibility-changed")' in hud_preview, "Scoped trusted hook admission and independent equipment layout hierarchy")
+require(re.search(r"\[DefaultValue\(true\)\]\s*\[BackgroundColor\(101, 70, 50, 224\)\]\s*\[TooltipArgs\(NativeCompactPolicy.TrustedCatalogCommand\)\]\s*\[CustomModConfigItem\(typeof\(TrustedCatalogElement\)\)\]\s*public bool TrustedHudHookAllowlist = true;", hud_config) is not None and "NamedOuterHook" in compact_policy and "AdmitOuterHook" in compact_policy and "method == outer && (NativeCompactPolicy.AdmitOuterHook" in compact and "h.AssemblyMatches" in compact_policy and "EquipmentLayoutAllowed" in compact_policy and "ExperimentalEquipmentAllowed" in compact_policy and "EquipmentLayoutAllowed(equipmentScope, compatibility) && experimental" in compact_policy and "compact.TrustedHudHookAllowlist !=" in frame and 'StopFrameProbe("compatibility-changed")' in hud_preview, "Scoped trusted hook admission and independent equipment layout hierarchy")
 name_editor = read("Common/Hud/CustomTitleNameElement.cs")
 require(hud_config.count("[CustomModConfigItem(typeof(CustomTitleNameElement))]") == 3 and "config = (BuffHudConfig)Item" in name_editor and "owner.config.CustomCaption(owner.id, owner.Value)" in name_editor and "owner.config.CustomColor(owner.id)" in name_editor and "Main.GetInputText(draft)" in name_editor and "owner.Value = draft;" in name_editor and "ChatManager.DrawColorCodedStringWithShadow" in name_editor and "TextDisplayFunction = ()" not in color_editor and "TextDisplayFunction = ()" not in name_editor and "typeof(CustomTitleNameElement), typeof(string)" in mod, "Pending config title palette and registered native/LMC name editor")
 require("Equipment & Vanity Switch 装备与时装切换器 (EquipmentVanitySwitch)" in compact_policy and "NativeCompactPolicy.ExtendedLayout(EffectiveMode)" in compact and "NativeCompactPolicy.ExtendedLayout(compact.EffectiveMode)" in frame, "A.1 local EVS catalog entry and promoted Default execution")
@@ -402,6 +402,35 @@ for lang in ("en-US", "zh-Hans"):
     loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
     allowlist_loc = loc.split("TrustedHudHookAllowlist: {", 1)[1].split("CompatibilityMode: {", 1)[0]
     require(allowlist_loc.count("{0}") == 1 and "Quality of Terraria" not in allowlist_loc and "Zenith Armor" not in allowlist_loc, f"{lang}: dynamic catalog tooltip without duplicated list")
+    mode_loc = loc.split("\t\tCompatibilityMode: {", 1)[1].split("\t\tNativeOrder: {", 1)[0]
+    modes = loc.split("\tHudCompatibilityMode: {", 1)[1].split("\n\t}", 1)[0]
+    safe = modes.split("Conservative: {", 1)[1].split("Default: {", 1)[0]
+    default = modes.split("Default: {", 1)[1].split("NativeFirst: {", 1)[0]
+    experimental = modes.split("NativeFirst: {", 1)[1]
+    is_zh = lang == "zh-Hans"
+    maintenance = "[c/7DDC9B:［持续更新］]" if is_zh else "[c/7DDC9B:［Continuously updated］]"
+    risk = "[c/FF6E6E:［风险自负］]" if is_zh else "[c/FF6E6E:［Use at your own risk］]"
+    def first_tooltip_line(block):
+        return block.split("'''", 2)[1].strip().splitlines()[0].strip()
+    def exact_label(block, value):
+        # The native serializer may keep or remove optional quotes.
+        return any(line.strip() in ("Label: " + value, 'Label: "' + value + '"')
+                   for line in block.splitlines())
+    require(exact_label(allowlist_loc, "[c/7DDC9B:" + ("受信任 HUD Hook 白名单" if is_zh else "Trusted HUD hook allowlist") + "]") and
+        first_tooltip_line(allowlist_loc) == maintenance and "[c/FF6E6E:" not in allowlist_loc and "[c/FF9696:" not in allowlist_loc,
+        f"{lang}: green maintenance catalog on ordinary row")
+    require(first_tooltip_line(mode_loc) == risk and mode_loc.count("[c/FF6E6E:") == 1 and
+        exact_label(mode_loc, "HUD 兼容模式" if is_zh else "HUD compatibility mode") and
+        exact_label(safe, "[c/7DDC9B:" + ("安全模式" if is_zh else "Safe mode") + "]") and
+        exact_label(default, "[c/E3C989:" + ("默认模式" if is_zh else "Default mode") + "]") and
+        exact_label(experimental, "[c/FF9696:" + ("实验性兼容" if is_zh else "Experimental compatibility") + "]") and
+        first_tooltip_line(experimental) == risk and "[c/FF6E6E:" not in safe + default and
+        "[c/FF9696:" not in safe + default,
+        f"{lang}: mixed-risk parent heading and green/gold/red mode choices")
+    excluded = loc.split("\t\tNativeOnly: {", 1)[1].split("\n\t\t}", 1)[0]
+    require(exact_label(excluded, "排除召唤物" if is_zh else "Excluded summons"),
+        f"{lang}: exclusion label with stable NativeOnly identity")
+
 for lang in ("en-US", "zh-Hans"):
     require("TrustedHudHookAllowlist:" in read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson"), f"{lang}: named allowlist localization")
 require("armed-next-world seconds={seconds}" in hud_preview and "state={EntryTraceStatus()} finalDumpOk={ok}" in hud_preview and "admission={admission}" in compact, "Explicit entry status and reviewed versus named hook admission evidence")

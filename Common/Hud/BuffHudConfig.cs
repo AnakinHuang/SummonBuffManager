@@ -28,7 +28,7 @@ public sealed class BuffHudConfig : ModConfig
     public bool NativeIntegration;
 
     [DefaultValue(true)]
-    [BackgroundColor(116, 46, 53)]
+    [BackgroundColor(101, 70, 50, 224)]
     [TooltipArgs(NativeCompactPolicy.TrustedCatalogCommand)]
     [CustomModConfigItem(typeof(TrustedCatalogElement))]
     public bool TrustedHudHookAllowlist = true;

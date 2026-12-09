@@ -127,7 +127,7 @@ Configs: {
 		}
 
 		NativeOnly: {
-			Label: Native handling only
+			Label: Excluded summons
 			Tooltip:
 				'''
 				Exclude these projectile types from proactive SBM removal.
@@ -222,16 +222,17 @@ Configs: {
 		}
 
 		TrustedHudHookAllowlist: {
-			Label: "[c/FF9696:Trusted HUD hook allowlist]"
+			Label: "[c/7DDC9B:Trusted HUD hook allowlist]"
 			Tooltip:
 				'''
-				[c/FF6E6E:［Use at your own risk］]
-				Default on. Admit catalog-owned outer HUD hooks.
-				In Default mode, select experimental compatibility when
+				[c/7DDC9B:［Continuously updated］]
+				Default on. Admit verified catalog-owned outer HUD hooks.
+				In Default mode, enable experimental compatibility when
 				all observed relevant HUD hooks and global draw extensions
-				are catalog-owned. Mixed or unknown owners do not elevate.
+				are catalog-owned.
+				Mixed or unknown owners do not elevate.
 				Safe mode stays Safe, retaining known compatibility adapters.
-				Off follows the selected mode and exact reviewed hooks.
+				Off follows the selected mode and reviewed hook rules.
 
 				Hover: Page Up / Page Down; 1–4 entries per page,
 				depending on available screen space.
@@ -244,14 +245,14 @@ Configs: {
 			Label: HUD compatibility mode
 			Tooltip:
 				'''
-				Default: Default mode. Safe mode retains strict layout checks.
+				[c/FF6E6E:［Use at your own risk］]
+				Defaults to Default mode. Safe retains strict layout checks.
 				Default supports irregular layouts, verified Mod-owned
 				outer hooks and native pass-through for custom Buffs.
-				[c/FF6E6E:［Use at your own risk］]
 				Experimental attempts native extensions without legacy
 				foreign-hook admission gates. Custom geometry stays native.
-				Unknown foreign drawing may overlap; all modes retain
-				SBM's attachment, transaction and input recovery.
+				Unknown foreign drawing may overlap.
+				All modes retain SBM attachment, transaction and input recovery.
 				'''
 		}
 
@@ -696,18 +697,22 @@ Configs: {
 
 	HudCompatibilityMode: {
 		Conservative: {
-			Label: Safe mode
-			Tooltip: Strict native layout checks and passive recovery. The catalog does not elevate this mode.
+			Label: "[c/7DDC9B:Safe mode]"
+			Tooltip:
+				'''
+				Strict native layout checks and passive recovery.
+				The catalog does not elevate this mode.
+				'''
 		}
 
 		Default: {
-			Label: Default mode
+			Label: "[c/E3C989:Default mode]"
 			Tooltip:
 				'''
 				Former Experimental compatibility. Supports reflow,
 				verified Mod-owned outer hooks and native pass-through.
-				Other interfaces may overlap visually. Retains membership,
-				attachment, resource and interaction checks.
+				Other interfaces may overlap visually.
+				Retains membership, attachment, resource and input checks.
 				'''
 		}
 
