@@ -317,7 +317,7 @@ require("unknown = Native(\"UI/Bestiary/Icon_Locked\", warn);" in group_icons an
 require("0.80f, stepX, stepY" in renderer and "Color.Black * shadowOpacity" in renderer, "Bounded larger occupancy and lighter member shadow")
 require(all(token in compact for token in ("EquipmentHash", "IL_Main_DrawInventory", "EquipmentLayoutAccepted(samples, EquipmentLayoutCompatibility, ExperimentalEquipmentLayout)", "EquipmentCellFits", "EquipmentCounterHeight", "unreviewed-equipment-transform", "unreviewed-equipment-duration", "iconOpacity: individualOpacity")) and "NeedsPreflight" in frame and "equipmentPreflightEvents++ < 32" in frame and "StartFrameProbe(true, true)" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Independent equipment transaction and passive preflight")
 require(all(token in hud_config for token in ("public int GroupOpacity = 75;", "public int TooltipOpacity = 75;", "public int IndividualOpacity = 100;")) and "config.TooltipOpacity" in render_state and "config.IndividualOpacity" in render_state and "config.IndividualOpacity" in group_icons and "GroupTooltipLayout.TopPadding" in render_state and "VerticalPadding" in tooltip_layout, "Three alpha controls and optical top inset")
-require(all(token in compact for token in ("NativeCompactPolicy.ReviewedEquipmentHook(identity)", "mod.Code == assembly", "method.Module.ModuleVersionId", "method.MetadataToken", "SHA256.HashData(bytes)", "if (rejected != null) throw", "kind=detour reviewed=", "kind=il reviewed=")) and all(token in compact_policy for token in ("0.8.7.6", "0.6.6.5", "b3fdca8f-29bf-49f3-baef-2cd0311c2c49", "5b69f4ff-4cfc-4de5-ba85-ac28aab903c0", "0x0600023E", "0x0600002F", "h.AssemblyMatches", "chest >= -5")) and "equipmentMode && method == outer" in compact and "IsEquipmentCompact && !NativeCompactPolicy.EquipmentStorageClear(Main.LocalPlayer.chest)" in frame and "SessionContextBlock() == null" in frame, "Exact equipment hook allowlist, full diagnostics and storage isolation")
+require(all(token in compact for token in ("NativeCompactPolicy.ReviewedEquipmentHook(identity)", "mod.Code == assembly", "method.Module.ModuleVersionId", "method.MetadataToken", "SHA256.HashData(bytes)", "if (!NativeCompactPolicy.TryExtensionScope(mode, catalogPath, rejected == null))", "kind=detour reviewed=", "kind=il reviewed=")) and all(token in compact_policy for token in ("0.8.7.6", "0.6.6.5", "b3fdca8f-29bf-49f3-baef-2cd0311c2c49", "5b69f4ff-4cfc-4de5-ba85-ac28aab903c0", "0x0600023E", "0x0600002F", "h.AssemblyMatches", "chest >= -5")) and "equipmentMode && method == outer" in compact and "IsEquipmentCompact && !NativeCompactPolicy.EquipmentStorageClear(Main.LocalPlayer.chest)" in frame and "SessionContextBlock() == null" in frame, "Exact equipment hook allowlist, full diagnostics and storage isolation")
 require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh default")
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
@@ -528,7 +528,7 @@ for loc in sorted((root / "Localization").rglob("*.hjson")):
         require(False, f"{loc.relative_to(root)}: {issue}")
 
 value_palette_raw = (root / "Common/UI/SeriesValueColor.cs").read_bytes()
-require(hashlib.sha1(b"blob " + str(len(value_palette_raw)).encode() + b"\0" + value_palette_raw).hexdigest() == "b4539cde726dfa87c0dd8350fc32dbf32c251e92", "Shared provider value palette")
+require(hashlib.sha1(b"blob " + str(len(value_palette_raw)).encode() + b"\0" + value_palette_raw).hexdigest() == "15711ae3236ea37cd24b91aebbc68494b785f4c8", "Shared provider value palette")
 require("SeriesValueColor.ForOwner(StatusBuffRegistry.OwnerName(group.Key.Type), gold)" in read("Common/Hud/GroupManagementPanel.cs") and "valueColor, fit);" in read("Common/Hud/GroupManagementPanel.cs") and "registration.Source.Name" in read("Common/Hud/StatusBuffRegistry.cs"), "Status values use actual registered provider palette")
 
 for lang, hover, chat in (("en-US", "1–4 entries per page", "(12 entries per page)"), ("zh-Hans", "每页显示 1–4 项", "（每页 12 项）")):
@@ -575,6 +575,25 @@ require("NamedSeriesEquipmentHook" in compact_policy and
         "method == outer && namedTrust" in compact and "trusted-series-outer" in compact and
         "Unexpected series equipment cases: {passed}/4" in read("docs/native_hud_layout_tests.cs.txt"),
         "Scoped EVS equipment outer coexistence; catalog enabled")
+require("NativeHudLayoutPlanner.SummonFootprint(p.X, p.Y, equipmentMode)" in compact and
+    "counter.FitsViewport(Main.screenWidth, Main.screenHeight)" in compact and
+    "other.Intersects(footprint)" in compact and "occupied.Add(footprint)" in compact and
+    "if (cell.Contains(mouse)) hovered = i;" in compact and
+    "SummonFootprint(x, y, equipment)" in shadow and
+    "Unexpected review counter footprint cases: {passed}/10" in read("docs/native_hud_layout_tests.cs.txt"), "Shared centered summon visual footprint without enlarged input")
+tooltip_source = read("Common/Hud/HudTooltipText.cs")
+require("try { return PresentBuffTooltip(player, entry, compact); }" in hud_state and
+    'HudTooltipText.ReportFailure("buff", ex);' in hud_state and
+    "try { PresentGroupTooltip(batch, group, config, anchor, hintKey, textOnly); }" in render_state and
+    'HudTooltipText.ReportFailure("group", ex);' in render_state and
+    'HudTooltipText.ReportFailure("status-native-callback", ex);' in status_registry and
+    'HudTooltipText.ReportFailure("status-native-content", ex);' in status_registry and
+    "FailureLogLimit = 8" in tooltip_source and "if (failureLogs >= FailureLogLimit) return;" in tooltip_source and
+    "HudTooltipText.ResetFailures();" in hud_preview and
+    "pendingCancellation = PresentHover" in compact and "NativeBuffCancellation.Request(target, equipmentMode, log)" in compact,
+    "Local hover-only exception boundary, bounded diagnostics and unchanged native input dispatch")
+require('"EquipmentVanitySwitch" => new Color(242, 154, 174)' in read("Common/UI/SeriesValueColor.cs"),
+    "EVS registered provider accent")
 for error in errors:
     print("ERROR:", error)
 if errors:

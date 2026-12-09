@@ -710,6 +710,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     public override void OnWorldUnload()
     {
         StopFrameProbe("world-unload");
+        HudTooltipText.ResetFailures();
         StatusBuffRegistry.ClearWorld();
         StopProbe();
         CloseNow();

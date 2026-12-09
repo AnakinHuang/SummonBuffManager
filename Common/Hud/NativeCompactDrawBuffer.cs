@@ -716,12 +716,17 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             if (!equipmentMode && OwnershipEnabled &&
                 (cell.X < 0 || cell.Y < 0 || cell.Right > Main.screenWidth || cell.Bottom > Main.screenHeight))
                 return "equipment-cell-out-of-bounds";
-            if (equipmentMode && group.Key.Kind == GroupKind.Summon &&
-                !NativeCompactPolicy.EquipmentCellFits(p.X - 7, p.Y, NativeCompactPolicy.EquipmentStep,
-                    NativeCompactPolicy.EquipmentStep, Main.screenWidth, Main.screenHeight))
-                return "equipment-counter-out-of-bounds";
-            if (occupied.Any(other => other.Intersects(cell))) return "overlapping-compact-cells";
-            occupied.Add(cell);
+            var footprint = cell;
+            if (group.Key.Kind == GroupKind.Summon)
+            {
+                var counter = NativeHudLayoutPlanner.SummonFootprint(p.X, p.Y, equipmentMode);
+                if (!counter.FitsViewport(Main.screenWidth, Main.screenHeight))
+                    return "equipment-counter-out-of-bounds";
+                footprint = new Rectangle(counter.X, counter.Y, counter.Width, counter.Height);
+            }
+            if (occupied.Any(other => other.Intersects(footprint))) return "overlapping-compact-cells";
+            occupied.Add(footprint);
+            // Keep the original anchor and hit rectangle, not the visual reservation.
             anchor = i == 0 ? cell : Rectangle.Union(anchor, cell);
             if (cell.Contains(mouse)) hovered = i;
         }

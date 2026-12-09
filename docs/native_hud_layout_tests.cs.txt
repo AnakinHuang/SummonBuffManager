@@ -1054,3 +1054,40 @@ Check("ordinary managed geometry is not reserved", NativeHudLayoutPlanner.Reserv
 }, false).Length == 0);
 if (passed != 23) throw new Exception($"Unexpected A.2 native-first policy cases: {passed}/23.");
 Console.WriteLine($"A.2 native-first policy: {passed}/23 PASS");
+
+passed = 0;
+var reviewEquipFootprint = NativeHudLayoutPlanner.SummonFootprint(100, 50, true);
+var reviewRegularFootprint = NativeHudLayoutPlanner.SummonFootprint(100, 50, false);
+Check("equipment centered counter visual footprint", reviewEquipFootprint == new NativeHudReservation(93, 50, 46, 46));
+Check("regular centered counter visual footprint", reviewRegularFootprint == new NativeHudReservation(97, 50, 38, 50));
+Check("counter left wing collides outside original hit rectangle",
+    reviewEquipFootprint.Intersects(new NativeHudReservation(94, 84, 5, 8)) &&
+    !new NativeHudReservation(100, 50, 32, 46).Intersects(new NativeHudReservation(94, 84, 5, 8)));
+Check("regular counter right wing collides outside original hit rectangle",
+    reviewRegularFootprint.Intersects(new NativeHudReservation(133, 85, 2, 8)) &&
+    !new NativeHudReservation(100, 50, 32, 50).Intersects(new NativeHudReservation(133, 85, 2, 8)));
+Check("counter adjacent native pitch is disjoint",
+    !reviewEquipFootprint.Intersects(NativeHudLayoutPlanner.SummonFootprint(146, 50, true)) &&
+    !reviewRegularFootprint.Intersects(NativeHudLayoutPlanner.SummonFootprint(138, 50, false)));
+Check("counter viewport edges are validated",
+    NativeHudLayoutPlanner.SummonFootprint(7, 0, true).FitsViewport(46, 46) &&
+    !NativeHudLayoutPlanner.SummonFootprint(6, 0, true).FitsViewport(46, 46) &&
+    NativeHudLayoutPlanner.SummonFootprint(3, 0, false).FitsViewport(38, 50) &&
+    !NativeHudLayoutPlanner.SummonFootprint(4, 0, false).FitsViewport(38, 50));
+var reviewSummonEntries = new[] { new BuffEntry(0, 11, "A", BuffKind.Summon) };
+var reviewSummonGroups = BuffGrouping.Build(reviewSummonEntries, options with { Summon = true });
+var reviewSummonSamples = new[] { new NativeHudSample(0, 11, 100, 50) };
+Check("summon fixture is a real group", reviewSummonGroups.Length == 1 && reviewSummonGroups[0].Key.Kind == GroupKind.Summon);
+Check("regular reflow avoids centered counter left wing",
+    NativeHudLayoutPlanner.TryReflow(reviewSummonSamples, reviewSummonGroups, false, 250, 200,
+        out var reviewRegularReflow, false, new[] { new NativeHudReservation(97, 84, 2, 8) }) &&
+    reviewRegularReflow[0].X == 138 && reviewRegularReflow[0].Y == 50);
+Check("equipment reflow avoids centered counter left wing",
+    NativeHudLayoutPlanner.TryReflow(reviewSummonSamples, reviewSummonGroups, true, 250, 200,
+        out var reviewEquipReflow, false, new[] { new NativeHudReservation(94, 84, 5, 8) }) &&
+    reviewEquipReflow[0].X == 100 && reviewEquipReflow[0].Y == 96);
+Check("counter reflow does not allocate a conflicting only cell",
+    !NativeHudLayoutPlanner.TryReflow(new[] { new NativeHudSample(0, 11, 3, 0) }, reviewSummonGroups,
+        false, 41, 50, out _, false, new[] { new NativeHudReservation(0, 34, 3, 5) }));
+if (passed != 10) throw new Exception($"Unexpected review counter footprint cases: {passed}/10.");
+Console.WriteLine($"Review counter footprint: {passed}/10 PASS");

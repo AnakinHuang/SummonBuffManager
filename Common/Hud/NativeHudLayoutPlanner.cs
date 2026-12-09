@@ -22,6 +22,9 @@ internal readonly record struct NativeHudReservation(int X, int Y, int Width, in
         return new((int)left, (int)top, (int)(right - left), (int)(bottom - top));
     }
 
+    internal bool FitsViewport(int width, int height) =>
+        Valid && (long)X + Width <= width && (long)Y + Height <= height;
+
     internal bool Intersects(NativeHudReservation other) =>
         Valid && other.Valid && X < (long)other.X + other.Width && other.X < (long)X + Width &&
         Y < (long)other.Y + other.Height && other.Y < (long)Y + Height;
@@ -76,6 +79,17 @@ internal static class NativeHudLayoutPlanner
         positions = planned;
         reason = "shadow-ready";
         return true;
+    }
+
+    // DrawSmallCounter centers the under-icon text within the native pitch,
+    // including its one-pixel shadow. Reserve that complete visual footprint
+    // without changing the existing interactive icon/lower-counter rectangle.
+    internal static NativeHudReservation SummonFootprint(int x, int y, bool equipment)
+    {
+        int width = equipment ? NativeCompactPolicy.EquipmentStep : 38;
+        int height = equipment ? NativeCompactPolicy.EquipmentStep : 50;
+        int inset = (width - 32) / 2;
+        return x < inset ? default : new(x - inset, y, width, height);
     }
 
     internal static NativeHudReservation[] Reservations(IReadOnlyList<NativeVisibilitySample> samples, bool equipment)
@@ -144,9 +158,11 @@ internal static class NativeHudLayoutPlanner
         {
             int x = equipment ? x0 - (int)(i / down) * sx : x0 + (int)(i % across) * sx;
             int y = equipment ? y0 + (int)(i % down) * sy : y0 + (int)(i / across) * sy;
-            var cell = new NativeHudReservation(x - (equipment ? 7 : 0), y, sx, sy);
-            bool free = true;
-            if (reserved != null)
+            var cell = groups[result.Count].Key.Kind == GroupKind.Summon
+                ? SummonFootprint(x, y, equipment)
+                : new NativeHudReservation(x - (equipment ? 7 : 0), y, sx, sy);
+            bool free = cell.FitsViewport(viewportWidth, viewportHeight);
+            if (free && reserved != null)
                 foreach (var other in reserved)
                     if (cell.Intersects(other)) { free = false; break; }
             if (free) result.Add(new(groups[result.Count].Key, x, y));

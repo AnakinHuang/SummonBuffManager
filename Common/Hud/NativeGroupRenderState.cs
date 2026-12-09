@@ -136,6 +136,18 @@ internal sealed class NativeGroupRenderState : UIState
     internal static void ShowGroupTooltip(SpriteBatch batch, BuffGroup group, BuffHudConfig config,
         Rectangle anchor, string hintKey, bool textOnly = false)
     {
+        try { PresentGroupTooltip(batch, group, config, anchor, hintKey, textOnly); }
+        catch (Exception ex)
+        {
+            // Do not repaint a partially submitted tooltip, or reject the
+            // already committed HUD / management target because of its hover.
+            HudTooltipText.ReportFailure("group", ex);
+        }
+    }
+
+    private static void PresentGroupTooltip(SpriteBatch batch, BuffGroup group, BuffHudConfig config,
+        Rectangle anchor, string hintKey, bool textOnly)
+    {
         if (group.Key.Kind == GroupKind.Status)
         {
             ShowStatusTooltip(Main.LocalPlayer, group.Children[0], group.Mark, group.Problems);

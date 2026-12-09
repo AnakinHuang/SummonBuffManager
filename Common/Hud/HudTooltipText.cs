@@ -7,6 +7,7 @@ using Microsoft.Xna.Framework;
 using ReLogic.Graphics;
 using Terraria;
 using Terraria.GameContent;
+using Terraria.ModLoader;
 using Terraria.ModLoader.UI;
 using Terraria.UI.Chat;
 
@@ -25,6 +26,21 @@ internal static class HudTooltipText
     private static string lastText, lastWarning, lastFooter, lastResult;
     private static DynamicSpriteFont lastFont;
     private static int lastWidth, lastLines;
+    private const int FailureLogLimit = 8;
+    private static int failureLogs;
+
+    // A failed tooltip is not a failed HUD transaction. Report actual faults
+    // even with Debug off, but do not flood the log on a repeated hover.
+    internal static void ReportFailure(string surface, Exception error)
+    {
+        if (failureLogs >= FailureLogLimit) return;
+        failureLogs++;
+        ModContent.GetInstance<SummonBuffManager>().Logger.Warn(
+            "[SBM][HUD][TOOLTIP] " + surface + " failed; hover only; no replay: " + error +
+            (failureLogs == FailureLogLimit ? " (Further tooltip failure logs suppressed until world exit.)" : ""));
+    }
+
+    internal static void ResetFailures() => failureLogs = 0;
 
     internal static void Show(string text, string warning = null, string warningColor = "FF6E6E") =>
         ShowWithHeadings(text, string.IsNullOrEmpty(warning) ? "" :

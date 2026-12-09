@@ -323,6 +323,18 @@ internal sealed class BuffHudPreviewState : UIState
 
     internal static bool ShowBuffTooltip(Player player, BuffEntry entry, bool compact = false)
     {
+        try { return PresentBuffTooltip(player, entry, compact); }
+        catch (Exception ex)
+        {
+            HudTooltipText.ReportFailure("buff", ex);
+            // The hover was handled, even if presentation failed. Do not
+            // fall through to another tooltip or repeat the native callback.
+            return true;
+        }
+    }
+
+    private static bool PresentBuffTooltip(Player player, BuffEntry entry, bool compact)
+    {
         int id = entry.Type, slot = entry.Slot;
         if (slot < 0 || slot >= player.buffType.Length || player.buffType[slot] != id ||
             id <= 0 || id >= BuffLoader.BuffCount)

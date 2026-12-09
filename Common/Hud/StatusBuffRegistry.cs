@@ -106,8 +106,9 @@ internal static class StatusBuffRegistry
             {
                 BuffLoader.ModifyBuffText(type, ref name, ref description, ref rare);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                HudTooltipText.ReportFailure("status-native-callback", ex);
                 // Do not publish a partially modified tooltip after an error.
                 // Keep native localized content instead; no generic SBM body.
                 name = nativeName;
@@ -115,8 +116,9 @@ internal static class StatusBuffRegistry
             }
             return HasLiveStatusSlot(player, entry);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            HudTooltipText.ReportFailure("status-native-content", ex);
             name = description = "";
             return false;
         }
