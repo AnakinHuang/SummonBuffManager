@@ -9,8 +9,8 @@ Configs: {
 			Label: Total buff slots
 			Tooltip:
 				'''
-				Total player buff and debuff slots (44–200).
-				Default 99. Requires a mod reload.
+				Range 44–200, default 99, step 1.
+				Total player Buff and Debuff slots. Requires a mod reload.
 				Native mode preserves larger requests from other mods.
 				Does not change accessory or minion slots.
 				'''
@@ -41,7 +41,15 @@ Configs: {
 
 		RestrictServerConfigChanges: {
 			Label: Prevent clients from modifying server-side settings
-			Tooltip: Default on. Prevents clients from modifying server-side settings; only the host can change them. When off, connected clients may request ordinary server-setting changes through native server validation. Only the host or offline server operator can change this protection.
+			Tooltip:
+				'''
+				Default on. Prevents clients from modifying
+				server-side settings; only the host can change them.
+				When off, connected clients may request ordinary
+				server-side changes through native server validation.
+				Only the host or offline server operator
+				can change this protection.
+				'''
 		}
 
 		AllowPriority: {
@@ -99,7 +107,8 @@ Configs: {
 			Tooltip:
 				'''
 				Default FILO: remove the newest summons first.
-				Smart modes minimize excess slots, then victim count.
+				Smart modes first minimize excess freed slots,
+				then the number of removed entities.
 				Spawn order breaks ties within the same priority rank.
 				Native exclusions and ordered priority lists still win.
 				Applies to both enabled removal paths.
@@ -195,7 +204,11 @@ Configs: {
 
 		ShowWelcomeMessage: {
 			Label: Show welcome message
-			Tooltip: Default on. Show a short entry guide on entering a world, independently of Debug Mode.
+			Tooltip:
+				'''
+				Default on. Show a short entry guide on entering a world.
+				Independent of debug mode.
+				'''
 		}
 
 		Enabled: {
@@ -261,6 +274,7 @@ Configs: {
 			Label: Enable native slot order
 			Tooltip:
 				'''
+				Default off.
 				Use earliest occupied native slot when enabled. Otherwise use
 				semantic group bands, numbered custom groups, then individual
 				buffs (individual debuffs last).
@@ -271,12 +285,20 @@ Configs: {
 
 		GroupTerraria: {
 			Label: Enable vanilla Buff grouping
-			Tooltip: Group ordinary recognized vanilla positive buffs.
+			Tooltip:
+				'''
+				Default on.
+				Group ordinary recognized vanilla positive buffs.
+				'''
 		}
 
 		GroupMods: {
 			Label: Enable mod Buff grouping
-			Tooltip: Group ordinary positive buffs by their owning mod.
+			Tooltip:
+				'''
+				Default on.
+				Group ordinary positive buffs by their owning mod.
+				'''
 		}
 
 		GroupOrdinaryAcrossMods: {
@@ -290,18 +312,27 @@ Configs: {
 
 		GroupSummons: {
 			Label: Enable summon grouping
-			Tooltip: Group recognized summon buffs across mods.
+			Tooltip:
+				'''
+				Default off.
+				Group recognized summon buffs across mods.
+				'''
 		}
 
 		GroupEquipment: {
 			Label: Enable equipment grouping
-			Tooltip: Group recognized equipment or set-bonus buffs across mods.
+			Tooltip:
+				'''
+				Default off.
+				Group recognized equipment or set-bonus buffs across mods.
+				'''
 		}
 
 		SplitEquipment: {
 			Label: Enable separate armor and accessory groups
 			Tooltip:
 				'''
+				Default off.
 				Requires equipment grouping.
 				Show Armor and Accessories instead of merged Equipment.
 				'''
@@ -330,6 +361,7 @@ Configs: {
 			Label: Enable separate pet and mount groups
 			Tooltip:
 				'''
+				Default off.
 				Requires companion grouping. Mounts display individually; pets
 				and light pets share one group. Off merges all companion types.
 				'''
@@ -339,6 +371,7 @@ Configs: {
 			Label: Enable separate pet and light pet groups
 			Tooltip:
 				'''
+				Default off.
 				Requires companion grouping and pets/mounts split. Pets, light
 				pets and mounts display individually. Retained but inactive when
 				either parent is off.
@@ -347,7 +380,11 @@ Configs: {
 
 		GroupDebuffs: {
 			Label: Enable Debuff grouping
-			Tooltip: Group debuffs; otherwise keep them individually visible.
+			Tooltip:
+				'''
+				Default off.
+				Group debuffs; otherwise keep them individually visible.
+				'''
 		}
 
 		UseGemGroupIcons: {
@@ -363,15 +400,20 @@ Configs: {
 
 		GroupOpacity: {
 			Label: Group icon opacity (%)
-			Tooltip: Adjust group icon, backing and border opacity, default 75%.
+			Tooltip:
+				'''
+				Range 10–100%, default 75%, step 1%.
+				Adjust group icon, backing and border opacity.
+				'''
 		}
 
 		TooltipOpacity: {
 			Label: Group tooltip opacity (%)
 			Tooltip:
 				'''
+				Range 10–100%, default 75%, step 1%.
 				Adjust group tooltip, management and pixel preview backgrounds
-				and borders. Default 75%. Text stays readable.
+				and borders. Text stays readable.
 				'''
 		}
 
@@ -379,8 +421,9 @@ Configs: {
 			Label: Individual Buff icon opacity (%)
 			Tooltip:
 				'''
-				Adjust individual and group member Buff icons in SBM surfaces,
-				default 100%. Native fallback and timers are unchanged.
+				Range 10–100%, default 100%, step 1%.
+				Adjust individual and group member Buff icons in SBM surfaces.
+				Native fallback and timers are unchanged.
 				'''
 		}
 
@@ -412,8 +455,9 @@ Configs: {
 			Label: Show group removal badges
 			Tooltip:
 				'''
-				Show a predicted removal badge on groups with a confirmed
-				target only when minion slots are full. Default on.
+				Default on. Show a predicted removal badge on groups
+				with a confirmed target only when minion slots are full
+				or over capacity.
 				'''
 		}
 
@@ -439,8 +483,9 @@ Configs: {
 			Label: Excluded buffs
 			Tooltip:
 				'''
-				Display these effects individually unless an enabled custom group
-				includes them.
+				Display selected Buffs individually.
+				Enabled custom group membership takes precedence
+				over exclusion rules.
 				Overlapping enabled custom groups use priority 1 > 2 > 3.
 				'''
 		}
@@ -748,8 +793,8 @@ Diagnostics: {
 }
 
 Keybinds: {
-	ToggleBuffStatistics.DisplayName: Toggle Summon & Buff Statistics
-	PrintBuffStatistics.DisplayName: Print Summon & Buff Statistics
+	ToggleBuffStatistics.DisplayName: Toggle summon & Buff statistics window
+	PrintBuffStatistics.DisplayName: Print summon & Buff statistics
 }
 
 Hud: {
@@ -799,14 +844,14 @@ Hud: {
 	PreviewDisabled: Buff grouping is disabled. Enable grouping to open the preview.
 	StatisticsTitle: Summon & Buff Statistics
 	StatisticsBuffs: Buffs
-	StatisticsCapacity: Active buff slots
+	StatisticsCapacity: Occupied Buff slots
 	StatisticsCapacityTip: Actual occupied native buff slots / native capacity.
 	StatisticsSummons: Summons
-	StatisticsSlots: Minion slots
+	StatisticsSlots: Minion slots (used / max)
 	StatisticsSlotsTip: Native occupied minion slots / current capacity; not the number of projectiles.
 	StatisticsCount: Minion count
 	StatisticsCountTip: Native current minion count; individual summon maximums may be unknown.
-	StatisticsBuffFree: Available buff slots
+	StatisticsBuffFree: Available Buff slots
 	StatisticsBuffFreeTip: Actual native capacity minus occupied registered buff slots.
 	StatisticsSummonFree: Available minion slots
 	StatisticsSummonFreeTip: Remaining shared native minion slots; not additional units of a specific summon.
@@ -819,7 +864,7 @@ Hud: {
 	StatisticsRemovalModeTip: Configured removal order; does not imply permission to remove.
 	StatisticsStaff: Handle new summons
 	StatisticsStaffTip: Effective staff replacement path, including authority, native hook and FIFO Minions compatibility.
-	StatisticsCapacityDrop: Handle capacity drop
+	StatisticsCapacityDrop: Capacity reduction handling
 	StatisticsCapacityDropTip: Effective local capacity-drop policy.
 	StatisticsTargets: Predicted targets
 	StatisticsTargetsTip: Existing cached prediction, up to two mapped Buff names in ID order, not victim order. Unmapped targets are not guessed.
@@ -838,7 +883,7 @@ Hud: {
 	StatisticsAudit: API self-check
 	StatisticsAuditFailed: API self-check failed; see the log.
 	Title: Buff HUD Grouping Preview
-	Hint: Hover to inspect / click to pin / native buff bar unchanged
+	Hint: Hover to inspect / click to pin / native Buff bar unchanged
 	Command: Toggle the read-only buff grouping preview; native status and native retry manage automatic integration.
 	Audit: Native HUD audit requested; see client.log.
 	ProbeStarted: Observe ordinary HUD and the inventory buff page with active buffs. Stops after both are sampled or 45 seconds.
@@ -884,7 +929,7 @@ Welcome: {
 	Greeting: Welcome!
 	Groups: Right-click Buff groups to open or close management
 	Cancel: Right-click removable Buffs to cancel them
-	Toggle: Press {0} to toggle statistics
+	Toggle: Press {0} to toggle the statistics window
 	Print: Press {0} to print statistics
 	Preview: Enter /sbmhud to open the read-only preview
 	Command: Enter /sbmhud stats to print statistics

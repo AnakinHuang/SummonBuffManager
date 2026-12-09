@@ -9,11 +9,10 @@ Configs: {
 			Label: Buff 栏总容量
 			Tooltip:
 				'''
-				玩家 Buff 与 Debuff 的总槽位数（44–200）。
-
-				默认 99，需要重新加载模组。
+				范围 44–200，默认 99，步长 1。
+				玩家 Buff 与 Debuff 栏位总容量，需要重新加载模组。
 				原生模式保留其他模组请求的更大容量。
-				不会改变饰品栏或召唤栏数量。
+				不改变饰品栏位或召唤栏位。
 				'''
 		}
 
@@ -24,7 +23,7 @@ Configs: {
 				[c/FF6E6E:［后果自负］]
 				在模组加载时覆盖原生汇总容量。
 				需要重载，且客户端与服务端容量必须一致。
-				可能与需要更多槽位或主动删除 Buff 的模组冲突。
+				可能与需要更多栏位或主动删除 Buff 的模组冲突。
 				不受支持的加载器签名将明确导致加载失败。
 				默认开启，关闭则保留其他模组请求的更大容量。
 				不在运行中调整数组或删除 Buff。
@@ -42,7 +41,14 @@ Configs: {
 
 		RestrictServerConfigChanges: {
 			Label: 禁止客户端修改服务端设置
-			Tooltip: 默认开启。启用后，禁止客户端修改服务端设置，仅房主可以修改。关闭后，已连接的玩家可以通过服务器原生验证申请修改普通服务端设置。仅房主或离线服务器管理员可以修改此保护选项。
+			Tooltip:
+				'''
+				默认开启。禁止客户端修改服务端设置，
+				仅房主可以修改。
+				关闭后，已连接的客户端可以通过服务器原生验证，
+				申请修改普通服务端设置。
+				仅房主或离线服务器管理员可以修改此保护选项。
+				'''
 		}
 
 		AllowPriority: {
@@ -100,8 +106,8 @@ Configs: {
 			Tooltip:
 				'''
 				默认 FILO：优先移除最后召唤的个体。
-				智能模式优先减少多余释放栏位及移除数量，
-				相同时遵循所选召唤顺序。
+				智能模式优先减少多余释放栏位，其次减少移除数量；
+				相同时遵循同一优先级内所选召唤顺序。
 				原生排除及有序优先级名单仍优先。
 				适用于两个已启用的移除路径。
 				'''
@@ -142,7 +148,7 @@ Configs: {
 			Label: 启用调试模式
 			Tooltip:
 				'''
-				默认关闭。将本地实际回收计划、结果及原生回退
+				默认关闭。将本地实际移除计划、结果及原生回退
 				记录到 client.log。
 				不改变召唤物优先级或服务端权限。
 				'''
@@ -198,7 +204,11 @@ Configs: {
 
 		ShowWelcomeMessage: {
 			Label: 显示欢迎语
-			Tooltip: 默认开启；进入世界时显示简短操作指南，独立于调试模式。
+			Tooltip:
+				'''
+				默认开启。进入世界时显示简短操作指南。
+				独立于调试模式。
+				'''
 		}
 
 		Enabled: {
@@ -261,7 +271,8 @@ Configs: {
 			Label: 启用原生栏位排序
 			Tooltip:
 				'''
-				开启后按最早占用的原生槽位排序。
+				默认关闭。
+				开启后按最早占用的原生栏位排序。
 				关闭时按固定合集分段及自定义合集编号排序，
 				独立 Buff 置底，其中独立 Debuff 最后。
 				置顶状态 Buff 在最前，
@@ -272,12 +283,20 @@ Configs: {
 
 		GroupTerraria: {
 			Label: 启用原版 Buff 分组
-			Tooltip: 将识别出的普通原版正面 Buff 分组。
+			Tooltip:
+				'''
+				默认开启。
+				将识别出的普通原版正面 Buff 分组。
+				'''
 		}
 
 		GroupMods: {
 			Label: 启用模组 Buff 分组
-			Tooltip: 将普通正面 Buff 按所属模组分组。
+			Tooltip:
+				'''
+				默认开启。
+				将普通正面 Buff 按所属模组分组。
+				'''
 		}
 
 		GroupOrdinaryAcrossMods: {
@@ -291,18 +310,27 @@ Configs: {
 
 		GroupSummons: {
 			Label: 启用召唤物分组
-			Tooltip: 将识别出的召唤物 Buff 跨模组分组。
+			Tooltip:
+				'''
+				默认关闭。
+				将识别出的召唤物 Buff 跨模组分组。
+				'''
 		}
 
 		GroupEquipment: {
 			Label: 启用装备分组
-			Tooltip: 将识别出的装备或套装 Buff 跨模组分组。
+			Tooltip:
+				'''
+				默认关闭。
+				将识别出的装备或套装 Buff 跨模组分组。
+				'''
 		}
 
 		SplitEquipment: {
 			Label: 启用盔甲与饰品独立分组
 			Tooltip:
 				'''
+				默认关闭。
 				需要开启装备分组。
 				仅显示盔甲与饰品，不再显示合并装备组。
 				'''
@@ -330,6 +358,7 @@ Configs: {
 			Label: 启用宠物与坐骑独立分组
 			Tooltip:
 				'''
+				默认关闭。
 				需要开启随从合集。坐骑单独显示，普通与光照宠物合为一组。
 				关闭时合并所有随从类型。
 				'''
@@ -339,6 +368,7 @@ Configs: {
 			Label: 启用普通宠物与光照宠物独立分组
 			Tooltip:
 				'''
+				默认关闭。
 				需要开启随从合集及宠物与坐骑拆分。普通宠物、
 				光照宠物及坐骑均单独显示。任一上级关闭时保留设置但不生效。
 				'''
@@ -346,7 +376,11 @@ Configs: {
 
 		GroupDebuffs: {
 			Label: 启用 Debuff 分组
-			Tooltip: 将 Debuff 分组；关闭时仍单独显示。
+			Tooltip:
+				'''
+				默认关闭。
+				将 Debuff 分组；关闭时仍单独显示。
+				'''
 		}
 
 		UseGemGroupIcons: {
@@ -362,14 +396,19 @@ Configs: {
 
 		GroupOpacity: {
 			Label: 合集图标不透明度（%）
-			Tooltip: 调节合集图标、背景及边框的不透明度，默认 75%。
+			Tooltip:
+				'''
+				范围 10–100%，默认 75%，步长 1%。
+				调节合集图标、背景及边框的不透明度。
+				'''
 		}
 
 		TooltipOpacity: {
 			Label: 合集悬窗不透明度（%）
 			Tooltip:
 				'''
-				调节合集悬窗、管理窗口及像素预览背景和边框，默认 75%。
+				范围 10–100%，默认 75%，步长 1%。
+				调节合集悬窗、管理窗口及像素预览背景和边框。
 				文字保持清晰。
 				'''
 		}
@@ -378,8 +417,9 @@ Configs: {
 			Label: 独立 Buff 图标不透明度（%）
 			Tooltip:
 				'''
-				调节 SBM 界面中独立及合集成员 Buff 图标，
-				默认 100%。原生回退和计时不受影响。
+				范围 10–100%，默认 100%，步长 1%。
+				调节 SBM 界面中独立及合集成员 Buff 图标。
+				原生回退和计时不受影响。
 				'''
 		}
 
@@ -405,7 +445,11 @@ Configs: {
 
 		ShowGroupRemovalBadges: {
 			Label: 显示合集移除预测角标
-			Tooltip: 仅在召唤栏位已满且合集包含已确认预测目标时显示合集角标，默认开启。
+			Tooltip:
+				'''
+				默认开启。仅在召唤栏位已满或超限，
+				且合集包含已确认预测目标时显示合集角标。
+				'''
 		}
 
 		ColorCountersByRule: {
@@ -426,8 +470,10 @@ Configs: {
 			Label: 排除 Buff
 			Tooltip:
 				'''
-				将这些效果单独显示。
-				已启用的自定义合集成员优先。
+				将选定的 Buff 单独显示。
+				已启用的自定义合集成员规则优先于排除规则。
+				多个已启用合集包含同一 Buff 时，
+				按 1 > 2 > 3 的优先级归属。
 				'''
 		}
 
@@ -543,7 +589,7 @@ Configs: {
 			Tooltip:
 				'''
 				选择任意已注册的 Buff 或 Debuff，包括旗帜。
-				只显示实际存在的原生槽位；
+				只显示实际存在的原生栏位；
 				重叠成员按启用合集 1 > 2 > 3 归属。
 				'''
 		}
@@ -594,7 +640,7 @@ Configs: {
 			Tooltip:
 				'''
 				选择任意已注册的 Buff 或 Debuff，包括旗帜。
-				只显示实际存在的原生槽位；
+				只显示实际存在的原生栏位；
 				重叠成员按启用合集 1 > 2 > 3 归属。
 				'''
 		}
@@ -645,7 +691,7 @@ Configs: {
 			Tooltip:
 				'''
 				选择任意已注册的 Buff 或 Debuff，包括旗帜。
-				只显示实际存在的原生槽位；
+				只显示实际存在的原生栏位；
 				重叠成员按启用合集 1 > 2 > 3 归属。
 				'''
 		}
@@ -723,8 +769,8 @@ Diagnostics: {
 }
 
 Keybinds: {
-	ToggleBuffStatistics.DisplayName: 显示/隐藏实时召唤与Buff统计
-	PrintBuffStatistics.DisplayName: 输出召唤与Buff统计
+	ToggleBuffStatistics.DisplayName: 打开 / 关闭召唤与Buff统计窗口
+	PrintBuffStatistics.DisplayName: 打印召唤与Buff统计
 }
 
 Hud: {
@@ -774,15 +820,15 @@ Hud: {
 	PreviewDisabled: Buff 分组已关闭。请启用分组后打开预览。
 	StatisticsTitle: 召唤与Buff统计
 	StatisticsBuffs: Buff
-	StatisticsCapacity: 生效 Buff 槽位
-	StatisticsCapacityTip: 实际占用的原生 Buff 槽位 / 原生容量。
+	StatisticsCapacity: 已占用 Buff 栏位
+	StatisticsCapacityTip: 实际占用的原生 Buff 栏位 / 原生容量。
 	StatisticsSummons: 召唤物
-	StatisticsSlots: 召唤栏占用
+	StatisticsSlots: 召唤栏位（已用 / 最大）
 	StatisticsSlotsTip: 原生已占用召唤栏 / 当前容量，不等于弹幕数量。
 	StatisticsCount: 召唤物数量
 	StatisticsCountTip: 原生当前召唤物数量，单种召唤物的上限可能未知。
-	StatisticsBuffFree: 剩余 Buff 槽位
-	StatisticsBuffFreeTip: 实际原生容量减去已占用的注册 Buff 槽位。
+	StatisticsBuffFree: 剩余 Buff 栏位
+	StatisticsBuffFreeTip: 实际原生容量减去已占用的注册 Buff 栏位。
 	StatisticsSummonFree: 剩余召唤栏位
 	StatisticsSummonFreeTip: 共享剩余原生召唤栏位，不等于单种召唤物的可追加数量。
 	StatisticsUtilization: 召唤栏使用率
@@ -794,7 +840,7 @@ Hud: {
 	StatisticsRemovalModeTip: 配置的移除顺序，不代表当前具有移除权限。
 	StatisticsStaff: 处理新增召唤
 	StatisticsStaffTip: 考虑权限、原生 Hook 及 FIFO Minions 兼容性的实际新增召唤处理状态。
-	StatisticsCapacityDrop: 处理容量下降
+	StatisticsCapacityDrop: 召唤栏位减少处理
 	StatisticsCapacityDropTip: 当前本地有效容量下降处理状态。
 	StatisticsTargets: 预计移除目标
 	StatisticsTargetsTip: 现有缓存预测，按 ID 顺序最多显示两个已映射 Buff 名称，不代表移除顺序；未知目标不猜测。
@@ -813,7 +859,7 @@ Hud: {
 	StatisticsAudit: API 自检
 	StatisticsAuditFailed: API 自检失败，请查看日志。
 	Title: Buff HUD 分组预览
-	Hint: 悬浮查看 · 左键固定/取消固定 · 原生 Buff 栏不变
+	Hint: 悬停查看 · 左键固定/取消固定 · 原生 Buff 栏不变
 	Command: 打开或关闭只读 Buff 分组预览；native status 和 native retry 管理自动集成。
 	Audit: 已请求原生 HUD 审核，请查看 client.log。
 	ProbeStarted: 保持 Buff 生效，分别显示常规 HUD 与物品栏 Buff 页。两种布局取样后或 45 秒后停止。
@@ -858,8 +904,8 @@ Welcome: {
 	Title: "[c/F0A66E:［SBM］召唤与Buff][c/E3C989:管理器]"
 	Greeting: 欢迎使用！
 	Groups: 右键 Buff 合集打开或关闭管理面板
-	Cancel: 右键可取消的 Buff 以取消
-	Toggle: 按 {0} 开关统计窗口
+	Cancel: 右键取消可移除的 Buff
+	Toggle: 按 {0} 打开或关闭统计窗口
 	Print: 按 {0} 打印统计
 	Preview: 输入 /sbmhud 打开只读预览
 	Command: 输入 /sbmhud stats 打印统计
