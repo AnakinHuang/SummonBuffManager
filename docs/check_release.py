@@ -322,7 +322,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "3c607d630646b8a0c0f1929ae69d2d3446e83ad3"
+expected_hash = "f79c7c875c4089b9aab118b2e74c7316443e8f2f"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -512,7 +512,7 @@ require(all(token in stats for token in ("Buffs.Free", "Summons.Free", "Summons.
 require('KeybindLoader.RegisterKeybind(Mod, "ToggleBuffStatistics", Keys.None)' in stats_window and "Player.whoAmI != Main.myPlayer" in stats_window and "CanPresent()" in stats_window and "state.OwnsPointer" in stats_window and "PublicApiPolicy.RecentCommit" in stats_window and '"Statistics"' in public_api and "StatisticsWindowSystem>().PublicState" in public_api, "Local unbound statistics window and committed public HUD state")
 require(all(token in stats_state for token in ("new StepButton", "new UIScrollbar()", "StatisticsWindowPolicy.Bounds", "StatisticsWindowPolicy.RefreshDue", "Main.LocalPlayer.mouseInterface = true", "PlayerInput.LockVanillaMouseScroll", "layout.Locked", "layout.Save(modOwner)")) and "Opacity = 75" in stats_layout and 'File.Move(temp, FilePath, true)' in stats_layout and "RefreshTicks = 6" in stats_policy and "HudTooltipText.Show" in read("Common/Hud/StatisticsRow.cs"), "Series statistics layout, bounded refresh, native scrollbar and localized row tooltip")
 read_only_section = read("Common/Hud/ReadOnlySection.cs")
-require("new ReadOnlySection(group)" in stats_state and "Height.Set(34, 0)" in read_only_section and "heading.Left.Set(8, 0)" in read_only_section and 'new("", 1f)' in read("Common/Hud/StatisticsRow.cs"), "Shared read-only section and native-size typography")
+require("new ReadOnlySection(group)" in stats_state and "Height.Set(34, 0)" in read_only_section and "band.Left.Set(8, 0)" in read_only_section and 'new("", 1f)' in read("Common/Hud/StatisticsRow.cs"), "Shared read-only section and native-size typography")
 require("StatisticsWindowPolicy.FitText" in management and "fitWhole: true" in management and "item.Row.Label + \": \" + item.Row.Value" in management and "BuffHudPreviewState.OwnerLine(group.Key.Owner)" in management and "BuffHudPreviewState.StatusTitle" in render_state, "Readable status values, complete hover and native search preservation")
 require("StatisticsWindowPolicy.cs" in read("docs/test_native_hud_layout.py") and "Unexpected statistics window cases: {passed}/15" in read("docs/native_hud_layout_tests.cs.txt"), "Pure statistics layout and numeric regression cases")
 require("!StatisticsWindowSystem.PointerOwned" in compact and "panel.Contains(mouse) && !StatisticsWindowSystem.PointerOwned" in management and "StatisticsWindowSystem.PointerOwned || !selected.HasValue" in management and "StatisticsWindowPolicy.FitText" in read("Common/Hud/StatisticsRow.cs"), "Owned overlap pointer isolation and fitted display with full tooltip")
@@ -596,6 +596,13 @@ require("try { return PresentBuffTooltip(player, entry, compact); }" in hud_stat
     "Local hover-only exception boundary, bounded diagnostics and unchanged native input dispatch")
 require('"EquipmentVanitySwitch" => new Color(242, 154, 174)' in read("Common/UI/SeriesValueColor.cs"),
     "EVS registered provider accent")
+
+# F.2 shared full statistics geometry and group presentation.
+require("ReadOnlyStatisticsLayout.GroupRows" in stats_state and "ReadOnlyStatisticsLayout.Section" in stats_state and "Height.Set(64, 0)" in read("Common/Hud/StatisticsRow.cs"), "F.2 full read-only layout")
+
+layout_raw = (root / "Common/UI/ReadOnlyStatisticsLayout.cs").read_bytes()
+require(hashlib.sha1(b"blob " + str(len(layout_raw)).encode() + b"\0" + layout_raw).hexdigest() == "9586acd2173d971f04027d0778a1c613cfc50ef6", "Shared full statistics layout source")
+
 for error in errors:
     print("ERROR:", error)
 if errors:

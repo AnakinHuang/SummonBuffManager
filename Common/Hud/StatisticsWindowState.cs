@@ -213,7 +213,7 @@ internal sealed class StatisticsWindowState : UIState
 
     private void Refresh()
     {
-        string[][] rows = BuffStatistics.GetRows();
+        string[][] rows = AnakinsQoL.Internal.ReadOnlyStatisticsLayout.GroupRows(BuffStatistics.GetRows());
         string culture = Terraria.Localization.Language.ActiveCulture.Name;
         bool cultureChanged = culture != cultureName;
         if (cultureChanged)
@@ -238,18 +238,20 @@ internal sealed class StatisticsWindowState : UIState
             ids.Clear();
             sections.Clear();
             string group = null;
+            bool afterGroup = false;
             foreach (string[] row in rows)
             {
                 if (group != row[1])
                 {
                     group = row[1];
-                    entries.Add(new ReadOnlySection(group));
+                    if (!string.IsNullOrEmpty(group)) entries.Add(AnakinsQoL.Internal.ReadOnlyStatisticsLayout.Section(new ReadOnlySection(group), afterGroup));
                 }
                 var text = new StatisticsRow();
                 entries.Add(text);
                 values.Add(text);
                 ids.Add(row[0]);
                 sections.Add(row[1]);
+                afterGroup = true;
             }
         }
         for (int i = 0; i < rows.Length; i++)

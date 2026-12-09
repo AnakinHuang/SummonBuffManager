@@ -705,7 +705,7 @@ Configs: {
 				'''
 		}
 
-		// Tooltip: ""
+		Tooltip: ""
 	}
 }
 

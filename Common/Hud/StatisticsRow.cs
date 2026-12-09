@@ -11,17 +11,17 @@ namespace SummonBuffManager.Common.Hud;
 internal sealed class StatisticsRow : UIElement
 {
     private readonly UIText name = new("", 1f) { IgnoresMouseInteraction = true };
-    private readonly UIText value = new("", 1f) { IgnoresMouseInteraction = true, TextColor = new Color(240, 202, 168) };
+    private readonly UIText value = new("", 1f) { IgnoresMouseInteraction = true, TextColor = new Color(240, 166, 110) };
     private string label = "", formatted = "", tip = "";
     private float lastWidth = -1;
 
     internal StatisticsRow()
     {
         Width.Set(0, 1);
-        Height.Set(54, 0);
-        value.Top.Set(27, 0);
-        Append(name);
-        Append(value);
+        Height.Set(64, 0);
+        SetPadding(5);
+        Append(AnakinsQoL.Internal.ReadOnlyStatisticsLayout.Band(name, 0, 27));
+        Append(AnakinsQoL.Internal.ReadOnlyStatisticsLayout.Band(value, 27, 27));
     }
 
     internal void SetRow(string[] row)
@@ -50,6 +50,6 @@ internal sealed class StatisticsRow : UIElement
 
     protected override void DrawSelf(SpriteBatch spriteBatch)
     {
-        if (IsMouseHovering) HudTooltipText.Show("[c/E3C989:" + Plain(label) + "]\n" + Plain(formatted) + (string.IsNullOrEmpty(tip) ? "" : "\n" + Plain(tip)));
+        if (IsMouseHovering) HudTooltipText.Show("[c/E3C989:" + Plain(label) + "]\n[c/F0A66E:" + Plain(formatted) + "]" + (string.IsNullOrEmpty(tip) ? "" : "\n" + Plain(tip)));
     }
 }
