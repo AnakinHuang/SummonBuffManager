@@ -105,6 +105,8 @@ internal static class StatusBuffRegistry
                 "ProjectileEffectOpacity.Common.Status.OpacityStatusBuff",
             "LiveModConfig" when registration.Interaction == StatusInteraction.NativeAction =>
                 "LiveModConfig.Common.Status.LiveConfigStatusBuff",
+            "EquipmentVanitySwitch" when registration.Interaction == StatusInteraction.Panel =>
+                "EquipmentVanitySwitch.Common.Status.EquipmentStatusBuff",
             _ => ""
         };
         if (expected.Length == 0 || buff.GetType().FullName != expected) return false;
