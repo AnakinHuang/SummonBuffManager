@@ -192,6 +192,7 @@ Configs: {
 			Appearance: "[i:289] 外观"
 			Rules: "[i:753] 手动规则"
 			Custom: "[i:289] 自定义合集"
+			StatusDisplay: "[i:395] 状态显示"
 			Diagnostics: "[i:3099] 调试诊断"
 		}
 
@@ -421,16 +422,6 @@ Configs: {
 			Tooltip: 在合集悬停信息底部显示使用提示，默认开启。
 		}
 
-		ShowSourceMod: {
-			Label: 显示所属模组
-			Tooltip:
-				'''
-				默认开启。
-				在外部内容的悬停提示中显示其所属模组。
-				不影响警告提示及内容本身。
-				'''
-		}
-
 		ExcludedBuffs: {
 			Label: 排除 Buff
 			Tooltip:
@@ -656,6 +647,16 @@ Configs: {
 				选择任意已注册的 Buff 或 Debuff，包括旗帜。
 				只显示实际存在的原生槽位；
 				重叠成员按启用合集 1 > 2 > 3 归属。
+				'''
+		}
+
+		ShowSourceMod: {
+			Label: 显示所属模组
+			Tooltip:
+				'''
+				默认开启。
+				在外部内容的悬停提示中显示其所属模组。
+				不影响警告提示及内容本身。
 				'''
 		}
 

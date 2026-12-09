@@ -154,7 +154,7 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
     priority_paths = {priority_header + "." + name for name in ("Policy", "Priority", "Compatibility", "Diagnostics")}
     require(set(dotted_headers) == single_headers and len(dotted_headers) == len(single_headers),
             f"{lang}: native single-child dotted Headers")
-    require("Configs.BuffHudConfig.Headers" in paths and all("Configs.BuffHudConfig.Headers." + name in paths for name in ("General", "Grouping", "Appearance", "Rules", "Custom", "Diagnostics")), f"{lang}: HUD native sections")
+    require("Configs.BuffHudConfig.Headers" in paths and all("Configs.BuffHudConfig.Headers." + name in paths for name in ("General", "Grouping", "Appearance", "Rules", "Custom", "StatusDisplay", "Diagnostics")), f"{lang}: HUD native sections")
     require(priority_header in paths and priority_paths.issubset(paths),
             f"{lang}: native nested summon priority Headers")
     localized.append(paths)
@@ -322,7 +322,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "888860f948860e26efd535728479ee37fbd92fba"
+expected_hash = "3c607d630646b8a0c0f1929ae69d2d3446e83ad3"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -554,7 +554,9 @@ require("TryNativeTooltip" in status_registry and "Main.GetBuffTooltip(player, t
         "StatusNativeActionBody" not in render_state and "StatusReadOnlyHint" not in render_state and
         "Unexpected native status tooltip composition cases: {passed}/8" in read("docs/native_hud_layout_tests.cs.txt"),
         "Generic native status hover: native loader chain, no identity gate, provider-owned content")
-require("ShowSourceMod = true" in read("Common/Hud/BuffHudConfig.cs") and "ShowSourceMod" in read("Common/Hud/BuffHudPreviewState.cs"), "Optional external owner footer")
+require(hud_config.index('[Header("Custom")]') < hud_config.index('[Header("StatusDisplay")]') < hud_config.index("public bool ShowSourceMod") < hud_config.index('[Header("Diagnostics")]'), "Status source setting after Custom and before Diagnostics")
+require('[c/E3C989:{L("Greeting")}]' in read("Common/Hud/WelcomePlayer.cs"), "Collection-gold welcome greeting")
+require("public bool ShowSourceMod { get; set; } = true;" in read("Common/Hud/BuffHudConfig.cs") and "ShowSourceMod" in read("Common/Hud/BuffHudPreviewState.cs"), "Optional external owner footer")
 require("NativeCompactPolicy.CancellationSlot" in status_registry and "NativeGroupRenderState.ShowStatusTooltip" in hud_state and "ShowMarked(body, mark" in render_state, "Unique live status slot and safe preview routing with rule headings")
 require("WelcomeDelayTicks = 30" in read("Common/Hud/WelcomePlayer.cs") and "PlayerDisconnect()" in read("Common/Hud/WelcomePlayer.cs") and "[c/AAAAAA:- v" in read("Common/Hud/WelcomePlayer.cs"), "Delayed multiline local welcome candidate")
 require("NativeCompactPolicy.TryExtensionScope(mode, catalogPath, rejected == null)" in compact and

@@ -189,6 +189,7 @@ Configs: {
 			Appearance: "[i:289] Appearance"
 			Rules: "[i:753] Manual Rules"
 			Custom: "[i:289] Custom Group"
+			StatusDisplay: "[i:395] Status display"
 			Diagnostics: "[i:3099] Diagnostics"
 		}
 
@@ -434,16 +435,6 @@ Configs: {
 				'''
 		}
 
-		ShowSourceMod: {
-			Label: Show source mod
-			Tooltip:
-				'''
-				Default on.
-				Show the owning mod in tooltips for external content.
-				Does not affect warnings or the content itself.
-				'''
-		}
-
 		ExcludedBuffs: {
 			Label: Excluded buffs
 			Tooltip:
@@ -680,6 +671,16 @@ Configs: {
 				Choose any registered buff or debuff, including banners.
 				Only active native slots appear; overlapping members go to the
 				first enabled group, 1 > 2 > 3.
+				'''
+		}
+
+		ShowSourceMod: {
+			Label: Show source mod
+			Tooltip:
+				'''
+				Default on.
+				Show the owning mod in tooltips for external content.
+				Does not affect warnings or the content itself.
 				'''
 		}
 

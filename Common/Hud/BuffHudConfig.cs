@@ -165,10 +165,6 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     public bool ShowUsageHints = true;
 
-    [DefaultValue(true)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool ShowSourceMod = true;
-
     [Header("Rules")]
     [BackgroundColor(101, 70, 50, 224)]
     public List<BuffDefinition> ExcludedBuffs = new();
@@ -279,6 +275,12 @@ public sealed class BuffHudConfig : ModConfig
 
     [BackgroundColor(101, 70, 50, 224)]
     public List<BuffDefinition> Custom3Buffs { get; set; } = new();
+
+    // Keep this property after Custom: tML enumerates fields before properties.
+    [Header("StatusDisplay")]
+    [DefaultValue(true)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool ShowSourceMod { get; set; } = true;
 
     [Header("Diagnostics")]
     [DefaultValue(false)]

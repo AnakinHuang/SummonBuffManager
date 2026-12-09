@@ -74,7 +74,7 @@ internal sealed class WelcomePlayer : ModPlayer
         if (settings.Enabled) hints.Add(L("Preview"));
         hints.Add(L("Command"));
         hints.Add(L("Settings"));
-        Main.NewText($"{L("Title")} [c/AAAAAA:- v{Mod.Version}]\n{L("Greeting")}\n{string.Join("\n", hints)}",
+        Main.NewText($"{L("Title")} [c/AAAAAA:- v{Mod.Version}]\n[c/E3C989:{L("Greeting")}]\n{string.Join("\n", hints)}",
             new Color(240, 166, 110));
     }
 }
