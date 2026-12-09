@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "status": "AUTHORED_NOT_EXECUTED",
-  "ds": "476a205a198dfc9eca3bbb5780c1168fb833f3ea",
+  "ds": "46bb7f1bd42ab31f206ac002cbb6bdc178ba704d",
   "shared_rows": "ad5ac30f1b7da341b78a1c86550a9796f988ac37",
   "target": {
     "sha256": "a77d5c150323acb3cf12dd13c5ce2b928eeced9b99768cd59f71a81a68027141",
@@ -272,6 +272,16 @@
           "path": "docs/test_joint_runner.py",
           "kind": "unittest",
           "count": 12
+        },
+        {
+          "path": "docs/test_integer_precision.py",
+          "kind": "script",
+          "sections": [
+            [
+              "Native integer precision",
+              24
+            ]
+          ]
         }
       ]
     },
@@ -279,7 +289,7 @@
       "id": "LiveModConfig",
       "repo": "LiveModConfig",
       "branch": "dev/v3.0.1",
-      "head": "35be724c560b42022874df3d0d60e5b36c3ded52",
+      "head": "7d61a8fab1ac7821a6772240c6fd6b5fe1318b57",
       "rows": 24,
       "tests": [
         {
@@ -313,7 +323,7 @@
       "id": "MovementSpeedLimiter",
       "repo": "MovementSpeedLimiter",
       "branch": "dev/v3.0.1",
-      "head": "97c8f7f4e5b3d7fb040c251a62f7753a03dd462c",
+      "head": "1c2c70d56fe11a12db8fc3651e31d2518c133613",
       "rows": 76,
       "tests": [
         {
@@ -355,7 +365,7 @@
       "id": "ProjectileEffectOpacity",
       "repo": "OpacityTransparencyController",
       "branch": "dev/v3.0.1",
-      "head": "66e40ed42a0374dedcf993b66aa825d2e8a84fdf",
+      "head": "ebf87e5cb6fe1d868a4aba978cb885e416e819e9",
       "rows": 42,
       "tests": [
         {
@@ -393,7 +403,7 @@
       "id": "EquipmentVanitySwitch",
       "repo": "EquipmentVanitySwitch",
       "branch": "feature/v4.1.1-antisocial-style-equipment",
-      "head": "acc39bbf73980131e50c37bb751c0588ac0b5fb3",
+      "head": "ee29343d003d329476db54bee148d0f043451b57",
       "rows": 46,
       "tests": [
         {

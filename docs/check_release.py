@@ -322,7 +322,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "b27ef37a130bf03cc6e0f8d6a0f25c63e7912aca"
+expected_hash = "46bb7f1bd42ab31f206ac002cbb6bdc178ba704d"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -612,9 +612,14 @@ require("StatisticsRows.TryCopy" in status_policy and "GroupBy" in status_policy
 require(hud_config.count("[CustomModConfigItem(typeof(IntegerPrecisionElement))]") == 3 and "[CustomModConfigItem(typeof(IntegerPrecisionElement))]" in read("Common/BuffCapacityConfig.cs"), "Four native integer precision settings")
 require("NativeIntegerPrecision.Attach" in color_editor and "ChannelHeight = 66" in read("Common/Hud/NativeCustomEditorLayout.cs"), "Three RGB precision channels per palette")
 require('"RegisterScalarEditor", this, typeof(IntegerPrecisionElement), typeof(int)' in mod, "Integer scalar compatibility")
-for rel, digest in (("Common/UI/NativeIntegerPrecision.cs", "6a580e420cba861dd1eac5e2b9ab669fac4e878a"), ("Common/UI/IntegerPrecisionPolicy.cs", "d1b97fc832b3c71988073bd78a862f760766ff43")):
+for rel, digest in (("Common/UI/NativeIntegerPrecision.cs", "584bb7703e75ade7703c477815e79df2fa27e304"), ("Common/UI/IntegerPrecisionPolicy.cs", "d1b97fc832b3c71988073bd78a862f760766ff43"), ("Common/UI/NativePrecisionLabel.cs", "dbf18e2f02b432643682bf3c832f4f0651710c9b")):
     raw = (root / rel).read_bytes()
     require(hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == digest, "Shared native precision " + rel)
+require("NativePrecisionLabel.Draw" in read("Common/UI/NativeIntegerPrecision.cs") and "NativePrecisionLabel.Draw" in color_editor, "Measured native precision labels")
+require(len(re.findall(r"\bCheck\(", read("docs/integer_precision_tests.cs.txt"))) - 1 == 24 and (root / "docs/test_integer_precision.py").is_file(), "Authored shared integer policy fixtures")
+for name, size in (("icon.png", 80), ("icon_small.png", 30), ("icon_workshop.png", 512)):
+    data = (root / name).read_bytes() if (root / name).is_file() else b""
+    require(data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24 and int.from_bytes(data[16:20], "big") == size and int.from_bytes(data[20:24], "big") == size, "Native placeholder or final asset dimensions " + name)
 for error in errors:
     print("ERROR:", error)
 if errors:
