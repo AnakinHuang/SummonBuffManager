@@ -32,7 +32,7 @@ require(build.get("side") == "Both", "Both-side capacity")
 require("docs/*" in build.get("buildIgnore", ""), "Exclude docs")
 require(".gitattributes" in build.get("buildIgnore", "").split(", "), "Exclude Git attributes")
 require((root / ".gitattributes").is_file() and "* text=auto eol=lf" in read(".gitattributes"), "LF checkout policy")
-require(build.get("version") in ("1.0.0", "2.0.0", "3.0.1", "4.0.1"), "Known development/release version")
+require(build.get("version") == "4.1.0", "Joint validation candidate version")
 config = read("Common/BuffCapacityConfig.cs")
 require("ConfigScope.ServerSide" in config and config.count("[ReloadRequired]") == 2, "Server-side reload settings")
 require("[Range(44, 200)]" in config and "TotalBuffSlots = CapacityPolicy.Default" in config and "[DefaultValue(CapacityPolicy.Default)]" in config and "internal const int Default = 99;" in read("Common/CapacityPolicy.cs"), "Total capacity and default 99")
@@ -322,7 +322,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "9b04ee5357c17ba90be7881c15654f7d9a916af5"
+expected_hash = "8eb7a5eec70315ac6f9ec4126f240651ed5c018e"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -334,9 +334,9 @@ else:
 workshop = read("description_workshop.txt").replace("\n", "\r\n").encode("utf-8")
 require(len(workshop) + 3 < 8000, "Workshop description length with CRLF/BOM")
 if args.final:
-    require(build.get("version") == "4.0.1", "Final build version must be 4.0.1")
+    require(build.get("version") == "4.1.1", "Final build version must be 4.1.1")
     # Explicit hard gate: remove/replace only after implemented and validated.
-    require(False, "2.x candidate: grouped HUD and final review are not implemented")
+    require(False, "Joint candidate: final target acceptance and approved publication assets are still required")
     for name, dims in (("icon.png", (80, 80)), ("icon_small.png", (30, 30)), ("icon_workshop.png", (512, 512))):
         p = root / name
         require(p.is_file(), "Missing final asset: " + name)
