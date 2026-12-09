@@ -42,36 +42,49 @@ public sealed class SummonBuffManager : Mod
         // executes the native UI from LMC and introduces no mod dependency.
         if (!Main.dedServ && ModLoader.TryGetMod("LiveModConfig", out var lmc))
         {
-            try
+            bool scalarV1 = false;
+            try { scalarV1 = lmc.Call("GetScalarEditorApiVersion") is int version && version == 1; }
+            catch (Exception ex) { Logger.Warn("[SBM] LMC scalar capability unavailable: " + ex.GetType().Name); }
+
+            if (scalarV1)
             {
-                if (lmc.Call("GetScalarEditorApiVersion") is int version && version == 1 &&
-                    lmc.Call("RegisterScalarEditor", this, typeof(CustomTitleColorElement), typeof(Color)) is true &&
-                    lmc.Call("RegisterScalarEditor", this, typeof(CustomTitleNameElement), typeof(string)) is true)
-                {
+                bool rgb = RegisterLmc("RGB scalar", () =>
+                    lmc.Call("RegisterScalarEditor", this, typeof(CustomTitleColorElement), typeof(Color)));
+                bool names = RegisterLmc("name scalar", () =>
+                    lmc.Call("RegisterScalarEditor", this, typeof(CustomTitleNameElement), typeof(string)));
+                if (rgb && names)
                     Logger.Info("[SBM] Registered custom title RGB and name scalar editors with LMC.");
-                    bool paired = (lmc.Call("RegisterTextPalette", this, typeof(BuffHudConfig),
-                        nameof(BuffHudConfig.CustomGroupName), nameof(BuffHudConfig.CustomGroupColor)) is true) &
-                        (lmc.Call("RegisterTextPalette", this, typeof(BuffHudConfig),
-                        nameof(BuffHudConfig.Custom2GroupName), nameof(BuffHudConfig.Custom2GroupColor)) is true) &
-                        (lmc.Call("RegisterTextPalette", this, typeof(BuffHudConfig),
-                        nameof(BuffHudConfig.Custom3GroupName), nameof(BuffHudConfig.Custom3GroupColor)) is true);
+                if (names)
+                {
+                    bool paired = RegisterLmc("title palette 1", () => lmc.Call("RegisterTextPalette", this, typeof(BuffHudConfig),
+                        nameof(BuffHudConfig.CustomGroupName), nameof(BuffHudConfig.CustomGroupColor))) &
+                        RegisterLmc("title palette 2", () => lmc.Call("RegisterTextPalette", this, typeof(BuffHudConfig),
+                        nameof(BuffHudConfig.Custom2GroupName), nameof(BuffHudConfig.Custom2GroupColor))) &
+                        RegisterLmc("title palette 3", () => lmc.Call("RegisterTextPalette", this, typeof(BuffHudConfig),
+                        nameof(BuffHudConfig.Custom3GroupName), nameof(BuffHudConfig.Custom3GroupColor)));
                     if (paired) Logger.Info("[SBM] Registered three linked name palettes with LMC.");
-                    else Logger.Info("[SBM] Optional LMC text palette API unavailable; scalar editors remain available.");
                 }
-                else Logger.Warn("[SBM] LMC scalar editor registration unavailable; native RGB editor remains available.");
-            }
-            catch (Exception ex) { Logger.Warn("[SBM] LMC scalar editor registration failed: " + ex.GetType().Name); }
-            // Keep the optional new catalog independent of older scalar/palette APIs.
-            try
-            {
-                if (lmc.Call("RegisterScalarEditor", this, typeof(TrustedCatalogElement), typeof(bool)) is true &&
+                bool catalogScalar = RegisterLmc("catalog scalar", () =>
+                    lmc.Call("RegisterScalarEditor", this, typeof(TrustedCatalogElement), typeof(bool)));
+                if (catalogScalar && RegisterLmc("paged trusted HUD catalog", () =>
                     lmc.Call("RegisterTooltipCatalog", this, typeof(BuffHudConfig),
-                        nameof(BuffHudConfig.TrustedHudHookAllowlist), NativeCompactPolicy.TrustedCatalog.Split('\n')) is true)
+                        nameof(BuffHudConfig.TrustedHudHookAllowlist), NativeCompactPolicy.TrustedCatalog.Split('\n'))))
                     Logger.Info("[SBM] Registered paged trusted HUD catalog with LMC.");
-                else Logger.Warn("[SBM] LMC paged trusted HUD catalog unavailable; native and chat catalog remain available.");
             }
-            catch (Exception ex) { Logger.Warn("[SBM] Optional paged catalog registration failed: " + ex.GetType().Name); }
+            else Logger.Warn("[SBM] LMC scalar API unavailable; native editors remain available.");
         }
+    }
+
+    // Failure of one optional declaration must not prevent unrelated registrations.
+    private bool RegisterLmc(string kind, Func<object> register)
+    {
+        try
+        {
+            if (register() is true) return true;
+            Logger.Warn("[SBM] LMC optional " + kind + " registration unavailable.");
+        }
+        catch (Exception ex) { Logger.Warn("[SBM] LMC optional " + kind + " registration failed: " + ex.GetType().Name); }
+        return false;
     }
 
     public override object Call(params object[] args)

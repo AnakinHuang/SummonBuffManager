@@ -20,6 +20,7 @@ internal sealed class TooltipCatalogPager
     private string[] display;
     private string lastPage, rendered;
     private int lastWidth;
+    private string lastCulture;
     internal string Text
     {
         get
@@ -114,10 +115,12 @@ internal sealed class TooltipCatalogPager
         if (Main.screenWidth / scale < 480f) capacity = 1;
         page.Resize(capacity);
         int width = Math.Clamp((int)(Main.screenWidth / scale) - 100, 100, 480);
-        if (display == null || lastWidth != width)
+        string culture = Terraria.Localization.Language.ActiveCulture.Name;
+        if (display == null || lastWidth != width || lastCulture != culture)
         {
             display = FormatEntries(entries, width);
             lastWidth = width;
+            lastCulture = culture;
             lastPage = null;
         }
         var keys = Keyboard.GetState();

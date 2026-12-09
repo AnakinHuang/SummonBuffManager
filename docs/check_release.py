@@ -603,6 +603,8 @@ require("ReadOnlyStatisticsLayout.GroupRows" in stats_state and "ReadOnlyStatist
 layout_raw = (root / "Common/UI/ReadOnlyStatisticsLayout.cs").read_bytes()
 require(hashlib.sha1(b"blob " + str(len(layout_raw)).encode() + b"\0" + layout_raw).hexdigest() == "9586acd2173d971f04027d0778a1c613cfc50ef6", "Shared full statistics layout source")
 
+require("RegisterLmc" in mod and "lastCulture" in read("Common/UI/TooltipCatalogPager.cs"), "F.4 independent optional registrations and culture-aware catalog")
+
 for error in errors:
     print("ERROR:", error)
 if errors:
