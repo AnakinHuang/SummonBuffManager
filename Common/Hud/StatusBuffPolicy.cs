@@ -32,6 +32,12 @@ internal static class StatusBuffPolicy
     internal static bool MayRemove(bool statusEntry, bool registeredStatus, bool nativeAccepted) =>
         !statusEntry && !registeredStatus && nativeAccepted;
 
+    // Presentation-only composition, preserving native text and rich tags.
+    // An intentionally empty provider description is not a generic fallback.
+    internal static string ComposeNativeTooltip(string name, string description) =>
+        string.IsNullOrEmpty(name) ? description ?? "" :
+        string.IsNullOrEmpty(description) ? name : name + "\n" + description;
+
     private static bool IdValid(string value)
     {
         if (string.IsNullOrEmpty(value) || value.Length > 80) return false;

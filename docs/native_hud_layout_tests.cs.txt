@@ -735,6 +735,18 @@ if (passed != 12) throw new Exception($"Unexpected native status action cases: {
 Console.WriteLine($"Native status action policy: {passed}/12 PASS");
 
 passed = 0;
+Check("native title and description", StatusBuffPolicy.ComposeNativeTooltip("Provider", "Native description") == "Provider\nNative description");
+Check("native description unchanged", StatusBuffPolicy.ComposeNativeTooltip("Name", "Line 1\nLine 2\nRight-click") == "Name\nLine 1\nLine 2\nRight-click");
+Check("native rich tags preserved", StatusBuffPolicy.ComposeNativeTooltip("[c/F29AAE:Title]", "[i:1] [c/E3C989:Value]") == "[c/F29AAE:Title]\n[i:1] [c/E3C989:Value]");
+Check("empty description remains empty", StatusBuffPolicy.ComposeNativeTooltip("Name", "") == "Name");
+Check("null description remains empty", StatusBuffPolicy.ComposeNativeTooltip("Name", null) == "Name");
+Check("empty name not invented", StatusBuffPolicy.ComposeNativeTooltip("", "Description") == "Description");
+Check("null content does not invent generic body", StatusBuffPolicy.ComposeNativeTooltip(null, null) == "");
+Check("native bilingual content preserved", StatusBuffPolicy.ComposeNativeTooltip("状态", "第一行\n第二行") == "状态\n第一行\n第二行");
+if (passed != 8) throw new Exception($"Unexpected native status tooltip composition cases: {passed}/8.");
+Console.WriteLine($"Native status tooltip composition: {passed}/8 PASS");
+
+passed = 0;
 var slotHalf = new SummonCountPolicy.Observation().Add(true, .5f, 1f);
 var slotOther = slotHalf.Add(true, .5f, 0f);
 Check("half slot actual", slotHalf.Slots == .5d && SummonCountPolicy.Format(slotHalf.Slots, null, false) == "0.5/?");

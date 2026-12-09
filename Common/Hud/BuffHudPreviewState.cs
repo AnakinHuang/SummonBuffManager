@@ -327,13 +327,10 @@ internal sealed class BuffHudPreviewState : UIState
         if (slot < 0 || slot >= player.buffType.Length || player.buffType[slot] != id ||
             id <= 0 || id >= BuffLoader.BuffCount)
             return false;
-        // Registered status entries never use the arbitrary BuffLoader tooltip
-        // callback path, even when reached from a roster or preview.
+        // Registered statuses use their ordinary native tooltip chain on
+        // every actual live hover, including roster and preview surfaces.
         if (entry.StatusBuff || StatusBuffRegistry.Contains(id))
-        {
-            NativeGroupRenderState.ShowStatusTooltip(player, entry, false, entry.Mark, entry.Problems);
-            return true;
-        }
+            return NativeGroupRenderState.ShowStatusTooltip(player, entry, entry.Mark, entry.Problems);
         // Only the committed compact target can request native banner rendering.
         // Use the exact native hover path, not a reconstructed monster list.
         if (compact && id == Terraria.ID.BuffID.MonsterBanner)

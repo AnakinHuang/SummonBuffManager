@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using Terraria;
 using Terraria.ModLoader;
 
 namespace SummonBuffManager.Common.Hud;
 
 // Client-only, load-scoped registrations, world-scoped copied snapshots.
-// Providers call on the normal tML lifecycle/game thread; no callbacks run
-// inside a HUD draw transaction. Mod identity is attribution, not a sandbox.
+// Providers call on the normal tML lifecycle/game thread. Registration and
+// row publication remain data-only; native hover uses the loader's ordinary
+// presentation chain, independently of registration mode.
 internal static class StatusBuffRegistry
 {
     private readonly record struct Registration(Mod Source, StatusPlacement Placement, string Name, StatusInteraction Interaction);
@@ -87,45 +87,37 @@ internal static class StatusBuffRegistry
                 registered: true, nativeDebuff: Flag(Main.debuff, type)) == slot;
     }
 
-    // Registration alone never authorizes a foreign tooltip invocation.
-    // Exact reviewed identity plus explicit local presentation capability;
-    // older series builds and arbitrary V1 registrants keep the generic path.
-    internal static bool TryReviewedTooltip(Player player, BuffEntry entry, out string name, out string summary)
+    // Registration controls placement and interaction, never ownership of
+    // native tooltip content. Use the same tML chain as ordinary Buff hover,
+    // including GlobalBuff extensions, with the original name and description.
+    internal static bool TryNativeTooltip(Player player, BuffEntry entry, out string name, out string description)
     {
-        name = summary = "";
+        name = description = "";
         if (!HasLiveStatusSlot(player, entry)) return false;
         int type = entry.Type;
-        var registration = registrations[type];
-        var buff = ModContent.GetModBuff(type);
-        string expected = registration.Source.Name switch
-        {
-            "MovementSpeedLimiter" when registration.Interaction == StatusInteraction.Panel =>
-                "MovementSpeedLimiter.Common.Status.MovementStatusBuff",
-            "ProjectileEffectOpacity" when registration.Interaction == StatusInteraction.Panel =>
-                "ProjectileEffectOpacity.Common.Status.OpacityStatusBuff",
-            "LiveModConfig" when registration.Interaction == StatusInteraction.NativeAction =>
-                "LiveModConfig.Common.Status.LiveConfigStatusBuff",
-            "EquipmentVanitySwitch" when registration.Interaction == StatusInteraction.Panel =>
-                "EquipmentVanitySwitch.Common.Status.EquipmentStatusBuff",
-            _ => ""
-        };
-        if (expected.Length == 0 || buff.GetType().FullName != expected) return false;
         try
         {
-            var contract = buff.GetType().GetField("SeriesTooltipContract",
-                BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
-            if (contract == null || !contract.IsLiteral || contract.FieldType != typeof(int) ||
-                contract.GetRawConstantValue() is not int version || version != 1) return false;
-            name = Lang.GetBuffName(type) ?? "";
+            string nativeName = Lang.GetBuffName(type) ?? "";
+            string nativeDescription = Main.GetBuffTooltip(player, type) ?? "";
+            name = nativeName;
+            description = nativeDescription;
             int rare = Main.meleeBuff[type] ? -10 : 0;
-            // Empty hint: the reviewed override supplies only its summary.
-            // No GlobalBuff dispatch, API row polling or rich-text parsing.
-            buff.ModifyBuffText(ref name, ref summary, ref rare);
-            return !string.IsNullOrWhiteSpace(summary) && HasLiveStatusSlot(player, entry);
+            try
+            {
+                BuffLoader.ModifyBuffText(type, ref name, ref description, ref rare);
+            }
+            catch (Exception)
+            {
+                // Do not publish a partially modified tooltip after an error.
+                // Keep native localized content instead; no generic SBM body.
+                name = nativeName;
+                description = nativeDescription;
+            }
+            return HasLiveStatusSlot(player, entry);
         }
         catch (Exception)
         {
-            name = summary = "";
+            name = description = "";
             return false;
         }
     }

@@ -116,23 +116,18 @@ internal sealed class NativeGroupRenderState : UIState
         _ => Color.White
     };
 
-    internal static void ShowStatusTooltip(Player player, BuffEntry entry, bool showAction,
+    internal static bool ShowStatusTooltip(Player player, BuffEntry entry,
         RuleMark mark, RuleProblem problems)
     {
-        string statusName = BuffHudPreviewState.StatusTitle(entry.Type);
-        bool nativeAction = StatusBuffRegistry.UsesNativeAction(entry.Type);
-        bool reviewed = StatusBuffRegistry.TryReviewedTooltip(player, entry,
-            out string providerName, out string providerSummary);
-        if (reviewed && !string.IsNullOrEmpty(providerName)) statusName = providerName;
-        string statusBody = reviewed ? providerSummary :
-            L(nativeAction ? "StatusNativeActionBody" : "StatusReadOnlyHint");
-        string statusHint = "";
-        if (showAction && StatusBuffRegistry.HasLiveStatusSlot(player, entry))
-            statusHint = "\n" + (reviewed && nativeAction ?
-                Main.GetBuffTooltip(player, entry.Type) :
-                L(nativeAction ? "StatusNativeActionHint" : "StatusOpenHint"));
-        BuffHudPreviewState.ShowMarked(statusName + "\n" + statusBody + statusHint,
-            mark, BuffHudPreviewState.OwnerLine(entry.Owner), problems);
+        if (!StatusBuffRegistry.TryNativeTooltip(player, entry,
+                out string statusName, out string providerDescription))
+            return false;
+
+        // Preserve the entire provider-owned native text, including its hint.
+        // Neither Panel nor NativeAction grants SBM a separate content policy.
+        string body = StatusBuffPolicy.ComposeNativeTooltip(statusName, providerDescription);
+        BuffHudPreviewState.ShowMarked(body, mark, BuffHudPreviewState.OwnerLine(entry.Owner), problems);
+        return true;
     }
 
     // All group surfaces use the same content, measured heading segments
@@ -143,8 +138,7 @@ internal sealed class NativeGroupRenderState : UIState
     {
         if (group.Key.Kind == GroupKind.Status)
         {
-            ShowStatusTooltip(Main.LocalPlayer, group.Children[0],
-                config.ShowUsageHints && hintKey == "CompactManageHint", group.Mark, group.Problems);
+            ShowStatusTooltip(Main.LocalPlayer, group.Children[0], group.Mark, group.Problems);
             return;
         }
         float scale = Math.Max(0.1f, Main.UIScale);

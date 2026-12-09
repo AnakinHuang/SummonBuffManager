@@ -512,9 +512,20 @@ for path in ("Common/Hud/BuffHudConfig.cs", "Common/Minions/MinionPriorityConfig
     require(ordered_config.rfind('[Header("Diagnostics")]') == ordered_config.rfind("[Header("), "Final SBM diagnostics section " + path)
 
 require("Dump(includeAccounting: false, armTooltip: false)" in hud_preview and "internal bool Dump() => Dump(includeAccounting: true);" in hud_preview, "Automatic preview snapshot separate from explicit trace")
-require("TryReviewedTooltip" in status_registry and "buff.ModifyBuffText(ref name, ref summary, ref rare)" in status_registry and "buff.GetType().FullName != expected" in status_registry and "SeriesTooltipContract" in status_registry and "contract.GetRawConstantValue()" in status_registry and "player.buffType[slot] == type" in status_registry and "TryReviewedTooltip" in render_state and '"EquipmentVanitySwitch" when registration.Interaction == StatusInteraction.Panel' in status_registry and '"EquipmentVanitySwitch.Common.Status.EquipmentStatusBuff"' in status_registry, "Reviewed native status summary, capability and live slot guard (including exact EVS Panel)")
+require("TryNativeTooltip" in status_registry and "Main.GetBuffTooltip(player, type)" in status_registry and
+        "BuffLoader.ModifyBuffText(type, ref name, ref description, ref rare)" in status_registry and
+        status_registry.count("BuffLoader.ModifyBuffText(") == 1 and
+        "name = nativeName;" in status_registry and "description = nativeDescription;" in status_registry and
+        "return HasLiveStatusSlot(player, entry);" in status_registry and
+        "player.buffType[slot] == type" in status_registry and
+        all(token not in status_registry for token in ("TryReviewedTooltip", "SeriesTooltipContract", "GetRawConstantValue", "GetType().FullName", "System.Reflection", "MovementSpeedLimiter", "ProjectileEffectOpacity", "LiveModConfig", "EquipmentVanitySwitch")) and
+        "StatusBuffRegistry.TryNativeTooltip" in render_state and "StatusBuffPolicy.ComposeNativeTooltip" in render_state and
+        "return NativeGroupRenderState.ShowStatusTooltip" in hud_state and
+        "StatusNativeActionBody" not in render_state and "StatusReadOnlyHint" not in render_state and
+        "Unexpected native status tooltip composition cases: {passed}/8" in read("docs/native_hud_layout_tests.cs.txt"),
+        "Generic native status hover: native loader chain, no identity gate, provider-owned content")
 require("ShowSourceMod = true" in read("Common/Hud/BuffHudConfig.cs") and "ShowSourceMod" in read("Common/Hud/BuffHudPreviewState.cs"), "Optional external owner footer")
-require("NativeCompactPolicy.CancellationSlot" in status_registry and "NativeGroupRenderState.ShowStatusTooltip" in hud_state and "ShowMarked(statusName" in render_state, "Unique live status slot and safe preview routing with rule headings")
+require("NativeCompactPolicy.CancellationSlot" in status_registry and "NativeGroupRenderState.ShowStatusTooltip" in hud_state and "ShowMarked(body, mark" in render_state, "Unique live status slot and safe preview routing with rule headings")
 require("WelcomeDelayTicks = 30" in read("Common/Hud/WelcomePlayer.cs") and "PlayerDisconnect()" in read("Common/Hud/WelcomePlayer.cs") and "[c/AAAAAA:- v" in read("Common/Hud/WelcomePlayer.cs"), "Delayed multiline local welcome candidate")
 require("TryReflow" in shadow and "ExperimentalOuterHook" in compact_policy and "catalogPath = trustedSeen && !otherSeen" in compact and "compact?.OwnershipEnabled != true" in frame and "PassthroughSlot" in compact and "NativeHudLayoutPlanner.Reservations" in compact and "OwnershipRetryDelay" in frame and "DrawConflictMarkers(samples)" in compact and "ShowHudConflictMarkers = true" in hud_config and "Unexpected ownership V2 cases: {passed}/20" in read("docs/native_hud_layout_tests.cs.txt"), "Scoped ownership and bounded geometry")
 require("NamedSeriesEquipmentHook" in compact_policy and
