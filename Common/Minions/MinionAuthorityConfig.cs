@@ -12,7 +12,7 @@ public sealed class MinionAuthorityConfig : ModConfig
 {
     public override ConfigScope Mode => ConfigScope.ServerSide;
 
-    [Header("General")]
+    [Header("ServerSettings")]
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
     public bool RestrictServerConfigChanges = true;

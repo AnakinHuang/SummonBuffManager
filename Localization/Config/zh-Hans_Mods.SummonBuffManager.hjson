@@ -36,13 +36,13 @@ Configs: {
 		DisplayName: 召唤物策略（服务端）
 
 		Headers: {
-			General: "[i:509] 常规设置"
+			ServerSettings: "[i:509] 服务端设置"
 			Policy: "[i:1309] 召唤物策略"
 		}
 
 		RestrictServerConfigChanges: {
-			Label: 仅允许房主修改服务端设置
-			Tooltip: 默认开启，适用于本模组所有服务端设置。关闭后普通玩家可申请普通修改；仅房主或离线服务器管理员可修改此限制。
+			Label: 禁止客户端修改服务端设置
+			Tooltip: 默认开启。启用后，禁止客户端修改服务端设置，仅房主可以修改。关闭后，已连接的玩家可以通过服务器原生验证申请修改普通服务端设置。仅房主或离线服务器管理员可以修改此保护选项。
 		}
 
 		AllowPriority: {
@@ -857,4 +857,4 @@ Welcome: {
 	Settings: 在模组设置中管理 Buff 与召唤物
 }
 
-Authority.HostOnly: 仅房主可执行此服务端设置修改。
+Authority.HostOnly: 仅房主可以修改服务端设置。

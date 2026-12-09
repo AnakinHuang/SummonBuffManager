@@ -35,13 +35,13 @@ Configs: {
 		DisplayName: Summon Policy (Server)
 
 		Headers: {
-			General: "[i:509] General"
+			ServerSettings: "[i:509] Server settings"
 			Policy: "[i:1309] Summon Policy"
 		}
 
 		RestrictServerConfigChanges: {
-			Label: Restrict server config changes to host
-			Tooltip: Default on, for all this mod's server settings. Off allows ordinary guest requests. Only the host or offline server operator can change this restriction.
+			Label: Prevent clients from modifying server-side settings
+			Tooltip: Default on. Prevents clients from modifying server-side settings; only the host can change them. When off, connected clients may request ordinary server-setting changes through native server validation. Only the host or offline server operator can change this protection.
 		}
 
 		AllowPriority: {
@@ -881,4 +881,4 @@ Welcome: {
 	Settings: Manage Buffs and summons in Mod Configuration
 }
 
-Authority.HostOnly: Only the host may make this server configuration change.
+Authority.HostOnly: Only the host can modify server-side settings.

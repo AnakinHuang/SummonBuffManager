@@ -50,6 +50,7 @@ tracker = read("Common/Minions/MinionSpawnTracker.cs")
 authority = read("Common/Minions/MinionAuthorityConfig.cs")
 priority = read("Common/Minions/MinionPriorityConfig.cs")
 require("ConfigScope.ServerSide" in authority and "countsAsHostForGameplay" in authority and "public bool AllowPriority = true" in authority, "Server policy authority")
+require('[Header("ServerSettings")]' in authority and '[Header("Policy")]' in authority and '[Header("General")]' not in authority, "Server Settings is the first authority section")
 require("ConfigScope.ClientSide" in priority and all(f"public bool {name} = true" in priority for name in ("Enabled", "HandleNewSummons", "HandleCapacityDrop")), "Local policy defaults")
 require(all(f"List<ProjectileDefinition> {name}" in priority for name in ("DropFirst", "DropLast", "NativeOnly")), "Stable native priority definitions")
 require("On_Player.FreeUpPetsAndMinions += BeforeStaffSummon" in system and "On_Player.FreeUpPetsAndMinions -= BeforeStaffSummon" in system and system.count("orig(player, item);") == 1, "Balanced staff hook")
@@ -143,8 +144,12 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
     require(len(paths) == len(set(paths)), f"{lang}: unique localization paths")
     # The native serializer preserves dotted single-child sections.
     single_headers = {"Configs.BuffCapacityConfig.Headers.Capacity"}
-    require(all("Configs.MinionAuthorityConfig.Headers." + section in paths for section in ("General", "Policy")),
+    require(all("Configs.MinionAuthorityConfig.Headers." + section in paths for section in ("ServerSettings", "Policy")),
             f"{lang}: nested server policy headers")
+    require('ServerSettings: "[i:509] Server settings"' in data and
+            "Label: Prevent clients from modifying server-side settings" in data and
+            "Only the host can modify server-side settings." in data,
+            f"{lang}: shared Server Settings protection wording")
     priority_header = "Configs.MinionPriorityConfig.Headers"
     priority_paths = {priority_header + "." + name for name in ("Policy", "Priority", "Compatibility", "Diagnostics")}
     require(set(dotted_headers) == single_headers and len(dotted_headers) == len(single_headers),
@@ -317,7 +322,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "c7512afa7368b482e7a30795777f15c113a28ea6"
+expected_hash = "1390b9ad751f9dbcae217c4c0083b4a1434335db"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
