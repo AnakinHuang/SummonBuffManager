@@ -346,7 +346,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "94c7cd7865638b718b3167351dca81ededc0ed55"
+expected_hash = "477fb1af7e686572bb098aa31501440e252db01e"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -760,6 +760,10 @@ for rel, expected_blob in {
     if rel.startswith("docs/assets/") and rel.endswith("/icon_small.png"):
         require(readme.count(rel) == 1, "Sibling icon reference " + rel)
 require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
+from publication_contract import audit_publication
+publication_raw = (root / "docs/publication_contract.py").read_bytes()
+require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "1d62b335e3bc0abe5d086eaca43aef811bd0ce4d", "Canonical publication contract")
+errors.extend(audit_publication(root, "SummonBuffManager"))
 for error in errors:
     print("ERROR:", error)
 if errors:

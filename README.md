@@ -140,6 +140,8 @@ LMC 可在原生授权下编辑符合条件的本地/服务端标量；需要重
 
 ## 📸 Screenshots / 游戏截图
 
+> These captures retain their original Icon v2 appearance; the approved v4.1.1 artwork is Icon v3. / 实机图保留拍摄时的 Icon v2 外观，v4.1.1 正式发行素材采用 Icon v3。
+
 Real captures from the accepted core with selected options enabled. Paired images illustrate the same feature, not necessarily identical settings or scenes; removal badges illustrate a prediction, not proof of actual removal. / 已验收核心在特定选项开启时的真实实机画面；双语组展示同类功能，不一定采用相同设置或场景；移除角标是预测，不是实际移除证据。
 
 ### Summon roster and removal prediction / 召唤物合集与移除预测

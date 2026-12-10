@@ -13,7 +13,7 @@
 - Native Regular/Equipment HUD grouping, semantic/classic gem icons, three custom groups, management/search/native cancellation and three opacity controls.
 - Safe, Default and Experimental compatibility, maintained catalog, observed ownership, scoped native pass-through and recovery.
 - 15 read-only statistics, independent window, provider status registration with panel/native-action modes, optional LMC integration and additive V2 API.
-- Native bilingual configuration, Icon v2, precise inputs, server protection and curated publication gallery.
+- Native bilingual configuration, Icon v3, precise inputs, server protection and curated publication gallery.
 
 ## 🇨🇳 中文更新日志
 
@@ -22,7 +22,7 @@
 - 原生常规/装备 HUD 合集、语义/经典宝石图标、三组自定义合集、管理/搜索/原生取消及三项不透明度。
 - 安全、默认及实验性兼容、持续维护目录、实际归属观察、限定原生透传与恢复。
 - 15 项只读统计、独立窗口、提供者状态注册及面板/原生动作模式、可选 LMC 联动及增量 V2 协议。
-- 原生双语配置、Icon v2、精确输入、服务端保护及精选发行截图。
+- 原生双语配置、Icon v3、精确输入、服务端保护及精选发行截图。
 
 ## 🛠️ Compatibility / 兼容性
 
