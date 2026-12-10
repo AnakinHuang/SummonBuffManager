@@ -14,3 +14,21 @@ Use `Summon & Buff Manager vX.Y.Z - Update theme` and the shared bilingual publi
 EVS and SBM first publications are complete. The maintainer confirmed the v4.1.2 hotfix and supplied [SBM Workshop 3854022157](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157). Repository metadata is separate from Git commits.
 
 EVS 与 SBM 均已首发，维护者已确认 v4.1.2 修复并提供 SBM 正式工坊 ID 3854022157。历史验收证据不重写。
+
+## Repository About / 仓库简介
+
+Summon & Buff Manager (SBM) - Buff capacity, summon priority, removal prediction, native Buff collections and status panels. Terraria / tModLoader 1.4.4. Both-side. EN/ZH. No extra mod dependencies.
+
+Website: https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157
+
+Topics: `terraria`, `terraria-mod`, `tmodloader`, `tmodloader-mod`.
+
+Repository About is separate from Git commits. Apply this version-neutral metadata via GitHub About or authenticated GitHub CLI:
+
+```powershell
+gh repo edit AnakinHuang/SummonBuffManager --description "Summon & Buff Manager (SBM) - Buff capacity, summon priority, removal prediction, native Buff collections and status panels. Terraria / tModLoader 1.4.4. Both-side. EN/ZH. No extra mod dependencies." --homepage "https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157"
+```
+
+## Series presentation / 系列排版
+
+Use the same bilingual heading order and semantic emoji in current publication documents. Workshop sibling rows: Steam Workshop (🎮) first, GitHub (💻) second, collection (🔗) above; canonical MSL, LMC, OTC, SBM, EVS order excluding self. Preserve individual slogans, warnings, credits, native identity, actual versions and historical evidence. Do not change binaries for page formatting.

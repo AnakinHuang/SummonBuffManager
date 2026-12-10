@@ -13,7 +13,7 @@
 
 <img src="icon_workshop.png" width="360" alt="Summon & Buff Manager artwork">
 
-[🎮 Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) / [📦 Releases](https://github.com/AnakinHuang/SummonBuffManager/releases) / [💬 Issues](https://github.com/AnakinHuang/SummonBuffManager/issues) / [🧩 Collection](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
+[🎮 Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) / [📦 Releases / 正式版本](https://github.com/AnakinHuang/SummonBuffManager/releases) / [💬 Issues / 问题反馈](https://github.com/AnakinHuang/SummonBuffManager/issues) / [🧩 Collection / 合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
 
 [English](#english) / [简体中文](#simplified-chinese) / [Screenshots / 游戏截图](#screenshots)
 
@@ -67,7 +67,7 @@ Right-click a registered panel-mode Status Buff to open its provider's read-only
 
 LMC can edit eligible local/server scalars under native authorization; reload-required capacity and complex definition lists stay in native settings.
 
-### 🛠️ Compatibility
+### 🛠️ Stability & Compatibility
 
 - **Use at your own risk - exact capacity:** default on; match client/server capacity, reload, and back up characters/worlds before lowering capacity or changing loader behavior. Unsupported exact loader signatures fail explicitly. Native mode preserves larger requests. Other mods' independent pruning (e.g. Lan's Unlimited Buff Slots) is not intercepted. No runtime array resize or SBM capacity-driven Buff deletion.
 - **Removal scope:** only supported local-owner standard minions, with native eligibility and known identity. Linked, stacked, protected, unknown or excluded types retain native handling. No partial proactive plan if eligible slots cannot cover the deficit; native staff replacement follows SBM and FIFO Minions owns that staff path when loaded. Capacity-drop handling is triggered by decreases, initial enable or config changes, not every spawn/death. No extra minion slots, AI or damage changes. Prediction can be unavailable or differ from actual native/Mod removal.
@@ -127,7 +127,7 @@ LMC can edit eligible local/server scalars under native authorization; reload-re
 
 LMC 可在原生授权下编辑符合条件的本地/服务端标量；需要重载的容量及复杂定义列表保留原生编辑。
 
-### 🛠️ 兼容性
+### 🛠️ 稳定性与兼容性
 
 - **风险自负 - 强制容量：**默认开启；客户端与服务器容量需一致，修改后重载。降低容量或改变加载行为前备份角色和世界。不支持的精确加载器签名明确报错；原生模式保留较大请求。不接管 Lan's Unlimited Buff Slots 等模组的独立删除逻辑。不在运行中调整数组，也不因 SBM 容量功能主动删除 Buff。
 - **移除范围：**仅支持符合原生资格、身份已知的本地所有者标准召唤物；关联、堆叠、受保护、未知及排除类型保留原生处理。合格栏位不足时不主动执行不完整计划；SBM 之后仍执行原生法杖替换，加载 FIFO Minions 时让其接管法杖路径。召唤栏下降处理由容量下降、初次启用或配置变化触发，而非每次生成/死亡。不会增加召唤栏或改变 AI、伤害。预测可能不可用或与实际原生/模组移除不同。
@@ -185,10 +185,10 @@ Real captures from the accepted core with selected options enabled. Paired image
 
 [View the collection / 查看合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
 
-- <img src="docs/assets/movement_speed_limiter/icon_small.png" width="30" height="30" alt="MovementSpeedLimiter icon"> **Movement Speed Limiter 移动速度限制器** - [GitHub](https://github.com/AnakinHuang/MovementSpeedLimiter) / [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589)
-- <img src="docs/assets/live_mod_config/icon_small.png" width="30" height="30" alt="LiveModConfig icon"> **Live Mod Config 模组实时配置器** - [GitHub](https://github.com/AnakinHuang/LiveModConfig) / [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384)
-- <img src="docs/assets/opacity_transparency_controller/icon_small.png" width="30" height="30" alt="OpacityTransparencyController icon"> **Opacity & Transparency Controller 透明度控制器** - [GitHub](https://github.com/AnakinHuang/OpacityTransparencyController) / [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669)
-- <img src="docs/assets/equipment_vanity_switch/icon_small.png" width="30" height="30" alt="EquipmentVanitySwitch icon"> **Equipment & Vanity Switch 装备与时装切换器** - [GitHub](https://github.com/AnakinHuang/EquipmentVanitySwitch) / [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368)
+- <img src="docs/assets/movement_speed_limiter/icon_small.png" width="30" height="30" alt="MovementSpeedLimiter icon"> **Movement Speed Limiter 移动速度限制器** - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589) / [💻 GitHub](https://github.com/AnakinHuang/MovementSpeedLimiter)
+- <img src="docs/assets/live_mod_config/icon_small.png" width="30" height="30" alt="LiveModConfig icon"> **Live Mod Config 模组实时配置器** - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) / [💻 GitHub](https://github.com/AnakinHuang/LiveModConfig)
+- <img src="docs/assets/opacity_transparency_controller/icon_small.png" width="30" height="30" alt="OpacityTransparencyController icon"> **Opacity & Transparency Controller 透明度控制器** - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669) / [💻 GitHub](https://github.com/AnakinHuang/OpacityTransparencyController)
+- <img src="docs/assets/equipment_vanity_switch/icon_small.png" width="30" height="30" alt="EquipmentVanitySwitch icon"> **Equipment & Vanity Switch 装备与时装切换器** - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) / [💻 GitHub](https://github.com/AnakinHuang/EquipmentVanitySwitch)
 
 All five mods are independently usable; integrations are optional. / 五个模组均可独立使用，联动为可选功能。
 
