@@ -532,10 +532,10 @@ if (passed != 8) throw new Exception($"Unexpected Semantic and gem icon policy c
 Console.WriteLine($"Semantic and gem icon policy: {passed}/8 PASS");
 
 passed = 0;
-Check("maintainer catalog 82 unique Workshop IDs and one local EVS", NativeCompactPolicy.TrustedCatalog.Split('\n').Length == 83 &&
+Check("maintainer catalog 83 unique Workshop IDs including EVS", NativeCompactPolicy.TrustedCatalog.Split('\n').Length == 83 &&
     NativeCompactPolicy.TrustedCatalog.Split('\n').Select(line => line.Substring(line.LastIndexOf('(') + 1).TrimEnd(')').Split('|')[0])
-        .Where(key => ulong.TryParse(key, out _)).Distinct().Count() == 82 &&
-    NativeCompactPolicy.TrustedCatalogOwner("EquipmentVanitySwitch", 0));
+        .Where(key => ulong.TryParse(key, out _)).Distinct().Count() == 83 &&
+    NativeCompactPolicy.TrustedCatalogOwner("EquipmentVanitySwitch", 0) && NativeCompactPolicy.TrustedCatalogOwner("EVS", 3854015368UL));
 Check("approved installed and additional choice IDs", NativeCompactPolicy.TrustedCatalogOwner("CalamityMod", 2824688072UL) && NativeCompactPolicy.TrustedCatalogOwner("DialogueTweak", 2563815443UL) && NativeCompactPolicy.TrustedCatalogOwner("ExampleMod", 2615761271UL));
 Check("canonical reviewed aliases retain numeric identity", NativeCompactPolicy.TrustedCatalogOwner("ImproveGame", 0) && NativeCompactPolicy.TrustedCatalogOwner("QoT", 2797518634UL) && NativeCompactPolicy.TrustedCatalogOwner("ZenithArmor", 0) && NativeCompactPolicy.TrustedCatalogOwner("HighFPSSupport", 0));
 Check("approved catalog still fails closed for unknown owner", !NativeCompactPolicy.TrustedCatalogOwner("CalamityMod", 0) && !NativeCompactPolicy.TrustedCatalogOwner("Unknown", 9999999999UL));
@@ -998,7 +998,9 @@ Check("mixed or no catalog path stays default", NativeCompactPolicy.EffectiveMod
 Check("all catalog path selects native-first", NativeCompactPolicy.EffectiveMode(HudCompatibilityMode.Default, true) == HudCompatibilityMode.NativeFirst);
 Check("explicit native-first independent of catalog", NativeCompactPolicy.EffectiveMode(HudCompatibilityMode.NativeFirst, false) == HudCompatibilityMode.NativeFirst &&
     NativeCompactPolicy.EffectiveMode(HudCompatibilityMode.NativeFirst, true) == HudCompatibilityMode.NativeFirst);
-Check("EVS real local identity only", NativeCompactPolicy.TrustedCatalogOwner("EquipmentVanitySwitch", 0) &&
+Check("EVS published ID and retained exact internal identity", NativeCompactPolicy.TrustedCatalogOwner("EquipmentVanitySwitch", 0) &&
+    NativeCompactPolicy.TrustedCatalogOwner("EVS", 3854015368UL) &&
+    !NativeCompactPolicy.TrustedCatalogOwner("3854015368", 0) &&
     !NativeCompactPolicy.TrustedCatalogOwner("Equipment & Vanity Switch", 0) &&
     !NativeCompactPolicy.TrustedCatalogOwner("equipmentvanityswitch", 0) &&
     !NativeCompactPolicy.TrustedCatalogOwner("Unknown", 0));

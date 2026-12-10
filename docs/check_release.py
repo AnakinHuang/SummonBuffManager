@@ -346,7 +346,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "c878832ebbd1d2d23d36ea04b05c199c4135b389"
+expected_hash = "5bede2513ed9698e699a5c9429a342f4ba0fe2c6"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -431,7 +431,7 @@ for match in re.finditer(r"\[(/?)(h1|h2|b|i|list|hr|url)(?:=[^\]]+)?\]", worksho
 require(balanced and not tags, "Workshop BBCode tag balance")
 if args.final:
     require(build.get("version") == "4.1.1", "Final build version must be 4.1.1")
-    print("NOTE: Obtain EVS Workshop ID and verify affected SBM catalog/package before upload; actual publication is checked separately.")
+    print("NOTE: EVS Workshop ID recorded; verify affected SBM catalog/package before upload. Actual publication is checked separately.")
     for name, dims in (("icon.png", (80, 80)), ("icon_small.png", (30, 30)), ("icon_workshop.png", (512, 512))):
         p = root / name
         require(p.is_file(), "Missing final asset: " + name)
@@ -491,7 +491,7 @@ require(hud_config.count("[CustomModConfigItem(typeof(CustomTitleColorElement))]
 require(re.search(r"\[DefaultValue\(true\)\]\s*\[BackgroundColor\(101, 70, 50, 224\)\]\s*\[TooltipArgs\(NativeCompactPolicy.TrustedCatalogCommand\)\]\s*\[CustomModConfigItem\(typeof\(TrustedCatalogElement\)\)\]\s*public bool TrustedHudHookAllowlist = true;", hud_config) is not None and "NamedOuterHook" in compact_policy and "AdmitOuterHook" in compact_policy and "method == outer && (NativeCompactPolicy.AdmitOuterHook" in compact and "h.AssemblyMatches" in compact_policy and "EquipmentLayoutAllowed" in compact_policy and "ExperimentalEquipmentAllowed" in compact_policy and "EquipmentLayoutAllowed(equipmentScope, compatibility) && experimental" in compact_policy and "compact.TrustedHudHookAllowlist !=" in frame and 'StopFrameProbe("compatibility-changed")' in hud_preview, "Scoped trusted hook admission and independent equipment layout hierarchy")
 name_editor = read("Common/Hud/CustomTitleNameElement.cs")
 require(hud_config.count("[CustomModConfigItem(typeof(CustomTitleNameElement))]") == 3 and "config = (BuffHudConfig)Item" in name_editor and "owner.config.CustomCaption(owner.id, owner.Value)" in name_editor and "owner.config.CustomColor(owner.id)" in name_editor and "Main.GetInputText(draft)" in name_editor and "owner.Value = draft;" in name_editor and "ChatManager.DrawColorCodedStringWithShadow" in name_editor and "TextDisplayFunction = ()" not in color_editor and "TextDisplayFunction = ()" not in name_editor and "typeof(CustomTitleNameElement), typeof(string)" in mod, "Pending config title palette and registered native/LMC name editor")
-require("Equipment & Vanity Switch 装备与时装切换器 (EquipmentVanitySwitch)" in compact_policy and "NativeCompactPolicy.ExtendedLayout(EffectiveMode)" in compact and "NativeCompactPolicy.ExtendedLayout(compact.EffectiveMode)" in frame, "A.1 local EVS catalog entry and promoted Default execution")
+require("Equipment & Vanity Switch 装备与时装切换器 (3854015368|EquipmentVanitySwitch)" in compact_policy and "NativeCompactPolicy.ExtendedLayout(EffectiveMode)" in compact and "NativeCompactPolicy.ExtendedLayout(compact.EffectiveMode)" in frame, "Published EVS catalog ID and retained internal identity; promoted Default execution")
 require("TrustedCatalogOwner" in compact_policy and "CatalogKeys.Contains" in compact_policy and "TrustedOuterOwner(identity, trustedOwners, log)" in compact and "GetPublishIdLocal" in compact and "mod.Code == assembly" in compact and "NativeCompactPolicy.OwnLayout(EffectiveMode)" in compact and "NativeCompactPolicy.ReflowLayout(EffectiveMode)" in compact, "Single catalog local identity and generic equipment-only geometry")
 for lang in ("en-US", "zh-Hans"):
     loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
@@ -761,7 +761,7 @@ for rel, expected_blob in {
 require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
 from publication_contract import audit_publication
 publication_raw = (root / "docs/publication_contract.py").read_bytes()
-require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "eda79c98bc1e1f7be09966e964a3cc112c5fe96b", "Canonical publication contract")
+require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "8f2748a3089065933e07cfe88ad17a61c41f79d1", "Canonical publication contract")
 errors.extend(audit_publication(root, "SummonBuffManager"))
 for error in errors:
     print("ERROR:", error)

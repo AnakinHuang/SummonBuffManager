@@ -1,6 +1,6 @@
 # Summon & Buff Manager v4.1.1 - Series Consolidation
 
-> First public release / 首次公开发行 - Final maintainer acceptance complete. Workshop publication pending; the EVS catalog identity update follows its first upload. The 1.0.0 and 2.0.0 milestones were development history, not public stable releases. / 最终维护者验收已完成；EVS 首次上传后更新目录身份，随后发行 SBM。
+> First public release / 首次公开发行 - Final maintainer acceptance complete. Workshop publication pending; the EVS catalog identity is updated; the affected package awaits verification. The 1.0.0 and 2.0.0 milestones were development history, not public stable releases. / 最终维护者验收已完成；EVS 目录身份已更新，待验证受影响编译包后发行 SBM。
 
 **Your summons. Your buffs. Your control.**
 

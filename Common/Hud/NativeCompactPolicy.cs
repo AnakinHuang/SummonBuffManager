@@ -195,8 +195,8 @@ internal static class NativeCompactPolicy
 
     // Single release-pinned catalog. Native, LMC and chat all derive pages
     // from this literal; admission derives keys from the same data. Published
-    // items use verified Workshop IDs; the unpublished EVS uses its actual
-    // internal Mod name. No display-name matching or live tag query.
+    // items use verified Workshop IDs; EVS retains its exact internal-name alias.
+    // No display-name matching or live tag query.
     internal const string TrustedCatalog =
         "• Summoners' Association (2561619075)\n" +
         "• Better Zoom (2562953970)\n" +
@@ -280,7 +280,7 @@ internal static class NativeCompactPolicy
         "• Movement Speed Limiter 移动速度限制器 (3849511589)\n" +
         "• Projectile Summon & Effect Opacity Controller (3850014669)\n" +
         "• Live Mod Config 模组实时配置器 (3850561384)\n" +
-        "• Equipment & Vanity Switch 装备与时装切换器 (EquipmentVanitySwitch)";
+        "• Equipment & Vanity Switch 装备与时装切换器 (3854015368|EquipmentVanitySwitch)";
 
     internal const string TrustedCatalogCommand = "/sbmhud trusted [page]";
     internal const int TrustedPageSize = 12;

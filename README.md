@@ -9,7 +9,7 @@
 
 ![Version](https://img.shields.io/badge/version-v4.1.1-F0A66E) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **v4.1.1 first public release / 首次公开发行** - Final maintainer acceptance complete. First public Workshop release pending; EVS catalog identity update follows its first upload. / 最终维护者验收已完成，工坊首次发行待完成；EVS 首次上传后更新目录身份。
+> **v4.1.1 first public release / 首次公开发行** - Final maintainer acceptance complete. First public Workshop release pending; EVS catalog identity updated; SBM package verification pending. / 最终维护者验收已完成，工坊首次发行待完成；EVS 目录身份已更新，待验证 SBM 编译包。
 
 <img src="icon_workshop.png" width="360" alt="Summon & Buff Manager artwork">
 
@@ -188,7 +188,7 @@ Real captures from the accepted core with selected options enabled. Paired image
 - <img src="docs/assets/movement_speed_limiter/icon_small.png" width="30" height="30" alt="MovementSpeedLimiter icon"> **Movement Speed Limiter 移动速度限制器** - [GitHub](https://github.com/AnakinHuang/MovementSpeedLimiter) / [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589)
 - <img src="docs/assets/live_mod_config/icon_small.png" width="30" height="30" alt="LiveModConfig icon"> **Live Mod Config 模组实时配置器** - [GitHub](https://github.com/AnakinHuang/LiveModConfig) / [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384)
 - <img src="docs/assets/opacity_transparency_controller/icon_small.png" width="30" height="30" alt="OpacityTransparencyController icon"> **Opacity & Transparency Controller 透明度控制器** - [GitHub](https://github.com/AnakinHuang/OpacityTransparencyController) / [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669)
-- <img src="docs/assets/equipment_vanity_switch/icon_small.png" width="30" height="30" alt="EquipmentVanitySwitch icon"> **Equipment & Vanity Switch 装备与时装切换器** - [GitHub](https://github.com/AnakinHuang/EquipmentVanitySwitch) / Workshop link pending first publication / 工坊链接待首次发行
+- <img src="docs/assets/equipment_vanity_switch/icon_small.png" width="30" height="30" alt="EquipmentVanitySwitch icon"> **Equipment & Vanity Switch 装备与时装切换器** - [GitHub](https://github.com/AnakinHuang/EquipmentVanitySwitch) / [Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368)
 
 All five mods are independently usable; integrations are optional. / 五个模组均可独立使用，联动为可选功能。
 

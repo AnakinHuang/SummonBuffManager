@@ -78,3 +78,7 @@ NativeFirst is a compatibility attempt, not authorization of another Mod's nativ
 ## Visual Review B - maintenance semantics
 
 The catalog is a maintained compatibility directory, not a risk classification or blanket certification. Normal SBM row, green #7DDC9B label and first-line ［Continuously updated］ / ［持续更新］ heading; preserve existing editor and 1-4 hover/12 chat paging, default-on and actual mode-elevation rules. The mixed-risk mode selection remains separately warned. The unpublished EVS entry uses the real internal identity; after final joint approval, publish EVS first, replace the placeholder presentation with its verified Workshop ID while retaining stable internal identity matching, then recheck catalog/paging and publish SBM. No invented ID or early release.
+
+## v4.1.1 first publication - EVS identity
+
+EVS was published by the maintainer at [Steam Workshop 3854015368](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368). Replace only its existing catalog row with the published ID and retained exact internal alias `EquipmentVanitySwitch` (same `ID|Alias` syntax as existing reviewed entries). Total remains 83 rows, now 83 unique Workshop IDs. All ownership, admission, geometry, fallback and paging logic stays unchanged. Actual affected package and in-game catalog verification remain separate.
