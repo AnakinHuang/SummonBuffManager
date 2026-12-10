@@ -1,6 +1,9 @@
 """Pure runner boundary checks; actual Git, SDK and native evidence remain separate."""
 import unittest
+from unittest.mock import patch
+from tempfile import TemporaryDirectory
 from pathlib import Path
+import validate_joint_release as runner
 from validate_joint_release import allowed_dirty, clean_index_flags, external_evidence, test_result, count, normalized, blob, sha
 class RunnerTests(unittest.TestCase):
     def test_clean(self): self.assertTrue(allowed_dirty([],["a"]))
@@ -54,6 +57,52 @@ class RunnerTests(unittest.TestCase):
                 else:
                     self.assertFalse(test_result(f"Vanity slot policy: {n}/{n} PASS", p))
                 self.assertEqual(count(p), n)
+        # Independent failures must not hide later suites. A dirty/changed
+        # identity must still abort rather than enter the failure collector.
+        spec = {"id": "EVS", "tests": [
+            {"kind": "project", "path": "first.csproj", "count": 1, "summary_label": ""},
+            {"kind": "project", "path": "second.csproj", "count": 2, "summary_label": "Second"}]}
+        with TemporaryDirectory() as temp:
+            folder = Path(temp)
+            def fake_command(args, cwd, log):
+                log.write_bytes(b"checker passed\n")
+            def fake_suite(root, target, test, log):
+                log.write_bytes(b"fixture output\n")
+                if test["path"] == "first.csproj": raise RuntimeError("fixture failure")
+            record, report = {"tests": []}, {"passed": 0, "failures": []}
+            with patch.object(runner, "command", side_effect=fake_command), \
+                 patch.object(runner, "run_suite", side_effect=fake_suite) as suite, \
+                 patch("builtins.print"):
+                runner.collect_repo_tests(folder, spec, {}, folder, record, report,
+                                          lambda: None, lambda: None)
+                self.assertEqual(suite.call_count, 2)
+                self.assertEqual(report["passed"], 2)
+                self.assertEqual(len(report["failures"]), 1)
+                self.assertEqual(record["tests"][0]["path"], "second.csproj")
+                self.assertEqual(record["checker"], "PASS")
+                with self.assertRaisesRegex(RuntimeError, "identity changed"):
+                    runner.collect_repo_tests(folder, spec, {}, folder, {"tests":[]},
+                                              {"passed":0,"failures":[]}, lambda:None,
+                                              lambda: (_ for _ in ()).throw(RuntimeError("identity changed")))
+                self.assertEqual(suite.call_count, 2)
+            with patch.object(runner, "command", side_effect=RuntimeError("bad checker")), \
+                 patch.object(runner, "run_suite") as suite, patch("builtins.print"):
+                record, report = {"tests":[]}, {"passed":0,"failures":[]}
+                runner.collect_repo_tests(folder,spec,{},folder,record,report,lambda:None,lambda:None)
+                suite.assert_not_called()
+                self.assertEqual(record["checker"], "FAIL")
+                self.assertEqual(len(report["failures"]), 1)
+            locations = []
+            def project_command(args, cwd, log):
+                artifacts = Path(args[args.index("--artifacts-path")+1])
+                self.assertTrue(artifacts.is_dir())
+                locations.append(artifacts)
+                log.write_bytes(b"1/1 PASS\n")
+            with patch.object(runner,"command",side_effect=project_command):
+                runner.run_suite(folder,{},spec["tests"][0],folder/"project.txt")
+                runner.run_suite(folder,{},spec["tests"][0],folder/"project.txt")
+            self.assertNotEqual(locations[0],locations[1])
+            self.assertTrue(all(not p.exists() for p in locations))
     def test_py(self):
         t={"kind":"unittest","count":12}
         self.assertTrue(test_result("Ran 12 tests in 0.1s\n\nOK\n",t))

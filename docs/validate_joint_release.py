@@ -144,6 +144,67 @@ def native_fixture(root, target, test, log):
         command(["dotnet","build",p/"Probe.csproj","-c","Release","--ignore-failed-sources","-v:q"],log=log.with_suffix(".build.txt"))
         return command(["dotnet",p/"bin/Release/net8.0/Probe.dll",target["target"]],log=log)
 
+def run_suite(root, target, test, log):
+    if test["kind"] == "native":
+        output = native_fixture(root, target, test, log)
+    elif test["kind"] == "project":
+        # EVS projects share a source directory; never share their build/restore
+        # outputs or reuse artifacts from a previous validation attempt.
+        with tempfile.TemporaryDirectory(prefix="qol-project-") as artifacts:
+            command(["dotnet", "run", "--project", test["path"], "-c", "Release",
+                     "--artifacts-path", artifacts, "--no-launch-profile"],
+                    cwd=root, log=log)
+        output = log.read_text(encoding="utf-8", errors="replace")
+    else:
+        command([sys.executable, test["path"]], cwd=root, log=log)
+        output = log.read_text(encoding="utf-8", errors="replace")
+    require(test_result(output, test), "Exact test result missing: " + str(log))
+
+def collect_repo_tests(root, spec, target, folder, record, report, persist, verify):
+    # Collect independent test failures without weakening candidate integrity.
+    # verify is outside the catch: an identity/source change stops immediately.
+    def failed(path, log, exc):
+        entry = {"id": spec["id"], "path": path, "error": str(exc), "log": str(log)}
+        if log.is_file():
+            entry["log_sha256"] = sha(log.read_bytes())
+        report["failures"].append(entry)
+        print("TEST FAIL", spec["id"], path, ":", exc, flush=True)
+        if log.is_file():
+            lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
+            relevant = [line for line in lines if re.search(r"\b(?:FAIL|ERROR)\b", line, re.I)]
+            for line in (relevant or lines[-10:])[:20]:
+                print(line, flush=True)
+        persist()
+
+    caught = (RuntimeError, ValueError, OSError, subprocess.SubprocessError)
+    verify()
+    checker = folder / "checker.txt"
+    try:
+        command([sys.executable, "docs/check_release.py"], cwd=root, log=checker)
+    except caught as exc:
+        record["checker"] = "FAIL"
+        failed("docs/check_release.py", checker, exc)
+        verify()
+        return
+    record["checker"] = "PASS"
+    print("CHECKER PASS", spec["id"], flush=True)
+    persist()
+    verify()
+    for i, test in enumerate(spec["tests"]):
+        log = folder / (str(i) + "-" + Path(test["path"]).name + ".txt")
+        try:
+            run_suite(root, target, test, log)
+        except caught as exc:
+            failed(test["path"], log, exc)
+        else:
+            n = count(test)
+            report["passed"] += n
+            record["tests"].append({"path": test["path"], "passed": n,
+                                    "log_sha256": sha(log.read_bytes())})
+            print("TEST PASS", spec["id"], test["path"], n, flush=True)
+            persist()
+        verify()
+
 class Joint:
     def __init__(self,args):
         self.args=args
@@ -209,7 +270,10 @@ class Joint:
         require(self.args.reviewed_preflight is not None,"--reviewed-preflight required")
         pre=self.evidence_report(self.args.reviewed_preflight)
         require(pre["status"]=="READY_FOR_REVIEW","Preflight blocked; preserve and resolve differences")
-        report={"identity":self.identity(),"repos":{},"status":"RUNNING","passed":0}
+        require(not (self.evidence/"sync.json").exists(), "Use a new evidence directory; preserve prior sync")
+        expected=sum(count(t) for spec in self.specs for t in spec["tests"])
+        report={"identity":self.identity(),"repos":{},"status":"RUNNING","passed":0,
+                "expected":expected,"failures":[]}
         # Revalidate all before changing any source.
         for spec in self.specs:
             root=self.repo(spec); safe_repo(root,spec); r=pre["repos"][spec["id"]]
@@ -236,21 +300,22 @@ class Joint:
             record={"head":self.pin(spec),"baseline":baseline,"tests":[]}
             report["repos"][spec["id"]]=record
             save(self.evidence/"sync.json",report)
-            command([sys.executable,"docs/check_release.py"],cwd=root,log=self.evidence/"tests"/spec["id"]/"checker.txt")
-            for i,test in enumerate(spec["tests"]):
-                log=self.evidence/"tests"/spec["id"]/(str(i)+"-"+Path(test["path"]).name+".txt")
-                if test["kind"]=="native":
-                    output=native_fixture(root,self.target,test,log)
-                else:
-                    args=["dotnet","run","--project",test["path"],"-c","Release"] if test["kind"]=="project" else [sys.executable,test["path"]]
-                    command(args,cwd=root,log=log)
-                    output=log.read_text(encoding="utf-8",errors="replace")
-                require(test_result(output,test),"Exact test result missing: "+str(log))
-                report["passed"]+=count(test)
-                record["tests"].append({"path":test["path"],"passed":count(test),"log_sha256":sha(log.read_bytes())})
-                save(self.evidence/"sync.json",report)
-            require(not status(root) and git(root,"rev-parse","HEAD")==record["head"],"Test changed source")
-        report["status"]="PASS";save(self.evidence/"sync.json",report)
+        # All five baselines and candidate identities are established before tests.
+        def persist(): save(self.evidence/"sync.json",report)
+        for spec in self.specs:
+            root=self.repo(spec); record=report["repos"][spec["id"]]
+            def verify():
+                safe_repo(root,spec)
+                require(not status(root) and git(root,"rev-parse","HEAD")==record["head"],
+                        "Test changed source or identity: "+spec["id"])
+            collect_repo_tests(root,spec,self.target,self.evidence/"tests"/spec["id"],
+                               record,report,persist,verify)
+            require(remote_head(root,spec["branch"])==record["head"],"Remote candidate changed during testing")
+        if report["failures"] or report["passed"]!=expected:
+            report["status"]="BLOCKED";persist()
+            raise RuntimeError(f"Automated validation incomplete: {report['passed']}/{expected}; "
+                               f"{len(report['failures'])} failed suites/checkers; report={self.evidence/'sync.json'}")
+        report["status"]="PASS";persist()
         print("AUTOMATED PASS",report["passed"],"; target game Build + Reload/manual acceptance still required")
     def export(self):
         sync=self.evidence_report(self.evidence/"sync.json")
