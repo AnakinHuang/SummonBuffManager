@@ -1,6 +1,6 @@
 # Real in-game screenshots / 真实实机截图
 
-Current curated v4.1.1 gallery from the accepted core, in README and Workshop order (English then Simplified Chinese).
+Current curated gallery from the v4.1.1 accepted core, retained unchanged for v4.1.2, in README and Workshop order (English then Simplified Chinese).
 
 | Feature / 功能 | English | 简体中文 |
 | --- | --- | --- |

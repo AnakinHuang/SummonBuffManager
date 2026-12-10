@@ -346,7 +346,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "5bede2513ed9698e699a5c9429a342f4ba0fe2c6"
+expected_hash = "0387aa096713381a323ee55d5252beaac29e140a"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -431,7 +431,7 @@ for match in re.finditer(r"\[(/?)(h1|h2|b|i|list|hr|url)(?:=[^\]]+)?\]", worksho
 require(balanced and not tags, "Workshop BBCode tag balance")
 if args.final:
     require(build.get("version") == "4.1.2", "Final build version must be 4.1.2")
-    print("NOTE: Verify affected rich-text catalog in the v4.1.2 package. Actual Workshop update is checked separately.")
+    print("NOTE: Static checks only; v4.1.2 Workshop update confirmed by the maintainer.")
     for name, dims in (("icon.png", (80, 80)), ("icon_small.png", (30, 30)), ("icon_workshop.png", (512, 512))):
         p = root / name
         require(p.is_file(), "Missing final asset: " + name)
@@ -762,7 +762,7 @@ for rel, expected_blob in {
 require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
 from publication_contract import audit_publication
 publication_raw = (root / "docs/publication_contract.py").read_bytes()
-require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "8f2748a3089065933e07cfe88ad17a61c41f79d1", "Canonical publication contract")
+require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "8b2bcff9e5f8a0ade076ba68b135657b0335b9b9", "Canonical publication contract")
 errors.extend(audit_publication(root, "SummonBuffManager"))
 for error in errors:
     print("ERROR:", error)

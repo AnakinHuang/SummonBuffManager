@@ -9,11 +9,11 @@
 
 ![Version](https://img.shields.io/badge/version-v4.1.2-F0A66E) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **v4.1.2 Stable / 稳定版** - EVS trusted catalog rich-text hotfix; first public v4.1.1 release complete, v4.1.2 update pending. / 修复 EVS 可信目录富文本显示；v4.1.1 已首发，v4.1.2 待更新。
+> **v4.1.2 Stable / 稳定版** - EVS trusted catalog rich-text hotfix; first public v4.1.1 release complete, v4.1.2 Workshop update complete. / 修复 EVS 可信目录富文本显示；v4.1.1 已首发，v4.1.2 已更新。
 
 <img src="icon_workshop.png" width="360" alt="Summon & Buff Manager artwork">
 
-🎮 Steam Workshop - published; direct link to be recorded / 已发布，待补录直接链接 / [📦 Releases](https://github.com/AnakinHuang/SummonBuffManager/releases) / [💬 Issues](https://github.com/AnakinHuang/SummonBuffManager/issues) / [🧩 Collection](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
+[🎮 Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) / [📦 Releases](https://github.com/AnakinHuang/SummonBuffManager/releases) / [💬 Issues](https://github.com/AnakinHuang/SummonBuffManager/issues) / [🧩 Collection](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
 
 [English](#english) / [简体中文](#simplified-chinese) / [Screenshots / 游戏截图](#screenshots)
 
@@ -140,7 +140,7 @@ LMC 可在原生授权下编辑符合条件的本地/服务端标量；需要重
 
 ## 📸 Screenshots / 游戏截图
 
-> These captures retain their original Icon v2 appearance; the approved v4.1.1 artwork is Icon v3. / 实机图保留拍摄时的 Icon v2 外观，v4.1.1 正式发行素材采用 Icon v3。
+> These captures retain their original Icon v2 appearance; the approved Icon v3 artwork from v4.1.1 remains unchanged in v4.1.2. / 实机图保留拍摄时的 Icon v2 外观，v4.1.2 沿用 v4.1.1 的正式 Icon v3 素材。
 
 Real captures from the accepted core with selected options enabled. Paired images illustrate the same feature, not necessarily identical settings or scenes; removal badges illustrate a prediction, not proof of actual removal. / 已验收核心在特定选项开启时的真实实机画面；双语组展示同类功能，不一定采用相同设置或场景；移除角标是预测，不是实际移除证据。
 
@@ -170,7 +170,7 @@ Real captures from the accepted core with selected options enabled. Paired image
 
 ## 📦 Installation / 安装
 
-- 🎮 Steam Workshop / 创意工坊 - first public release complete; direct subscription link to be recorded / 已首次发行，待补录订阅链接。
+- 🎮 [Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) - subscribe and enable on both sides / 双端订阅并启用。
 - 📦 [GitHub Releases / 正式版本](https://github.com/AnakinHuang/SummonBuffManager/releases) - install a matching published `.tmod` when available / 正式编译包发布后下载对应版本。
 - 🛠️ Source / 源码：place `SummonBuffManager` under ModSources, keep native `tModLoader.targets`, then Workshop -> Develop Mods -> Build + Reload. / 将同名源码目录放入 ModSources，保留原生 targets 文件，构建并重载。
 - Multiplayer / 联机：install matching versions on both sides and match loaded capacity / 双端安装匹配版本并保持加载容量一致。

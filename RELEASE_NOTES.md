@@ -18,7 +18,7 @@ Both-side installation; update both client and server to matching versions. No a
 
 ## Installation / 安装
 
-Update the existing Steam Workshop subscription (direct link to be recorded). / 更新原有工坊订阅（待补录直接链接）。
+[Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) - update the existing subscription. / 更新原有工坊订阅。
 
 [GitHub Releases / 正式版本](https://github.com/AnakinHuang/SummonBuffManager/releases) / [Issues / 反馈](https://github.com/AnakinHuang/SummonBuffManager/issues) / [Collection / 合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
 
