@@ -103,6 +103,36 @@ class RunnerTests(unittest.TestCase):
                 runner.run_suite(folder,{},spec["tests"][0],folder/"project.txt")
             self.assertNotEqual(locations[0],locations[1])
             self.assertTrue(all(not p.exists() for p in locations))
+        # Native manifest patterns are logical source descriptors, not paths
+        # that Windows permits on disk. Sync and publish must agree.
+        from pathlib import PureWindowsPath
+        native = {"kind": "native", "path": "docs/native_*_tests.cs.txt",
+                  "sections": [["Native argument layout", 8],
+                               ["Native functional anchors", 8],
+                               ["Native armor set anchors", 10]]}
+        folder = Path("evidence") / "tests" / "EquipmentVanitySwitch"
+        log = runner.test_log_path(folder, 11, native)
+        self.assertEqual(log.name, "11-native_anchor_fixtures.txt")
+        self.assertEqual(log.with_suffix(".build.txt").name,
+                         "11-native_anchor_fixtures.build.txt")
+        self.assertNotRegex(PureWindowsPath(log.name).name, r'[<>:"/\\|?*]')
+        self.assertEqual(runner.test_log_path(folder, 2, spec["tests"][0]).name,
+                         "2-first.csproj.txt")
+        with self.assertRaisesRegex(RuntimeError, "Unsafe test log basename"):
+            runner.test_log_path(folder, 0, {"kind":"project","path":"docs/bad*.csproj"})
+        with TemporaryDirectory() as temp:
+            dest = runner.test_log_path(Path(temp), 11, native)
+            output = "Native argument layout: 8/8 PASS\nNative functional anchors: 8/8 PASS\nNative armor set anchors: 10/10 PASS\n"
+            def fake_native(root, target, test, log):
+                self.assertEqual(log, dest)
+                log.with_suffix(".build.txt").write_bytes(b"build log\n")
+                log.write_text(output, encoding="utf-8")
+                return output
+            with patch.object(runner,"native_fixture",side_effect=fake_native):
+                runner.run_suite(Path(temp),{},native,dest)
+            self.assertTrue(dest.with_suffix(".build.txt").is_file())
+            self.assertEqual(runner.test_log_path(Path(temp),11,native).read_text(encoding="utf-8"), output)
+            self.assertEqual(count(native),26)
     def test_py(self):
         t={"kind":"unittest","count":12}
         self.assertTrue(test_result("Ran 12 tests in 0.1s\n\nOK\n",t))

@@ -144,6 +144,14 @@ def native_fixture(root, target, test, log):
         command(["dotnet","build",p/"Probe.csproj","-c","Release","--ignore-failed-sources","-v:q"],log=log.with_suffix(".build.txt"))
         return command(["dotnet",p/"bin/Release/net8.0/Probe.dll",target["target"]],log=log)
 
+def test_log_path(folder, index, test):
+    # The native fixture path describes a set of source files, not a filename.
+    # Use one explicit portable basename for both sync and publish verification.
+    name = "native_anchor_fixtures" if test["kind"] == "native" else Path(test["path"]).name
+    require(re.fullmatch(r"[A-Za-z0-9_.-]+", name) is not None and name not in (".", ".."),
+            "Unsafe test log basename: " + name)
+    return folder / (str(index) + "-" + name + ".txt")
+
 def run_suite(root, target, test, log):
     if test["kind"] == "native":
         output = native_fixture(root, target, test, log)
@@ -191,7 +199,7 @@ def collect_repo_tests(root, spec, target, folder, record, report, persist, veri
     persist()
     verify()
     for i, test in enumerate(spec["tests"]):
-        log = folder / (str(i) + "-" + Path(test["path"]).name + ".txt")
+        log = test_log_path(folder, i, test)
         try:
             run_suite(root, target, test, log)
         except caught as exc:
@@ -362,7 +370,7 @@ class Joint:
             records=sync["repos"][spec["id"]]["tests"]
             require(len(records)==len(spec["tests"]),"Incomplete test evidence")
             for i,test in enumerate(spec["tests"]):
-                log=self.evidence/"tests"/spec["id"]/(str(i)+"-"+Path(test["path"]).name+".txt")
+                log=test_log_path(self.evidence/"tests"/spec["id"], i, test)
                 require(records[i]["path"]==test["path"] and records[i]["passed"]==count(test) and
                         sha(log.read_bytes())==records[i]["log_sha256"],"Test evidence changed")
         r=self.evidence_report(self.evidence/"export2.json")

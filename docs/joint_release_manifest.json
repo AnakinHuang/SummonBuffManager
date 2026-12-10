@@ -403,7 +403,7 @@
       "id": "EquipmentVanitySwitch",
       "repo": "EquipmentVanitySwitch",
       "branch": "dev/v4.1.0",
-      "head": "6be3f6f6edb3177bc2c932735508d25a3942bac0",
+      "head": "51549b62211e0c1197b42b73c568903f75b927df",
       "rows": 46,
       "tests": [
         {
