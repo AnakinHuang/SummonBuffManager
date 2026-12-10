@@ -149,13 +149,13 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
     # Check the actual authority config/field and localized rejection key, not
     # English text anywhere in either language file. Keep the approved V.4 body.
     header, label, tooltip, rejection = (
-        ("[i:509] Server settings", "Prevent clients from modifying server-side settings",
+        ("[i:327] Server settings", "Prevent clients from modifying server-side settings",
          "Default on. Prevents clients from modifying server-side settings; only the host can change them. "
          "When off, connected clients may request ordinary server-side changes through native server validation. "
          "Only the host or offline server operator can change this protection.",
          "Only the host can modify server-side settings.")
         if lang == "en-US" else
-        ("[i:509] 服务端设置", "禁止客户端修改服务端设置",
+        ("[i:327] 服务端设置", "禁止客户端修改服务端设置",
          "默认开启。禁止客户端修改服务端设置，仅房主可以修改。关闭后，已连接的客户端可以通过服务器原生验证，"
          "申请修改普通服务端设置。仅房主或离线服务器管理员可以修改此保护选项。",
          "仅房主可以修改服务端设置。"))
@@ -346,7 +346,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "8eb7a5eec70315ac6f9ec4126f240651ed5c018e"
+expected_hash = "bf5a1e552604c883cf4e6bd21d1f5008b229817b"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -573,7 +573,7 @@ for lang, hover, chat in (("en-US", "1–4 entries per page", "(12 entries per p
     require(hover in loc and chat in loc, lang + ": distinct adaptive hover and fixed chat paging")
 for lang in ("en-US", "zh-Hans"):
     loc = read("Localization/Config/" + lang + "_Mods.SummonBuffManager.hjson")
-    require('General: "[i:509]' in loc and loc.count('Diagnostics: "[i:3099]') == 2, lang + ": shared icons")
+    require('General: "[i:509]' in loc and loc.count('Diagnostics: "[i:3123]') == 2, lang + ": shared icons")
 for path in ("Common/Hud/BuffHudConfig.cs", "Common/Minions/MinionPriorityConfig.cs"):
     ordered_config = read(path)
     require(ordered_config.rfind('[Header("Diagnostics")]') == ordered_config.rfind("[Header("), "Final SBM diagnostics section " + path)
@@ -649,7 +649,7 @@ require("StatisticsRows.TryCopy" in status_policy and "GroupBy" in status_policy
 require(hud_config.count("[CustomModConfigItem(typeof(IntegerPrecisionElement))]") == 3 and "[CustomModConfigItem(typeof(IntegerPrecisionElement))]" in read("Common/BuffCapacityConfig.cs"), "Four native integer precision settings")
 require("NativeIntegerPrecision.Attach" in color_editor and "ChannelHeight = 66" in read("Common/Hud/NativeCustomEditorLayout.cs"), "Three RGB precision channels per palette")
 require('"RegisterScalarEditor", this, typeof(IntegerPrecisionElement), typeof(int)' in mod, "Integer scalar compatibility")
-for rel, digest in (("Common/UI/NativeIntegerPrecision.cs", "584bb7703e75ade7703c477815e79df2fa27e304"), ("Common/UI/IntegerPrecisionPolicy.cs", "d1b97fc832b3c71988073bd78a862f760766ff43"), ("Common/UI/NativePrecisionLabel.cs", "dbf18e2f02b432643682bf3c832f4f0651710c9b")):
+for rel, digest in (("Common/UI/NativeIntegerPrecision.cs", "4d823604dc55adc60d6ba30d98954f41e90ebfd1"), ("Common/UI/IntegerPrecisionPolicy.cs", "d1b97fc832b3c71988073bd78a862f760766ff43"), ("Common/UI/NativePrecisionLabel.cs", "dbf18e2f02b432643682bf3c832f4f0651710c9b")):
     raw = (root / rel).read_bytes()
     require(hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == digest, "Shared native precision " + rel)
 require("NativePrecisionLabel.Draw" in read("Common/UI/NativeIntegerPrecision.cs") and "NativePrecisionLabel.Draw" in color_editor, "Measured native precision labels")
@@ -657,6 +657,9 @@ require(len(re.findall(r"\bCheck\(", read("docs/integer_precision_tests.cs.txt")
 for name, size in (("icon.png", 80), ("icon_small.png", 30), ("icon_workshop.png", 512)):
     data = (root / name).read_bytes() if (root / name).is_file() else b""
     require(data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24 and int.from_bytes(data[16:20], "big") == size and int.from_bytes(data[20:24], "big") == size, "Native placeholder or final asset dimensions " + name)
+from native_section_contract import audit_native_sections
+require(hashlib.sha1(b"blob " + str(len((root / "docs/native_section_contract.py").read_bytes())).encode() + b"\0" + (root / "docs/native_section_contract.py").read_bytes()).hexdigest() == "598b9faed7bd6be014dffcdd158ab555526f224a", "Canonical native section contract")
+errors.extend(audit_native_sections(root, "SummonBuffManager"))
 for error in errors:
     print("ERROR:", error)
 if errors:

@@ -35,7 +35,7 @@ Configs: {
 		DisplayName: 召唤物策略（服务端）
 
 		Headers: {
-			ServerSettings: "[i:509] 服务端设置"
+			ServerSettings: "[i:327] 服务端设置"
 			Policy: "[i:1309] 召唤物策略"
 		}
 
@@ -68,8 +68,8 @@ Configs: {
 		Headers: {
 			Policy: "[i:1309] 召唤物策略"
 			Priority: "[i:753] 移除优先级"
-			Compatibility: "[i:3099] 兼容性"
-			Diagnostics: "[i:3099] 调试诊断"
+			Compatibility: "[i:398] 兼容性"
+			Diagnostics: "[i:3123] 调试诊断"
 		}
 
 		Enabled: {
@@ -194,12 +194,12 @@ Configs: {
 
 		Headers: {
 			General: "[i:509] 常规设置"
-			Grouping: "[i:289] 分组设置"
+			Grouping: "[i:48] 分组设置"
 			Appearance: "[i:289] 外观"
 			Rules: "[i:753] 手动规则"
-			Custom: "[i:289] 自定义合集"
+			Custom: "[i:1923] 自定义合集"
 			StatusDisplay: "[i:395] 状态显示"
-			Diagnostics: "[i:3099] 调试诊断"
+			Diagnostics: "[i:3123] 调试诊断"
 		}
 
 		ShowWelcomeMessage: {
