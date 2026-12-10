@@ -146,9 +146,33 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
     single_headers = {"Configs.BuffCapacityConfig.Headers.Capacity"}
     require(all("Configs.MinionAuthorityConfig.Headers." + section in paths for section in ("ServerSettings", "Policy")),
             f"{lang}: nested server policy headers")
-    require('ServerSettings: "[i:509] Server settings"' in data and
-            "Label: Prevent clients from modifying server-side settings" in data and
-            "Only the host can modify server-side settings." in data,
+    # Check the actual authority config/field and localized rejection key, not
+    # English text anywhere in either language file. Keep the approved V.4 body.
+    header, label, tooltip, rejection = (
+        ("[i:509] Server settings", "Prevent clients from modifying server-side settings",
+         "Default on. Prevents clients from modifying server-side settings; only the host can change them. "
+         "When off, connected clients may request ordinary server-side changes through native server validation. "
+         "Only the host or offline server operator can change this protection.",
+         "Only the host can modify server-side settings.")
+        if lang == "en-US" else
+        ("[i:509] 服务端设置", "禁止客户端修改服务端设置",
+         "默认开启。禁止客户端修改服务端设置，仅房主可以修改。关闭后，已连接的客户端可以通过服务器原生验证，"
+         "申请修改普通服务端设置。仅房主或离线服务器管理员可以修改此保护选项。",
+         "仅房主可以修改服务端设置。"))
+    authority = re.search(r"(?ms)^\tMinionAuthorityConfig: \{\n(.*?)^\t\}", data)
+    authority_body = authority.group(1) if authority else ""
+    restriction = re.search(r"(?ms)^\t\tRestrictServerConfigChanges: \{\n(.*?)^\t\t\}", authority_body)
+    restriction_body = restriction.group(1) if restriction else ""
+    tooltip_match = re.search(r"(?ms)^\t\t\tTooltip:\s*\n\s*'''\n(.*?)^\s*'''", restriction_body)
+    joiner = " " if lang == "en-US" else ""
+    actual_tooltip = joiner.join(line.strip() for line in tooltip_match.group(1).splitlines() if line.strip()) if tooltip_match else ""
+    rejection_match = re.search(r"(?m)^Authority\.HostOnly:\s*(.+)$", data)
+    if not rejection_match:
+        authority_root = re.search(r"(?ms)^Authority: \{\n(.*?)^\}", data)
+        rejection_match = re.search(r"(?m)^\s+HostOnly:[ \t]*(.+)$", authority_root.group(1)) if authority_root else None
+    require(f'ServerSettings: "{header}"' in authority_body and
+            f"Label: {label}" in restriction_body and actual_tooltip == tooltip and
+            rejection_match is not None and rejection_match.group(1).strip().strip('"') == rejection,
             f"{lang}: shared Server Settings protection wording")
     priority_header = "Configs.MinionPriorityConfig.Headers"
     priority_paths = {priority_header + "." + name for name in ("Policy", "Priority", "Compatibility", "Diagnostics")}
@@ -513,7 +537,20 @@ require('KeybindLoader.RegisterKeybind(Mod, "ToggleBuffStatistics", Keys.None)' 
 require(all(token in stats_state for token in ("new StepButton", "new UIScrollbar()", "StatisticsWindowPolicy.Bounds", "StatisticsWindowPolicy.RefreshDue", "Main.LocalPlayer.mouseInterface = true", "PlayerInput.LockVanillaMouseScroll", "layout.Locked", "layout.Save(modOwner)")) and "Opacity = 75" in stats_layout and 'File.Move(temp, FilePath, true)' in stats_layout and "RefreshTicks = 6" in stats_policy and "HudTooltipText.Show" in read("Common/Hud/StatisticsRow.cs"), "Series statistics layout, bounded refresh, native scrollbar and localized row tooltip")
 read_only_section = read("Common/Hud/ReadOnlySection.cs")
 require("new ReadOnlySection(group)" in stats_state and "Height.Set(34, 0)" in read_only_section and "band.Left.Set(8, 0)" in read_only_section and 'new("", 1f)' in read("Common/Hud/StatisticsRow.cs"), "Shared read-only section and native-size typography")
-require("StatisticsWindowPolicy.FitText" in management and "fitWhole: true" in management and "StatisticsRows.Hex(item.Row.State" in management and "BuffHudPreviewState.OwnerLine(group.Key.Owner)" in management and "BuffHudPreviewState.StatusTitle" in render_state, "Readable status values, complete hover and native search preservation")
+# StatusTitle is the management-panel caption; native hover must use the
+# provider-owned loader chain rather than the superseded synthetic title/body.
+require("StatisticsWindowPolicy.FitText(item.Row.Value" in management and
+        "fitWhole: true" in management and "Main.GetInputText(query)" in management and
+        "StatisticsRows.Hex(item.Row.State" in management and
+        "HudTooltipText.ShowWithHeadings" in management and
+        'item.Row.Value + "]"' in management and
+        "item.Row.Tooltip" in management and
+        "BuffHudPreviewState.OwnerLine(group.Key.Owner)" in management and
+        "BuffHudPreviewState.StatusTitle(group.Children[0].Type)" in management and
+        "StatusBuffRegistry.TryNativeTooltip" in render_state and
+        "StatusBuffPolicy.ComposeNativeTooltip(statusName, providerDescription)" in render_state and
+        "BuffHudPreviewState.ShowMarked(body, mark, BuffHudPreviewState.OwnerLine(entry.Owner), problems)" in render_state,
+        "Readable status values, complete hover and native search preservation")
 require("StatisticsWindowPolicy.cs" in read("docs/test_native_hud_layout.py") and "Unexpected statistics window cases: {passed}/15" in read("docs/native_hud_layout_tests.cs.txt"), "Pure statistics layout and numeric regression cases")
 require("!StatisticsWindowSystem.PointerOwned" in compact and "panel.Contains(mouse) && !StatisticsWindowSystem.PointerOwned" in management and "StatisticsWindowSystem.PointerOwned || !selected.HasValue" in management and "StatisticsWindowPolicy.FitText" in read("Common/Hud/StatisticsRow.cs"), "Owned overlap pointer isolation and fitted display with full tooltip")
 # III-B.5c explicit runtime contract evidence, no periodic diagnostic scan.
