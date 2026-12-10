@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "status": "AUTHORED_NOT_EXECUTED",
-  "ds": "8eb7a5eec70315ac6f9ec4126f240651ed5c018e",
+  "ds": "bf5a1e552604c883cf4e6bd21d1f5008b229817b",
   "shared_rows": "ad5ac30f1b7da341b78a1c86550a9796f988ac37",
   "target": {
     "sha256": "a77d5c150323acb3cf12dd13c5ce2b928eeced9b99768cd59f71a81a68027141",
@@ -282,6 +282,11 @@
               24
             ]
           ]
+        },
+        {
+          "path": "docs/test_native_sections.py",
+          "kind": "unittest",
+          "count": 8
         }
       ]
     },
@@ -289,7 +294,7 @@
       "id": "LiveModConfig",
       "repo": "LiveModConfig",
       "branch": "dev/v4.1.0",
-      "head": "81dca2517921ae3a7d0d451c9dd6489385a47310",
+      "head": "b7836a9a9a2d5aa90fbecd6538f1156091643a5b",
       "rows": 24,
       "tests": [
         {
@@ -298,7 +303,7 @@
           "sections": [
             [
               "LMC navigation, HUD, presentation, transaction and V1 policy",
-              143
+              146
             ]
           ]
         },
@@ -323,7 +328,7 @@
       "id": "MovementSpeedLimiter",
       "repo": "MovementSpeedLimiter",
       "branch": "dev/v4.1.0",
-      "head": "0a6d2cc03085b0fdc8ddca29b61481b6f592e5c2",
+      "head": "6b59df2c3962bf315a0f252d3d991be5461b0425",
       "rows": 76,
       "tests": [
         {
@@ -365,7 +370,7 @@
       "id": "ProjectileEffectOpacity",
       "repo": "OpacityTransparencyController",
       "branch": "dev/v4.1.0",
-      "head": "c00428c83fd46bdf17718a8dbe794fc1b8627f66",
+      "head": "7ec682576d9a27b52e5ce764fdedcfc6225d524a",
       "rows": 42,
       "tests": [
         {
@@ -403,7 +408,7 @@
       "id": "EquipmentVanitySwitch",
       "repo": "EquipmentVanitySwitch",
       "branch": "dev/v4.1.0",
-      "head": "776c35c8a2d814e58e522e7f848357cfdff646e0",
+      "head": "f73869efdc86f2b4579e091df7d5f5e842e68330",
       "rows": 46,
       "tests": [
         {
@@ -445,7 +450,7 @@
         {
           "path": "docs/tests/EquipmentObservationTests.csproj",
           "kind": "project",
-          "count": 41,
+          "count": 49,
           "summary_label": "Equipment observation / status / HUD policy"
         },
         {

@@ -1,12 +1,12 @@
 # Joint III — v4.1.0 acceptance checklist
 
-Candidate only. Use the exact manifest, DS and pinned native fixture. Expected automated execution budget: SBM 1005, EVS 410, LMC 167, OTC 125, MSL 113; total 1820. No PASS is prefilled. Retain actual per-suite reports. Each checkbox is a scenario group; not the automated test count.
+Candidate only. Use the exact manifest, DS and pinned native fixture. Expected automated execution budget: SBM 1013, EVS 418, LMC 170, OTC 125, MSL 113; total 1839. No PASS is prefilled. Retain actual per-suite reports. Each checkbox is a scenario group; not the automated test count.
 
 ## 1. Candidate identity and local migration
 
 - [ ] Stop tML; inspect and preserve all five old source trees (including dirty/staged/untracked files, Git history and ignored user work). Fresh clone only the five native identities from dev/v4.1.0; verify exact HEAD, origin, clean index/worktree, DS and build version. Preserve tModLoader.targets, other mods, player/world/config data and existing evidence.
 - [ ] Verify actual tModLoader.dll and Mono.Cecil.dll SHA256 and fixture MVID via pinned runner; do not bypass mismatch.
-- [ ] Run review-preflight in new external evidence directory; inspect preflight.json; run sync after explicit reviewed normalization approval if needed. All applicable static checkers and all 1820 expected automated cases actually pass; preserve partial evidence on failure.
+- [ ] Run review-preflight in new external evidence directory; inspect preflight.json; run sync after explicit reviewed normalization approval if needed. All applicable static checkers and all 1839 expected automated cases actually pass; preserve partial evidence on failure.
 
 ## 2. Target build, localization and shared interaction
 
@@ -58,3 +58,10 @@ Candidate only. Use the exact manifest, DS and pinned native fixture. Expected a
 - [ ] Review sync.json, export1/2.json, actual manual results and scoped logs; publish only with explicit build/manual/localization attestations and semantic-review evidence where necessary. This means localization-only sync, not Workshop. If canonical bytes are adopted, repeat final Strict on the reviewed canonical candidate when necessary; record 10/10 raw strict against it.
 - [ ] Capture screenshots separately using screenshot_capture_v4.1.0.md, outside worktrees. Report each scenario PASS/FAIL/NOT RUN, evidence references and approved deferrals; no forced full client.log upload.
 - [ ] Maintainer signs joint acceptance and actual tested SHAs; only then Joint IV final resources, README/Workshop/changelog, version 4.1.1, package/build revalidation, merge/tag/release, EVS actual Workshop ID -> SBM catalog -> SBM publication -> collection. No early release.
+
+## III-F — Manual polish regression (actual target, both cultures)
+
+- [ ] Native precision: whole numeric box takes focus, ordinary and reduced UI scale. Enter commits a finite legal draft via the native pending member; Escape/invalid draft restores it; outside click commits valid input; switching page/window and focus loss release it. Verify backspace, paste, negative and decimal MSL values, integer endpoints, all 44 bounded scalar fields and 15 RGB byte channels; +/- and slider stay synchronized. Native reset/save/reload/host permission unchanged. Verify LMC overlay still independently accepts text, and native search does not retain/steal the previous draft.
+- [ ] EVS: in a live local player context, 46 nonduplicated statistics rows in the standalone window, LMC V2 panel and SBM status consumers as applicable; same V1 projection, both languages, legal multiline GrantTip and correct state/value colors. Unavailable before world/death remains honest. Verify empty LMC fallback hover has no exposed empty color tag; provider footer remains last.
+- [ ] Native section registry: all ten pages / 54 headers have a single correct item icon, no same-page duplicates, actual declared order and common bilingual titles match DS; compare LMC supported row headers. No added serialized config member or altered defaults. Capture actual final UI, replace stale screenshots rather than retouching them.
+- [ ] Re-run relevant local/host-client, save/reset, equipment/ATS A/B regressions and a representative stress scenario. Prior R7 performance pass remains historical, not a new candidate assertion. Keep Shared Foundation and EVS / ATS A/B open until maintainer verifies these fixes; no Core Freeze or publish before all gates.
