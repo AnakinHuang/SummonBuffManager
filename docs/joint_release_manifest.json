@@ -323,7 +323,7 @@
       "id": "MovementSpeedLimiter",
       "repo": "MovementSpeedLimiter",
       "branch": "dev/v4.1.0",
-      "head": "2d3c8a3af526a240c121379ce468e79c41e6d4b4",
+      "head": "0a6d2cc03085b0fdc8ddca29b61481b6f592e5c2",
       "rows": 76,
       "tests": [
         {

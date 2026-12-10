@@ -1,0 +1,7 @@
+# Joint III — checker correction r2
+
+Maintainer evidence `joint_v4_1_0_evidence_20261210_154020.zip`: preflight READY_FOR_REVIEW, all five clean and pinned, ten archived localization files, SBM checker and 1005 tests PASS, LMC checker and 167 tests PASS, 12 recorded test log SHA256 values independently matched. Sync stopped at the MSL checker, with only "Read-only section inset" reported. OTC and EVS were not executed. The previous report is incomplete (RUNNING, 1172/1820); preserve it as historical evidence, not a final pass.
+
+MSL's check still required the pre-F.2 UIText Top/Left/Append geometry. Current ReadOnlySection uses the shared ReadOnlyStatisticsLayout.Band(heading, 4, 26), 8px left and -16px width inset, appended as the passive container; text is vertically centered by the shared helper. Align the assertion with this actual geometry and pin the existing canonical layout blob 9586acd2173d971f04027d0778a1c613cfc50ef6. OTC and EVS have the same actual band geometry and do not contain the obsolete assertion. No runtime source, artwork, HJSON, DS, test budgets or target identities change.
+
+Update the MSL manifest pin, keep SBM RUNNER_HEAD and all other candidate pins. Before retrying full sync, execute all five checkers independently on the exact refreshed candidates, collect all exit codes/logs outside ModSources, and block if any fail. This source review cannot replace execution of the remaining local checkers and tests. No final release, native build or runtime acceptance claimed.
