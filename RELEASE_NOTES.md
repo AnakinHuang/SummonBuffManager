@@ -1,36 +1,45 @@
-# Changelog
+# Summon & Buff Manager v4.1.1 - Series Consolidation
 
-## 2.0.0 — Minion priority candidate (pending local validation)
+> First public release preparation / 首次公开发行准备 — accepted v4.1.0 core; final v4.1.1 package and publication gates remain pending. The 1.0.0 and 2.0.0 milestones were development history, not public stable releases.
 
-- Owner-scoped FIFO and ordered DropFirst/DropLast/NativeOnly rules.
-- Standard staff replacement and pre-projectile capacity reduction, separate switches; server permission and local preferences.
-- Native protected/linked/stacked/unknown types remain native; full plan preflight and native Kill.
-- HUD ordering specification; grouped HUD itself remains planned for 3.x. No public release.
+**Your summons. Your buffs. Your control.**
 
-## 2.0.0 — 召唤物优先级候选（待本地验收）
+*Keep what matters, see what matters.*
 
-- 召唤时间 FIFO、优先移除、最后移除及仅原生处理名单。
-- 两条独立移除路径，服务端权限与本地设置。
-- 保护原生特殊类型，完整计划预检后调用原生 Kill。
-- HUD 排序规范已确定，分组功能仍在 3.x 开发计划中。
+## ✨ What's new
 
-## 1.0.0 — Capacity development milestone (user-validated capacity baseline)
+- First public release target: configurable 44–200 total Buff/Debuff capacity, default 99, native and exact load-time modes.
+- Independent summon staff/capacity-drop policies, four removal modes, ordered rules, native exclusions and read-only roster/removal forecasts.
+- Native Regular/Equipment HUD grouping, semantic/classic gem icons, three custom groups, management/search/native cancellation and three opacity controls.
+- Safe, Default and Experimental compatibility, maintained catalog, observed ownership, scoped native pass-through and recovery.
+- 15 read-only statistics, independent window, provider status registration with panel/native-action modes, optional LMC integration and additive V2 API.
+- Native bilingual configuration, Icon v2, precise inputs, server protection and curated publication gallery.
 
-- Native total buff/debuff capacity, 44–200; default 200, server-side and reload-required.
-- Experimental exact load-time capacity option, disabled by default; fail explicitly on incompatible loader shape.
-- Read-only `/bsmstatus` diagnostics; bilingual configuration and series palette.
-- Summon ordering and grouped HUD intentionally deferred. Final target: v3.0.1 Stable.
+## 🇨🇳 中文更新日志
 
-## 1.0.0 — 容量开发里程碑（用户验收 20/20 通过）
+- 首次公开发行目标：44–200 个 Buff/Debuff 总栏位，默认 99，原生及加载阶段强制模式。
+- 独立法杖替换/召唤栏下降策略、四种移除模式、有序规则、原生排除、只读召唤物列表与预测。
+- 原生常规/装备 HUD 合集、语义/经典宝石图标、三组自定义合集、管理/搜索/原生取消及三项不透明度。
+- 安全、默认及实验性兼容、持续维护目录、实际归属观察、限定原生透传与恢复。
+- 15 项只读统计、独立窗口、提供者状态注册及面板/原生动作模式、可选 LMC 联动及增量 V2 协议。
+- 原生双语配置、Icon v2、精确输入、服务端保护及精选发行截图。
 
-- 原生状态栏总容量 44–200，默认 200，服务端配置，修改需重载。
-- 实验性强制容量默认关闭；不支持的加载器签名明确报错。
-- 双语配置、统一主题及 `/bsmstatus` 只读诊断。
-- 召唤物排序和 HUD 分组后续独立开发；最终目标 v3.0.1 Stable。
+## 🛠️ Compatibility / 兼容性
 
-## Post-acceptance planning / 验收后规划
+Both-side installation, no extra dependencies. Capacity requires reload and matching client/server values. Exact mode defaults on and is a risk option; use native mode for larger requests. Back up before reducing capacity. Native integration defaults off. Experimental compatibility is optional; actual observed ownership controls catalog elevation. Native fallback and exclusions remain; predictions are not guaranteed victims. No universal compatibility promise.
 
-- Public identity: Summon & Buff Manager 召唤与Buff管理器 (SBM); internal name and existing /bsmstatus command unchanged.
-- Default-enabled grouped HUD planned; ordinary vanilla and mod buffs group by owner, optional summon/equipment/debuff groups, one shared Companions group with independent pet/light-pet/mount inclusion, optional owner-group inclusion for native banners. Other categories default individual.
-- 中文名称采用召唤与Buff管理器；HUD 默认开启，原版及普通 Mod Buff 默认合并；宠物、照明宠物、坐骑独立纳入同一随从合集；旗帜保留原生合集，可选纳入来源分组；其他功能分类默认单独显示。
-- No public release; no grouping or summon-order gameplay code in this planning change.
+双端安装，无额外前置依赖。容量需重载并保持双端一致。强制模式默认开启且属于风险选项，原生模式保留较大请求，降低容量前备份。原生集成默认关闭，实验性兼容可选，白名单提升取决于实际观察归属。保留原生回退与排除，预测不保证实际移除。不保证兼容所有模组。
+
+## 📦 Installation / 安装
+
+Steam Workshop — first public release pending / 工坊首次发行待完成 · [Published releases / 正式版本](https://github.com/AnakinHuang/SummonBuffManager/releases)
+
+Subscribe and enable when available, or install a matching published `.tmod` on both sides. / 正式发布后订阅启用，或双端安装匹配编译包。
+
+## 🔗 Project links / 项目链接
+
+[GitHub](https://github.com/AnakinHuang/SummonBuffManager) · [Issues / 反馈](https://github.com/AnakinHuang/SummonBuffManager/issues) · [Changelog / 更新日志](https://github.com/AnakinHuang/SummonBuffManager/blob/main/CHANGELOG.md) · [MIT License](https://github.com/AnakinHuang/SummonBuffManager/blob/main/LICENSE) · [Third-party notices / 第三方声明](https://github.com/AnakinHuang/SummonBuffManager/blob/main/THIRD_PARTY_NOTICES.md)
+
+[Anakin's QoL Collection / 同系列模组合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
+
+Thanks to the tModLoader community and reviewed mod authors for inspiration. SBM is independently implemented. / 感谢 tModLoader 社区及参考模组作者的启发，SBM 独立实现。

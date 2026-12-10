@@ -346,7 +346,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "bf5a1e552604c883cf4e6bd21d1f5008b229817b"
+expected_hash = "94c7cd7865638b718b3167351dca81ededc0ed55"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -355,8 +355,80 @@ if not args.source_only or args.final:
         require(actual_hash == expected_hash, f"Canonical five-mod standard blob: expected {expected_hash}, got {actual_hash}. Check branch/upstream and run python docs/normalize_text.py; do not bypass this check.")
 else:
     print("SOURCE-ONLY: shared standard not checked; not an actual release check.")
-workshop = read("description_workshop.txt").replace("\n", "\r\n").encode("utf-8")
-require(len(workshop) + 3 < 8000, "Workshop description length with CRLF/BOM")
+# Publication preparation: preserve core evidence and check final selected assets.
+def git_blob(raw):
+    return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+
+readme = read("README.md")
+require("target-v4.1.1-" in readme and "v4.1.1 publication preparation" in readme and
+        "not a published v4.1.1 package" in readme and "First public Workshop release pending" in readme,
+        "Explicit first-public-release preparation")
+require("docs/*" in build.get("buildIgnore", "").split(", ") and
+        "description_workshop.txt" in build.get("buildIgnore", "").split(", "),
+        "Documentation excluded from package")
+for rel in ("description.txt", "description_workshop.txt", "CHANGELOG.md", "changelog.txt",
+            "RELEASE_NOTES.md", "docs/releases/README.md", "docs/screenshots/README.md",
+            "THIRD_PARTY_NOTICES.md"):
+    require(bool(read(rel).strip()), "Nonempty publication document " + rel)
+require("THIRD_PARTY_NOTICES.md" in readme and "docs/references.md" in readme,
+        "Third-party provenance linked")
+require("Capacity development milestone" in read("CHANGELOG.md") and
+        "Minion priority candidate" in read("CHANGELOG.md"), "Historical development changelog retained")
+historical = root / "docs/releases/development_1.0.0_2.0.0.md"
+require(historical.is_file() and git_blob(historical.read_bytes()) ==
+        "624621928dd9f0061c79541b607f9512f0e2eb4a", "Historical notes retained exactly")
+manifest = root / "docs/joint_release_manifest.json"
+require(manifest.is_file() and git_blob(manifest.read_bytes()) ==
+        "8ebe923942c22512eb3223e9e79f8adaac5d610e", "Immutable accepted-core authored manifest")
+for rel, expected_blob in {
+    "icon.png": "4a1a0843b68a7aa26b2ba4507e78d72cb5142349",
+    "icon_small.png": "c188cb5b558edf1e0b88cc97ecac5e3bcc8ceaf5",
+    "icon_workshop.png": "d0199e651140beaa297d90e8e808d3767e663932",
+}.items():
+    p = root / rel
+    require(p.is_file() and git_blob(p.read_bytes()) == expected_blob, "Official Icon v2 bytes " + rel)
+require("icon.png" in readme and "icon_workshop.png" in readme, "README artwork references")
+expected = {
+    "screenshot_summon_prediction_en.png": "3d571e4f36774d4920f3559eceef6e9372164f1a1895d27160afdf2b526ddd2e",
+    "screenshot_summon_prediction_zh.png": "f6552f4c363b39ea916c9c676561996b903bdc25bd64f0219616e11dacbbcab7",
+    "screenshot_hud_regular_en.png": "6cda0584121152f7b6716837d25d5502770bfe8afaa80566db7b0978cbe7b7ae",
+    "screenshot_hud_regular_zh.png": "ddf2e842818f6ca70bbee0b9a2680b8aa1bea3b5a2236be4155a8fbcee5cf2c3",
+    "screenshot_group_management_en.png": "1e4cb28e5bf544b4f392acc1963157654409cafa4ac863a56e2aa6079cd4aecf",
+    "screenshot_group_management_zh.png": "a91e6369829f6480dca85d8d75488e6e66dc29fcfd221d7537829efe29b5c736",
+    "screenshot_status_panel_en.png": "be42bc2681b55e7cfab9718bc116bcb626204fe695a3187f3bacb5b9ec6851d8",
+    "screenshot_status_panel_zh.png": "4039eeb8a8668c566e9e901ea3aefaa9396d6aef5b97a00208a12a32c1f8818f",
+}
+positions = []
+seen = set()
+for name, expected_digest in expected.items():
+    rel = "docs/screenshots/" + name
+    p = root / rel
+    raw = p.read_bytes() if p.is_file() else b""
+    digest = hashlib.sha256(raw).hexdigest()
+    require(raw[:8] == b"\x89PNG\r\n\x1a\n" and len(raw) >= 24 and
+            digest == expected_digest and digest not in seen and readme.count(rel) == 1,
+            "Selected screenshot bytes/reference " + rel)
+    seen.add(digest)
+    if rel in readme:
+        positions.append(readme.index(rel))
+require(len(positions) == len(expected) and positions == sorted(positions),
+        "Selected screenshot order (EN then ZH)")
+workshop_text = read("description_workshop.txt")
+workshop_path = root / "description_workshop.txt"
+workshop_bytes = max(workshop_path.stat().st_size if workshop_path.is_file() else 0,
+                     len(workshop_text.replace("\n", "\r\n").encode("utf-8")) + 3)
+require(workshop_bytes < 8000, f"Workshop UTF-8 budget: {workshop_bytes}/8000")
+tags = []
+balanced = True
+for match in re.finditer(r"\[(/?)(h1|h2|b|i|list|hr|url)(?:=[^\]]+)?\]", workshop_text):
+    closing, tag = match.groups()
+    if closing:
+        if not tags or tags.pop() != tag:
+            balanced = False
+            break
+    else:
+        tags.append(tag)
+require(balanced and not tags, "Workshop BBCode tag balance")
 if args.final:
     require(build.get("version") == "4.1.1", "Final build version must be 4.1.1")
     # Explicit hard gate: remove/replace only after implemented and validated.

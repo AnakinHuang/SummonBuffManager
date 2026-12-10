@@ -1,13 +1,14 @@
 Summon & Buff Manager
 Your summons. Your buffs. Your control.
+Keep what matters, see what matters.
 
-Development milestone 2.0.0 (minion priority candidate). Set total player buff/debuff capacity from 44 to 200 using the native tModLoader capacity mechanism. Experimental exact load-time capacity is optional and requires compatibility validation. Use /bsmstatus in a world to inspect the actual capacity. No buff deletion, accessory slot or minion slot changes. Both-side mod.
+44–200 total Buff slots (reload required), summon priority and removal prediction, native Buff collections, three custom groups, Status Panels and 15 read-only statistics. Native HUD integration opt-in; exact capacity default on (risk). Both-side, server authority, optional LMC integration, bilingual, no extra dependencies.
 
 召唤与Buff管理器
-你的召唤，你的 Buff，由你掌控。
+你的召唤物，你的 Buff，由你掌控。
+保留重要的，看清重要的。
 
-开发里程碑 2.0.0（召唤物优先级候选）。使用 tModLoader 原生机制调整玩家增益与减益槽位总容量（44–200）。可选实验性加载阶段强制容量需要兼容性验证。进入世界使用 /bsmstatus 查看实际容量。不删除状态，不改变饰品栏或召唤栏数量。联机双方均需安装。
+44–200 个 Buff 总栏位（需重载）、召唤物优先级及移除预测、原生 Buff 合集、三组自定义合集、状态面板及 15 项只读统计。原生 HUD 集成需启用，强制容量默认开启（风险）。双端安装、服务端授权、可选 LMC 联动、中英双语，无额外前置依赖。
 
-Final publication target / 最终发行目标：v3.0.1 Stable
-Minion FIFO and custom priority are implemented candidates awaiting local validation. Grouped HUD remains planned for 3.x.
-召唤物 FIFO 及自定义优先级为待验收候选；Buff HUD 分组仍为 3.x 规划。
+Anakin's QoL Collection / 同系列模组合集:
+https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975
