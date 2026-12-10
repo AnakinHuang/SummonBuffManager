@@ -7,13 +7,13 @@
 **Your summons. Your buffs. Your control.**  
 *Keep what matters, see what matters.*
 
-![Version](https://img.shields.io/badge/version-v4.1.1-F0A66E) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Version](https://img.shields.io/badge/version-v4.1.2-F0A66E) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **v4.1.1 first public release / 首次公开发行** - Final maintainer acceptance complete. First public Workshop release pending; EVS catalog identity updated; SBM package verification pending. / 最终维护者验收已完成，工坊首次发行待完成；EVS 目录身份已更新，待验证 SBM 编译包。
+> **v4.1.2 Stable / 稳定版** - EVS trusted catalog rich-text hotfix; first public v4.1.1 release complete, v4.1.2 update pending. / 修复 EVS 可信目录富文本显示；v4.1.1 已首发，v4.1.2 待更新。
 
 <img src="icon_workshop.png" width="360" alt="Summon & Buff Manager artwork">
 
-🎮 Steam Workshop - pending first publication / 工坊链接待首次发行 / [📦 Releases](https://github.com/AnakinHuang/SummonBuffManager/releases) / [💬 Issues](https://github.com/AnakinHuang/SummonBuffManager/issues) / [🧩 Collection](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
+🎮 Steam Workshop - published; direct link to be recorded / 已发布，待补录直接链接 / [📦 Releases](https://github.com/AnakinHuang/SummonBuffManager/releases) / [💬 Issues](https://github.com/AnakinHuang/SummonBuffManager/issues) / [🧩 Collection](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
 
 [English](#english) / [简体中文](#simplified-chinese) / [Screenshots / 游戏截图](#screenshots)
 
@@ -170,7 +170,7 @@ Real captures from the accepted core with selected options enabled. Paired image
 
 ## 📦 Installation / 安装
 
-- 🎮 Steam Workshop / 创意工坊 - first public release pending; the actual subscription link will be added after publication / 首次发行待完成，届时补充真实订阅链接。
+- 🎮 Steam Workshop / 创意工坊 - first public release complete; direct subscription link to be recorded / 已首次发行，待补录订阅链接。
 - 📦 [GitHub Releases / 正式版本](https://github.com/AnakinHuang/SummonBuffManager/releases) - install a matching published `.tmod` when available / 正式编译包发布后下载对应版本。
 - 🛠️ Source / 源码：place `SummonBuffManager` under ModSources, keep native `tModLoader.targets`, then Workshop -> Develop Mods -> Build + Reload. / 将同名源码目录放入 ModSources，保留原生 targets 文件，构建并重载。
 - Multiplayer / 联机：install matching versions on both sides and match loaded capacity / 双端安装匹配版本并保持加载容量一致。

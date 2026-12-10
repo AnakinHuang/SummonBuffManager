@@ -60,7 +60,7 @@ internal sealed class TooltipCatalogPager
     {
         2797518634UL => "ImproveGame", 3036601662UL => "ZenithArmor", 3119712528UL => "HighFPSSupport",
         3849511589UL => "MovementSpeedLimiter", 3850014669UL => "ProjectileEffectOpacity",
-        3850561384UL => "LiveModConfig", _ => ""
+        3850561384UL => "LiveModConfig", 3854015368UL => "EquipmentVanitySwitch", _ => ""
     };
 
     internal static string[] FormatEntries(string[] entries, int width)

@@ -82,3 +82,7 @@ The catalog is a maintained compatibility directory, not a risk classification o
 ## v4.1.1 first publication - EVS identity
 
 EVS was published by the maintainer at [Steam Workshop 3854015368](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368). Replace only its existing catalog row with the published ID and retained exact internal alias `EquipmentVanitySwitch` (same `ID|Alias` syntax as existing reviewed entries). Total remains 83 rows, now 83 unique Workshop IDs. All ownership, admission, geometry, fallback and paging logic stays unchanged. Actual affected package and in-game catalog verification remain separate.
+
+## v4.1.2 rich-text hotfix
+
+After SBM first publication, the maintainer reported a plain white EVS catalog name. The presentation-only known-alias table lacked the newly published EVS ID. Register `3854015368 -> EquipmentVanitySwitch` in TooltipCatalogPager so the local zero-ID build can use its installed native DisplayName, including original color tags. Actual ID matching, ambiguous/conflicting ID rejection, width fallback and all admission logic are unchanged. The same alias is needed by the optional LMC consumer. Runtime confirmation is pending.

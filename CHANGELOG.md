@@ -1,5 +1,15 @@
 # 📋 Changelog
 
+## 4.1.2 - Trusted Catalog Rich Text Hotfix
+
+- Fixed EVS trusted HUD catalog name rendering for local builds without Workshop metadata. Use the installed mod's native rich-text display name in SBM hover and chat; keep identity matching, pagination, and plain fallback unchanged.
+- Icon v3 unchanged.
+
+### 中文更新日志
+
+- 修复本地构建缺少工坊元数据时 EVS 可信 HUD 目录名称显示为白色的问题。SBM 悬停目录和聊天命令复用已加载模组的原生富文本名称；保留身份匹配、分页及纯文本回退。
+- Icon v3 保持不变。
+
 ## 4.1.1 - Series Consolidation (first public release)
 
 - First public release: configurable 44-200 total Buff/Debuff capacity, default 99, native and exact load-time modes.

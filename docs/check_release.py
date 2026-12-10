@@ -32,7 +32,7 @@ require(build.get("side") == "Both", "Both-side capacity")
 require("docs/*" in build.get("buildIgnore", ""), "Exclude docs")
 require(".gitattributes" in build.get("buildIgnore", "").split(", "), "Exclude Git attributes")
 require((root / ".gitattributes").is_file() and "* text=auto eol=lf" in read(".gitattributes"), "LF checkout policy")
-require(build.get("version") == "4.1.1", "Stable release version")
+require(build.get("version") == "4.1.2", "Stable release version")
 config = read("Common/BuffCapacityConfig.cs")
 require("ConfigScope.ServerSide" in config and config.count("[ReloadRequired]") == 2, "Server-side reload settings")
 require("[Range(44, 200)]" in config and "TotalBuffSlots = CapacityPolicy.Default" in config and "[DefaultValue(CapacityPolicy.Default)]" in config and "internal const int Default = 99;" in read("Common/CapacityPolicy.cs"), "Total capacity and default 99")
@@ -360,9 +360,9 @@ def git_blob(raw):
     return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
 
 readme = read("README.md")
-require("version-v4.1.1-" in readme and "v4.1.1 first public release" in readme and
-        "Final maintainer acceptance complete" in readme and "First public Workshop release pending" in readme,
-        "Accepted first-public-release documentation")
+require("version-v4.1.2-" in readme and "v4.1.2 Stable" in readme and
+        "first public v4.1.1 release complete" in readme,
+        "Stable hotfix and first-public-release documentation")
 require("docs/*" in build.get("buildIgnore", "").split(", ") and
         "description_workshop.txt" in build.get("buildIgnore", "").split(", "),
         "Documentation excluded from package")
@@ -430,8 +430,8 @@ for match in re.finditer(r"\[(/?)(h1|h2|b|i|list|hr|url)(?:=[^\]]+)?\]", worksho
         tags.append(tag)
 require(balanced and not tags, "Workshop BBCode tag balance")
 if args.final:
-    require(build.get("version") == "4.1.1", "Final build version must be 4.1.1")
-    print("NOTE: EVS Workshop ID recorded; verify affected SBM catalog/package before upload. Actual publication is checked separately.")
+    require(build.get("version") == "4.1.2", "Final build version must be 4.1.2")
+    print("NOTE: Verify affected rich-text catalog in the v4.1.2 package. Actual Workshop update is checked separately.")
     for name, dims in (("icon.png", (80, 80)), ("icon_small.png", (30, 30)), ("icon_workshop.png", (512, 512))):
         p = root / name
         require(p.is_file(), "Missing final asset: " + name)
@@ -553,6 +553,7 @@ require(all("DrawLabel = false;" in editor and "TextDisplayFunction()" in editor
 require("SummonCountPolicy.Additional(player.maxMinions, player.slotsMinions" in roster_counts and "VerifiedAdditional" in roster_counts and "version is \"2.2.2\" or \"2.2.3\" or \"2.2.4\"" in read("Common/Hud/SummonCountPolicy.cs"), "Explicit hotfix allowlist and remaining free-slot units")
 require("command-status={status}" in hud_preview and "rejected seconds={seconds}" in hud_preview, "Opt-in profile command evidence")
 require("TooltipCatalogPage.Decorate" in read("Common/UI/TooltipCatalogPager.cs") and "GetPublishIdLocal" in read("Common/UI/TooltipCatalogPager.cs") and "mod.DisplayName" in read("Common/UI/TooltipCatalogPager.cs") and "page.Render(display)" in read("Common/UI/TooltipCatalogPager.cs"), "Identity-separated local rich catalog names")
+require('3854015368UL => "EquipmentVanitySwitch"' in read("Common/UI/TooltipCatalogPager.cs"), "Published EVS rich-text local alias")
 require("GroupKind.Mod => OwnerTitle(group.Key.Owner)" in hud_state and "BuffHudPreviewState.OwnerTitle(row.Owner)" in management and "BuffHudPreviewState.OwnerSectionName(entry.Owner)" in management, "Rich owner captions with plain search identity")
 require("HudRuntimeProfilePolicy.ParseCommand(args, out int seconds)" in read("Common/Hud/BuffHudPreviewCommand.cs") and "command-action={action}" in read("Common/Hud/BuffHudPreviewCommand.cs") and "CommandAction.Invalid" in read("Common/Hud/HudRuntimeProfilePolicy.cs"), "Explicit opt-in profile dispatch and command evidence")
 # Status providers are independent from ordinary Buff group membership and mutations.

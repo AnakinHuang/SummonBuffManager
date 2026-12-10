@@ -649,7 +649,9 @@ const string catalogPlain = "• The Stars Above (2563862309)";
 Check("catalog identity read", TooltipCatalogPage.TryIdentity(catalogPlain, out ulong catalogId, out string catalogAlias) && catalogId == 2563862309UL && catalogAlias == "");
 Check("catalog alias read", TooltipCatalogPage.TryIdentity("• Example (123|ExampleMod)", out _, out string catalogAlias2) && catalogAlias2 == "ExampleMod");
 Check("catalog invalid numeric identity rejected", !TooltipCatalogPage.TryIdentity("• Example (abc)", out _, out _) && !TooltipCatalogPage.TryIdentity("• Example (0)", out _, out _));
-Check("catalog rich color preserved", TooltipCatalogPage.Decorate(catalogPlain, "[c/EC1B9D:The Stars Above]") == "• [c/EC1B9D:The Stars Above] (2563862309)");
+Check("catalog rich color preserved", TooltipCatalogPage.Decorate(catalogPlain, "[c/EC1B9D:The Stars Above]") == "• [c/EC1B9D:The Stars Above] (2563862309)" &&
+    TooltipCatalogPage.Decorate("• Equipment & Vanity Switch 装备与时装切换器 (3854015368|EquipmentVanitySwitch)", "[c/F29AAE:Equipment & Vanity] [c/E3C989:Switch] [c/F29AAE:装备与时装][c/E3C989:切换器]") ==
+    "• [c/F29AAE:Equipment & Vanity] [c/E3C989:Switch] [c/F29AAE:装备与时装][c/E3C989:切换器] (3854015368|EquipmentVanitySwitch)");
 Check("catalog eight digit RGB normalized", TooltipCatalogPage.Decorate(catalogPlain, "[c/FFEC1B9D:星海苍穹]") == "• [c/EC1B9D:星海苍穹] (2563862309)");
 Check("catalog other handlers rejected", TooltipCatalogPage.Decorate(catalogPlain, "[i:1]") == catalogPlain && TooltipCatalogPage.Decorate(catalogPlain, "[c/ff00ff:bad") == catalogPlain);
 Check("catalog line injection and overlength rejected", TooltipCatalogPage.Decorate(catalogPlain, "a\nb") == catalogPlain && TooltipCatalogPage.Decorate(catalogPlain, new string('a', 161)) == catalogPlain);
