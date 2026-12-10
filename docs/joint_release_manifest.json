@@ -289,7 +289,7 @@
       "id": "LiveModConfig",
       "repo": "LiveModConfig",
       "branch": "dev/v4.1.0",
-      "head": "436067289c81502bf68939ba0e40607655b0f125",
+      "head": "81dca2517921ae3a7d0d451c9dd6489385a47310",
       "rows": 24,
       "tests": [
         {
@@ -323,7 +323,7 @@
       "id": "MovementSpeedLimiter",
       "repo": "MovementSpeedLimiter",
       "branch": "dev/v4.1.0",
-      "head": "07f9a37b3b9187d597639ed705a4477c62f2da2a",
+      "head": "2d3c8a3af526a240c121379ce468e79c41e6d4b4",
       "rows": 76,
       "tests": [
         {
@@ -365,7 +365,7 @@
       "id": "ProjectileEffectOpacity",
       "repo": "OpacityTransparencyController",
       "branch": "dev/v4.1.0",
-      "head": "1a6ca3e99afb2d5a56b58ab54443512eedd59b46",
+      "head": "0229d71eb0c5327b65af57bb0c0be13c1fba7d64",
       "rows": 42,
       "tests": [
         {
@@ -403,7 +403,7 @@
       "id": "EquipmentVanitySwitch",
       "repo": "EquipmentVanitySwitch",
       "branch": "dev/v4.1.0",
-      "head": "7f4e63d62e4105f9e34536e07ccc516bbf0c2760",
+      "head": "d30bf89842dba6044898db09d6aad8c557b147cd",
       "rows": 46,
       "tests": [
         {

@@ -2,7 +2,7 @@
 
 Capture plan, not evidence of completed tests. New files follow DS §2: descriptive snake_case, language suffix _en / _zh, language before any sequence number. Localization cultures remain en-US / zh-Hans. Each repo's final destination is docs/screenshots/; capture raw PNGs outside ModSources under the native source identity first. OTC folder is ProjectileEffectOpacity, GitHub repository OpacityTransparencyController. Preserve historical screenshot names/files; do not overwrite or commit images during the pinned joint run.
 
-Use real native screenshots, no AI-generated UI, no exposure/saturation/sharpness alteration, no stretched pixels. Prefer same 16:9 resolution/UI scale and camera for paired shots; retain original PNG dimensions, crop only if needed for readability at publication, keep raw. EN/ZH must be actual cultures, not duplicate files or manually translated overlays. Use identical equipment, Buffs, camera and comparable UI state for before/after comparisons. Avoid exposing chat/player names, IPs, file paths or private identifiers. Candidate visible v4.1.0 text or temporary SBM/EVS icons must be recaptured if used in final public material. No synthetic v4.1.1 label. All screenshots are optional evidence until accepted; do not fake unavailable states.
+Use real native screenshots, no AI-generated UI, no exposure/saturation/sharpness alteration, no stretched pixels. Prefer same 16:9 resolution/UI scale and camera for paired shots; retain original PNG dimensions, crop only if needed for readability at publication, keep raw. EN/ZH must be actual cultures, not duplicate files or manually translated overlays. Use identical equipment, Buffs, camera and comparable UI state for before/after comparisons. Avoid exposing chat/player names, IPs, file paths or private identifiers. Current Icon v2 assets may be captured during Joint III; candidate-visible v4.1.0 text or any asset changed before final publication must be recaptured if used in final public material. No synthetic v4.1.1 label. All screenshots are optional evidence until accepted; do not fake unavailable states.
 
 ## 1. Per-mod capture checklist
 
@@ -80,7 +80,7 @@ Use real native screenshots, no AI-generated UI, no exposure/saturation/sharpnes
 
 ## 3. Curation
 
-Core per-mod plan: 40 paired scenes, 80 PNGs. README can pair cultures and compare controlled scenes; Workshop select the clearest 4–8 images per mod from these same files, prioritizing hero gameplay, distinct features and one useful config/statistics shot. Do not require every screenshot to be uploaded twice. Optional collection 8 files, not a runtime gate. Negative/error/host-guest/diagnostic evidence stays external, named by scenario and culture, not public promotional art. No artwork regeneration here; final 80/30/512 icons and collection assets remain Joint IV.
+Core per-mod plan: 40 paired scenes, 80 PNGs. README can pair cultures and compare controlled scenes; Workshop select the clearest 4–8 images per mod from these same files, prioritizing hero gameplay, distinct features and one useful config/statistics shot. Do not require every screenshot to be uploaded twice. Optional collection 8 files, not a runtime gate. Negative/error/host-guest/diagnostic evidence stays external, named by scenario and culture, not public promotional art. No artwork regeneration here; Icon v2 is the current five-mod candidate. Final approval, actual version text and collection publication assets remain Joint IV.
 
 ## 4. Before publishing
 
