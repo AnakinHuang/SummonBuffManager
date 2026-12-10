@@ -32,7 +32,7 @@ require(build.get("side") == "Both", "Both-side capacity")
 require("docs/*" in build.get("buildIgnore", ""), "Exclude docs")
 require(".gitattributes" in build.get("buildIgnore", "").split(", "), "Exclude Git attributes")
 require((root / ".gitattributes").is_file() and "* text=auto eol=lf" in read(".gitattributes"), "LF checkout policy")
-require(build.get("version") == "4.1.0", "Joint validation candidate version")
+require(build.get("version") == "4.1.1", "IV.3 stable release candidate version")
 config = read("Common/BuffCapacityConfig.cs")
 require("ConfigScope.ServerSide" in config and config.count("[ReloadRequired]") == 2, "Server-side reload settings")
 require("[Range(44, 200)]" in config and "TotalBuffSlots = CapacityPolicy.Default" in config and "[DefaultValue(CapacityPolicy.Default)]" in config and "internal const int Default = 99;" in read("Common/CapacityPolicy.cs"), "Total capacity and default 99")
@@ -432,7 +432,7 @@ require(balanced and not tags, "Workshop BBCode tag balance")
 if args.final:
     require(build.get("version") == "4.1.1", "Final build version must be 4.1.1")
     # Explicit hard gate: remove/replace only after implemented and validated.
-    require(False, "Joint candidate: final target acceptance and approved publication assets are still required")
+    require(False, "IV.3 candidate: package, runtime and publication acceptance remain pending")
     for name, dims in (("icon.png", (80, 80)), ("icon_small.png", (30, 30)), ("icon_workshop.png", (512, 512))):
         p = root / name
         require(p.is_file(), "Missing final asset: " + name)
