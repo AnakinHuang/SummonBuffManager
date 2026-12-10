@@ -365,7 +365,7 @@
       "id": "ProjectileEffectOpacity",
       "repo": "OpacityTransparencyController",
       "branch": "dev/v4.1.0",
-      "head": "0229d71eb0c5327b65af57bb0c0be13c1fba7d64",
+      "head": "c00428c83fd46bdf17718a8dbe794fc1b8627f66",
       "rows": 42,
       "tests": [
         {
