@@ -22,6 +22,38 @@ class RunnerTests(unittest.TestCase):
         self.assertFalse(test_result("One: 2/2 PASS\nTwo: 2/3 PASS\n",t))
         self.assertFalse(test_result("Two: 3/3 PASS\nOne: 2/2 PASS\n",t))
         self.assertEqual(count(t),5)
+        # All nine EVS project summaries, including the intentionally bare
+        # VanitySlotPolicyTests output. No extra test-method budget.
+        projects = (
+            ("", 77),
+            ("Functional accessory policy", 54),
+            ("Accessory execution", 26),
+            ("Accessory occupancy", 12),
+            ("Functional armor policy and piece execution", 31),
+            ("Armor set replay and tooltip policy", 78),
+            ("Equipment observation / status / HUD policy", 41),
+            ("Accessory tooltip policy", 31),
+            ("Full Functionality runtime", 18),
+        )
+        for label, n in projects:
+            with self.subTest(label=label, n=n):
+                p = {"kind": "project", "count": n, "summary_label": label}
+                prefix = label + ": " if label else ""
+                good = f"{prefix}{n}/{n} PASS"
+                self.assertTrue(test_result("PASS individual case\n" + good + "\n--- stderr ---\n", p))
+                self.assertTrue(test_result(good + "\r\n", p))
+                self.assertFalse(test_result(f"{prefix}{n-1}/{n} PASS", p))
+                self.assertFalse(test_result(f"{prefix}{n+1}/{n+1} PASS", p))
+                self.assertFalse(test_result(f"Wrong label: {n}/{n} PASS", p))
+                self.assertFalse(test_result(good + "\n" + good, p))
+                self.assertFalse(test_result(good + "\nFAIL: individual case", p))
+                self.assertFalse(test_result(good + f"\n{prefix}{n}/{n} FAIL", p))
+                self.assertFalse(test_result(good.replace("PASS", "FAIL"), p))
+                if label:
+                    self.assertFalse(test_result(f"{n}/{n} PASS", p))
+                else:
+                    self.assertFalse(test_result(f"Vanity slot policy: {n}/{n} PASS", p))
+                self.assertEqual(count(p), n)
     def test_py(self):
         t={"kind":"unittest","count":12}
         self.assertTrue(test_result("Ran 12 tests in 0.1s\n\nOK\n",t))

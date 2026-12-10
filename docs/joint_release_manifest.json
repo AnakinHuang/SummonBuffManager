@@ -409,47 +409,56 @@
         {
           "path": "docs/tests/VanitySlotPolicyTests.csproj",
           "kind": "project",
-          "count": 77
+          "count": 77,
+          "summary_label": ""
         },
         {
           "path": "docs/tests/FunctionalAccessoryPolicyTests.csproj",
           "kind": "project",
-          "count": 54
+          "count": 54,
+          "summary_label": "Functional accessory policy"
         },
         {
           "path": "docs/tests/AccessoryExecutionTests.csproj",
           "kind": "project",
-          "count": 26
+          "count": 26,
+          "summary_label": "Accessory execution"
         },
         {
           "path": "docs/tests/AccessoryOccupancyTests.csproj",
           "kind": "project",
-          "count": 12
+          "count": 12,
+          "summary_label": "Accessory occupancy"
         },
         {
           "path": "docs/tests/FunctionalArmorPolicyTests.csproj",
           "kind": "project",
-          "count": 31
+          "count": 31,
+          "summary_label": "Functional armor policy and piece execution"
         },
         {
           "path": "docs/tests/ArmorSetPolicyTests.csproj",
           "kind": "project",
-          "count": 78
+          "count": 78,
+          "summary_label": "Armor set replay and tooltip policy"
         },
         {
           "path": "docs/tests/EquipmentObservationTests.csproj",
           "kind": "project",
-          "count": 41
+          "count": 41,
+          "summary_label": "Equipment observation / status / HUD policy"
         },
         {
           "path": "docs/tests/AccessoryTooltipPolicyTests.csproj",
           "kind": "project",
-          "count": 31
+          "count": 31,
+          "summary_label": "Accessory tooltip policy"
         },
         {
           "path": "docs/tests/FullFunctionalityRuntimeTests.csproj",
           "kind": "project",
-          "count": 18
+          "count": 18,
+          "summary_label": "Full Functionality runtime"
         },
         {
           "path": "docs/test_normalize_text.py",

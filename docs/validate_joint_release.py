@@ -107,9 +107,15 @@ def target_identity(args, manifest):
 def test_result(text, test):
     if test["kind"] == "unittest":
         return bool(re.search(r"(?m)^Ran " + str(test["count"]) + r" tests? in ", text) and re.search(r"(?m)^OK\s*$", text))
-    actual = [(label, int(n), int(d)) for label,n,d in re.findall(r"(?m)^([^\r\n]+?): (\d+)/(\d+) PASS\s*$", text)]
     if test["kind"] == "project":
-        return len(actual) == 1 and actual[0][1:] == (test["count"], test["count"])
+        # The project owns its exact summary spelling. One historical EVS
+        # suite emits a bare count; the other eight emit named summaries.
+        # Require exactly one summary, the declared label and exact counts.
+        actual = [(label or "", int(n), int(d), result) for label,n,d,result in
+                  re.findall(r"(?m)^(?:([^\r\n]+?): )?(\d+)/(\d+) (PASS|FAIL)[ \t]*\r?$", text)]
+        return (actual == [(test["summary_label"], test["count"], test["count"], "PASS")] and
+                not re.search(r"(?m)^FAIL(?:[: \t]|\r?$)", text))
+    actual = [(label, int(n), int(d)) for label,n,d in re.findall(r"(?m)^([^\r\n]+?): (\d+)/(\d+) PASS\s*$", text)]
     return actual == [(label,n,n) for label,n in test["sections"]]
 
 def count(test):
