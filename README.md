@@ -7,9 +7,9 @@
 **Your summons. Your buffs. Your control.**  
 *Keep what matters, see what matters.*
 
-![Target version](https://img.shields.io/badge/target-v4.1.1-F0A66E) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Version](https://img.shields.io/badge/version-v4.1.1-F0A66E) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **v4.1.1 publication preparation / 正式发行准备** - v4.1.0 Joint Validation Candidate core accepted; this branch is not a published v4.1.1 package. First public Workshop release pending. / 核心已验收，本分支不代表已正式发行，工坊首次发行待完成。
+> **v4.1.1 first public release / 首次公开发行** - Final maintainer acceptance complete. First public Workshop release pending; EVS catalog identity update follows its first upload. / 最终维护者验收已完成，工坊首次发行待完成；EVS 首次上传后更新目录身份。
 
 <img src="icon_workshop.png" width="360" alt="Summon & Buff Manager artwork">
 

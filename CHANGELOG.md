@@ -1,8 +1,8 @@
 # 📋 Changelog
 
-## 4.1.1 - Series Consolidation (first public release preparation)
+## 4.1.1 - Series Consolidation (first public release)
 
-- First public release target: configurable 44-200 total Buff/Debuff capacity, default 99, native and exact load-time modes.
+- First public release: configurable 44-200 total Buff/Debuff capacity, default 99, native and exact load-time modes.
 - Independent summon staff/capacity-drop policies, four removal modes, ordered rules, native exclusions and read-only roster/removal forecasts.
 - Native Regular/Equipment HUD grouping, semantic/classic gem icons, three custom groups, management/search/native cancellation and three opacity controls.
 - Safe, Default and Experimental compatibility, maintained catalog, observed ownership, scoped native pass-through and recovery.
@@ -11,7 +11,7 @@
 
 ### 🇨🇳 中文更新日志
 
-- 首次公开发行目标：44-200 个 Buff/Debuff 总栏位，默认 99，原生及加载阶段强制模式。
+- 首次公开发行：44-200 个 Buff/Debuff 总栏位，默认 99，原生及加载阶段强制模式。
 - 独立法杖替换/召唤栏下降策略、四种移除模式、有序规则、原生排除、只读召唤物列表与预测。
 - 原生常规/装备 HUD 合集、语义/经典宝石图标、三组自定义合集、管理/搜索/原生取消及三项不透明度。
 - 安全、默认及实验性兼容、持续维护目录、实际归属观察、限定原生透传与恢复。

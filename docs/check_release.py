@@ -32,7 +32,7 @@ require(build.get("side") == "Both", "Both-side capacity")
 require("docs/*" in build.get("buildIgnore", ""), "Exclude docs")
 require(".gitattributes" in build.get("buildIgnore", "").split(", "), "Exclude Git attributes")
 require((root / ".gitattributes").is_file() and "* text=auto eol=lf" in read(".gitattributes"), "LF checkout policy")
-require(build.get("version") == "4.1.1", "IV.3 stable release candidate version")
+require(build.get("version") == "4.1.1", "Stable release version")
 config = read("Common/BuffCapacityConfig.cs")
 require("ConfigScope.ServerSide" in config and config.count("[ReloadRequired]") == 2, "Server-side reload settings")
 require("[Range(44, 200)]" in config and "TotalBuffSlots = CapacityPolicy.Default" in config and "[DefaultValue(CapacityPolicy.Default)]" in config and "internal const int Default = 99;" in read("Common/CapacityPolicy.cs"), "Total capacity and default 99")
@@ -346,7 +346,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "67a3b0aee5facbf20dff04a7ef18342e317512f7"
+expected_hash = "c878832ebbd1d2d23d36ea04b05c199c4135b389"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -360,9 +360,9 @@ def git_blob(raw):
     return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
 
 readme = read("README.md")
-require("target-v4.1.1-" in readme and "v4.1.1 publication preparation" in readme and
-        "not a published v4.1.1 package" in readme and "First public Workshop release pending" in readme,
-        "Explicit first-public-release preparation")
+require("version-v4.1.1-" in readme and "v4.1.1 first public release" in readme and
+        "Final maintainer acceptance complete" in readme and "First public Workshop release pending" in readme,
+        "Accepted first-public-release documentation")
 require("docs/*" in build.get("buildIgnore", "").split(", ") and
         "description_workshop.txt" in build.get("buildIgnore", "").split(", "),
         "Documentation excluded from package")
@@ -431,8 +431,7 @@ for match in re.finditer(r"\[(/?)(h1|h2|b|i|list|hr|url)(?:=[^\]]+)?\]", worksho
 require(balanced and not tags, "Workshop BBCode tag balance")
 if args.final:
     require(build.get("version") == "4.1.1", "Final build version must be 4.1.1")
-    # Explicit hard gate: remove/replace only after implemented and validated.
-    require(False, "IV.3 candidate: package, runtime and publication acceptance remain pending")
+    print("NOTE: Obtain EVS Workshop ID and verify affected SBM catalog/package before upload; actual publication is checked separately.")
     for name, dims in (("icon.png", (80, 80)), ("icon_small.png", (30, 30)), ("icon_workshop.png", (512, 512))):
         p = root / name
         require(p.is_file(), "Missing final asset: " + name)
