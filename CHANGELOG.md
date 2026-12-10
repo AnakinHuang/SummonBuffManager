@@ -2,7 +2,7 @@
 
 ## 4.1.1 - Series Consolidation (first public release preparation)
 
-- First public release target: configurable 44–200 total Buff/Debuff capacity, default 99, native and exact load-time modes.
+- First public release target: configurable 44-200 total Buff/Debuff capacity, default 99, native and exact load-time modes.
 - Independent summon staff/capacity-drop policies, four removal modes, ordered rules, native exclusions and read-only roster/removal forecasts.
 - Native Regular/Equipment HUD grouping, semantic/classic gem icons, three custom groups, management/search/native cancellation and three opacity controls.
 - Safe, Default and Experimental compatibility, maintained catalog, observed ownership, scoped native pass-through and recovery.
@@ -11,7 +11,7 @@
 
 ### 🇨🇳 中文更新日志
 
-- 首次公开发行目标：44–200 个 Buff/Debuff 总栏位，默认 99，原生及加载阶段强制模式。
+- 首次公开发行目标：44-200 个 Buff/Debuff 总栏位，默认 99，原生及加载阶段强制模式。
 - 独立法杖替换/召唤栏下降策略、四种移除模式、有序规则、原生排除、只读召唤物列表与预测。
 - 原生常规/装备 HUD 合集、语义/经典宝石图标、三组自定义合集、管理/搜索/原生取消及三项不透明度。
 - 安全、默认及实验性兼容、持续维护目录、实际归属观察、限定原生透传与恢复。
@@ -22,30 +22,30 @@
 
 # Changelog
 
-## 2.0.0 — Minion priority candidate (pending local validation)
+## 2.0.0 - Minion priority candidate (pending local validation)
 
 - Owner-scoped FIFO and ordered DropFirst/DropLast/NativeOnly rules.
 - Standard staff replacement and pre-projectile capacity reduction, separate switches; server permission and local preferences.
 - Native protected/linked/stacked/unknown types remain native; full plan preflight and native Kill.
 - HUD ordering specification; grouped HUD itself remains planned for 3.x. No public release.
 
-## 2.0.0 — 召唤物优先级候选（待本地验收）
+## 2.0.0 - 召唤物优先级候选（待本地验收）
 
 - 召唤时间 FIFO、优先移除、最后移除及仅原生处理名单。
 - 两条独立移除路径，服务端权限与本地设置。
 - 保护原生特殊类型，完整计划预检后调用原生 Kill。
 - HUD 排序规范已确定，分组功能仍在 3.x 开发计划中。
 
-## 1.0.0 — Capacity development milestone (user-validated capacity baseline)
+## 1.0.0 - Capacity development milestone (user-validated capacity baseline)
 
-- Native total buff/debuff capacity, 44–200; default 200, server-side and reload-required.
+- Native total buff/debuff capacity, 44-200; default 200, server-side and reload-required.
 - Experimental exact load-time capacity option, disabled by default; fail explicitly on incompatible loader shape.
 - Read-only `/bsmstatus` diagnostics; bilingual configuration and series palette.
 - Summon ordering and grouped HUD intentionally deferred. Final target: v3.0.1 Stable.
 
-## 1.0.0 — 容量开发里程碑（用户验收 20/20 通过）
+## 1.0.0 - 容量开发里程碑（用户验收 20/20 通过）
 
-- 原生状态栏总容量 44–200，默认 200，服务端配置，修改需重载。
+- 原生状态栏总容量 44-200，默认 200，服务端配置，修改需重载。
 - 实验性强制容量默认关闭；不支持的加载器签名明确报错。
 - 双语配置、统一主题及 `/bsmstatus` 只读诊断。
 - 召唤物排序和 HUD 分组后续独立开发；最终目标 v3.0.1 Stable。

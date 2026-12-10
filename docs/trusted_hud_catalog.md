@@ -1,4 +1,4 @@
-# Trusted HUD hook catalog — verified partial snapshot
+# Trusted HUD hook catalog - verified partial snapshot
 
 Maintainer requested all Steam Developer's Choice mods plus Lights And Shadows. On 2026-12-07 the exact filtered browse URL could not be retrieved; the accessible Steam Workshop home page snapshots displayed eight distinct featured entries. The catalog includes only these verified items, the explicit Lights And Shadows item and the three prior reviewed Mod identities. It is not a complete current category inventory. Source snapshots may predate today. Developer's Choice is a quality feature, not a guarantee of HUD compatibility.
 
@@ -26,7 +26,7 @@ Sources:
 
 Runtime source of truth: NativeCompactPolicy.TrustedCatalog. The same string supplies TooltipArgs and exact catalog lookup. When the complete category inventory is obtained, update the catalog and pure tests/source provenance together. Never automatically trust new remote tags or infer internal names from display names. Local Workshop IDs are resolved from tML's reviewed WorkshopHelper.GetPublishIdLocal metadata API (internal reflection, fail closed); direct reviewed Mod names remain supported. Only audited outer target admission is widened, not arbitrary drawing callbacks. Verify on the target runtime; no blanket compatibility guarantee.
 
-## Maintainer inventory intake — 2026-12-07
+## Maintainer inventory intake - 2026-12-07
 
 Archive captured 11:05:25 +08:00, SHA256 129eba16f7a67735eebb2e4093ebd38380ffcb59e7b3b1e6197aced2a2ce8c27. Local cache/manifest/on-disk each 73; 65 enabled names; 244 local build records; 82 unique IDs. Exact current authenticated subscriptions are not established. Public Choice scan reported empty-or-dynamic-page, browser captures not provided, API tag count 0; all twenty candidate rows marked public-page-link-unverified. Already-admitted featured items retain prior provenance, not newly certified by this archive. No additional admission from these rows without confirmation or explicit approval. Full personal installed/enable list remains in the user's original ZIP, not committed publicly.
 
@@ -53,21 +53,21 @@ Archive captured 11:05:25 +08:00, SHA256 129eba16f7a67735eebb2e4093ebd38380ffcb5
 | 3148310222 | InfraSonic |
 | 3567964103 | Liquid Slopes Patch |
 
-## Maintainer approval — 2026-12-07
+## Maintainer approval - 2026-12-07
 The maintainer manually checked the Steam Developer's Choice page and the export, and explicitly approved all 82 deduplicated Workshop items following extended play testing. Supersedes the prior no-expansion decision. The source archive hash and original evidence statuses above remain historical; only 20 items are Choice candidates, the remainder are maintainer-approved, not claimed to be official Developer's Choice. The authoritative 82 ID lines and three original internal-name aliases are in NativeCompactPolicy.TrustedCatalog. Only exact loaded assembly-owned audited outer hooks may be admitted; no broader callback or transaction bypass. No private account information or raw inventory archive committed.
 The expanded catalog is read through /sbmhud trusted [page] (12 entries per page, dynamic count and page bounds). Native and LMC tooltips point to that command rather than embedding an 82-line tooltip that cannot fit the viewport.
 
-## HUD Ownership V2 candidate — 2026-12-08
+## HUD Ownership V2 candidate - 2026-12-08
 
 Existing 82 Workshop IDs and reviewed aliases remain unchanged. Catalog elevation is based on actual hook assembly ownership and verified local metadata: an outer scope receives Experimental layout treatment only when all observed foreign outer hooks have catalog ownership (not merely when a catalog mod is loaded). Explicit Experimental admits additional verified Mod-owned outer hooks on the existing target only. Identified custom ModBuff drawing overrides use original native pass-through when Experimental or the actual provider is catalog-verified; those slots are excluded from grouping, and their observed geometry is reserved, not replayed. Uncertain custom hitboxes suspend SBM interaction; unreviewed GlobalBuff/inner detours and invalid callback or command membership still fail closed. No new catalog entries and no blanket claim that foreign draws are compatible. Pending target acceptance.
 
-## Series equipment outer coexistence — 2026-12-08
+## Series equipment outer coexistence - 2026-12-08
 
 The r2 actual installed EVS armor inventory manipulator is reviewed separately from the 82 Workshop IDs (EVS is currently a local development package with ID 0). With trusted catalog enabled, admit only loaded EVS-owned ArmorVanityHooks.EditInventory on the actual equipment outer IL method, not arbitrary EVS hooks, detours, Regular, inner Buff drawing, or unknown callbacks. Preserve incoming structural validation, transaction, native cancellation and independent mixed-owner elevation rules. Log trusted-series-outer and actual binary identity; catalog off restores the selected mode's normal admission rules. No general whitelist expansion.
 
 R3 acceptance: actual 21:35:52.867 client log records trusted-series-outer, followed by active Equipment compact; maintainer joint scope passed. EVS is not yet a Workshop catalog row, but is trusted through this explicitly reviewed series-owned outer path. Add real publication ID when available; do not use synthetic IDs or grant a general exemption.
 
-## A.1 compatibility consolidation — v4.1.1 candidate
+## A.1 compatibility consolidation - v4.1.1 candidate
 
 82 existing Workshop IDs remain; add the unpublished sibling EVS as the 83rd catalog row with actual internal name EquipmentVanitySwitch (no invented Workshop ID). The same catalog supplies native/LMC hover and chat. Actual loaded assembly ownership remains required at admission call sites. Existing scoped EVS outer adapter remains. Safe mode no longer elevates its effective mode; existing catalog-owned outer compatibility and per-Buff native pass-through remain available when enabled. Default inherits former Experimental execution. Only an all-catalog observed foreign outer path selects NativeFirst automatically; mixed/unknown owners do not elevate. A.1 NativeFirst deliberately executes Default policy until A.2 introduces new behavior. No change to global/inner gates, native callback execution, layout transaction or right-click routing in A.1. This scoped agreement supersedes prior mode naming/default/elevation documentation; shared DS remains pinned until coordinated consolidation.
 
@@ -75,6 +75,6 @@ R3 acceptance: actual 21:35:52.867 client log records trusted-series-outer, foll
 
 NativeFirst is a compatibility attempt, not authorization of another Mod's native extensions. The catalog elevation test now includes actual hooks on the four already-inspected entry points plus GlobalBuff draw overrides, not just outer hooks. This extends A.1's all-catalog rule to the newly supported paths: a catalog GlobalBuff alone can elevate Default; a mixed or unresolved owner cannot inherit elevation. Safe never elevates. Explicit NativeFirst does not require catalog membership or foreign hook identity. Existing exact adapters and old Default admission remain for non-elevated scopes. The native base method fingerprints and exact IL call-site checks remain SBM's own v4.x attachment contract. No new global drawing hook and no claim of capturing arbitrary foreign SpriteBatch commands.
 
-## Visual Review B — maintenance semantics
+## Visual Review B - maintenance semantics
 
-The catalog is a maintained compatibility directory, not a risk classification or blanket certification. Normal SBM row, green #7DDC9B label and first-line ［Continuously updated］ / ［持续更新］ heading; preserve existing editor and 1–4 hover/12 chat paging, default-on and actual mode-elevation rules. The mixed-risk mode selection remains separately warned. The unpublished EVS entry uses the real internal identity; after final joint approval, publish EVS first, replace the placeholder presentation with its verified Workshop ID while retaining stable internal identity matching, then recheck catalog/paging and publish SBM. No invented ID or early release.
+The catalog is a maintained compatibility directory, not a risk classification or blanket certification. Normal SBM row, green #7DDC9B label and first-line ［Continuously updated］ / ［持续更新］ heading; preserve existing editor and 1-4 hover/12 chat paging, default-on and actual mode-elevation rules. The mixed-risk mode selection remains separately warned. The unpublished EVS entry uses the real internal identity; after final joint approval, publish EVS first, replace the placeholder presentation with its verified Workshop ID while retaining stable internal identity matching, then recheck catalog/paging and publish SBM. No invented ID or early release.

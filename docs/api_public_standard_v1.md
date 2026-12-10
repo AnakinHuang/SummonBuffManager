@@ -1,4 +1,4 @@
-# Anakin's QoL Collection — Public API & HUD Integration Standard V1
+# Anakin's QoL Collection - Public API & HUD Integration Standard V1
 
 III-B.5c reference contract; implementation pending joint runtime acceptance. SBM is the implementation for the contracts below. Other mods' proposed aliases and HUD surfaces are not yet implemented; shared DS adopted in III-B.5c. Keep all published legacy calls and internal identities. No fifth mod/shared assembly.
 

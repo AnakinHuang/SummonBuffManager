@@ -1,6 +1,6 @@
 v4.1.1 - Series Consolidation (first public release preparation)
 
-- First public release target: configurable 44–200 total Buff/Debuff capacity, default 99, native and exact load-time modes.
+- First public release target: configurable 44-200 total Buff/Debuff capacity, default 99, native and exact load-time modes.
 - Independent summon staff/capacity-drop policies, four removal modes, ordered rules, native exclusions and read-only roster/removal forecasts.
 - Native Regular/Equipment HUD grouping, semantic/classic gem icons, three custom groups, management/search/native cancellation and three opacity controls.
 - Safe, Default and Experimental compatibility, maintained catalog, observed ownership, scoped native pass-through and recovery.
@@ -9,19 +9,19 @@ v4.1.1 - Series Consolidation (first public release preparation)
 
 v4.1.1 - 系列整合（首次公开发行准备）
 
-- 首次公开发行目标：44–200 个 Buff/Debuff 总栏位，默认 99，原生及加载阶段强制模式。
+- 首次公开发行目标：44-200 个 Buff/Debuff 总栏位，默认 99，原生及加载阶段强制模式。
 - 独立法杖替换/召唤栏下降策略、四种移除模式、有序规则、原生排除、只读召唤物列表与预测。
 - 原生常规/装备 HUD 合集、语义/经典宝石图标、三组自定义合集、管理/搜索/原生取消及三项不透明度。
 - 安全、默认及实验性兼容、持续维护目录、实际归属观察、限定原生透传与恢复。
 - 15 项只读统计、独立窗口、提供者状态注册及面板/原生动作模式、可选 LMC 联动及增量 V2 协议。
 - 原生双语配置、Icon v3、精确输入、服务端保护及精选发行截图。
 
-2.0.0 development candidate — Minion priority / 召唤物优先级
+2.0.0 development candidate - Minion priority / 召唤物优先级
 FIFO, ordered lists, native-only exclusions, owner-side staff/capacity-drop handling. Pending local acceptance.
 FIFO、有序名单、原生排除、法杖替换及召唤栏下降处理，待实机验收。
 
-1.0.0 development milestone — Capacity prototype / 容量原型
-Native 44–200 total buff slots; optional experimental exact mode; /bsmstatus.
-原生 44–200 个状态槽位；可选实验性强制容量；/bsmstatus 诊断。
+1.0.0 development milestone - Capacity prototype / 容量原型
+Native 44-200 total buff slots; optional experimental exact mode; /bsmstatus.
+原生 44-200 个状态槽位；可选实验性强制容量；/bsmstatus 诊断。
 Not a public release. Final target / 最终发行目标: v3.0.1 Stable.
 User-reported capacity validation: 20/20 PASS (initial commit). / 初始容量验收：20/20 通过。
