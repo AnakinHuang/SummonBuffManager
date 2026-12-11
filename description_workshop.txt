@@ -10,16 +10,16 @@ Ever lost your favorite summon to a new one, or had to search a wall of Buff ico
 [h2]✨ Features[/h2]
 [list]
 [*][b]44-200 total Buff/Debuff slots[/b], default 99; server-side, reload required. Native or experimental exact capacity (default on, risk).
-[*][b]FILO, SM FILO, FIFO, SM FIFO[/b]; ordered drop-first/drop-last and exclusions for standard staff replacement and capacity drops.
+[*][b]FILO, Smart FILO, FIFO, Smart FIFO[/b]; ordered drop-first/drop-last and exclusions for new summons and slot reductions.
 [*][b]Summon roster[/b], fractional slot usage and potential removal badges; predictions are not guaranteed victims.
 [*][b]Native/by-Mod, cross-Mod and functional Buff collections[/b]; three customizable groups with rich text names, RGB colors, icons and members.
-[*][b]Opt-in Regular/Equipment native HUD[/b], hover, searchable group management, native cancellation, semantic/classic gem icons and opacity controls.
+[*][b]Default-on Regular/Equipment Buff HUD[/b], hover, searchable group management, native cancellation, semantic/classic gem icons and opacity controls.
 [*][b]Safe, Default and Experimental compatibility[/b], maintained trusted HUD Hook catalog and native fallback.
 [*][b]15 read-only statistics[/b], standalone window, cross-Mod Status Panels and optional LMC integration.
 [/list]
 
 [h2]🎮 Getting Started[/h2]
-Open Mod Configuration. Priority and both paths start on (FILO), subject to server permission. Grouping defaults on but native HUD integration defaults off; enable it for the actual HUD. Hover to inspect groups; right-click to manage, and right-click removable members for native cancellation. Status Panels are read-only; LMC's native-action status opens its own window. /sbmhud stats prints statistics; /bsmstatus shows capacity; /sbmhud trusted lists catalog entries.
+Open Mod Configuration. Priority applies in both situations by default (FILO), subject to server permission. Automatic Buff organization starts on; turn it off to restore normal display. Hover to inspect groups; right-click to manage, and right-click removable members for native cancellation. Status Panels are read-only; LMC's native-action status opens its own window. /sbmhud stats prints statistics; /bsmstatus shows capacity; /sbmhud trusted lists catalog entries.
 
 [h2]🛠️ Stability & Compatibility[/h2]
 Both sides need matching versions; no extra dependencies. Host protection defaults on. Native special/unknown/excluded summons remain native; FIFO Minions owns the staff path when loaded. No extra minion slots or AI/damage changes. HUD grouping is presentation only, independent of capacity.
@@ -39,7 +39,7 @@ Experimental HUD compatibility is opt-in; Default may elevate only with verified
 [h2]✨ 主要功能[/h2]
 [list]
 [*][b]44-200 个 Buff/Debuff 总栏位[/b]，默认 99；服务端设置，修改需重载。原生或实验性强制容量（默认开启，风险）。
-[*][b]FILO、SM FILO、FIFO、SM FIFO[/b]；有序优先/最后移除及排除，处理标准法杖替换与召唤栏下降。
+[*][b]FILO、智能后召先移、FIFO、智能先召先移[/b]；有序优先/最后移除及排除，处理新召唤物替换及召唤栏减少。
 [*][b]召唤物列表[/b]、小数栏位用量与潜在移除角标；预测不保证实际移除对象。
 [*][b]原版/所属模组、跨模组及功能分类合集[/b]；三组自定义合集支持富文本名称、RGB 颜色、图标及成员。
 [*][b]可选常规/装备原生 HUD[/b]、悬停、可搜索管理、原生取消、语义/经典宝石图标及不透明度控制。
@@ -48,7 +48,7 @@ Experimental HUD compatibility is opt-in; Default may elevate only with verified
 [/list]
 
 [h2]🎮 使用方式[/h2]
-进模组配置即可。优先级及两条路径默认开启（FILO），遵循服务端许可。分组默认开启；想在 HUD 上看到它，还要开启原生 HUD 集成。悬停查看合集，右键管理，右键可取消成员请求原生取消。状态面板只读；LMC 原生动作状态打开其自身窗口。/sbmhud stats 输出统计；/bsmstatus 查看容量；/sbmhud trusted 浏览白名单。
+进模组配置即可。优先级默认始终应用（FILO），遵循服务端许可。自动整理 Buff 栏默认开启，关闭即可恢复游戏原有显示。悬停查看合集，右键管理，右键可取消成员请求原生取消。状态面板只读；LMC 原生动作状态打开其自身窗口。/sbmhud stats 输出统计；/bsmstatus 查看容量；/sbmhud trusted 浏览白名单。
 
 [h2]🛠️ 稳定性与兼容性[/h2]
 双端安装匹配版本，无额外前置依赖，房主保护默认开启。特殊、未知及排除召唤物保留原生处理；加载 FIFO Minions 时让其接管法杖路径。不增加召唤栏、不修改 AI 或伤害。HUD 分组仅改变展示，独立于容量设置。

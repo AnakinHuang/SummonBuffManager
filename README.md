@@ -7,7 +7,7 @@
 **Your summons. Your buffs. Your control.**  
 *Keep what matters, see what matters.*
 
-![Source version](https://img.shields.io/badge/version-v4.1.3-F0A66E) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Source version](https://img.shields.io/badge/version-v4.2.0-F0A66E) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 <img src="icon_workshop.png" width="360" alt="Summon & Buff Manager artwork">
 
@@ -21,7 +21,7 @@
 
 ## 🌐 English
 
-### 💡 Why I made this mod
+### 💡 Why we made this mod
 
 In large Terraria modpacks, losing a carefully chosen summon when capacity drops, reaching the native Buff limit, or searching through a crowded HUD can interrupt the fun. SBM brings these problems together: choose summon priorities, manage capacity and organize native Buff information without replacing the underlying gameplay.
 
@@ -33,9 +33,11 @@ SBM combines summon policy, native Buff organization and optional cross-mod stat
 - **Summon removal priority:** independent standard-staff replacement and capacity-drop handling; FILO (default), SM FILO, FIFO and SM FIFO, ordered Drop first/Drop last lists and excluded summons. Server permission and local preferences are independent.
 - **Summon roster and prediction:** native fractional slot usage, verified roster information and potential removal targets, including member badges with spare slots and group badges at full/over capacity. Predictions are not guaranteed victims.
 - **Buff collections:** ordinary vanilla/by-mod or cross-mod grouping; optional summon, armor/accessory, buff station, companions and Debuff groups. Three custom collections with editable names, rich text, RGB title colors, chosen Buff icons and members.
-- **Native HUD integration:** opt-in automatic Regular/Equipment layouts, native-style hover, searchable management, native member cancellation, semantic or classic gem icons, three opacity controls and configurable rule badges.
+- **Native HUD integration:** default-on automatic Regular/Equipment layouts, native-style hover, searchable management, native member cancellation, semantic or classic gem icons, three opacity controls and configurable rule badges.
 - **Compatibility:** Safe, Default and Experimental compatibility modes, a maintained trusted HUD Hook catalog and native fallback; optional Quality of Terraria coexistence and recovery.
 - **Statistics and integrations:** 15 read-only statistics, standalone movable window, native provider Status Buff cells and searchable read-only Status Panels; LMC native actions and optional LMC read-only statistics. Both-side, bilingual, no additional dependencies.
+
+- **Flexible grouping:** Ordinary Buffs by source (default), vanilla only, mods only, all together or individual. Equipment groups are off by default, combined or armor/accessories separately; companions together (default), pets together with mounts separate, or individual.
 
 ### 🎮 Getting started
 
@@ -45,8 +47,8 @@ Start in Mod Configuration. SBM has four native pages:
 | --- | --- |
 | Buff Capacity | 99 total, 44-200 step 1; exact capacity on (risk), reload required |
 | Summon Policy (Server) | Priority allowed, server protection on |
-| Summon Priority (Local) | Master and both paths on; FILO; empty lists |
-| Buff HUD Grouping | Grouping on, native integration **off**, Default compatibility, trusted catalog on |
+| Summon Priority (Local) | Both situations; FILO; empty lists |
+| Buff HUD Grouping | Automatic organization on, Default compatibility, trusted catalog on |
 
 To group the actual HUD, enable native integration in addition to grouping. Ordinary Terraria, owning-Mod and companions grouping are on by default; cross-mod ordinary, summons, equipment, buff stations, Debuffs and custom groups are off. Companion splits and armor/accessory splits are optional. Native slot order is off; semantic order is default. Group icon / tooltip / individual icon opacity defaults to 75% / 75% / 100% (10-100%, step 1%). Semantic icons are default; classic large gems are optional.
 
@@ -63,7 +65,7 @@ Right-click a registered panel-mode Status Buff to open its provider's read-only
 | `/sbmhud stats` | Print 15 statistics |
 | `/sbmhud trusted [page]` | Browse maintained catalog (12 entries per chat page) |
 | `/sbmhud native status` | Inspect actual native integration state |
-| `/sbmhud stop` / `/sbmhud native retry` | Pause integration / request retry (grouping and integration must be enabled) |
+| `/sbmhud stop` / `/sbmhud native retry` | Pause integration / request retry (automatic organization must be enabled) |
 
 LMC can edit eligible local/server scalars under native authorization; reload-required capacity and complex definition lists stay in native settings.
 
@@ -92,12 +94,14 @@ SBM 将召唤策略、原生 Buff 组织及可选跨模组状态展示整合于�
 ### ✨ 主要功能
 
 - **Buff 容量：** 44-200 个 Buff/Debuff 总栏位，默认 99，服务端设置，修改需重载。实验性强制容量默认开启，在加载时覆盖原生汇总值；关闭后保留更大的原生请求。
-- **召唤物移除优先级：** 标准法杖替换与召唤栏下降独立控制；FILO（默认）、SM FILO、FIFO、SM FIFO，支持有序优先移除/最后移除及排除召唤物。服务端许可与本地偏好独立。
+- **召唤物移除优先级：** 四种应用范围控制新召唤物替换和召唤栏减少；FILO（默认）、智能后召先移、FIFO、智能先召先移，支持有序优先移除/最后移除及排除召唤物。服务端许可与本地偏好独立。
 - **召唤物列表与预测：** 原生小数栏位用量、经验证的召唤物列表及潜在移除目标；有空位时仍可显示成员预测角标，满栏或超栏时显示合集预测角标。预测不保证实际移除对象。
 - **Buff 合集：** 原版及按所属模组或跨模组普通 Buff 合集；可选召唤、盔甲/饰品、增益站、随从及 Debuff 合集。三组自定义合集支持名称、富文本、RGB 标题色、自选 Buff 图标及成员。
-- **原生 HUD 集成：** 可选自动常规/装备页面布局、原生风格悬停、可搜索管理、原生成员取消、语义或经典宝石图标、三项不透明度及规则角标。
+- **原生 HUD 集成：** 默认自动整理常规/装备页面、原生风格悬停、可搜索管理、原生成员取消、语义或经典宝石图标、三项不透明度及规则角标。
 - **兼容性：** 安全模式、默认模式及实验性兼容，持续维护可信 HUD Hook 白名单及原生回退；支持已审查的 Quality of Terraria 共存及恢复路径。
 - **统计与联动：** 15 项只读统计、独立可移动窗口、原生提供者状态 Buff 格及可搜索只读状态面板；LMC 原生动作及可选 LMC 只读统计。双端安装，中英双语，无额外前置依赖。
+
+- **灵活分组：** 普通 Buff 按来源（默认）、仅原版、仅模组、全部合并或不分组；装备默认不分组，也可合并或盔甲与饰品分开；随从默认合并，也可宠物合并坐骑单独显示，或不分组。
 
 ### 🎮 使用方式
 
@@ -107,8 +111,8 @@ SBM 将召唤策略、原生 Buff 组织及可选跨模组状态展示整合于�
 | --- | --- |
 | Buff 容量 | 总容量 99，44-200 步长 1；强制容量开启（风险），修改需重载 |
 | 召唤物策略（服务端） | 允许优先级，服务端保护开启 |
-| 召唤物优先级（本地） | 总开关及两条路径开启；FILO；空名单 |
-| Buff HUD 分组 | 分组开启、原生集成**关闭**、默认兼容模式、可信白名单开启 |
+| 召唤物优先级（本地） | 始终应用；FILO；空名单 |
+| Buff HUD 分组 | 自动整理开启、默认兼容模式、可信白名单开启 |
 
 需要在实际 HUD 分组时，除分组总开关外还需开启原生集成。原版、按所属模组及随从合集默认开启；跨模组普通、召唤、装备、增益站、Debuff 和自定义合集默认关闭。随从拆分及盔甲/饰品拆分可选。原生栏位顺序默认关闭，采用语义排序。合集图标 / 悬停提示 / 独立 Buff 图标不透明度默认 75% / 75% / 100%（10-100%，步长 1%）。默认语义图标，可选经典大宝石。
 
@@ -125,7 +129,7 @@ SBM 将召唤策略、原生 Buff 组织及可选跨模组状态展示整合于�
 | `/sbmhud stats` | 输出 15 项统计 |
 | `/sbmhud trusted [page]` | 浏览持续维护的白名单（聊天每页 12 项） |
 | `/sbmhud native status` | 查看实际原生集成状态 |
-| `/sbmhud stop` / `/sbmhud native retry` | 暂停集成 / 请求重试（需开启分组及集成） |
+| `/sbmhud stop` / `/sbmhud native retry` | 暂停集成 / 请求重试（需开启自动整理） |
 
 LMC 可在原生授权下编辑符合条件的本地/服务端标量；需要重载的容量及复杂定义列表保留原生编辑。
 
