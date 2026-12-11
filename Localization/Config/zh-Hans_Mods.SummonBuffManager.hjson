@@ -164,10 +164,7 @@ Configs: {
 
 		Off: {
 			Label: 关闭
-			Tooltip:
-				'''
-				使用游戏原有的移除方式，保留名单和移除顺序。
-				'''
+			Tooltip: 使用游戏原有的移除方式，保留名单和移除顺序。
 		}
 	}
 
@@ -176,10 +173,7 @@ Configs: {
 
 		FILO: {
 			Label: 后召先移（FILO）
-			Tooltip:
-				'''
-				同一优先级中，先移除后召唤的召唤物。
-				'''
+			Tooltip: 同一优先级中，先移除后召唤的召唤物。
 		}
 
 		SmartFILO: {
@@ -193,10 +187,7 @@ Configs: {
 
 		FIFO: {
 			Label: 先召先移（FIFO）
-			Tooltip:
-				'''
-				同一优先级中，先移除先召唤的召唤物。
-				'''
+			Tooltip: 同一优先级中，先移除先召唤的召唤物。
 		}
 
 		SmartFIFO: {
@@ -253,7 +244,7 @@ Configs: {
 				才会自动启用实验性兼容。
 				遇到未知模组或混合情况时，继续使用常规兼容检查。
 				安全模式始终保持安全模式；关闭后按所选模式处理。
-				
+
 				悬停时按 Page Up / Page Down 翻页；
 				根据可用屏幕空间，每页显示 1–4 项。
 				条目范围 / 总数（当前页 / 总页数）。
@@ -685,42 +676,27 @@ Configs: {
 
 		BySource: {
 			Label: 按来源分组
-			Tooltip:
-				'''
-				原版与各模组的普通 Buff 各自成组。
-				'''
+			Tooltip: 原版与各模组的普通 Buff 各自成组。
 		}
 
 		VanillaOnly: {
 			Label: 仅原版
-			Tooltip:
-				'''
-				只整理原版普通 Buff，模组普通 Buff 单独显示。
-				'''
+			Tooltip: 只整理原版普通 Buff，模组普通 Buff 单独显示。
 		}
 
 		ModsOnly: {
 			Label: 仅模组
-			Tooltip:
-				'''
-				只按模组整理普通 Buff，原版普通 Buff 单独显示。
-				'''
+			Tooltip: 只按模组整理普通 Buff，原版普通 Buff 单独显示。
 		}
 
 		Combined: {
 			Label: 全部合并
-			Tooltip:
-				'''
-				原版和模组的普通 Buff 合为一组。
-				'''
+			Tooltip: 原版和模组的普通 Buff 合为一组。
 		}
 
 		Off: {
 			Label: 不分组
-			Tooltip:
-				'''
-				普通 Buff 单独显示。
-				'''
+			Tooltip: 普通 Buff 单独显示。
 		}
 	}
 
@@ -729,26 +705,17 @@ Configs: {
 
 		Combined: {
 			Label: 装备合集
-			Tooltip:
-				'''
-				盔甲和饰品的 Buff 合为一组。
-				'''
+			Tooltip: 盔甲和饰品的 Buff 合为一组。
 		}
 
 		Separate: {
 			Label: 盔甲与饰品分开
-			Tooltip:
-				'''
-				盔甲和饰品各自成组。
-				'''
+			Tooltip: 盔甲和饰品各自成组。
 		}
 
 		Off: {
 			Label: 不分组
-			Tooltip:
-				'''
-				装备 Buff 单独显示。
-				'''
+			Tooltip: 装备 Buff 单独显示。
 		}
 	}
 
@@ -757,26 +724,17 @@ Configs: {
 
 		Combined: {
 			Label: 随从合集
-			Tooltip:
-				'''
-				普通宠物、光照宠物和坐骑合为一组。
-				'''
+			Tooltip: 普通宠物、光照宠物和坐骑合为一组。
 		}
 
 		Pets: {
 			Label: 宠物合集
-			Tooltip:
-				'''
-				普通宠物和光照宠物合为一组，坐骑单独显示。
-				'''
+			Tooltip: 普通宠物和光照宠物合为一组，坐骑单独显示。
 		}
 
 		Off: {
 			Label: 不分组
-			Tooltip:
-				'''
-				宠物、光照宠物和坐骑均单独显示。
-				'''
+			Tooltip: 宠物、光照宠物和坐骑均单独显示。
 		}
 	}
 
@@ -785,34 +743,22 @@ Configs: {
 
 		Both: {
 			Label: 全部显示
-			Tooltip:
-				'''
-				在 Buff 栏和展开的合集内显示规则角标。
-				'''
+			Tooltip: 在 Buff 栏和展开的合集内显示规则角标。
 		}
 
 		HudOnly: {
 			Label: 仅 Buff 栏
-			Tooltip:
-				'''
-				只在 Buff 栏的合集和独立 Buff 上显示。
-				'''
+			Tooltip: 只在 Buff 栏的合集和独立 Buff 上显示。
 		}
 
 		MembersOnly: {
 			Label: 仅合集内
-			Tooltip:
-				'''
-				只在展开的合集成员上显示。
-				'''
+			Tooltip: 只在展开的合集成员上显示。
 		}
 
 		Off: {
 			Label: 关闭
-			Tooltip:
-				'''
-				隐藏规则角标，不影响实际分类规则。
-				'''
+			Tooltip: 隐藏规则角标，不影响实际分类规则。
 		}
 	}
 
@@ -821,34 +767,22 @@ Configs: {
 
 		Both: {
 			Label: 全部显示
-			Tooltip:
-				'''
-				同时显示召唤物和合集的移除提示。
-				'''
+			Tooltip: 同时显示召唤物和合集的移除提示。
 		}
 
 		SummonsOnly: {
 			Label: 仅召唤物
-			Tooltip:
-				'''
-				提示独立召唤物和合集中的召唤物成员。
-				'''
+			Tooltip: 提示独立召唤物和合集中的召唤物成员。
 		}
 
 		GroupsOnly: {
 			Label: 仅合集
-			Tooltip:
-				'''
-				召唤栏已满或超出时，在有明确移除目标的合集上提示。
-				'''
+			Tooltip: 召唤栏已满或超出时，在有明确移除目标的合集上提示。
 		}
 
 		Off: {
 			Label: 关闭
-			Tooltip:
-				'''
-				隐藏移除提示，不改变移除顺序。
-				'''
+			Tooltip: 隐藏移除提示，不改变移除顺序。
 		}
 	}
 

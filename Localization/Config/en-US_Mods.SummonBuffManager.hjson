@@ -165,10 +165,7 @@ Configs: {
 
 		Off: {
 			Label: Off
-			Tooltip:
-				'''
-				Use normal game removal. Keep your lists and removal order.
-				'''
+			Tooltip: Use normal game removal. Keep your lists and removal order.
 		}
 	}
 
@@ -177,10 +174,7 @@ Configs: {
 
 		FILO: {
 			Label: Newest first (FILO)
-			Tooltip:
-				'''
-				Dismiss newer minions first within each priority rank.
-				'''
+			Tooltip: Dismiss newer minions first within each priority rank.
 		}
 
 		SmartFILO: {
@@ -194,10 +188,7 @@ Configs: {
 
 		FIFO: {
 			Label: Oldest first (FIFO)
-			Tooltip:
-				'''
-				Dismiss older minions first within each priority rank.
-				'''
+			Tooltip: Dismiss older minions first within each priority rank.
 		}
 
 		SmartFIFO: {
@@ -254,7 +245,7 @@ Configs: {
 				only if every relevant HUD extension belongs to a listed mod.
 				Unknown or mixed mods keep the normal compatibility checks.
 				Safe mode stays safe. Off follows your selected mode.
-				
+
 				Hover: Page Up / Page Down; 1–4 entries per page,
 				depending on available screen space.
 				Range / total (page / page count).
@@ -702,42 +693,27 @@ Configs: {
 
 		BySource: {
 			Label: By source
-			Tooltip:
-				'''
-				One group for Terraria and for each mod.
-				'''
+			Tooltip: One group for Terraria and for each mod.
 		}
 
 		VanillaOnly: {
 			Label: Vanilla only
-			Tooltip:
-				'''
-				Group vanilla buffs; modded buffs stay separate.
-				'''
+			Tooltip: Group vanilla buffs; modded buffs stay separate.
 		}
 
 		ModsOnly: {
 			Label: Mods only
-			Tooltip:
-				'''
-				Group buffs by mod; vanilla buffs stay separate.
-				'''
+			Tooltip: Group buffs by mod; vanilla buffs stay separate.
 		}
 
 		Combined: {
 			Label: Combine all
-			Tooltip:
-				'''
-				Combine ordinary vanilla and modded buffs into one group.
-				'''
+			Tooltip: Combine ordinary vanilla and modded buffs into one group.
 		}
 
 		Off: {
 			Label: Off
-			Tooltip:
-				'''
-				Show ordinary buffs individually.
-				'''
+			Tooltip: Show ordinary buffs individually.
 		}
 	}
 
@@ -746,26 +722,17 @@ Configs: {
 
 		Combined: {
 			Label: Equipment collection
-			Tooltip:
-				'''
-				Group armor and accessory buffs together.
-				'''
+			Tooltip: Group armor and accessory buffs together.
 		}
 
 		Separate: {
 			Label: Armor and accessories separately
-			Tooltip:
-				'''
-				Show separate armor and accessory groups.
-				'''
+			Tooltip: Show separate armor and accessory groups.
 		}
 
 		Off: {
 			Label: Off
-			Tooltip:
-				'''
-				Show equipment buffs individually.
-				'''
+			Tooltip: Show equipment buffs individually.
 		}
 	}
 
@@ -774,26 +741,17 @@ Configs: {
 
 		Combined: {
 			Label: Companion collection
-			Tooltip:
-				'''
-				Group pets, light pets and mounts together.
-				'''
+			Tooltip: Group pets, light pets and mounts together.
 		}
 
 		Pets: {
 			Label: Pet collection
-			Tooltip:
-				'''
-				Group pets and light pets; show mounts individually.
-				'''
+			Tooltip: Group pets and light pets; show mounts individually.
 		}
 
 		Off: {
 			Label: Off
-			Tooltip:
-				'''
-				Show pets, light pets and mounts individually.
-				'''
+			Tooltip: Show pets, light pets and mounts individually.
 		}
 	}
 
@@ -802,34 +760,22 @@ Configs: {
 
 		Both: {
 			Label: Both
-			Tooltip:
-				'''
-				Show rule badges on the Buff bar and inside collections.
-				'''
+			Tooltip: Show rule badges on the Buff bar and inside collections.
 		}
 
 		HudOnly: {
 			Label: Buff bar only
-			Tooltip:
-				'''
-				Show badges on collections and individual Buffs on the bar.
-				'''
+			Tooltip: Show badges on collections and individual Buffs on the bar.
 		}
 
 		MembersOnly: {
 			Label: Inside collections only
-			Tooltip:
-				'''
-				Show badges only on members of opened collections.
-				'''
+			Tooltip: Show badges only on members of opened collections.
 		}
 
 		Off: {
 			Label: Off
-			Tooltip:
-				'''
-				Hide rule badges without changing classification.
-				'''
+			Tooltip: Hide rule badges without changing classification.
 		}
 	}
 
@@ -838,34 +784,22 @@ Configs: {
 
 		Both: {
 			Label: Both
-			Tooltip:
-				'''
-				Show both summon and collection removal hints.
-				'''
+			Tooltip: Show both summon and collection removal hints.
 		}
 
 		SummonsOnly: {
 			Label: Summons only
-			Tooltip:
-				'''
-				Mark individual summons and summon members inside collections.
-				'''
+			Tooltip: Mark individual summons and summon members inside collections.
 		}
 
 		GroupsOnly: {
 			Label: Collections only
-			Tooltip:
-				'''
-				Mark collections with a known target when slots are full or over capacity.
-				'''
+			Tooltip: Mark collections with a known target when slots are full or over capacity.
 		}
 
 		Off: {
 			Label: Off
-			Tooltip:
-				'''
-				Hide removal hints without changing removal order.
-				'''
+			Tooltip: Hide removal hints without changing removal order.
 		}
 	}
 
