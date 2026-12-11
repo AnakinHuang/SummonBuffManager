@@ -1,6 +1,6 @@
 # Anakin's QoL Collection - Public API & HUD Integration Standard V1
 
-Current released contract (v4.1.1 series, retained for v4.1.3). See [Core Freeze evidence](https://github.com/AnakinHuang/SummonBuffManager/blob/5c032bc99497c95d462da96e9368b3db2d48c607/docs/core_freeze_v4.1.0_20261210.md) and [current release notes](../RELEASE_NOTES.md) for version-specific validation and publication status. Historical development stages below describe the evolution of this contract, not new changes.
+Current v4.2.0 contract. Existing public signatures are retained. / 当前 v4.2.0 接口契约，保留原有公开接口。
 
 Shared V1 contract introduced in III-B.5c and adopted across the released series. SBM implements the domain-specific calls below. Keep all published legacy calls and internal identities. No mandatory shared mod or assembly.
 
@@ -45,3 +45,7 @@ Explicit /sbmhud api self-check exercises the public dispatcher, alias schema, i
 
 ## Joint II
 Statistics V2 and Status Rows V2 are additive; see [Statistics V2](api_statistics_v2.md) and [Status Buff API](status_buff_api.md). All original HUD/Summon/Status registration and statistics aliases retain V1. The additive V2 contracts shipped in the v4.1.1 series.
+
+## v4.2.0 settings / 设置
+
+Automatic Buff HUD organization defaults on; the four priority scopes, grouping modes and badge scopes replace redundant local switches without changing public Mod.Call signatures or server authority. / 自动整理 Buff 栏默认开启；优先级、分组及角标选择器替代冗余开关，公开 Mod.Call 接口与服务端权限不变。

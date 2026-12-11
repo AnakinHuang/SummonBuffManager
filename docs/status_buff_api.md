@@ -1,6 +1,6 @@
 # SBM status Buff panel API - V1 and additive V2 rows
 
-Current released contract (v4.1.1 series, retained for v4.1.3); see [current release notes](../RELEASE_NOTES.md) for version-specific validation. Optional client-side Mod.Call contract, independent of the statistics API and LMC. SBM owns the native compact cell, committed window shell, search/scroll/close, labels, values, section headers and tooltip rendering. The calling mod owns actual Buff lifetime, title/translation, native texture, native cancellation veto and all values. There is no dependency on MSL or a fixed list of player statistics.
+Current v4.2.0 contract; see [release notes](../RELEASE_NOTES.md). Optional client-side Mod.Call contract, independent of the statistics API and LMC. SBM owns the native compact cell, committed window shell, search/scroll/close, labels, values, section headers and tooltip rendering. The calling mod owns actual Buff lifetime, title/translation, native texture, native cancellation veto and all values. There is no dependency on MSL or a fixed list of player statistics.
 
 ## Calls
 | Call | Return / behavior |
