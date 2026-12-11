@@ -1,3 +1,17 @@
+v4.1.3 - Documentation & Publication Alignment
+
+- Refine bilingual README, in-game and Workshop descriptions; align feature summaries, usage guidance, compatibility warnings and series links.
+- Clarify summon removal predictions, independent HUD grouping, matching loaded capacity and exact-capacity risks; move the v4.1.2 hotfix announcement out of the evergreen Workshop description.
+- Add the original collection background to the README and organize shared artwork layers and fixed frame masters without changing image bytes. Preserve curated in-game screenshots.
+- Preserve the accepted gameplay behavior, configuration defaults, public APIs, multiplayer scope and Icon v3 artwork.
+
+v4.1.3 - 文档与发行规范统一
+
+- 完善双语 README、游戏内简介及创意工坊描述，统一功能摘要、使用说明、兼容性警告与系列链接。
+- 明确召唤物移除预测、独立 HUD 分组、双端加载容量一致性及强制容量风险；将 v4.1.2 临时修复公告移出长期工坊描述。
+- 在 README 中引用原始合集背景，规范共享美术图层及固定边框母版的命名与归档，不改变图片字节；保留精选实机截图。
+- 保留已验收的游戏行为、配置默认值、公共 API、联机安装范围及 Icon v3 正式美术。
+
 v4.1.2 - Trusted Catalog Rich Text Hotfix
 
 - Fixed EVS trusted HUD catalog name rendering for local builds without Workshop metadata. Use the installed mod's native rich-text display name in SBM hover and chat; keep identity matching, pagination, and plain fallback unchanged.
