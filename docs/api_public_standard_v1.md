@@ -2,7 +2,7 @@
 
 Current released contract (v4.1.1 series, retained for v4.1.3). See [Core Freeze evidence](https://github.com/AnakinHuang/SummonBuffManager/blob/5c032bc99497c95d462da96e9368b3db2d48c607/docs/core_freeze_v4.1.0_20261210.md) and [current release notes](../RELEASE_NOTES.md) for version-specific validation and publication status. Historical development stages below describe the evolution of this contract, not new changes.
 
-Shared V1 contract introduced in III-B.5c and adopted across the released series. SBM implements the domain-specific calls below. Keep all published legacy calls and internal identities. No fifth mod/shared assembly.
+Shared V1 contract introduced in III-B.5c and adopted across the released series. SBM implements the domain-specific calls below. Keep all published legacy calls and internal identities. No mandatory shared mod or assembly.
 
 ## Common contract
 
