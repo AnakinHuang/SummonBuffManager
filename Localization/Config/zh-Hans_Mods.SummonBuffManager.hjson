@@ -394,27 +394,22 @@ Configs: {
 				'''
 		}
 
-		ShowOuterRuleBadges: {
-			Label: 显示外部规则角标
-			Tooltip: 显示合集及独立 Buff 的外显规则角标，默认开启。
-		}
-
-		ShowInnerRuleBadges: {
-			Label: 显示内部规则角标
-			Tooltip: 显示合集中成员的规则角标，默认开启。
-		}
-
-		ShowSummonRemovalBadges: {
-			Label: 显示召唤物移除预测角标
-			Tooltip: 即使还有空余召唤栏位，也在独立召唤物及合集成员上显示潜在移除目标，默认开启。
-		}
-
-		ShowGroupRemovalBadges: {
-			Label: 显示合集移除预测角标
+		RuleBadges: {
+			Label: 规则角标显示范围
 			Tooltip:
 				'''
-				默认开启。仅在召唤栏位已满或超限，
-				且合集包含已确认预测目标时显示合集角标。
+				选择在哪里显示手动分类和分组规则的角标。
+				默认在 Buff 栏和展开的合集内都显示。
+				'''
+		}
+
+		RemovalBadges: {
+			Label: 移除提示显示范围
+			Tooltip:
+				'''
+				选择在哪里标记可能被移除的召唤物。
+				默认同时提示召唤物与合集；合集仅在召唤栏已满或超出时提示。
+				单个召唤物的提示也包括合集内成员，即使仍有空余栏位。
 				'''
 		}
 
@@ -782,6 +777,78 @@ Configs: {
 			Tooltip:
 				'''
 				宠物、光照宠物和坐骑均单独显示。
+				'''
+		}
+	}
+
+	RuleBadgeMode: {
+		Tooltip: ""
+
+		Both: {
+			Label: 全部显示
+			Tooltip:
+				'''
+				在 Buff 栏和展开的合集内显示规则角标。
+				'''
+		}
+
+		HudOnly: {
+			Label: 仅 Buff 栏
+			Tooltip:
+				'''
+				只在 Buff 栏的合集和独立 Buff 上显示。
+				'''
+		}
+
+		MembersOnly: {
+			Label: 仅合集内
+			Tooltip:
+				'''
+				只在展开的合集成员上显示。
+				'''
+		}
+
+		Off: {
+			Label: 关闭
+			Tooltip:
+				'''
+				隐藏规则角标，不影响实际分类规则。
+				'''
+		}
+	}
+
+	RemovalBadgeMode: {
+		Tooltip: ""
+
+		Both: {
+			Label: 全部显示
+			Tooltip:
+				'''
+				同时显示召唤物和合集的移除提示。
+				'''
+		}
+
+		SummonsOnly: {
+			Label: 仅召唤物
+			Tooltip:
+				'''
+				提示独立召唤物和合集中的召唤物成员。
+				'''
+		}
+
+		GroupsOnly: {
+			Label: 仅合集
+			Tooltip:
+				'''
+				召唤栏已满或超出时，在有明确移除目标的合集上提示。
+				'''
+		}
+
+		Off: {
+			Label: 关闭
+			Tooltip:
+				'''
+				隐藏移除提示，不改变移除顺序。
 				'''
 		}
 	}

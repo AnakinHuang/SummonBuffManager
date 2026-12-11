@@ -319,3 +319,25 @@ Check("invalid modes use individual display", HudGroupingPolicy.ResolveOrdinary(
 const int modeExpected = 26;
 if (passed != modeExpected) throw new Exception($"Unexpected grouping mode cases: {passed}/{modeExpected}.");
 Console.WriteLine($"Grouping modes: {passed}/{modeExpected} PASS");
+
+// Both badge families retain all four independent display combinations.
+passed = 0;
+for (int bits = 0; bits < 4; bits++)
+{
+    bool first = (bits & 1) != 0, second = (bits & 2) != 0;
+    var rules = HudGroupingPolicy.ResolveRules(HudGroupingPolicy.MissingRules, first, second);
+    var removal = HudGroupingPolicy.ResolveRemoval(HudGroupingPolicy.MissingRemoval, first, second);
+    Check("legacy rule badges " + bits, HudGroupingPolicy.OuterRules(rules) == first && HudGroupingPolicy.InnerRules(rules) == second);
+    Check("legacy removal badges " + bits, HudGroupingPolicy.SummonRemoval(removal) == first && HudGroupingPolicy.GroupRemoval(removal) == second);
+}
+Check("badge defaults", HudGroupingPolicy.ResolveRules(HudGroupingPolicy.MissingRules, null, null) == RuleBadgeMode.Both &&
+    HudGroupingPolicy.ResolveRemoval(HudGroupingPolicy.MissingRemoval, null, null) == RemovalBadgeMode.Both);
+foreach (var mode in Enum.GetValues<RuleBadgeMode>())
+    Check("explicit rule badges " + mode, HudGroupingPolicy.ResolveRules(mode, false, false) == mode);
+foreach (var mode in Enum.GetValues<RemovalBadgeMode>())
+    Check("explicit removal badges " + mode, HudGroupingPolicy.ResolveRemoval(mode, false, false) == mode);
+Check("invalid badge modes off", HudGroupingPolicy.ResolveRules((RuleBadgeMode)99, true, true) == RuleBadgeMode.Off &&
+    HudGroupingPolicy.ResolveRemoval((RemovalBadgeMode)99, true, true) == RemovalBadgeMode.Off);
+const int badgeExpected = 18;
+if (passed != badgeExpected) throw new Exception($"Unexpected badge mode cases: {passed}/{badgeExpected}.");
+Console.WriteLine($"Badge modes: {passed}/{badgeExpected} PASS");

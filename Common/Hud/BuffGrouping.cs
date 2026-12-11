@@ -47,11 +47,50 @@ public enum OrdinaryGroupingMode { BySource = 0, VanillaOnly = 1, ModsOnly = 2, 
 public enum EquipmentGroupingMode { Combined = 0, Separate = 1, Off = 2 }
 public enum CompanionGroupingMode { Combined = 0, Pets = 1, Off = 2 }
 
+public enum RuleBadgeMode { Both = 0, HudOnly = 1, MembersOnly = 2, Off = 3 }
+public enum RemovalBadgeMode { Both = 0, SummonsOnly = 1, GroupsOnly = 2, Off = 3 }
+
 internal static class HudGroupingPolicy
 {
     internal const OrdinaryGroupingMode MissingOrdinary = (OrdinaryGroupingMode)int.MinValue;
     internal const EquipmentGroupingMode MissingEquipment = (EquipmentGroupingMode)int.MinValue;
     internal const CompanionGroupingMode MissingCompanion = (CompanionGroupingMode)int.MinValue;
+
+    internal const RuleBadgeMode MissingRules = (RuleBadgeMode)int.MinValue;
+    internal const RemovalBadgeMode MissingRemoval = (RemovalBadgeMode)int.MinValue;
+
+    internal static bool OuterRules(RuleBadgeMode mode) => mode is RuleBadgeMode.Both or RuleBadgeMode.HudOnly;
+    internal static bool InnerRules(RuleBadgeMode mode) => mode is RuleBadgeMode.Both or RuleBadgeMode.MembersOnly;
+    internal static bool SummonRemoval(RemovalBadgeMode mode) => mode is RemovalBadgeMode.Both or RemovalBadgeMode.SummonsOnly;
+    internal static bool GroupRemoval(RemovalBadgeMode mode) => mode is RemovalBadgeMode.Both or RemovalBadgeMode.GroupsOnly;
+
+    internal static RuleBadgeMode ResolveRules(RuleBadgeMode saved, bool? outer, bool? inner)
+    {
+        if (saved != MissingRules)
+            return saved is RuleBadgeMode.Both or RuleBadgeMode.HudOnly or RuleBadgeMode.MembersOnly or RuleBadgeMode.Off
+                ? saved : RuleBadgeMode.Off;
+        return (outer ?? true, inner ?? true) switch
+        {
+            (true, true) => RuleBadgeMode.Both,
+            (true, false) => RuleBadgeMode.HudOnly,
+            (false, true) => RuleBadgeMode.MembersOnly,
+            _ => RuleBadgeMode.Off
+        };
+    }
+
+    internal static RemovalBadgeMode ResolveRemoval(RemovalBadgeMode saved, bool? summons, bool? groups)
+    {
+        if (saved != MissingRemoval)
+            return saved is RemovalBadgeMode.Both or RemovalBadgeMode.SummonsOnly or RemovalBadgeMode.GroupsOnly or RemovalBadgeMode.Off
+                ? saved : RemovalBadgeMode.Off;
+        return (summons ?? true, groups ?? true) switch
+        {
+            (true, true) => RemovalBadgeMode.Both,
+            (true, false) => RemovalBadgeMode.SummonsOnly,
+            (false, true) => RemovalBadgeMode.GroupsOnly,
+            _ => RemovalBadgeMode.Off
+        };
+    }
 
     // An omitted legacy false NativeIntegration is indistinguishable from
     // the old default. Adopt the new on default, but honor explicit false.

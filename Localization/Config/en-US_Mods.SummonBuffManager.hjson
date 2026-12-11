@@ -397,32 +397,23 @@ Configs: {
 				'''
 		}
 
-		ShowOuterRuleBadges: {
-			Label: Show outer rule badges
-			Tooltip: Show rule badges on groups and individual icons. Default on.
-		}
-
-		ShowInnerRuleBadges: {
-			Label: Show inner rule badges
-			Tooltip: Show rule badges on group members. Default on.
-		}
-
-		ShowSummonRemovalBadges: {
-			Label: Show summon removal badges
+		RuleBadges: {
+			Label: Rule badges
 			Tooltip:
 				'''
-				Show potential removal targets on individual summons and
-				group members even with free slots. Default on.
+				Choose where to show manual classification and grouping badges.
+				Default: both the Buff bar and opened collections.
 				'''
 		}
 
-		ShowGroupRemovalBadges: {
-			Label: Show group removal badges
+		RemovalBadges: {
+			Label: Summon removal hints
 			Tooltip:
 				'''
-				Default on. Show a predicted removal badge on groups
-				with a confirmed target only when minion slots are full
-				or over capacity.
+				Choose where to mark minions that might be dismissed.
+				Default: both summons and collections; collection hints only
+				appear when slots are full or over capacity. Individual minion
+				hints also appear inside collections, even with free slots.
 				'''
 		}
 
@@ -805,6 +796,78 @@ Configs: {
 			Tooltip:
 				'''
 				Show pets, light pets and mounts individually.
+				'''
+		}
+	}
+
+	RuleBadgeMode: {
+		Tooltip: ""
+
+		Both: {
+			Label: Both
+			Tooltip:
+				'''
+				Show rule badges on the Buff bar and inside collections.
+				'''
+		}
+
+		HudOnly: {
+			Label: Buff bar only
+			Tooltip:
+				'''
+				Show badges on collections and individual Buffs on the bar.
+				'''
+		}
+
+		MembersOnly: {
+			Label: Inside collections only
+			Tooltip:
+				'''
+				Show badges only on members of opened collections.
+				'''
+		}
+
+		Off: {
+			Label: Off
+			Tooltip:
+				'''
+				Hide rule badges without changing classification.
+				'''
+		}
+	}
+
+	RemovalBadgeMode: {
+		Tooltip: ""
+
+		Both: {
+			Label: Both
+			Tooltip:
+				'''
+				Show both summon and collection removal hints.
+				'''
+		}
+
+		SummonsOnly: {
+			Label: Summons only
+			Tooltip:
+				'''
+				Mark individual summons and summon members inside collections.
+				'''
+		}
+
+		GroupsOnly: {
+			Label: Collections only
+			Tooltip:
+				'''
+				Mark collections with a known target when slots are full or over capacity.
+				'''
+		}
+
+		Off: {
+			Label: Off
+			Tooltip:
+				'''
+				Hide removal hints without changing removal order.
 				'''
 		}
 	}

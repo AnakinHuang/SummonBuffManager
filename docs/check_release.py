@@ -116,7 +116,7 @@ def keys(data):
             # tML emits an empty enum-type tooltip in its default language
             # and a commented placeholder in a translated language.
             # Never exempt an enum member tooltip or nonempty translation.
-            if path == "Configs.HudCompatibilityMode.Tooltip" and value.strip() == '""':
+            if path in {f"Configs.{mode}.Tooltip" for mode in ("HudCompatibilityMode", "MinionPriorityScope", "MinionRemovalMode", "OrdinaryGroupingMode", "EquipmentGroupingMode", "CompanionGroupingMode", "RuleBadgeMode", "RemovalBadgeMode")} and value.strip() == '""':
                 empty_enum_tooltips.add(path)
             if key.startswith("Headers."):
                 dotted_headers.append(path)
@@ -246,7 +246,7 @@ require("ToggleRender()" in hud_preview and "new NativeGroupRenderState" in hud_
 require("HudTooltipText.ShowWithHeadings(nativeTitle" in render_state and "OwnerLine(owner)" in render_state and "player.slotsMinions" in render_state and "config.ShowUsageHints" in render_state, "Render roster tooltip and native summon slots")
 require(all(token not in renderer + render_state for token in ("TryRemovingBuff(", "DelBuff(", "new Hook(", "BuffLoader.RightClick(")), "Render preview cannot cancel or hook native buffs")
 
-require(all(token in hud_config for token in ("HudGroupingPolicy.ResolveOrdinary", "HudGroupingPolicy.ResolveEquipment", "HudGroupingPolicy.ResolveCompanion", "ShowOuterRuleBadges", "ShowInnerRuleBadges")), "Grouping selectors and independent badge controls")
+require(all(token in hud_config for token in ("HudGroupingPolicy.ResolveOrdinary", "HudGroupingPolicy.ResolveEquipment", "HudGroupingPolicy.ResolveCompanion", "HudGroupingPolicy.ResolveRules", "HudGroupingPolicy.ResolveRemoval", "ShowOuterRuleBadges", "ShowInnerRuleBadges")), "Grouping selectors and independent badge scopes")
 require("closePending" in hud_preview and "CloseNow()" in hud_preview and "HasPlayer()" in hud_preview, "Deferred preview closure and player lifecycle guard")
 require("opacity * 1.2f" in renderer and "summonSlots" in renderer, "Proportional badges and summon slot counter")
 
@@ -579,14 +579,14 @@ for lang in ("en-US", "zh-Hans"):
 # Removal forecast is presentation-only, with independent controls and bounded cached planning.
 removal_plan = read("Common/Minions/RemovalPreviewPlan.cs")
 removal_ui = read("Common/Hud/RemovalPreviewPresentation.cs")
-require("public bool ShowSummonRemovalBadges = true;" in hud_config and re.search(r"\[DefaultValue\(true\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*public bool ShowGroupRemovalBadges = true;", hud_config) is not None, "Independent removal badge defaults")
+require("public RuleBadgeMode RuleBadges = RuleBadgeMode.Both;" in hud_config and "public RemovalBadgeMode RemovalBadges = RemovalBadgeMode.Both;" in hud_config and "[DefaultValue(RuleBadgeMode.Both)]" in hud_config and "[DefaultValue(RemovalBadgeMode.Both)]" in hud_config and all(f'JsonProperty("{name}",' in hud_config for name in ("ShowOuterRuleBadges", "ShowInnerRuleBadges", "ShowSummonRemovalBadges", "ShowGroupRemovalBadges")) and all(token in hud_config for token in ("HudGroupingPolicy.OuterRules(RuleBadges)", "HudGroupingPolicy.InnerRules(RuleBadges)", "HudGroupingPolicy.SummonRemoval(RemovalBadges)", "HudGroupingPolicy.GroupRemoval(RemovalBadges)")), "Independent rule and removal badge scope defaults and legacy migration")
 require(all(token in system for token in ("destination: previewCandidates", "previewPlan.Select(previewCandidates", "CurrentRemovalPreview", "Stamp(player) != publishedStamp", "previewFailed = true", "if (fifoConflict)", "if (applying)", "RemovalPreviewPlan.RefreshTicks", "ClaimedBuff(victim.Type)")) and "RefreshTicks = 6" in removal_plan and "MinionPlanner.Select(ordered, deficit, mode)" in removal_plan, "Bounded read-only planner and freshness")
 require(all(token not in removal_plan + removal_ui for token in (".Kill(", ".DelBuff(", "On_Player.", "RuleMark.Rejected", "RuleMark.Corrected")), "Removal presentation cannot mutate gameplay or rule semantics")
 require("RuleBadge.DrawFrame" in removal_ui and "cell.Bottom - 14, 14, 14" in removal_ui and "opacity * 1.2f" in removal_ui and "ShowOuter" in compact and "ShowMember" in render_state and "ShowMember" in management and "RemovalPreviewPresentation.ListBadge" in hud_state, "Consistent passive pixel badge on all owned HUD surfaces")
 require("RemovalPreviewPlan.cs" in read("docs/test_minion_policy.py") and "Unexpected removal preview test count: {passed}/32" in read("docs/minion_policy_tests.cs.txt") and "schema=III-B.4c-removal-v1" in hud_preview, "Removal dry-run cases and explicit diagnostic")
 for lang in ("en-US", "zh-Hans"):
     loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
-    require(all(token in loc for token in ("ShowSummonRemovalBadges:", "ShowGroupRemovalBadges:", "RemovalPreviewHeading:", "RemovalPreviewBody:", "RemovalPreviewGroupBody:", "RemovalPreviewMode:", "RemovalPreviewFreed:", "RemovalPreviewReference:")), f"{lang}: removal badge localization")
+    require(all(token in loc for token in ("RuleBadges:", "RemovalBadges:", "RuleBadgeMode:", "RemovalBadgeMode:", "RemovalPreviewHeading:", "RemovalPreviewBody:", "RemovalPreviewGroupBody:", "RemovalPreviewMode:", "RemovalPreviewFreed:", "RemovalPreviewReference:")), f"{lang}: removal badge localization")
 require("ResolveDeficit(player.maxMinions, total, cost, out bool reference)" in system and "Math.Max(cost, deficit)" in removal_plan and "FullCapacity" in removal_plan and "!config.ShowGroupRemovalBadges || !snapshot.FullCapacity" in removal_ui and "ShowGroupHeading(config, removal, textOnly)" in render_state, "Persistent hypothetical member target and full-only aggregate badge")
 # Forecast must sample the completed world tick, not the reset native slot counter.
 preview_pre, preview_post = system.split("public override void PostUpdateEverything()", 1)

@@ -68,6 +68,16 @@ public sealed class BuffHudConfig : ModConfig
     [JsonProperty("SplitPets", DefaultValueHandling = DefaultValueHandling.Include)]
     private bool? LegacySplitPets { set => legacySplitPets = value; }
 
+    private bool? legacyOuterRules, legacyInnerRules, legacySummonRemoval, legacyGroupRemoval;
+    [JsonProperty("ShowOuterRuleBadges", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool? LegacyOuterRules { set => legacyOuterRules = value; }
+    [JsonProperty("ShowInnerRuleBadges", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool? LegacyInnerRules { set => legacyInnerRules = value; }
+    [JsonProperty("ShowSummonRemovalBadges", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool? LegacySummonRemoval { set => legacySummonRemoval = value; }
+    [JsonProperty("ShowGroupRemovalBadges", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool? LegacyGroupRemoval { set => legacyGroupRemoval = value; }
+
     [OnDeserializing]
     private void BeginCompatibilityMigration(StreamingContext context)
     {
@@ -77,6 +87,9 @@ public sealed class BuffHudConfig : ModConfig
         OrdinaryGrouping = HudGroupingPolicy.MissingOrdinary;
         EquipmentGrouping = HudGroupingPolicy.MissingEquipment;
         CompanionGrouping = HudGroupingPolicy.MissingCompanion;
+        RuleBadges = HudGroupingPolicy.MissingRules;
+        RemovalBadges = HudGroupingPolicy.MissingRemoval;
+        legacyOuterRules = legacyInnerRules = legacySummonRemoval = legacyGroupRemoval = null;
         legacyNative = legacyTerraria = legacyMods = legacyAcross = legacyEquipment = legacySplitEquipment = legacyCompanions = legacySplitCompanions = legacySplitPets = null;
     }
 
@@ -90,6 +103,9 @@ public sealed class BuffHudConfig : ModConfig
         OrdinaryGrouping = HudGroupingPolicy.ResolveOrdinary(OrdinaryGrouping, legacyTerraria, legacyMods, legacyAcross);
         EquipmentGrouping = HudGroupingPolicy.ResolveEquipment(EquipmentGrouping, legacyEquipment, legacySplitEquipment);
         CompanionGrouping = HudGroupingPolicy.ResolveCompanion(CompanionGrouping, legacyCompanions, legacySplitCompanions, legacySplitPets);
+        RuleBadges = HudGroupingPolicy.ResolveRules(RuleBadges, legacyOuterRules, legacyInnerRules);
+        RemovalBadges = HudGroupingPolicy.ResolveRemoval(RemovalBadges, legacySummonRemoval, legacyGroupRemoval);
+        legacyOuterRules = legacyInnerRules = legacySummonRemoval = legacyGroupRemoval = null;
         legacyNative = legacyTerraria = legacyMods = legacyAcross = legacyEquipment = legacySplitEquipment = legacyCompanions = legacySplitCompanions = legacySplitPets = null;
     }
 
@@ -158,21 +174,21 @@ public sealed class BuffHudConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     public bool ShowHudConflictMarkers = true;
 
-    [DefaultValue(true)]
+    [DefaultValue(RuleBadgeMode.Both)]
     [BackgroundColor(101, 70, 50, 224)]
-    public bool ShowOuterRuleBadges = true;
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
+    public RuleBadgeMode RuleBadges = RuleBadgeMode.Both;
 
-    [DefaultValue(true)]
+    [DefaultValue(RemovalBadgeMode.Both)]
     [BackgroundColor(101, 70, 50, 224)]
-    public bool ShowInnerRuleBadges = true;
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
+    public RemovalBadgeMode RemovalBadges = RemovalBadgeMode.Both;
 
-    [DefaultValue(true)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool ShowSummonRemovalBadges = true;
-
-    [DefaultValue(true)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool ShowGroupRemovalBadges = true;
+    // Renderers consume independent effective flags, not additional settings.
+    internal bool ShowOuterRuleBadges => HudGroupingPolicy.OuterRules(RuleBadges);
+    internal bool ShowInnerRuleBadges => HudGroupingPolicy.InnerRules(RuleBadges);
+    internal bool ShowSummonRemovalBadges => HudGroupingPolicy.SummonRemoval(RemovalBadges);
+    internal bool ShowGroupRemovalBadges => HudGroupingPolicy.GroupRemoval(RemovalBadges);
 
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
