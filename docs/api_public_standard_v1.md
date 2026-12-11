@@ -1,12 +1,14 @@
 # Anakin's QoL Collection - Public API & HUD Integration Standard V1
 
-III-B.5c reference contract; implementation pending joint runtime acceptance. SBM is the implementation for the contracts below. Other mods' proposed aliases and HUD surfaces are not yet implemented; shared DS adopted in III-B.5c. Keep all published legacy calls and internal identities. No fifth mod/shared assembly.
+Current released contract (v4.1.1 series, retained for v4.1.3). See [Core Freeze evidence](https://github.com/AnakinHuang/SummonBuffManager/blob/5c032bc99497c95d462da96e9368b3db2d48c607/docs/core_freeze_v4.1.0_20261210.md) and [current release notes](../RELEASE_NOTES.md) for version-specific validation and publication status. Historical development stages below describe the evolution of this contract, not new changes.
+
+Shared V1 contract introduced in III-B.5c and adopted across the released series. SBM implements the domain-specific calls below. Keep all published legacy calls and internal identities. No fifth mod/shared assembly.
 
 ## Common contract
 
 Use game-thread Mod.Call with exact argument count and types, case-sensitive PascalCase identifiers, Get<Domain>ApiVersion returning int 1 and versioned <Action><Resource>V1 operations. Version and surface enumeration work independent of world state. Unknown/malformed scalar calls return null; documented registration/ownership validation may return false. Valid collection queries with no available rows return empty arrays. Machine numbers retain units, types and null unknown values; no localized display string parsing. Return fresh arrays including nested rows. Runtime integer content IDs are load-scoped (do not persist across reloads); consumer resolves native registered IDs again after content setup. No mutable game object is returned. These APIs are read-only, local observation, not remote-player queries, synchronization, authorization to summon, or prediction of foreign hooks. Call only on game thread; no arbitrary callback/background polling. Existing Status Buff provider contract stays separate; LMC's legacy scalar editor is a distinct trusted UI extension, not a data-only API. No operation to open/close/toggle another mod's windows or mutate gameplay/configs in this revision.
 
-## SBM implemented calls (candidate)
+## SBM implemented calls
 
 | Call | Return |
 | --- | --- |
@@ -32,14 +34,14 @@ Preview: [string mode (FILO, SmartFILO, FIFO, SmartFIFO), bool reference, bool f
 
 Known ID returns Unavailable without valid local player context, Disabled if corresponding feature disabled, Hidden if available but not shown, Suspended if presentation is temporarily unavailable/blocked/rejected, Visible only when a successful recent committed presentation and current context agree. This is a local last-observed UI state, not a frame callback or guarantee that a monitor displayed pixels. SBM BuffHud refers to the native compact replacement, not the vanilla bar or manual staging list. GroupManagement and StatusPanel refer to their respective actual committed panels; never inferred only from a registration or configuration. Fresh committed frame within two game update ticks; no additional hook or draw calls. Native internal Armed/Active/Suspended/Rejected/Stopped remain distinct diagnostics. Statistics refers to SBM's independent read-only statistics window, default closed, with the same fresh committed observation and no dependence on the Buff HUD master toggle. Consumers should enumerate IDs, not assume every mod has every surface.
 
-## Future series adoption (not implemented by this candidate)
+## Current series adoption
 
-MSL: GetStatisticsApiVersion / GetStatisticsRowsV1 aliases to existing movement data; GetHudApiVersion / GetHudSurfaceIdsV1 / GetHudStateV1 for Statistics and later StatusBuff when owned/implemented. Do not force a status provider or change saved binds. LMC: same HUD query protocol for Launcher and ConfigWindow; may expose relevant own statistics, retain existing GetReadOnlyPanelApiVersion and provider registrations; versioned RegisterReadOnlyPanelV1, RegisterScalarEditorV1, RegisterTextPaletteV1, RegisterTooltipCatalogV1 aliases may be implemented with legacy compatibility during LMC upgrade, not required by current SBM. OTC: retain GetOpacityApiVersion and all existing V1 specialized queries; consider general statistics and safer ID-based query additions if useful, do not remove existing Projectile argument API. No empty artificial surface or cross-window docking framework. DS final synchronization and actual joint acceptance remain III-B.5c/III-B.6.
+All five mods provide common V1 Statistics and HUD queries; enumerate each provider's actual surface IDs. MSL, OTC and EVS expose Statistics; LMC exposes Launcher and ConfigWindow; SBM exposes the surfaces listed above. See each owning repository's API documentation for domain contracts. Existing V1 calls and internal identities remain stable. No cross-window docking or fabricated Status Buff surface.
 
-III-B.5b adds the Statistics surface and extends both Statistics aliases to 15 display rows with stable legacy IDs/relative order. Use row IDs, not positional indexes; see statistics_api.md for the local presentation and effective priority fields. Other mods remain planned consumers, unchanged.
+III-B.5b adds the Statistics surface and extends both Statistics aliases to 15 display rows with stable legacy IDs/relative order. Use row IDs, not positional indexes; see statistics_api.md for the local presentation and effective priority fields. Other mods retain their own domain contracts.
 
 ## III-B.5c evidence
-Explicit /sbmhud api self-check exercises the public dispatcher, alias schema, invalid args, copies, local domain and HUD state. Empty roster or unavailable preview is reported as skipped coverage, not proof of those cases. Call from a live local world; repeat at spare/full capacity with a published plan. /sbmhud stats or unbound PrintBuffStatistics prints localized rows. No automatic diagnostics, game mutation or extra planning. Final runtime acceptance remains pending.
+Explicit /sbmhud api self-check exercises the public dispatcher, alias schema, invalid args, copies, local domain and HUD state. Empty roster or unavailable preview is reported as skipped coverage, not proof of those cases. Call from a live local world; repeat at spare/full capacity with a published plan. /sbmhud stats or unbound PrintBuffStatistics prints localized rows. No automatic diagnostics, game mutation or extra planning. Self-check coverage is scoped to the executed context.
 
 ## Joint II
-Statistics V2 and Status Rows V2 are additive; see [Statistics V2](api_statistics_v2.md) and [Status Buff API](status_buff_api.md). All original HUD/Summon/Status registration and statistics aliases retain V1. Target acceptance pending.
+Statistics V2 and Status Rows V2 are additive; see [Statistics V2](api_statistics_v2.md) and [Status Buff API](status_buff_api.md). All original HUD/Summon/Status registration and statistics aliases retain V1. The additive V2 contracts shipped in the v4.1.1 series.
