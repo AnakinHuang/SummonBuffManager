@@ -1,6 +1,6 @@
 # Statistics V2 - additive public contract
 
-The normative schema, exact arity, bounds, palette, legacy negotiation, and ownership are in development_standard.md Section 6.4. No core gameplay or persistence change. Introduced during Joint II and shipped in the v4.1.1 series; v4.1.3 retains this contract.
+The normative schema, exact arity, bounds, palette, legacy negotiation, and ownership are in development_standard.md Section 6.4. No core gameplay or persistence change. Introduced during Joint II and shipped in the v4.1.1 series; v4.2.0 retains this contract. / v4.2.0 保留此契约。
 
 ```csharp
 if (provider.Call("GetStatisticsApiVersionV2") is int version && version == 2)

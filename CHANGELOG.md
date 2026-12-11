@@ -1,5 +1,21 @@
 # 📋 Changelog
 
+## 4.2.0 - Streamlined Buff and Summon Controls
+
+- Automatically organize the regular and equipment Buff bars by default; turn off one setting to restore normal display.
+- Choose five ordinary Buff grouping modes, three equipment modes and three companion modes without redundant split switches.
+- Choose when summon priority applies: both situations, new summons only, slot reduction only or off. All four removal algorithms and priority lists remain available.
+- Choose rule badges and removal hints independently with four display scopes each; keep all three custom groups and compatibility modes.
+- Migrate previous settings where available and improve bilingual labels and tooltips. Capacity, server permissions and native cancellation rules remain unchanged.
+
+### 🇨🇳 中文更新日志
+
+- 默认自动整理常规与装备页面的 Buff 栏，关闭一个设置即可恢复游戏原有显示。
+- 普通 Buff 五种分组方式、装备三种及随从三种，去除重复拆分开关。
+- 召唤物优先级可选始终应用、仅召唤新召唤物时、仅召唤栏减少时或关闭；保留四种移除算法及优先级名单。
+- 规则角标与移除提示分别提供四种显示范围；保留三个自定义合集及兼容模式。
+- 迁移可识别的旧配置，优化双语名称及提示；容量、服务端权限及原版取消规则不变。
+
 ## 4.1.3 - Documentation & Publication Alignment
 
 > Package and in-game checks accepted on 2026-12-11. / 编译包及实机专项验收于 2026-12-11 完成。

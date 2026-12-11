@@ -118,14 +118,14 @@ Check("ordinary override preserves exclusion", B(all with { OrdinaryAcrossMods =
 Check("ordinary override preserves custom", B(all with { OrdinaryAcrossMods = true }, E(0), E(1) with { CustomMask = 1 }).Any(g => g.Key.Kind == GroupKind.Custom));
 Check("ordinary override respects master", B(all with { OrdinaryAcrossMods = true, Enabled = false }, E(0), E(1)).All(g => g.Key.Kind == GroupKind.Individual));
 Check("split companions pets and mount", B(all with { SplitCompanions = true }, E(0, BuffKind.Pet), E(1, BuffKind.LightPet), E(2, BuffKind.Mount)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Pets, GroupKind.Individual }));
-Check("split pets requires companion split", B(all with { SplitPets = true }, E(0, BuffKind.Pet), E(1, BuffKind.LightPet), E(2, BuffKind.Mount)).Single().Key.Kind == GroupKind.Companions);
-Check("three native companion individuals", B(all with { SplitCompanions = true, SplitPets = true }, E(0, BuffKind.Pet), E(1, BuffKind.LightPet), E(2, BuffKind.Mount)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Individual, GroupKind.Individual, GroupKind.Individual }));
-Check("fully split light pet stays individual", B(all with { SplitCompanions = true, SplitPets = true }, E(0, BuffKind.LightPet)).Single().Key.Kind == GroupKind.Individual);
-Check("split companion custom wins", B(all with { SplitCompanions = true, SplitPets = true }, E(0, BuffKind.Pet) with { CustomMask = 1 }).Single().Key.Kind == GroupKind.Custom);
-Check("split companion excluded individual", B(all with { SplitCompanions = true, SplitPets = true }, E(0, BuffKind.Mount, excluded: true)).Single().Key.Kind == GroupKind.Individual);
-Check("new semantic order", B(all with { OrdinaryAcrossMods = true, SplitCompanions = true, SplitPets = true }, E(0, BuffKind.Mount), E(1, BuffKind.Pet), E(2), E(3, BuffKind.Debuff), E(4, BuffKind.LightPet)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Ordinary, GroupKind.Debuff, GroupKind.Individual, GroupKind.Individual, GroupKind.Individual }));
+Check("inactive legacy pet split retains combined mode", HudGroupingPolicy.ResolveCompanion(HudGroupingPolicy.MissingCompanion, true, false, true) == CompanionGroupingMode.Combined);
+Check("three native companion individuals", B(all with { Companions = false }, E(0, BuffKind.Pet), E(1, BuffKind.LightPet), E(2, BuffKind.Mount)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Individual, GroupKind.Individual, GroupKind.Individual }));
+Check("fully split light pet stays individual", B(all with { Companions = false }, E(0, BuffKind.LightPet)).Single().Key.Kind == GroupKind.Individual);
+Check("split companion custom wins", B(all with { Companions = false }, E(0, BuffKind.Pet) with { CustomMask = 1 }).Single().Key.Kind == GroupKind.Custom);
+Check("split companion excluded individual", B(all with { Companions = false }, E(0, BuffKind.Mount, excluded: true)).Single().Key.Kind == GroupKind.Individual);
+Check("new semantic order", B(all with { OrdinaryAcrossMods = true, Companions = false }, E(0, BuffKind.Mount), E(1, BuffKind.Pet), E(2), E(3, BuffKind.Debuff), E(4, BuffKind.LightPet)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Ordinary, GroupKind.Debuff, GroupKind.Individual, GroupKind.Individual, GroupKind.Individual }));
 Check("new groups retain native order", B(all with { OrdinaryAcrossMods = true, SplitCompanions = true, NativeOrder = true }, E(0, BuffKind.Mount), E(1), E(2, BuffKind.Pet)).Select(g => g.Anchor).SequenceEqual(new[] { 0, 1, 2 }));
-Check("companion master gates all subtypes", B(all with { Companions = false, SplitCompanions = true, SplitPets = true }, E(0, BuffKind.Pet), E(1, BuffKind.LightPet), E(2, BuffKind.Mount)).All(g => g.Key.Kind == GroupKind.Individual));
+Check("companion master gates all subtypes", B(all with { Companions = false }, E(0, BuffKind.Pet), E(1, BuffKind.LightPet), E(2, BuffKind.Mount)).All(g => g.Key.Kind == GroupKind.Individual));
 Check("companion master does not override explicit custom", B(all with { Companions = false }, E(0, BuffKind.Pet) with { CustomMask = 1 }).Single().Key.Kind == GroupKind.Custom);
 Check("companion master includes all types", B(all with { Companions = true }, E(0, BuffKind.Pet), E(1, BuffKind.LightPet), E(2, BuffKind.Mount)).Single().Children.Length == 3);
 Check("fixed functional bands independent of owner", B(all, E(0, BuffKind.Summon, "M"), E(1, BuffKind.Pet), E(2, owner: "A"), E(3, BuffKind.Unknown), E(4)).Select(g => g.Key.Kind).SequenceEqual(new[] { GroupKind.Terraria, GroupKind.Summon, GroupKind.Companions, GroupKind.Mod, GroupKind.Individual }));
@@ -203,11 +203,12 @@ Check("exclusion masks valid manual placement but does not change kind", B(three
 Check("plain custom membership does not create a rule warning", B(three, E(0) with { CustomMask = 1 }).Single().Problems == RuleProblem.None);
 Check("same-options visibility normalization idempotent", replay.Children.All(e => RulePresentation.ResolveEntry(e, three) == e));
 Check("group identity palette independent of rule warning", RulePresentation.GroupCaptionHex(false) == "FFFFFF" && RulePresentation.GroupCaptionHex(true) == "FF9696");
-// Exhaust the three saved companion flags, including inactive child flags.
+// Exhaust the three legacy companion flags and verify migrated effective grouping.
 for (int flags = 0; flags < 8; flags++)
 {
     bool master = (flags & 1) != 0, split = (flags & 2) != 0, pets = (flags & 4) != 0;
-    var options = all with { Companions = master, SplitCompanions = split, SplitPets = pets };
+    var mode = HudGroupingPolicy.ResolveCompanion(HudGroupingPolicy.MissingCompanion, master, split, pets);
+    var options = all with { Companions = HudGroupingPolicy.Companions(mode), SplitCompanions = mode == CompanionGroupingMode.Pets };
     var entries = new[] { E(0, BuffKind.Pet, "A"), E(1, BuffKind.LightPet), E(2, BuffKind.Mount, "B") };
     var groups = B(options, entries);
     bool merged = master && !split, petGroup = master && split && !pets;
@@ -284,3 +285,59 @@ Check("status request removed returns normal classification", B(three, afterStat
 const int expected = 210;
 if (passed != expected) throw new Exception($"Unexpected grouping test count: {passed}/{expected}.");
 Console.WriteLine($"Buff grouping: {passed}/{expected} PASS");
+
+// New selector defaults, old combination migration and explicit new selection precedence.
+passed = 0;
+for (int bits = 0; bits < 8; bits++)
+{
+    bool vanilla = (bits & 1) != 0, mods = (bits & 2) != 0, across = (bits & 4) != 0;
+    var mode = HudGroupingPolicy.ResolveOrdinary(HudGroupingPolicy.MissingOrdinary, vanilla, mods, across);
+    Check("legacy ordinary mode " + bits, across ? mode == OrdinaryGroupingMode.Combined :
+        HudGroupingPolicy.Vanilla(mode) == vanilla && HudGroupingPolicy.Mods(mode) == mods);
+}
+for (int bits = 0; bits < 4; bits++)
+{
+    bool active = (bits & 1) != 0, split = (bits & 2) != 0;
+    var mode = HudGroupingPolicy.ResolveEquipment(HudGroupingPolicy.MissingEquipment, active, split);
+    Check("legacy equipment mode " + bits, mode == (!active ? EquipmentGroupingMode.Off :
+        split ? EquipmentGroupingMode.Separate : EquipmentGroupingMode.Combined));
+}
+Check("missing legacy defaults", HudGroupingPolicy.ResolveOrdinary(HudGroupingPolicy.MissingOrdinary, null, null, null) == OrdinaryGroupingMode.BySource &&
+    HudGroupingPolicy.ResolveEquipment(HudGroupingPolicy.MissingEquipment, null, null) == EquipmentGroupingMode.Off &&
+    HudGroupingPolicy.ResolveCompanion(HudGroupingPolicy.MissingCompanion, null, null, null) == CompanionGroupingMode.Combined);
+Check("new HUD default and explicit legacy opt-outs", HudGroupingPolicy.HudEnabled(true, null) &&
+    HudGroupingPolicy.HudEnabled(true, true) && !HudGroupingPolicy.HudEnabled(true, false) && !HudGroupingPolicy.HudEnabled(false, true));
+foreach (var mode in Enum.GetValues<OrdinaryGroupingMode>())
+    Check("explicit ordinary mode " + mode, HudGroupingPolicy.ResolveOrdinary(mode, false, false, true) == mode);
+foreach (var mode in Enum.GetValues<EquipmentGroupingMode>())
+    Check("explicit equipment mode " + mode, HudGroupingPolicy.ResolveEquipment(mode, true, true) == mode);
+foreach (var mode in Enum.GetValues<CompanionGroupingMode>())
+    Check("explicit companion mode " + mode, HudGroupingPolicy.ResolveCompanion(mode, true, true, true) == mode);
+Check("invalid modes use individual display", HudGroupingPolicy.ResolveOrdinary((OrdinaryGroupingMode)99, true, true, true) == OrdinaryGroupingMode.Off &&
+    HudGroupingPolicy.ResolveEquipment((EquipmentGroupingMode)99, true, true) == EquipmentGroupingMode.Off &&
+    HudGroupingPolicy.ResolveCompanion((CompanionGroupingMode)99, true, true, true) == CompanionGroupingMode.Off);
+const int modeExpected = 26;
+if (passed != modeExpected) throw new Exception($"Unexpected grouping mode cases: {passed}/{modeExpected}.");
+Console.WriteLine($"Grouping modes: {passed}/{modeExpected} PASS");
+
+// Both badge families retain all four independent display combinations.
+passed = 0;
+for (int bits = 0; bits < 4; bits++)
+{
+    bool first = (bits & 1) != 0, second = (bits & 2) != 0;
+    var rules = HudGroupingPolicy.ResolveRules(HudGroupingPolicy.MissingRules, first, second);
+    var removal = HudGroupingPolicy.ResolveRemoval(HudGroupingPolicy.MissingRemoval, first, second);
+    Check("legacy rule badges " + bits, HudGroupingPolicy.OuterRules(rules) == first && HudGroupingPolicy.InnerRules(rules) == second);
+    Check("legacy removal badges " + bits, HudGroupingPolicy.SummonRemoval(removal) == first && HudGroupingPolicy.GroupRemoval(removal) == second);
+}
+Check("badge defaults", HudGroupingPolicy.ResolveRules(HudGroupingPolicy.MissingRules, null, null) == RuleBadgeMode.Both &&
+    HudGroupingPolicy.ResolveRemoval(HudGroupingPolicy.MissingRemoval, null, null) == RemovalBadgeMode.Both);
+foreach (var mode in Enum.GetValues<RuleBadgeMode>())
+    Check("explicit rule badges " + mode, HudGroupingPolicy.ResolveRules(mode, false, false) == mode);
+foreach (var mode in Enum.GetValues<RemovalBadgeMode>())
+    Check("explicit removal badges " + mode, HudGroupingPolicy.ResolveRemoval(mode, false, false) == mode);
+Check("invalid badge modes off", HudGroupingPolicy.ResolveRules((RuleBadgeMode)99, true, true) == RuleBadgeMode.Off &&
+    HudGroupingPolicy.ResolveRemoval((RemovalBadgeMode)99, true, true) == RemovalBadgeMode.Off);
+const int badgeExpected = 18;
+if (passed != badgeExpected) throw new Exception($"Unexpected badge mode cases: {passed}/{badgeExpected}.");
+Console.WriteLine($"Badge modes: {passed}/{badgeExpected} PASS");

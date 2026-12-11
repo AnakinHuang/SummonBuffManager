@@ -2,7 +2,7 @@ Summon & Buff Manager
 Your summons. Your buffs. Your control.
 Keep what matters, see what matters.
 
-Lost your favorite summon again? Give summons a priority list, preview possible removals and make room with 44-200 total Buff/Debuff slots. Tidy your Buffs with native collections, three custom groups and opt-in native HUD integration. Explore 15 read-only stats and cross-mod Status Panels. Optional LMC integration.
+Lost your favorite summon again? Choose which summons should go first, and when priority should apply. Make room with 44-200 Buff/Debuff slots, then let SBM tidy your Buff bar automatically. Choose how to group companions, equipment and ordinary Buffs, or make your own collections. Includes 15 stats, cross-mod Status Panels and optional LMC integration.
 
 Capacity changes need a reload and matching loaded capacity on both sides. Experimental exact capacity starts on (risk); back up before lowering it. Server authority applies. Both sides need the mod. No extra mod dependencies. English and Simplified Chinese.
 
@@ -10,7 +10,7 @@ Capacity changes need a reload and matching loaded capacity on both sides. Exper
 你的召唤物，你的 Buff，由你掌控。
 保留重要的，看清重要的。
 
-最想留的召唤物又被挤掉了？给它们排个优先级，预览可能的移除对象，再用 44-200 个 Buff/Debuff 总栏位腾点空间。原生合集、三组自定义合集及可选原生 HUD 集成帮你整理图标。提供 15 项只读统计和跨模组状态面板，可选 LMC 联动。
+最想留的召唤物又被挤掉了？给召唤物排个优先级，还能选择什么时候应用。Buff/Debuff 总容量可调至 44-200，Buff 栏默认自动整理。随从、装备和普通 Buff 怎么分组由你决定，也能创建三个自己的合集。提供 15 项统计及跨模组状态面板，可搭配 LMC。
 
 容量修改需重载，双端加载后的容量要一致。实验性强制容量默认开启（风险），降低前请备份。遵循服务端授权，联机双方均需安装。无额外模组前置依赖，中英双语。
 

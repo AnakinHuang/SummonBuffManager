@@ -70,48 +70,26 @@ Configs: {
 			Policy: "[i:1309] Summon Policy"
 			Priority: "[i:753] Removal Priority"
 			Compatibility: "[i:398] Compatibility"
-			Diagnostics: "[i:3123] Diagnostics"
+			Diagnostics: "[i:3123] Debug Mode"
 		}
 
-		Enabled: {
-			Label: Enable minion priority (master switch)
+		ApplicationScope: {
+			Label: When to apply summon priority
 			Tooltip:
 				'''
-				Use the local player's ordered removal lists and selected removal mode.
-				The server must allow this feature. Default on.
-				'''
-		}
-
-		HandleNewSummons: {
-			Label: Enable new-summon replacement priority
-			Tooltip:
-				'''
-				Apply priority when a standard staff needs room for a new minion.
-				Native replacement runs afterward. Default on.
-				Yields to FIFO Minions when that mod is loaded.
-				'''
-		}
-
-		HandleCapacityDrop: {
-			Label: Enable capacity reduction handling
-			Tooltip:
-				'''
-				Apply priority before projectile updates when slots decrease.
-				Also checks initial enable and setting changes. Default on.
-				Unknown or unsupported cases retain native handling.
+				Choose when to make room using your lists and removal order.
+				Default: both situations. The server must allow this feature.
+				Turning it off restores normal removal and keeps your lists.
 				'''
 		}
 
 		RemovalMode: {
-			Label: Removal mode
+			Label: Removal order
 			Tooltip:
 				'''
-				Default FILO: remove the newest summons first.
-				Smart modes first minimize excess freed slots,
-				then the number of removed entities.
-				Spawn order breaks ties within the same priority rank.
-				Native exclusions and ordered priority lists still win.
-				Applies to both enabled removal paths.
+				Default: newest first (FILO).
+				Smart modes try to free just enough slots, then remove fewer minions.
+				Your priority lists and exclusions still take precedence.
 				'''
 		}
 
@@ -119,9 +97,8 @@ Configs: {
 			Label: Drop first
 			Tooltip:
 				'''
-				Choose projectile types in first-to-drop order, top to bottom.
-				Within a priority rank, use the selected removal mode.
-				Unlisted standard minions are considered after this list.
+				Choose which minion types to dismiss first, from top to bottom.
+				Unlisted standard minions come after this list.
 				'''
 		}
 
@@ -129,9 +106,9 @@ Configs: {
 			Label: Drop last
 			Tooltip:
 				'''
-				Only after the first list and unlisted standard minions.
-				Top to bottom within this list. Not permanent protection.
-				If a type is in both lists, Drop first wins.
+				Consider these only after Drop first and unlisted standard minions.
+				Top to bottom. This is not permanent protection.
+				If a type appears in both lists, Drop first wins.
 				'''
 		}
 
@@ -139,10 +116,9 @@ Configs: {
 			Label: Excluded summons
 			Tooltip:
 				'''
-				Exclude these projectile types from proactive SBM removal.
-				Takes precedence over both priority lists.
-				Use for linked, stacked, or special mod summons.
-				Native behavior may still remove them when necessary.
+				Keep these minion types out of SBM's own removal decisions.
+				Useful for linked, stacked or special modded summons.
+				The game may still dismiss them when necessary.
 				'''
 		}
 
@@ -157,34 +133,70 @@ Configs: {
 		}
 	}
 
+	MinionPriorityScope: {
+		Tooltip: ""
+
+		Both: {
+			Label: Both situations
+			Tooltip:
+				'''
+				Apply when summoning needs room or when minion slots decrease.
+				FIFO Minions takes over new-summon replacement if installed.
+				'''
+		}
+
+		NewSummons: {
+			Label: Only when summoning
+			Tooltip:
+				'''
+				Apply when a summoning weapon needs room.
+				FIFO Minions takes over this case if installed.
+				'''
+		}
+
+		CapacityDrop: {
+			Label: Only when minion slots decrease
+			Tooltip:
+				'''
+				Apply when gear changes, potion expiry or other slot losses leave too many minions.
+				Also checks current capacity after enabling or changing settings.
+				'''
+		}
+
+		Off: {
+			Label: Off
+			Tooltip: Use normal game removal. Keep your lists and removal order.
+		}
+	}
+
 	MinionRemovalMode: {
 		Tooltip: ""
 
 		FILO: {
-			Label: FILO (Newest first)
-			Tooltip: Strict newest-first removal within each rank.
+			Label: Newest first (FILO)
+			Tooltip: Dismiss newer minions first within each priority rank.
 		}
 
 		SmartFILO: {
-			Label: SM FILO (Smart newest)
+			Label: Smart newest first
 			Tooltip:
 				'''
-				Minimize excess freed slots, then the number of victims.
-				Prefer newer summons on ties. Bounded best-effort search.
+				Try to free just enough slots, then remove fewer minions.
+				Prefer newer minions when those results tie.
 				'''
 		}
 
 		FIFO: {
-			Label: FIFO (Oldest first)
-			Tooltip: Strict oldest-first removal within each rank.
+			Label: Oldest first (FIFO)
+			Tooltip: Dismiss older minions first within each priority rank.
 		}
 
 		SmartFIFO: {
-			Label: SM FIFO (Smart oldest)
+			Label: Smart oldest first
 			Tooltip:
 				'''
-				Minimize excess freed slots, then the number of victims.
-				Prefer older summons on ties. Bounded best-effort search.
+				Try to free just enough slots, then remove fewer minions.
+				Prefer older minions when those results tie.
 				'''
 		}
 	}
@@ -199,7 +211,7 @@ Configs: {
 			Rules: "[i:753] Manual Rules"
 			Custom: "[i:1923] Custom Group"
 			StatusDisplay: "[i:395] Status display"
-			Diagnostics: "[i:3123] Diagnostics"
+			Diagnostics: "[i:3123] Debug Mode"
 		}
 
 		ShowWelcomeMessage: {
@@ -212,26 +224,14 @@ Configs: {
 		}
 
 		Enabled: {
-			Label: Enable Buff grouping (master switch)
+			Label: Automatically organize the Buff bar
 			Tooltip:
 				'''
-				Master switch for grouped previews and native integration.
-				Default on.
-				Off restores native rendering and input.
-				'''
-		}
-
-		NativeIntegration: {
-			Label: Enable native HUD integration
-			Tooltip:
-				'''
-				Automatically group the regular and equipment Buff HUD.
-				Default off; takes ownership according to the selected mode.
-				Unsafe or unavailable native paths retain native display.
-				Right-click a group or panel-mode status to toggle its panel.
-				Native-action statuses use their owning mod's shortcut.
-				Right-click individual buffs or group members to request
-				native removal. Status panels are read-only.
+				Default on. Organize the regular and equipment Buff bars.
+				Right-click a collection to open or close it; right-click a regular
+				Buff to dismiss it when the game allows. Status Buffs open their
+				mod's panel or shortcut. Incompatible layouts keep normal display.
+				Turn off to restore normal display and input without losing settings.
 				'''
 		}
 
@@ -240,13 +240,11 @@ Configs: {
 			Tooltip:
 				'''
 				[c/7DDC9B:［Continuously updated］]
-				Default on. Admit verified catalog-owned outer HUD hooks.
-				In Default mode, enable experimental compatibility when
-				all observed relevant HUD hooks and global draw extensions
-				are catalog-owned.
-				Mixed or unknown owners do not elevate.
-				Safe mode stays Safe, retaining known compatibility adapters.
-				Off follows the selected mode and reviewed hook rules.
+				Default on. Allow compatible HUD changes from mods on our list.
+				In Default mode, use experimental compatibility automatically
+				only if every relevant HUD extension belongs to a listed mod.
+				Unknown or mixed mods keep the normal compatibility checks.
+				Safe mode stays safe. Off follows your selected mode.
 
 				Hover: Page Up / Page Down; 1–4 entries per page,
 				depending on available screen space.
@@ -260,13 +258,12 @@ Configs: {
 			Tooltip:
 				'''
 				[c/FF6E6E:［Use at your own risk］]
-				Defaults to Default mode. Safe retains strict layout checks.
-				Default supports irregular layouts, verified Mod-owned
-				outer hooks and native pass-through for custom Buffs.
-				Experimental attempts native extensions without legacy
-				foreign-hook admission gates. Custom geometry stays native.
-				Unknown foreign drawing may overlap.
-				All modes retain SBM attachment, transaction and input recovery.
+				Default: Default mode.
+				Safe mode keeps stricter checks on the Buff bar layout.
+				Default supports more layouts and known HUD mods; special Buffs
+				keep their usual display. Experimental tries more HUD mods
+				without prior compatibility checks. Some drawings may overlap.
+				Every mode keeps SBM's checks and normal input recovery.
 				'''
 		}
 
@@ -283,30 +280,12 @@ Configs: {
 				'''
 		}
 
-		GroupTerraria: {
-			Label: Enable vanilla Buff grouping
+		OrdinaryGrouping: {
+			Label: Ordinary Buff grouping
 			Tooltip:
 				'''
-				Default on.
-				Group ordinary recognized vanilla positive buffs.
-				'''
-		}
-
-		GroupMods: {
-			Label: Enable mod Buff grouping
-			Tooltip:
-				'''
-				Default on.
-				Group ordinary positive buffs by their owning mod.
-				'''
-		}
-
-		GroupOrdinaryAcrossMods: {
-			Label: Enable cross-mod ordinary Buff grouping
-			Tooltip:
-				'''
-				Merge recognized ordinary positive buffs across owners,
-				overriding owner grouping. Default off.
+				Choose how to organize ordinary buffs, such as potions and food.
+				Default: by source, with one group for Terraria and each mod.
 				'''
 		}
 
@@ -319,22 +298,12 @@ Configs: {
 				'''
 		}
 
-		GroupEquipment: {
-			Label: Enable equipment grouping
+		EquipmentGrouping: {
+			Label: Equipment Buff grouping
 			Tooltip:
 				'''
-				Default off.
-				Group recognized equipment or set-bonus buffs across mods.
-				'''
-		}
-
-		SplitEquipment: {
-			Label: Enable separate armor and accessory groups
-			Tooltip:
-				'''
-				Default off.
-				Requires equipment grouping.
-				Show Armor and Accessories instead of merged Equipment.
+				Choose how to organize equipment and set-bonus buffs.
+				Default: off. Combine them or split armor and accessories.
 				'''
 		}
 
@@ -348,33 +317,12 @@ Configs: {
 				'''
 		}
 
-		GroupCompanions: {
-			Label: Enable companion grouping
+		CompanionGrouping: {
+			Label: Companion grouping
 			Tooltip:
 				'''
-				Group all recognized pets, light pets and mounts. Default on.
-				Split settings are inactive when off.
-				'''
-		}
-
-		SplitCompanions: {
-			Label: Enable separate pet and mount groups
-			Tooltip:
-				'''
-				Default off.
-				Requires companion grouping. Mounts display individually; pets
-				and light pets share one group. Off merges all companion types.
-				'''
-		}
-
-		SplitPets: {
-			Label: Enable separate pet and light pet groups
-			Tooltip:
-				'''
-				Default off.
-				Requires companion grouping and pets/mounts split. Pets, light
-				pets and mounts display individually. Retained but inactive when
-				either parent is off.
+				Choose how to display pets, light pets and mounts.
+				Default: companions together. Or group pets and show mounts separately.
 				'''
 		}
 
@@ -422,8 +370,8 @@ Configs: {
 			Tooltip:
 				'''
 				Range 10–100%, default 100%, step 1%.
-				Adjust individual and group member Buff icons in SBM surfaces.
-				Native fallback and timers are unchanged.
+				Adjust individual Buff icons and icons inside collections.
+				Normal display used as a fallback and Buff timers are unchanged.
 				'''
 		}
 
@@ -431,38 +379,29 @@ Configs: {
 			Label: Show HUD conflict markers
 			Tooltip:
 				'''
-				Default on. Mark observed native pass-through slots
-				with a red dashed outline.
-				Off hides the marker, not the reserved cell or native input.
+				Default on. A red dashed outline marks slots that keep
+				their normal display because of an observed HUD conflict.
+				Off hides the outline, not the reserved slot or its input.
 				'''
 		}
 
-		ShowOuterRuleBadges: {
-			Label: Show outer rule badges
-			Tooltip: Show rule badges on groups and individual icons. Default on.
-		}
-
-		ShowInnerRuleBadges: {
-			Label: Show inner rule badges
-			Tooltip: Show rule badges on group members. Default on.
-		}
-
-		ShowSummonRemovalBadges: {
-			Label: Show summon removal badges
+		RuleBadges: {
+			Label: Rule badges
 			Tooltip:
 				'''
-				Show potential removal targets on individual summons and
-				group members even with free slots. Default on.
+				Choose where to show manual classification and grouping badges.
+				Default: both the Buff bar and opened collections.
 				'''
 		}
 
-		ShowGroupRemovalBadges: {
-			Label: Show group removal badges
+		RemovalBadges: {
+			Label: Summon removal hints
 			Tooltip:
 				'''
-				Default on. Show a predicted removal badge on groups
-				with a confirmed target only when minion slots are full
-				or over capacity.
+				Choose where to mark minions that might be dismissed.
+				Default: both summons and collections; collection hints only
+				appear when slots are full or over capacity. Individual minion
+				hints also appear inside collections, even with free slots.
 				'''
 		}
 
@@ -749,13 +688,128 @@ Configs: {
 		}
 	}
 
+	OrdinaryGroupingMode: {
+		Tooltip: ""
+
+		BySource: {
+			Label: By source
+			Tooltip: One group for Terraria and for each mod.
+		}
+
+		VanillaOnly: {
+			Label: Vanilla only
+			Tooltip: Group vanilla buffs; modded buffs stay separate.
+		}
+
+		ModsOnly: {
+			Label: Mods only
+			Tooltip: Group buffs by mod; vanilla buffs stay separate.
+		}
+
+		Combined: {
+			Label: Combine all
+			Tooltip: Combine ordinary vanilla and modded buffs into one group.
+		}
+
+		Off: {
+			Label: Off
+			Tooltip: Show ordinary buffs individually.
+		}
+	}
+
+	EquipmentGroupingMode: {
+		Tooltip: ""
+
+		Combined: {
+			Label: Equipment collection
+			Tooltip: Group armor and accessory buffs together.
+		}
+
+		Separate: {
+			Label: Armor and accessories separately
+			Tooltip: Show separate armor and accessory groups.
+		}
+
+		Off: {
+			Label: Off
+			Tooltip: Show equipment buffs individually.
+		}
+	}
+
+	CompanionGroupingMode: {
+		Tooltip: ""
+
+		Combined: {
+			Label: Companion collection
+			Tooltip: Group pets, light pets and mounts together.
+		}
+
+		Pets: {
+			Label: Pet collection
+			Tooltip: Group pets and light pets; show mounts individually.
+		}
+
+		Off: {
+			Label: Off
+			Tooltip: Show pets, light pets and mounts individually.
+		}
+	}
+
+	RuleBadgeMode: {
+		Tooltip: ""
+
+		Both: {
+			Label: Both
+			Tooltip: Show rule badges on the Buff bar and inside collections.
+		}
+
+		HudOnly: {
+			Label: Buff bar only
+			Tooltip: Show badges on collections and individual Buffs on the bar.
+		}
+
+		MembersOnly: {
+			Label: Inside collections only
+			Tooltip: Show badges only on members of opened collections.
+		}
+
+		Off: {
+			Label: Off
+			Tooltip: Hide rule badges without changing classification.
+		}
+	}
+
+	RemovalBadgeMode: {
+		Tooltip: ""
+
+		Both: {
+			Label: Both
+			Tooltip: Show both summon and collection removal hints.
+		}
+
+		SummonsOnly: {
+			Label: Summons only
+			Tooltip: Mark individual summons and summon members inside collections.
+		}
+
+		GroupsOnly: {
+			Label: Collections only
+			Tooltip: Mark collections with a known target when slots are full or over capacity.
+		}
+
+		Off: {
+			Label: Off
+			Tooltip: Hide removal hints without changing removal order.
+		}
+	}
+
 	HudCompatibilityMode: {
 		Conservative: {
 			Label: "[c/7DDC9B:Safe mode]"
 			Tooltip:
 				'''
-				Strict native layout checks and passive recovery.
-				The catalog does not elevate this mode.
+				Use stricter checks for the Buff bar layout and recover
+				normal display when needed. The mod list cannot change this mode.
 				'''
 		}
 
@@ -763,10 +817,9 @@ Configs: {
 			Label: "[c/E3C989:Default mode]"
 			Tooltip:
 				'''
-				Former Experimental compatibility. Supports reflow,
-				verified Mod-owned outer hooks and native pass-through.
-				Other interfaces may overlap visually.
-				Retains membership, attachment, resource and input checks.
+				Recommended for most players. Supports more Buff layouts
+				and known HUD mods; special Buffs keep their usual display.
+				Other interfaces may overlap. SBM retains its checks.
 				'''
 		}
 
@@ -775,11 +828,10 @@ Configs: {
 			Tooltip:
 				'''
 				[c/FF6E6E:［Use at your own risk］]
-				Native-first compatibility: attempt foreign hooks and global
-				draw extensions on the observed HUD path without prior review.
-				Keep custom slots native; skip known occupied cells.
-				Unobservable foreign drawing may overlap.
-				SBM retains structural, membership and input recovery.
+				Try compatibility with more HUD mods without prior review.
+				Special Buffs keep their normal positions; known occupied
+				slots are skipped. Unrecognized drawings may overlap.
+				SBM retains its own layout and input checks.
 				'''
 		}
 

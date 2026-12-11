@@ -52,7 +52,7 @@ authority = read("Common/Minions/MinionAuthorityConfig.cs")
 priority = read("Common/Minions/MinionPriorityConfig.cs")
 require("ConfigScope.ServerSide" in authority and "countsAsHostForGameplay" in authority and "public bool AllowPriority = true" in authority, "Server policy authority")
 require('[Header("ServerSettings")]' in authority and '[Header("Policy")]' in authority and '[Header("General")]' not in authority, "Server Settings is the first authority section")
-require("ConfigScope.ClientSide" in priority and all(f"public bool {name} = true" in priority for name in ("Enabled", "HandleNewSummons", "HandleCapacityDrop")), "Local policy defaults")
+require("ConfigScope.ClientSide" in priority and "public MinionPriorityScope ApplicationScope = MinionPriorityScope.Both;" in priority and "[DefaultValue(MinionPriorityScope.Both)]" in priority and "MinionPriorityScopePolicy.Resolve(ApplicationScope" in priority and "DefaultValueHandling.Include" in priority and all(f'JsonProperty("{name}",' in priority for name in ("Enabled", "HandleNewSummons", "HandleCapacityDrop")) and all(f"Settings.{name}" in system for name in ("PriorityEnabled", "AppliesToNewSummons", "AppliesToCapacityDrop")), "Local application scope defaults and legacy migration")
 require(all(f"List<ProjectileDefinition> {name}" in priority for name in ("DropFirst", "DropLast", "NativeOnly")), "Stable native priority definitions")
 require("On_Player.FreeUpPetsAndMinions += BeforeStaffSummon" in system and "On_Player.FreeUpPetsAndMinions -= BeforeStaffSummon" in system and system.count("orig(player, item);") == 1, "Balanced staff hook")
 require("PreUpdateProjectiles()" in system and "limit < previousLimit" in system and "resolvedRevision != MinionPriorityConfig.Revision" in system and "Main.myPlayer" in system, "Owner-scoped capacity transition")
@@ -116,7 +116,7 @@ def keys(data):
             # tML emits an empty enum-type tooltip in its default language
             # and a commented placeholder in a translated language.
             # Never exempt an enum member tooltip or nonempty translation.
-            if path == "Configs.HudCompatibilityMode.Tooltip" and value.strip() == '""':
+            if path in {f"Configs.{mode}.Tooltip" for mode in ("HudCompatibilityMode", "MinionPriorityScope", "MinionRemovalMode", "OrdinaryGroupingMode", "EquipmentGroupingMode", "CompanionGroupingMode", "RuleBadgeMode", "RemovalBadgeMode")} and value.strip() == '""':
                 empty_enum_tooltips.add(path)
             if key.startswith("Headers."):
                 dotted_headers.append(path)
@@ -192,7 +192,7 @@ parity_paths = [[path for path in paths if not (
 require(parity_paths[0] == parity_paths[1], "HJSON key order parity (actual serializer still required)")
 hud_config = read("Common/Hud/BuffHudConfig.cs")
 hud_preview = read("Common/Hud/BuffHudPreviewSystem.cs")
-require("ConfigScope.ClientSide" in hud_config and "public bool Enabled = true" in hud_config and "public bool GroupTerraria = true" in hud_config and "public bool GroupMods = true" in hud_config, "Client HUD grouping defaults")
+require("ConfigScope.ClientSide" in hud_config and "public bool Enabled = true" in hud_config and "public OrdinaryGroupingMode OrdinaryGrouping = OrdinaryGroupingMode.BySource;" in hud_config and "public EquipmentGroupingMode EquipmentGrouping = EquipmentGroupingMode.Off;" in hud_config and "public CompanionGroupingMode CompanionGrouping = CompanionGroupingMode.Combined;" in hud_config, "Client HUD grouping defaults")
 require(all(f"List<BuffDefinition> {name}" in hud_config for name in ("ExcludedBuffs", "SummonBuffs", "EquipmentBuffs", "ArmorBuffs", "AccessoryBuffs", "PlaceableBuffs", "MountBuffs", "PositiveBuffs")), "Stable Buff definitions")
 require("public bool DebugMode { get; set; }" in hud_config and "IncludeBanners" not in hud_config and "BannerBuffs" not in hud_config, "HUD debug and native banner policy")
 snapshot = read("Common/Hud/BuffSnapshot.cs")
@@ -201,7 +201,7 @@ require("[SBM][HUD][BEGIN]" in hud_preview and "[SBM][HUD][CLASSIFY]" in hud_pre
 require('Main.debuff[id] ? "Debuff" : "Buff"' in snapshot and "ModContent.GetModBuff(id)" in snapshot and "nativeClass={NativeClass(id)}" in snapshot, "Independent native classification baseline")
 require("const int PageSize = 100" in snapshot and "Take(PageSize)" in snapshot and "[SBM][HUD][CATALOG]" in hud_preview, "Explicit bounded native registry catalog")
 require("ordinaryItems" not in snapshot and "native-positive-owner" in read("Common/Hud/BuffGrouping.cs"), "Native positive fallback independent of timers")
-require("public bool SplitEquipment;" in hud_config and "public bool GroupPlaceables;" in hud_config, "Optional equipment split and stations")
+require(all(token in hud_config for token in ("[DefaultValue(EquipmentGroupingMode.Off)]", "public EquipmentGroupingMode EquipmentGrouping = EquipmentGroupingMode.Off;", 'JsonProperty("SplitEquipment",', "HudGroupingPolicy.ResolveEquipment(EquipmentGrouping, legacyEquipment, legacySplitEquipment)", "SplitEquipment: EquipmentGrouping == EquipmentGroupingMode.Separate", "public bool GroupPlaceables;")), "Optional equipment grouping and stations")
 grouping = read("Common/Hud/BuffGrouping.cs")
 require("BuffKind.Equipment => individual" in grouping and "manual-equipment-resolved" in grouping and "equipment-rule-needs-subtype" in grouping, "Equipment merge is presentation only; no generic third category")
 require("ManualRuleIssues(config)" in hud_preview and "RuleReviewPending" in hud_config and "ShowMarked" in read("Common/Hud/BuffHudPreviewState.cs"), "Invalid equipment rule feedback")
@@ -246,11 +246,11 @@ require("ToggleRender()" in hud_preview and "new NativeGroupRenderState" in hud_
 require("HudTooltipText.ShowWithHeadings(nativeTitle" in render_state and "OwnerLine(owner)" in render_state and "player.slotsMinions" in render_state and "config.ShowUsageHints" in render_state, "Render roster tooltip and native summon slots")
 require(all(token not in renderer + render_state for token in ("TryRemovingBuff(", "DelBuff(", "new Hook(", "BuffLoader.RightClick(")), "Render preview cannot cancel or hook native buffs")
 
-require(all(token in hud_config for token in ("GroupOrdinaryAcrossMods", "SplitCompanions", "SplitPets", "ShowOuterRuleBadges", "ShowInnerRuleBadges")), "Independent grouping and badge controls")
+require(all(token in hud_config for token in ("HudGroupingPolicy.ResolveOrdinary", "HudGroupingPolicy.ResolveEquipment", "HudGroupingPolicy.ResolveCompanion", "HudGroupingPolicy.ResolveRules", "HudGroupingPolicy.ResolveRemoval", "ShowOuterRuleBadges", "ShowInnerRuleBadges")), "Grouping selectors and independent badge scopes")
 require("closePending" in hud_preview and "CloseNow()" in hud_preview and "HasPlayer()" in hud_preview, "Deferred preview closure and player lifecycle guard")
 require("opacity * 1.2f" in renderer and "summonSlots" in renderer, "Proportional badges and summon slot counter")
 
-require("public bool GroupCompanions = true;" in hud_config and all(f"BuffKind.{name} => Companion(entry.Kind)" in grouping for name in ("Pet", "LightPet", "Mount")) and "if (!o.Companions) return individual;" in grouping and "if (!o.SplitCompanions) return Group(GroupKind.Companions);" in grouping and "kind == BuffKind.Mount || o.SplitPets ? individual : Group(GroupKind.Pets)" in grouping and all(name not in hud_config for name in ("GroupPets", "GroupLightPets", "GroupMounts")), "Companion master gates subtype grouping")
+require("public CompanionGroupingMode CompanionGrouping = CompanionGroupingMode.Combined;" in hud_config and all(f"BuffKind.{name} => Companion(entry.Kind)" in grouping for name in ("Pet", "LightPet", "Mount")) and "if (!o.Companions) return individual;" in grouping and "if (!o.SplitCompanions) return Group(GroupKind.Companions);" in grouping and "kind == BuffKind.Mount ? individual : Group(GroupKind.Pets)" in grouping and "bool SplitPets" not in grouping and 'JsonProperty("SplitPets",' in hud_config, "Three companion modes and legacy full-split migration")
 require("public bool ColorCountersByRule = true;" in hud_config and "config.ColorCountersByRule" in render_state and "!colorCounters ? Color.White" in renderer and "DrawSmallCounter(batch, summonSlots, bounds, count" in renderer, "Shared optional counter colors")
 require("FunctionalRank" in grouping and "GroupKind.Terraria or GroupKind.Ordinary) return 0" in grouping and "GroupKind.Equipment => 1, GroupKind.Armor => 2, GroupKind.Accessory => 3" in grouping and "group.Children.All(e => e.Owner" not in grouping and "if (group.IsDebuff)" in grouping, "Fixed semantic bands and final debuffs")
 for lang in ("en-US", "zh-Hans"):
@@ -347,7 +347,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "88a1a757af14f7e4738cb5c374072f46d83809a5"
+expected_hash = "9ad89f9c9ec5e274966160af8036250adb65ef42"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -388,9 +388,22 @@ for rel, expected_blob in {
     p = root / rel
     require(p.is_file() and git_blob(p.read_bytes()) == expected_blob, "Official Icon v3 bytes " + rel)
 require("icon.png" in readme and "icon_workshop.png" in readme, "README artwork references")
+# Final collection artwork: preserve the exact uploaded bytes.
+for collection_rel, collection_blob in {
+    "docs/assets/collection/background/background.png": "8e716408a7b7e8de6cb38bdc3f41bcb173935186",
+    "docs/assets/collection/cover/cover.png": "9664dc5914e198ede7b10f831c2b55ede7ab4829",
+    "docs/assets/collection/title_divider.png": "85881916656f6e208a80ec0cefaaf9405f365e3d",
+    "docs/assets/collection/title_en.png": "96ccfb63cfe1419f55942970327a79bf1f0eec54",
+    "docs/assets/collection/title_slogan.png": "01dbab02583cb94d5efb922e879eb37d4af6b74d",
+    "docs/assets/collection/title_zh.png": "6c55c4ae0a6b4c24b79f84c0673df5f03264d46c",
+}.items():
+    collection_path = root / collection_rel
+    collection_raw = collection_path.read_bytes() if collection_path.is_file() else b""
+    require(hashlib.sha1(b"blob " + str(len(collection_raw)).encode() + b"\0" + collection_raw).hexdigest() == collection_blob, "Collection artwork bytes: " + collection_rel)
+require(not (root / "assets/collection").exists() and not (root / "screenshots").exists(), "Collection/screenshot paths under docs")
 expected = {
-    "screenshot_summon_prediction_en.png": "3d571e4f36774d4920f3559eceef6e9372164f1a1895d27160afdf2b526ddd2e",
-    "screenshot_summon_prediction_zh.png": "f6552f4c363b39ea916c9c676561996b903bdc25bd64f0219616e11dacbbcab7",
+    "screenshot_summon_prediction_v420_en.png": "bf1896fee557edac4a146230205c6318bc94863e3de3bd175bd1ac060e707bb9",
+    "screenshot_summon_prediction_v420_zh.png": "8ebe82154a9aba89aaf89ac8d760bf0e2eb858cc8f787313bf9ed5b9867f7cb4",
     "screenshot_hud_regular_en.png": "6cda0584121152f7b6716837d25d5502770bfe8afaa80566db7b0978cbe7b7ae",
     "screenshot_hud_regular_zh.png": "ddf2e842818f6ca70bbee0b9a2680b8aa1bea3b5a2236be4155a8fbcee5cf2c3",
     "screenshot_group_management_en.png": "1e4cb28e5bf544b4f392acc1963157654409cafa4ac863a56e2aa6079cd4aecf",
@@ -438,9 +451,9 @@ if args.final:
         if p.is_file():
             raw = p.read_bytes()
             require(raw.startswith(b"\x89PNG\r\n\x1a\n") and struct.unpack(">II", raw[16:24]) == dims, "PNG size: " + name)
-require(re.search(r"\[DefaultValue\(false\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*public bool NativeIntegration;", hud_config) is not None and all(token in hud_preview for token in ("UpdateNativeIntegration();", "NativeCompactPolicy.AutomaticScope", "autoRejected.TryGetValue", 'StopFrameProbe("context-switch")', "autoOwned = automatic", "PauseNativeIntegration()", "RetryNativeIntegration()", "ReadQoTHide()", "native-context", "NativeStatus()")) and "automaticMode && compact.RecoverCollision()" in frame and "NativeCompactPolicy.PassiveDue" in frame and "collisionRestored = NativeCompactPolicy.RetryCollision(reason, EquipmentLayoutCompatibility)" in compact and 'reason == "ambiguous-native-coordinate"' in compact_policy and "PassiveRetryMilliseconds = 1000" in compact_policy, "Opt-in automatic scoped ownership, passive collision recovery and status")
+require("public bool Enabled = true;" in hud_config and "internal bool NativeIntegration => Enabled;" in hud_config and 'JsonProperty("NativeIntegration",' in hud_config and "HudGroupingPolicy.HudEnabled(Enabled, legacyNative)" in hud_config and all(token in hud_preview for token in ("UpdateNativeIntegration();", "NativeCompactPolicy.AutomaticScope", "autoRejected.TryGetValue", 'StopFrameProbe("context-switch")', "autoOwned = automatic", "PauseNativeIntegration()", "RetryNativeIntegration()", "ReadQoTHide()", "native-context", "NativeStatus()")) and "automaticMode && compact.RecoverCollision()" in frame and "NativeCompactPolicy.PassiveDue" in frame and "collisionRestored = NativeCompactPolicy.RetryCollision(reason, EquipmentLayoutCompatibility)" in compact and 'reason == "ambiguous-native-coordinate"' in compact_policy and "PassiveRetryMilliseconds = 1000" in compact_policy, "Default-on automatic scoped ownership, passive collision recovery and status")
 for lang in ("en-US", "zh-Hans"):
-    require(all(token in read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson") for token in ("NativeIntegration:", "NativeStatus:", "NativeStateArmed:", "NativeStateActive:", "NativeStateSuspended:", "NativeStateRejected:", "NativeStateStopped:", "NativeRejected:", "NativeRetry:")), f"{lang}: automatic integration status and control")
+    require(all(token in read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson") for token in ("Enabled:", "NativeStatus:", "NativeStateArmed:", "NativeStateActive:", "NativeStateSuspended:", "NativeStateRejected:", "NativeStateStopped:", "NativeRejected:", "NativeRetry:")), f"{lang}: automatic integration status and control")
 require("NativeCompactPolicy.OrderNeedsPreflight(equipmentReady, observedNativeOrder, order)" in frame and "preflight-evidence nativeOrder=" in frame and "ready && previous.HasValue && previous.Value != current" in compact_policy and "nativeOrder={config.NativeOrder}" in hud_preview and "lastDebugKey.Value == key && now < nextDebugSample" in hud_preview and "(!config.Enabled && CompactActive)" in hud_preview, "Order-only passive revalidation and debug context evidence")
 for lang in ("en-US", "zh-Hans"):
     require(not re.search(r'^\s*(NativeStatus|NativeRejected):\s*"', read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson"), re.M), f"{lang}: native status serializer-canonical text")
@@ -566,7 +579,7 @@ require("StatusBuffRegistry.SetOpen" in management and "StatusBuffPolicy.Filter"
 require("Unexpected status provider test count: {passed}/16" in read("docs/native_hud_layout_tests.cs.txt") and "StatusBuffPolicy.cs" in read("docs/test_native_hud_layout.py"), "Status data and native visibility regression cases")
 for lang in ("en-US", "zh-Hans"):
     loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
-    require(all(token in loc for token in ("StatusOpenHint:", "StatusReadOnlyHint:", "StatusNoData:", "StatusSearch:", "StatusNoResults:", "SM FILO", "SM FIFO")), f"{lang}: status and removal mode localization")
+    require(all(token in loc for token in ("StatusOpenHint:", "StatusReadOnlyHint:", "StatusNoData:", "StatusSearch:", "StatusNoResults:", "SmartFILO:", "SmartFIFO:")), f"{lang}: status and removal mode localization")
 require("StatusPlacement.TryParse(args" in mod and "if (!useStatusPanel)" in status_registry and "PreferredIndex" in grouping and "StringComparer.Ordinal.Compare(left.StatusName" in grouping and "afterCollections = normal.Count" in grouping, "Generic status placement and owned opt-out")
 require("SummonCountPolicy.DisplayLabel(raw)" in renderer and "DrawSummonCounter(" in render_state and "DrawSummonCounter(" in management and 'raw == "?/?"' in read("Common/Hud/SummonCountPolicy.cs") and "Unexpected status placement and count display test count: {passed}/17" in read("docs/native_hud_layout_tests.cs.txt"), "Presentation-only unknown count suppression and dash fallback")
 require(all(token in roster_counts for token in ("IndexedRemaining", "UniqueSetRemaining", "BudgetMatches", "MergeClaim", "ambiguous-slot-claim", "projectile.minionSlots", "StaffMinionSlotsRequired", "ExoskeletonCannons", "KalandraMirrorBuff", "MagicHatBuff", "EndoCooperBuff", "CosmicViperEngineBuff")) and "Unexpected summon slot accounting cases: {passed}/38" in read("docs/native_hud_layout_tests.cs.txt"), "Actual occupied slots and bounded reviewed additional-unit rules")
@@ -579,14 +592,14 @@ for lang in ("en-US", "zh-Hans"):
 # Removal forecast is presentation-only, with independent controls and bounded cached planning.
 removal_plan = read("Common/Minions/RemovalPreviewPlan.cs")
 removal_ui = read("Common/Hud/RemovalPreviewPresentation.cs")
-require("public bool ShowSummonRemovalBadges = true;" in hud_config and re.search(r"\[DefaultValue\(true\)\]\s*\[BackgroundColor\([^\n]+\)\]\s*public bool ShowGroupRemovalBadges = true;", hud_config) is not None, "Independent removal badge defaults")
+require("public RuleBadgeMode RuleBadges = RuleBadgeMode.Both;" in hud_config and "public RemovalBadgeMode RemovalBadges = RemovalBadgeMode.Both;" in hud_config and "[DefaultValue(RuleBadgeMode.Both)]" in hud_config and "[DefaultValue(RemovalBadgeMode.Both)]" in hud_config and all(f'JsonProperty("{name}",' in hud_config for name in ("ShowOuterRuleBadges", "ShowInnerRuleBadges", "ShowSummonRemovalBadges", "ShowGroupRemovalBadges")) and all(token in hud_config for token in ("HudGroupingPolicy.OuterRules(RuleBadges)", "HudGroupingPolicy.InnerRules(RuleBadges)", "HudGroupingPolicy.SummonRemoval(RemovalBadges)", "HudGroupingPolicy.GroupRemoval(RemovalBadges)")), "Independent rule and removal badge scope defaults and legacy migration")
 require(all(token in system for token in ("destination: previewCandidates", "previewPlan.Select(previewCandidates", "CurrentRemovalPreview", "Stamp(player) != publishedStamp", "previewFailed = true", "if (fifoConflict)", "if (applying)", "RemovalPreviewPlan.RefreshTicks", "ClaimedBuff(victim.Type)")) and "RefreshTicks = 6" in removal_plan and "MinionPlanner.Select(ordered, deficit, mode)" in removal_plan, "Bounded read-only planner and freshness")
 require(all(token not in removal_plan + removal_ui for token in (".Kill(", ".DelBuff(", "On_Player.", "RuleMark.Rejected", "RuleMark.Corrected")), "Removal presentation cannot mutate gameplay or rule semantics")
 require("RuleBadge.DrawFrame" in removal_ui and "cell.Bottom - 14, 14, 14" in removal_ui and "opacity * 1.2f" in removal_ui and "ShowOuter" in compact and "ShowMember" in render_state and "ShowMember" in management and "RemovalPreviewPresentation.ListBadge" in hud_state, "Consistent passive pixel badge on all owned HUD surfaces")
 require("RemovalPreviewPlan.cs" in read("docs/test_minion_policy.py") and "Unexpected removal preview test count: {passed}/32" in read("docs/minion_policy_tests.cs.txt") and "schema=III-B.4c-removal-v1" in hud_preview, "Removal dry-run cases and explicit diagnostic")
 for lang in ("en-US", "zh-Hans"):
     loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
-    require(all(token in loc for token in ("ShowSummonRemovalBadges:", "ShowGroupRemovalBadges:", "RemovalPreviewHeading:", "RemovalPreviewBody:", "RemovalPreviewGroupBody:", "RemovalPreviewMode:", "RemovalPreviewFreed:", "RemovalPreviewReference:")), f"{lang}: removal badge localization")
+    require(all(token in loc for token in ("RuleBadges:", "RemovalBadges:", "RuleBadgeMode:", "RemovalBadgeMode:", "RemovalPreviewHeading:", "RemovalPreviewBody:", "RemovalPreviewGroupBody:", "RemovalPreviewMode:", "RemovalPreviewFreed:", "RemovalPreviewReference:")), f"{lang}: removal badge localization")
 require("ResolveDeficit(player.maxMinions, total, cost, out bool reference)" in system and "Math.Max(cost, deficit)" in removal_plan and "FullCapacity" in removal_plan and "!config.ShowGroupRemovalBadges || !snapshot.FullCapacity" in removal_ui and "ShowGroupHeading(config, removal, textOnly)" in render_state, "Persistent hypothetical member target and full-only aggregate badge")
 # Forecast must sample the completed world tick, not the reset native slot counter.
 preview_pre, preview_post = system.split("public override void PostUpdateEverything()", 1)
@@ -730,7 +743,7 @@ for name, size in (("icon.png", 80), ("icon_small.png", 30), ("icon_workshop.png
     data = (root / name).read_bytes() if (root / name).is_file() else b""
     require(data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24 and int.from_bytes(data[16:20], "big") == size and int.from_bytes(data[20:24], "big") == size, "Native placeholder or final asset dimensions " + name)
 from native_section_contract import audit_native_sections
-require(hashlib.sha1(b"blob " + str(len((root / "docs/native_section_contract.py").read_bytes())).encode() + b"\0" + (root / "docs/native_section_contract.py").read_bytes()).hexdigest() == "598b9faed7bd6be014dffcdd158ab555526f224a", "Canonical native section contract")
+require(hashlib.sha1(b"blob " + str(len((root / "docs/native_section_contract.py").read_bytes())).encode() + b"\0" + (root / "docs/native_section_contract.py").read_bytes()).hexdigest() == "47d67acd677d7478562d829e75b70b7d373bc0b3", "Canonical native section contract")
 errors.extend(audit_native_sections(root, "SummonBuffManager"))
 # Icon v3 publication assets: exact original bytes, including sibling documentation copies.
 for rel, expected_blob in {
@@ -762,7 +775,7 @@ for rel, expected_blob in {
 require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
 from publication_contract import audit_publication
 publication_raw = (root / "docs/publication_contract.py").read_bytes()
-require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "071f2b4fa73afafc1ee0094f020353c074369330", "Canonical publication contract")
+require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "3dd7e5a28b83142733a600158f273866cdf87688", "Canonical publication contract")
 errors.extend(audit_publication(root, "SummonBuffManager"))
 for error in errors:
     print("ERROR:", error)
