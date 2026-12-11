@@ -37,7 +37,7 @@ require(audit_release_version(build, "SummonBuffManager", args.final), "Tracked 
 config = read("Common/BuffCapacityConfig.cs")
 require("ConfigScope.ServerSide" in config and config.count("[ReloadRequired]") == 2, "Server-side reload settings")
 require("[Range(44, 200)]" in config and "TotalBuffSlots = CapacityPolicy.Default" in config and "[DefaultValue(CapacityPolicy.Default)]" in config and "internal const int Default = 99;" in read("Common/CapacityPolicy.cs"), "Total capacity and default 99")
-require("[DefaultValue(true)]" in config and "public bool ExactCapacity = true;" in config, "Maintainer-requested exact default on; reload only")
+require("[DefaultValue(true)]" in config and "public bool ExactCapacity = true;" in config, "Our Team-requested exact default on; reload only")
 require("[BackgroundColor(73, 53, 42, 216)]" in config and "[BackgroundColor(101, 70, 50, 224)]" in config and "[SliderColor(240, 166, 110)]" in config, "Series theme")
 require("[BackgroundColor(116, 46, 53)]" in config, "Risk red")
 mod = read("SummonBuffManager.cs")

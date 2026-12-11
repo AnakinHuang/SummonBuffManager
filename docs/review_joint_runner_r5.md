@@ -1,6 +1,6 @@
 # Joint III — test isolation and complete failure reporting r5
 
-Maintainer R4 reached the third EVS project (AccessoryExecutionTests.csproj) and reported subprocess exit 1. Unlike R3, this is not a summary matcher error. The actual log body has not yet been inspected, so no claim is made about the precise observed failure lines. The first two EVS projects and all earlier suites were accepted by R4 before this point (expected 1541 cases).
+Our Team R4 reached the third EVS project (AccessoryExecutionTests.csproj) and reported subprocess exit 1. Unlike R3, this is not a summary matcher error. The actual log body has not yet been inspected, so no claim is made about the precise observed failure lines. The first two EVS projects and all earlier suites were accepted by R4 before this point (expected 1541 cases).
 
 Source review proves an independent fixture defect: the successful multiple-wing scenario appends six calls to a shared trace, then the negative/preflight group reuses the nonempty trace. The subsequent empty-trace and single-prefix checks cannot pass with those residual entries even when production dispatch is correct. EVS correction adds one trace reset immediately after the successful scenario, retaining all 26 checks and sharing the trace throughout the negative group so unexpected dispatch cannot be hidden. No production C# changes. Verify the actual previous log when available; build/other failures remain possible.
 

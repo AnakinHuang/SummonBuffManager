@@ -1,6 +1,6 @@
 # Icon v2 — joint candidate refresh
 
-Maintainer supplied 15 replacement root PNGs on dev/v4.1.0 after V.5. Reviewed exact remote trees against the previous V.5 pins: only icon.png, icon_small.png and icon_workshop.png changed in each repository. All 15 PNG signatures and IHDR dimensions (80/30/512) verified; all were visually inspected from their actual remote bytes. No gameplay source, HJSON, build versions, shared DS or public identities changed.
+Our Team supplied 15 replacement root PNGs on dev/v4.1.0 after V.5. Reviewed exact remote trees against the previous V.5 pins: only icon.png, icon_small.png and icon_workshop.png changed in each repository. All 15 PNG signatures and IHDR dimensions (80/30/512) verified; all were visually inspected from their actual remote bytes. No gameplay source, HJSON, build versions, shared DS or public identities changed.
 
 The four old native Status Buff textures did not match their new small icons; existing checkers require byte equality. Copy the existing new icon_small.png blob directly to each native status path in MSL, LMC, OTC and EVS. No new image generation, resizing or color change. SBM has no standalone Status Buff texture. OTC final-only artwork SHA256 assertions updated to the supplied Icon v2 bytes, without removing the final publication block.
 

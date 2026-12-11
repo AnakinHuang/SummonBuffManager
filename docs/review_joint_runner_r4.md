@@ -1,6 +1,6 @@
 # Joint III — test-summary contract correction r4
 
-The maintainer's R3 sync reached EVS project 0 (VanitySlotPolicyTests.csproj) and stopped at the exact-result matcher, not at subprocess failure. This implies successful process exit, not independently reviewed 77/77 evidence. Earlier suites were accepted by that run's runner before this point (expected 1410 cases); retain the actual old logs and report for confirmation. No claim of full R3 acceptance.
+The our team's R3 sync reached EVS project 0 (VanitySlotPolicyTests.csproj) and stopped at the exact-result matcher, not at subprocess failure. This implies successful process exit, not independently reviewed 77/77 evidence. Earlier suites were accepted by that run's runner before this point (expected 1410 cases); retain the actual old logs and report for confirmation. No claim of full R3 acceptance.
 
 Read all nine EVS project source files and csproj files at the unchanged candidate d30bf89842dba6044898db09d6aad8c557b147cd. The historical vanity fixture emits a bare "77/77 PASS"; all eight other project fixtures have named summaries. All nine declared counts match the authored Check call counts (77/54/26/12/31/78/41/31/18), and the three native fixture output labels match their 8/8/10 manifest sections. The two EVS Python suites retain 12/4 methods.
 

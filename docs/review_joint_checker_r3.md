@@ -1,6 +1,6 @@
 # Joint III — checker correction r3
 
-Maintainer's R2 checker sweep (20261210_160105) verified all five candidate worktrees, and independently completed all five checkers: MSL, LMC, SBM and EVS passed; OTC alone reported 19 failures. The errors are the legacy stock Slider attribute count, 17 legacy category range/default/step patterns, and the legacy map alpha attribute pattern. No new automated test result is claimed for this sweep.
+Our Team's R2 checker sweep (20261210_160105) verified all five candidate worktrees, and independently completed all five checkers: MSL, LMC, SBM and EVS passed; OTC alone reported 19 failures. The errors are the legacy stock Slider attribute count, 17 legacy category range/default/step patterns, and the legacy map alpha attribute pattern. No new automated test result is claimed for this sweep.
 
 The actual unchanged OpacityConfig.cs (blob a478036740476d573db2f335250665c0b2a163ce) declares the accepted native OpacityAdjustmentElement for all 20 bounded integers: 17 categories and two global controls default 100, range 0–200, step 1; independent portrait opacity defaults 55, range 20–100, step 1. All 17 category getters/setters use their own backing scalar initialized to 100; portrait uses its own 55 scalar and the true portrait clamp argument. ShowInvisibleSelfOnMap remains default on. The existing GlobalOpacityPolicy and actual-config lifecycle fixtures remain unchanged.
 

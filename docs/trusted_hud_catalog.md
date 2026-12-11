@@ -1,6 +1,6 @@
 # Trusted HUD hook catalog - verified partial snapshot
 
-Maintainer requested all Steam Developer's Choice mods plus Lights And Shadows. On 2026-12-07 the exact filtered browse URL could not be retrieved; the accessible Steam Workshop home page snapshots displayed eight distinct featured entries. The catalog includes only these verified items, the explicit Lights And Shadows item and the three prior reviewed Mod identities. It is not a complete current category inventory. Source snapshots may predate today. Developer's Choice is a quality feature, not a guarantee of HUD compatibility.
+Our Team requested all Steam Developer's Choice mods plus Lights And Shadows. On 2026-12-07 the exact filtered browse URL could not be retrieved; the accessible Steam Workshop home page snapshots displayed eight distinct featured entries. The catalog includes only these verified items, the explicit Lights And Shadows item and the three prior reviewed Mod identities. It is not a complete current category inventory. Source snapshots may predate today. Developer's Choice is a quality feature, not a guarantee of HUD compatibility.
 
 | Display name | Stable identity | Provenance |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ Maintainer requested all Steam Developer's Choice mods plus Lights And Shadows. 
 | Liquid Slopes Patch | 3567964103 | Steam featured snapshot; description notes deprecated since Stable 2025.09 |
 | Player Swap | 2806899404 | Steam featured snapshot |
 | Wikithis | 2832487441 | Steam featured snapshot |
-| Lights And Shadows | 2670628346 | Maintainer explicit link |
+| Lights And Shadows | 2670628346 | Our Team explicit link |
 
 Sources:
 - https://steamcommunity.com/app/1281930/workshop/
@@ -26,7 +26,7 @@ Sources:
 
 Runtime source of truth: NativeCompactPolicy.TrustedCatalog. The same string supplies TooltipArgs and exact catalog lookup. When the complete category inventory is obtained, update the catalog and pure tests/source provenance together. Never automatically trust new remote tags or infer internal names from display names. Local Workshop IDs are resolved from tML's reviewed WorkshopHelper.GetPublishIdLocal metadata API (internal reflection, fail closed); direct reviewed Mod names remain supported. Only audited outer target admission is widened, not arbitrary drawing callbacks. Verify on the target runtime; no blanket compatibility guarantee.
 
-## Maintainer inventory intake - 2026-12-07
+## Our Team inventory intake - 2026-12-07
 
 Archive captured 11:05:25 +08:00, SHA256 129eba16f7a67735eebb2e4093ebd38380ffcb59e7b3b1e6197aced2a2ce8c27. Local cache/manifest/on-disk each 73; 65 enabled names; 244 local build records; 82 unique IDs. Exact current authenticated subscriptions are not established. Public Choice scan reported empty-or-dynamic-page, browser captures not provided, API tag count 0; all twenty candidate rows marked public-page-link-unverified. Already-admitted featured items retain prior provenance, not newly certified by this archive. No additional admission from these rows without confirmation or explicit approval. Full personal installed/enable list remains in the user's original ZIP, not committed publicly.
 
@@ -53,8 +53,8 @@ Archive captured 11:05:25 +08:00, SHA256 129eba16f7a67735eebb2e4093ebd38380ffcb5
 | 3148310222 | InfraSonic |
 | 3567964103 | Liquid Slopes Patch |
 
-## Maintainer approval - 2026-12-07
-The maintainer manually checked the Steam Developer's Choice page and the export, and explicitly approved all 82 deduplicated Workshop items following extended play testing. Supersedes the prior no-expansion decision. The source archive hash and original evidence statuses above remain historical; only 20 items are Choice candidates, the remainder are maintainer-approved, not claimed to be official Developer's Choice. The authoritative 82 ID lines and three original internal-name aliases are in NativeCompactPolicy.TrustedCatalog. Only exact loaded assembly-owned audited outer hooks may be admitted; no broader callback or transaction bypass. No private account information or raw inventory archive committed.
+## Our Team approval - 2026-12-07
+The our team manually checked the Steam Developer's Choice page and the export, and explicitly approved all 82 deduplicated Workshop items following extended play testing. Supersedes the prior no-expansion decision. The source archive hash and original evidence statuses above remain historical; only 20 items are Choice candidates, the remainder are our team-approved, not claimed to be official Developer's Choice. The authoritative 82 ID lines and three original internal-name aliases are in NativeCompactPolicy.TrustedCatalog. Only exact loaded assembly-owned audited outer hooks may be admitted; no broader callback or transaction bypass. No private account information or raw inventory archive committed.
 The expanded catalog is read through /sbmhud trusted [page] (12 entries per page, dynamic count and page bounds). Native and LMC tooltips point to that command rather than embedding an 82-line tooltip that cannot fit the viewport.
 
 ## HUD Ownership V2 candidate - 2026-12-08
@@ -65,7 +65,7 @@ Existing 82 Workshop IDs and reviewed aliases remain unchanged. Catalog elevatio
 
 The r2 actual installed EVS armor inventory manipulator is reviewed separately from the 82 Workshop IDs (EVS is currently a local development package with ID 0). With trusted catalog enabled, admit only loaded EVS-owned ArmorVanityHooks.EditInventory on the actual equipment outer IL method, not arbitrary EVS hooks, detours, Regular, inner Buff drawing, or unknown callbacks. Preserve incoming structural validation, transaction, native cancellation and independent mixed-owner elevation rules. Log trusted-series-outer and actual binary identity; catalog off restores the selected mode's normal admission rules. No general whitelist expansion.
 
-R3 acceptance: actual 21:35:52.867 client log records trusted-series-outer, followed by active Equipment compact; maintainer joint scope passed. EVS is not yet a Workshop catalog row, but is trusted through this explicitly reviewed series-owned outer path. Add real publication ID when available; do not use synthetic IDs or grant a general exemption.
+R3 acceptance: actual 21:35:52.867 client log records trusted-series-outer, followed by active Equipment compact; our team joint scope passed. EVS is not yet a Workshop catalog row, but is trusted through this explicitly reviewed series-owned outer path. Add real publication ID when available; do not use synthetic IDs or grant a general exemption.
 
 ## A.1 compatibility consolidation - v4.1.1 candidate
 
@@ -81,8 +81,8 @@ The catalog is a maintained compatibility directory, not a risk classification o
 
 ## v4.1.1 first publication - EVS identity
 
-EVS was published by the maintainer at [Steam Workshop 3854015368](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368). Replace only its existing catalog row with the published ID and retained exact internal alias `EquipmentVanitySwitch` (same `ID|Alias` syntax as existing reviewed entries). Total remains 83 rows, now 83 unique Workshop IDs. All ownership, admission, geometry, fallback and paging logic stays unchanged. Actual affected package and in-game catalog verification remain separate.
+EVS was published by the our team at [Steam Workshop 3854015368](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368). Replace only its existing catalog row with the published ID and retained exact internal alias `EquipmentVanitySwitch` (same `ID|Alias` syntax as existing reviewed entries). Total remains 83 rows, now 83 unique Workshop IDs. All ownership, admission, geometry, fallback and paging logic stays unchanged. Actual affected package and in-game catalog verification remain separate.
 
 ## v4.1.2 rich-text hotfix
 
-After SBM first publication, the maintainer reported a plain white EVS catalog name. The presentation-only known-alias table lacked the newly published EVS ID. Register `3854015368 -> EquipmentVanitySwitch` in TooltipCatalogPager so the local zero-ID build can use its installed native DisplayName, including original color tags. Actual ID matching, ambiguous/conflicting ID rejection, width fallback and all admission logic are unchanged. The same alias has been added to the optional LMC consumer before its v4.1.1 update. The maintainer confirmed the SBM fix and supplied [Workshop 3854022157](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157).
+After SBM first publication, the our team reported a plain white EVS catalog name. The presentation-only known-alias table lacked the newly published EVS ID. Register `3854015368 -> EquipmentVanitySwitch` in TooltipCatalogPager so the local zero-ID build can use its installed native DisplayName, including original color tags. Actual ID matching, ambiguous/conflicting ID rejection, width fallback and all admission logic are unchanged. The same alias has been added to the optional LMC consumer before its v4.1.1 update. The our team confirmed the SBM fix and supplied [Workshop 3854022157](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157).

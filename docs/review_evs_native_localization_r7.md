@@ -1,6 +1,6 @@
 # Joint III — reviewed EVS native localization baseline r7
 
-Maintainer reports a successful actual Rebuild & Run and supplied the two resulting EVS HJSON files before the full fresh-clone acceptance. This is preliminary runtime evidence, not the formal two-build acceptance or an R6/R7 automated pass. Compare against the R5 before-build evidence, whose original Git blobs match the R6 EVS tree exactly.
+Our Team reports a successful actual Rebuild & Run and supplied the two resulting EVS HJSON files before the full fresh-clone acceptance. This is preliminary runtime evidence, not the formal two-build acceptance or an R6/R7 automated pass. Compare against the R5 before-build evidence, whose original Git blobs match the R6 EVS tree exactly.
 
 | Language | Original Git blob | Uploaded raw SHA256 | Adopted LF Git blob |
 |---|---|---|---|

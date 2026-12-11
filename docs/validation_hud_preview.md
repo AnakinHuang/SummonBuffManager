@@ -1,6 +1,6 @@
 # Phase III-A — grouping preview acceptance
 
-Phase I 20/20 and Phase II 27/27 are maintainer-reported historical acceptance.
+Phase I 20/20 and Phase II 27/27 are our team-reported historical acceptance.
 This candidate is an additive preview, not the final compact HUD.
 
 - [ ] Static checker and shared hash pass; final checker continues to block.
@@ -39,9 +39,9 @@ icons, native hover/cancel behavior and controller fallback before the final HUD
 - [ ] Native dynamic child tooltip with owner and bounded rich wrapping, bilingual HJSON normalized to committed blobs.
 - [ ] Empty ImproveGame catalog succeeds; provider-only effects remain diagnostics only. Both probe samples and disposal must be separately verified.
 
-### 2ce222b maintainer evidence and native-first delta
+### 2ce222b our team evidence and native-first delta
 
-Historical 20/24 supported (19 maintainer checks plus independently verified ImproveGame). The single snapshot has SplitEquipment=False and Placeables=False; merged equipment is demonstrated, split still requires runtime evidence. Both probes end regular=True equipment=False; no inventoryPage sample. Do not mark the second layout or visual tooltip passed from log alone.
+Historical 20/24 supported (19 our team checks plus independently verified ImproveGame). The single snapshot has SplitEquipment=False and Placeables=False; merged equipment is demonstrated, split still requires runtime evidence. Both probes end regular=True equipment=False; no inventoryPage sample. Do not mark the second layout or visual tooltip passed from log alone.
 
 - [ ] Run 45/45 pure C# planner, 12/12 minion planner, static checker, Build + Reload and exact bilingual HJSON verification.
 - [ ] Known starfarer/informational buffs use ordinary owner grouping; manual exclusion keeps them individual. Existing Kifrosse and other verified categories remain normal.
@@ -50,7 +50,7 @@ Historical 20/24 supported (19 maintainer checks plus independently verified Imp
 
 ### aae309e and typed-equipment delta
 
-- Historical 11/13 maintainer result; native Catalog and DragonLens comparison supported by source/observed Zenith, full probe remains open.
+- Historical 11/13 our team result; native Catalog and DragonLens comparison supported by source/observed Zenith, full probe remains open.
 - [ ] 61/61 planner, 12/12 minion planner, all four checker/standard checks, SBM Build + Reload and reviewed bilingual HJSON.
 - [ ] Generic equipment rules resolve known armor/accessory in both merge and split; unresolved rules never form a third group; explicit matching subtype supersedes generic, opposite known subtype and conflicts do not enter equipment; inactive invalid rule gets localized notice on returning to gameplay, active one shows warning. Native picker remains unfiltered; saved invalid definitions are retained.
 - [ ] Zenith explicit Armor remains valid; ordinary owner, summon, placeable and native debuff classification unchanged.
@@ -71,7 +71,7 @@ Historical 20/24 supported (19 maintainer checks plus independently verified Imp
 
 ### Phase III-A frozen acceptance — 7943073
 
-Maintainer-reported Final Tooltip Validation: 7/7 PASS; explicit approval to freeze Phase III-A and begin Phase III-B.
+Our Team-reported Final Tooltip Validation: 7/7 PASS; explicit approval to freeze Phase III-A and begin Phase III-B.
 
 - [x] SBM HEAD, clean tree, canonical standard and checker.
 - [x] Minion planner 12/12 and grouping planner 94/94.

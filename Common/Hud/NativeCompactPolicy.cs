@@ -148,7 +148,7 @@ internal static class NativeCompactPolicy
     internal static bool CanDispatchCancellation(bool automatic, bool committed, bool interaction, bool rightEdge) =>
         automatic && committed && interaction && rightEdge;
 
-    // Exact installed-binary identities, reviewed from the maintainer's IL export.
+    // Exact installed-binary identities, reviewed from the our team's IL export.
     // No name-only or version-range admission; only the equipment outer may use this gate.
     internal static bool ReviewedEquipmentHook(NativeHookIdentity h) => h.AssemblyMatches &&
         (h.Detour && h.Mod == "ZenithArmor" && h.Version == "0.8.7.6" &&
@@ -160,7 +160,7 @@ internal static class NativeCompactPolicy
          h.Mvid == "5b69f4ff-4cfc-4de5-ba85-ac28aab903c0" && h.Token == 0x0600002F &&
          h.Hash == "1FE113EBE0120EBBB42BC01DF5B451C3CA6C0F9307CFF4D01E2780ABC5F0D530");
 
-    // Exact runtime identities recorded by the maintainer for ImproveGame
+    // Exact runtime identities recorded by the our team for ImproveGame
     // 1.8.3; only the known equipment coordinate conflict may be relaxed.
     internal static bool ReviewedQoTEquipmentHook(NativeHookIdentity h) =>
         !h.Detour && h.AssemblyMatches && h.Mod == "ImproveGame" && h.Version == "1.8.3" &&
@@ -171,7 +171,7 @@ internal static class NativeCompactPolicy
          h.Method == "ClickBuff" && h.Token == 0x06001039 &&
          h.Hash == "7ACEE6FF90A5ADBA0B63F25192BAE4B8F5A29EBE8813417A5F55C39DAFE99426");
 
-    // Explicit maintainer opt-in: allow only these loaded Mod.Code identities,
+    // Explicit our team opt-in: allow only these loaded Mod.Code identities,
     // on the audited outer method, not arbitrary hooks from a trusted mod.
     // Version/fingerprint differences remain visible in the hook diagnostic.
     internal static bool NamedOuterHook(NativeHookIdentity h, bool equipment) =>
