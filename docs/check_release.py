@@ -388,9 +388,22 @@ for rel, expected_blob in {
     p = root / rel
     require(p.is_file() and git_blob(p.read_bytes()) == expected_blob, "Official Icon v3 bytes " + rel)
 require("icon.png" in readme and "icon_workshop.png" in readme, "README artwork references")
+# Final collection artwork: preserve the exact uploaded bytes.
+for collection_rel, collection_blob in {
+    "docs/assets/collection/background/background.png": "8e716408a7b7e8de6cb38bdc3f41bcb173935186",
+    "docs/assets/collection/cover/cover.png": "9664dc5914e198ede7b10f831c2b55ede7ab4829",
+    "docs/assets/collection/title_divider.png": "85881916656f6e208a80ec0cefaaf9405f365e3d",
+    "docs/assets/collection/title_en.png": "96ccfb63cfe1419f55942970327a79bf1f0eec54",
+    "docs/assets/collection/title_slogan.png": "01dbab02583cb94d5efb922e879eb37d4af6b74d",
+    "docs/assets/collection/title_zh.png": "6c55c4ae0a6b4c24b79f84c0673df5f03264d46c",
+}.items():
+    collection_path = root / collection_rel
+    collection_raw = collection_path.read_bytes() if collection_path.is_file() else b""
+    require(hashlib.sha1(b"blob " + str(len(collection_raw)).encode() + b"\0" + collection_raw).hexdigest() == collection_blob, "Collection artwork bytes: " + collection_rel)
+require(not (root / "assets/collection").exists() and not (root / "screenshots").exists(), "Collection/screenshot paths under docs")
 expected = {
-    "screenshot_summon_prediction_en.png": "3d571e4f36774d4920f3559eceef6e9372164f1a1895d27160afdf2b526ddd2e",
-    "screenshot_summon_prediction_zh.png": "f6552f4c363b39ea916c9c676561996b903bdc25bd64f0219616e11dacbbcab7",
+    "screenshot_summon_prediction_v420_en.png": "bf1896fee557edac4a146230205c6318bc94863e3de3bd175bd1ac060e707bb9",
+    "screenshot_summon_prediction_v420_zh.png": "8ebe82154a9aba89aaf89ac8d760bf0e2eb858cc8f787313bf9ed5b9867f7cb4",
     "screenshot_hud_regular_en.png": "6cda0584121152f7b6716837d25d5502770bfe8afaa80566db7b0978cbe7b7ae",
     "screenshot_hud_regular_zh.png": "ddf2e842818f6ca70bbee0b9a2680b8aa1bea3b5a2236be4155a8fbcee5cf2c3",
     "screenshot_group_management_en.png": "1e4cb28e5bf544b4f392acc1963157654409cafa4ac863a56e2aa6079cd4aecf",

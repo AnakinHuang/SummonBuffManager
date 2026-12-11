@@ -148,33 +148,33 @@ LMC 可在原生授权下编辑符合条件的本地/服务端标量；需要重
 
 ## 📸 Screenshots / 游戏截图
 
-> These real in-game captures retain the original Icon v2 appearance. Current approved artwork uses Icon v3; historical screenshots are preserved without retouching. / 真实实机截图保留拍摄时的 Icon v2 外观，现行正式美术采用 Icon v3；历史截图保留原样，不进行修饰。
+> Real gameplay screenshots from different versions of AQoL. Some older captures show Icon v2 and earlier setting names; current mod icons remain Icon v3. New captures are cropped only. / 真实实机截图，部分旧图仍为 Icon v2 及旧版设置名称；当前模组图标沿用 Icon v3。新图仅裁切。
 
-Real captures from the accepted core with selected options enabled. Paired images illustrate the same feature, not necessarily identical settings or scenes; removal badges illustrate a prediction, not proof of actual removal. / 已验收核心在特定选项开启时的真实实机画面；双语组展示同类功能，不一定采用相同设置或场景；移除角标是预测，不是实际移除证据。
+Removal badges show predictions, not actual removals. / 移除角标展示的是预测结果。
 
 ### Summon roster and removal prediction / 召唤物合集与移除预测
 
 | English | 简体中文 |
 | --- | --- |
-| <img src="docs/screenshots/screenshot_summon_prediction_en.png" width="420" alt="Summon roster and removal prediction"> | <img src="docs/screenshots/screenshot_summon_prediction_zh.png" width="420" alt="召唤物合集与移除预测"> |
+| <img src="docs/screenshots/screenshot_summon_prediction_v420_en.png" width="420" alt="Summon roster and removal prediction"> | <img src="docs/screenshots/screenshot_summon_prediction_v420_zh.png" width="420" alt="召唤物合集与移除预测"> |
 
-### Native regular Buff HUD / 原生常规 Buff 合集 HUD
-
-| English | 简体中文 |
-| --- | --- |
-| <img src="docs/screenshots/screenshot_hud_regular_en.png" width="420" alt="Native regular Buff HUD"> | <img src="docs/screenshots/screenshot_hud_regular_zh.png" width="420" alt="原生常规 Buff 合集 HUD"> |
-
-### Group membership and management / 合集成员与管理
+### Buff group hover / Buff 合集悬停查看
 
 | English | 简体中文 |
 | --- | --- |
-| <img src="docs/screenshots/screenshot_group_management_en.png" width="420" alt="Group membership and management"> | <img src="docs/screenshots/screenshot_group_management_zh.png" width="420" alt="合集成员与管理"> |
+| <img src="docs/screenshots/screenshot_hud_regular_en.png" width="420" alt="Buff group hover"> | <img src="docs/screenshots/screenshot_hud_regular_zh.png" width="420" alt="Buff 合集悬停查看"> |
 
-### Cross-mod read-only Status Panel / 跨模组只读状态面板
+### Group membership and management / 合集成员与搜索管理
 
 | English | 简体中文 |
 | --- | --- |
-| <img src="docs/screenshots/screenshot_status_panel_en.png" width="420" alt="Cross-mod read-only Status Panel"> | <img src="docs/screenshots/screenshot_status_panel_zh.png" width="420" alt="跨模组只读状态面板"> |
+| <img src="docs/screenshots/screenshot_group_management_en.png" width="420" alt="Group membership and management"> | <img src="docs/screenshots/screenshot_group_management_zh.png" width="420" alt="合集成员与搜索管理"> |
+
+### Cross-mod read-only Status Panel / 跨模组状态面板
+
+| English | 简体中文 |
+| --- | --- |
+| <img src="docs/screenshots/screenshot_status_panel_en.png" width="420" alt="Cross-mod read-only Status Panel"> | <img src="docs/screenshots/screenshot_status_panel_zh.png" width="420" alt="跨模组状态面板"> |
 
 ## 📦 Installation / 安装
 
