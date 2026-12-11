@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import struct
 from normalize_text import localization_issues
+from publication_contract import audit_release_version
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
@@ -32,7 +33,7 @@ require(build.get("side") == "Both", "Both-side capacity")
 require("docs/*" in build.get("buildIgnore", ""), "Exclude docs")
 require(".gitattributes" in build.get("buildIgnore", "").split(", "), "Exclude Git attributes")
 require((root / ".gitattributes").is_file() and "* text=auto eol=lf" in read(".gitattributes"), "LF checkout policy")
-require(build.get("version") == "4.1.2", "Stable release version")
+require(audit_release_version(build, "SummonBuffManager", args.final), "Tracked build version / final release target")
 config = read("Common/BuffCapacityConfig.cs")
 require("ConfigScope.ServerSide" in config and config.count("[ReloadRequired]") == 2, "Server-side reload settings")
 require("[Range(44, 200)]" in config and "TotalBuffSlots = CapacityPolicy.Default" in config and "[DefaultValue(CapacityPolicy.Default)]" in config and "internal const int Default = 99;" in read("Common/CapacityPolicy.cs"), "Total capacity and default 99")
@@ -346,7 +347,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "0387aa096713381a323ee55d5252beaac29e140a"
+expected_hash = "1bfeeca6dd8caf4a580e3822b3d330928885865a"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():
@@ -360,9 +361,8 @@ def git_blob(raw):
     return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
 
 readme = read("README.md")
-require("version-v4.1.2-" in readme and "v4.1.2 Stable" in readme and
-        "first public v4.1.1 release complete" in readme,
-        "Stable hotfix and first-public-release documentation")
+require("version-v" + build.get("version", "") + "-" in readme and "id=3854022157" in readme,
+        "README tracked version badge and real Workshop identity")
 require("docs/*" in build.get("buildIgnore", "").split(", ") and
         "description_workshop.txt" in build.get("buildIgnore", "").split(", "),
         "Documentation excluded from package")
@@ -430,8 +430,8 @@ for match in re.finditer(r"\[(/?)(h1|h2|b|i|list|hr|url)(?:=[^\]]+)?\]", worksho
         tags.append(tag)
 require(balanced and not tags, "Workshop BBCode tag balance")
 if args.final:
-    require(build.get("version") == "4.1.2", "Final build version must be 4.1.2")
-    print("NOTE: Static checks only; v4.1.2 Workshop update confirmed by the maintainer.")
+    require(audit_release_version(build, "SummonBuffManager", final=True), "Final intended build version")
+    print("NOTE: Static checks only; package validation, submission and public availability are separate.")
     for name, dims in (("icon.png", (80, 80)), ("icon_small.png", (30, 30)), ("icon_workshop.png", (512, 512))):
         p = root / name
         require(p.is_file(), "Missing final asset: " + name)
@@ -762,7 +762,7 @@ for rel, expected_blob in {
 require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
 from publication_contract import audit_publication
 publication_raw = (root / "docs/publication_contract.py").read_bytes()
-require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "8b2bcff9e5f8a0ade076ba68b135657b0335b9b9", "Canonical publication contract")
+require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "071f2b4fa73afafc1ee0094f020353c074369330", "Canonical publication contract")
 errors.extend(audit_publication(root, "SummonBuffManager"))
 for error in errors:
     print("ERROR:", error)
