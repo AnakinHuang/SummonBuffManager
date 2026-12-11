@@ -21,11 +21,11 @@ public sealed class BuffHudConfig : ModConfig
 
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
     public bool Enabled = true;
 
-    [DefaultValue(false)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool NativeIntegration;
+    // Internal automatic-HUD gate; the player has one setting.
+    internal bool NativeIntegration => Enabled;
 
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
@@ -47,11 +47,37 @@ public sealed class BuffHudConfig : ModConfig
     [JsonProperty("ExperimentalQoTLayout")]
     private bool? LegacyExperimental { set => legacyExperimental = value; }
 
+    // Old configuration keys are read-only migration inputs, never UI fields.
+    private bool? legacyNative, legacyTerraria, legacyMods, legacyAcross, legacyEquipment, legacySplitEquipment, legacyCompanions, legacySplitCompanions, legacySplitPets;
+    [JsonProperty("NativeIntegration", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool? LegacyNative { set => legacyNative = value; }
+    [JsonProperty("GroupTerraria", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool? LegacyTerraria { set => legacyTerraria = value; }
+    [JsonProperty("GroupMods", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool? LegacyMods { set => legacyMods = value; }
+    [JsonProperty("GroupOrdinaryAcrossMods", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool? LegacyAcross { set => legacyAcross = value; }
+    [JsonProperty("GroupEquipment", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool? LegacyEquipment { set => legacyEquipment = value; }
+    [JsonProperty("SplitEquipment", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool? LegacySplitEquipment { set => legacySplitEquipment = value; }
+    [JsonProperty("GroupCompanions", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool? LegacyCompanions { set => legacyCompanions = value; }
+    [JsonProperty("SplitCompanions", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool? LegacySplitCompanions { set => legacySplitCompanions = value; }
+    [JsonProperty("SplitPets", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool? LegacySplitPets { set => legacySplitPets = value; }
+
     [OnDeserializing]
     private void BeginCompatibilityMigration(StreamingContext context)
     {
         CompatibilityMode = (HudCompatibilityMode)(-1);
         legacyCompatibility = legacyExperimental = null;
+        Enabled = true;
+        OrdinaryGrouping = HudGroupingPolicy.MissingOrdinary;
+        EquipmentGrouping = HudGroupingPolicy.MissingEquipment;
+        CompanionGrouping = HudGroupingPolicy.MissingCompanion;
+        legacyNative = legacyTerraria = legacyMods = legacyAcross = legacyEquipment = legacySplitEquipment = legacyCompanions = legacySplitCompanions = legacySplitPets = null;
     }
 
     [OnDeserialized]
@@ -60,6 +86,11 @@ public sealed class BuffHudConfig : ModConfig
         CompatibilityMode = NativeCompactPolicy.ResolveSavedMode(
             CompatibilityMode, legacyCompatibility, legacyExperimental);
         legacyCompatibility = legacyExperimental = null;
+        Enabled = HudGroupingPolicy.HudEnabled(Enabled, legacyNative);
+        OrdinaryGrouping = HudGroupingPolicy.ResolveOrdinary(OrdinaryGrouping, legacyTerraria, legacyMods, legacyAcross);
+        EquipmentGrouping = HudGroupingPolicy.ResolveEquipment(EquipmentGrouping, legacyEquipment, legacySplitEquipment);
+        CompanionGrouping = HudGroupingPolicy.ResolveCompanion(CompanionGrouping, legacyCompanions, legacySplitCompanions, legacySplitPets);
+        legacyNative = legacyTerraria = legacyMods = legacyAcross = legacyEquipment = legacySplitEquipment = legacyCompanions = legacySplitCompanions = legacySplitPets = null;
     }
 
     [DefaultValue(false)]
@@ -67,45 +98,28 @@ public sealed class BuffHudConfig : ModConfig
     public bool NativeOrder;
 
     [Header("Grouping")]
-    [DefaultValue(true)]
+    [DefaultValue(OrdinaryGroupingMode.BySource)]
     [BackgroundColor(101, 70, 50, 224)]
-    public bool GroupTerraria = true;
-
-    [DefaultValue(true)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool GroupMods = true;
-
-    [DefaultValue(false)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool GroupOrdinaryAcrossMods;
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
+    public OrdinaryGroupingMode OrdinaryGrouping = OrdinaryGroupingMode.BySource;
 
     [DefaultValue(false)]
     [BackgroundColor(101, 70, 50, 224)]
     public bool GroupSummons;
 
-    [DefaultValue(false)]
+    [DefaultValue(EquipmentGroupingMode.Off)]
     [BackgroundColor(101, 70, 50, 224)]
-    public bool GroupEquipment;
-
-    [DefaultValue(false)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool SplitEquipment;
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
+    public EquipmentGroupingMode EquipmentGrouping = EquipmentGroupingMode.Off;
 
     [DefaultValue(false)]
     [BackgroundColor(101, 70, 50, 224)]
     public bool GroupPlaceables;
 
-    [DefaultValue(true)]
+    [DefaultValue(CompanionGroupingMode.Combined)]
     [BackgroundColor(101, 70, 50, 224)]
-    public bool GroupCompanions = true;
-
-    [DefaultValue(false)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool SplitCompanions;
-
-    [DefaultValue(false)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool SplitPets;
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
+    public CompanionGroupingMode CompanionGrouping = CompanionGroupingMode.Combined;
 
     [DefaultValue(false)]
     [BackgroundColor(101, 70, 50, 224)]
@@ -295,8 +309,15 @@ public sealed class BuffHudConfig : ModConfig
     internal bool RuleReviewPending = true;
     public override void OnChanged() => RuleReviewPending = true;
 
-    internal GroupOptions Options => new(Enabled, GroupTerraria, GroupMods, GroupSummons,
-        GroupEquipment, GroupDebuffs, NativeOrder, SplitEquipment, GroupPlaceables, CustomEnabled, GroupOrdinaryAcrossMods, SplitCompanions, SplitPets, GroupCompanions, Custom2Enabled, Custom3Enabled);
+    internal GroupOptions Options => new(Enabled,
+        HudGroupingPolicy.Vanilla(OrdinaryGrouping), HudGroupingPolicy.Mods(OrdinaryGrouping),
+        GroupSummons, HudGroupingPolicy.Equipment(EquipmentGrouping), GroupDebuffs, NativeOrder,
+        SplitEquipment: EquipmentGrouping == EquipmentGroupingMode.Separate,
+        Placeables: GroupPlaceables, CustomEnabled: CustomEnabled,
+        OrdinaryAcrossMods: OrdinaryGrouping == OrdinaryGroupingMode.Combined,
+        SplitCompanions: CompanionGrouping == CompanionGroupingMode.Pets,
+        Companions: HudGroupingPolicy.Companions(CompanionGrouping),
+        Custom2Enabled: Custom2Enabled, Custom3Enabled: Custom3Enabled);
 
     internal List<BuffDefinition> CustomMembers(int id) => id switch { 2 => Custom2Buffs, 3 => Custom3Buffs, _ => CustomBuffs };
     internal string CustomName(int id) => id switch { 2 => Custom2GroupName, 3 => Custom3GroupName, _ => CustomGroupName };

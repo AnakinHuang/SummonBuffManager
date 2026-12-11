@@ -42,8 +42,67 @@ internal readonly record struct StatusPlacement(bool PinToTop, int? PreferredInd
         return true;
     }
 }
+// Public native/LMC selectors; legacy Boolean combinations are migration inputs only.
+public enum OrdinaryGroupingMode { BySource = 0, VanillaOnly = 1, ModsOnly = 2, Combined = 3, Off = 4 }
+public enum EquipmentGroupingMode { Combined = 0, Separate = 1, Off = 2 }
+public enum CompanionGroupingMode { Combined = 0, Pets = 1, Off = 2 }
+
+internal static class HudGroupingPolicy
+{
+    internal const OrdinaryGroupingMode MissingOrdinary = (OrdinaryGroupingMode)int.MinValue;
+    internal const EquipmentGroupingMode MissingEquipment = (EquipmentGroupingMode)int.MinValue;
+    internal const CompanionGroupingMode MissingCompanion = (CompanionGroupingMode)int.MinValue;
+
+    // An omitted legacy false NativeIntegration is indistinguishable from
+    // the old default. Adopt the new on default, but honor explicit false.
+    internal static bool HudEnabled(bool enabled, bool? legacyNative) => enabled && legacyNative != false;
+    internal static bool Vanilla(OrdinaryGroupingMode mode) =>
+        mode is OrdinaryGroupingMode.BySource or OrdinaryGroupingMode.VanillaOnly;
+    internal static bool Mods(OrdinaryGroupingMode mode) =>
+        mode is OrdinaryGroupingMode.BySource or OrdinaryGroupingMode.ModsOnly;
+    internal static bool Equipment(EquipmentGroupingMode mode) =>
+        mode is EquipmentGroupingMode.Combined or EquipmentGroupingMode.Separate;
+    internal static bool Companions(CompanionGroupingMode mode) =>
+        mode is CompanionGroupingMode.Combined or CompanionGroupingMode.Pets;
+
+    internal static OrdinaryGroupingMode ResolveOrdinary(OrdinaryGroupingMode saved, bool? vanilla, bool? mods, bool? across)
+    {
+        if (saved != MissingOrdinary)
+            return saved is OrdinaryGroupingMode.BySource or OrdinaryGroupingMode.VanillaOnly or
+                OrdinaryGroupingMode.ModsOnly or OrdinaryGroupingMode.Combined or OrdinaryGroupingMode.Off
+                ? saved : OrdinaryGroupingMode.Off;
+        if (across == true) return OrdinaryGroupingMode.Combined;
+        return (vanilla ?? true, mods ?? true) switch
+        {
+            (true, true) => OrdinaryGroupingMode.BySource,
+            (true, false) => OrdinaryGroupingMode.VanillaOnly,
+            (false, true) => OrdinaryGroupingMode.ModsOnly,
+            _ => OrdinaryGroupingMode.Off
+        };
+    }
+
+    internal static EquipmentGroupingMode ResolveEquipment(EquipmentGroupingMode saved, bool? enabled, bool? split)
+    {
+        if (saved != MissingEquipment)
+            return saved is EquipmentGroupingMode.Combined or EquipmentGroupingMode.Separate or EquipmentGroupingMode.Off
+                ? saved : EquipmentGroupingMode.Off;
+        if (enabled != true) return EquipmentGroupingMode.Off;
+        return split == true ? EquipmentGroupingMode.Separate : EquipmentGroupingMode.Combined;
+    }
+
+    internal static CompanionGroupingMode ResolveCompanion(CompanionGroupingMode saved, bool? enabled, bool? split, bool? pets)
+    {
+        if (saved != MissingCompanion)
+            return saved is CompanionGroupingMode.Combined or CompanionGroupingMode.Pets or CompanionGroupingMode.Off
+                ? saved : CompanionGroupingMode.Off;
+        if (enabled == false) return CompanionGroupingMode.Off;
+        if (split != true) return CompanionGroupingMode.Combined;
+        return pets == true ? CompanionGroupingMode.Off : CompanionGroupingMode.Pets;
+    }
+}
+
 internal readonly record struct GroupOptions(bool Enabled, bool Terraria, bool Mods, bool Summon,
-    bool Equipment, bool Debuff, bool NativeOrder, bool SplitEquipment = false, bool Placeables = false, bool CustomEnabled = false, bool OrdinaryAcrossMods = false, bool SplitCompanions = false, bool SplitPets = false, bool Companions = true, bool Custom2Enabled = false, bool Custom3Enabled = false)
+    bool Equipment, bool Debuff, bool NativeOrder, bool SplitEquipment = false, bool Placeables = false, bool CustomEnabled = false, bool OrdinaryAcrossMods = false, bool SplitCompanions = false, bool Companions = true, bool Custom2Enabled = false, bool Custom3Enabled = false)
 {
     internal int EnabledCustomMask => (CustomEnabled ? 1 : 0) | (Custom2Enabled ? 2 : 0) | (Custom3Enabled ? 4 : 0);
 }
@@ -387,13 +446,12 @@ internal static class BuffGrouping
             entry.Owner == "Terraria" ? (o.Terraria ? Group(GroupKind.Terraria) : individual) :
             (o.Mods ? Group(GroupKind.Mod, entry.Owner) : individual);
 
-        // Retain saved child switches, but inactive parents always win.
-        // A fully split companion is a real native individual, not a singleton group.
+        // The three effective companion modes never create singleton pet groups.
         GroupKey Companion(BuffKind kind)
         {
             if (!o.Companions) return individual;
             if (!o.SplitCompanions) return Group(GroupKind.Companions);
-            return kind == BuffKind.Mount || o.SplitPets ? individual : Group(GroupKind.Pets);
+            return kind == BuffKind.Mount ? individual : Group(GroupKind.Pets);
         }
 
         return entry.Kind switch
