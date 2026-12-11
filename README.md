@@ -9,9 +9,9 @@
 
 ![Source version](https://img.shields.io/badge/version-v4.1.3-F0A66E) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **v4.1.3 - Documentation & Publication Alignment** - Source prepared; package validation and publication pending. / 文档与发行规范统一，源码已准备，编译包验收及发行待完成。
+> **v4.1.3 - Documentation & Publication Alignment** - Package and in-game checks accepted on 2026-12-11. See GitHub Releases and Workshop for current availability. / 文档与发行规范统一，编译包及实机专项验收于 2026-12-11 完成；实际发行状态见 GitHub Releases 与创意工坊。
 >
-> Previous GitHub release: v4.1.2; prior maintainer acceptance retained. Earlier Workshop update submitted; public availability not yet verified. / 上一 GitHub 正式版本为 v4.1.2，保留此前维护者验收；此前工坊更新已提交，尚未确认公开可用。
+> The preceding v4.1.2 release retains its acceptance; its Workshop update was confirmed public by the maintainer. / 保留上一 v4.1.2 发行的验收，维护者已确认该版本工坊更新公开可用。
 >
 > v4.1.1 was the initial Workshop submission; v4.1.2 fixes EVS trusted catalog rich-text names. / v4.1.1 为首次工坊提交，v4.1.2 修复 EVS 可信目录富文本名称。
 

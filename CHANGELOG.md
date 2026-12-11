@@ -2,7 +2,7 @@
 
 ## 4.1.3 - Documentation & Publication Alignment
 
-> Source prepared; package validation and publication pending. / 源码已准备，编译包验收及发行待完成。
+> Package and in-game checks accepted on 2026-12-11. / 编译包及实机专项验收于 2026-12-11 完成。
 
 - Refine bilingual README, in-game and Workshop descriptions; align feature summaries, usage guidance, compatibility warnings and series links.
 - Clarify summon removal predictions, independent HUD grouping, matching loaded capacity and exact-capacity risks; move the v4.1.2 hotfix announcement out of the evergreen Workshop description.

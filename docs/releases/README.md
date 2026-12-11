@@ -1,8 +1,8 @@
 # Release metadata / 发行文档规范
 
-Use `Summon & Buff Manager vX.Y.Z - Update theme` and the shared bilingual publication format. The current v4.1.3 notes are in [RELEASE_NOTES.md](../../RELEASE_NOTES.md); the source version is prepared, but package validation and publication are pending. The latest GitHub package is [v4.1.2](https://github.com/AnakinHuang/SummonBuffManager/releases/tag/v4.1.2). Earlier Workshop updates were submitted; public availability has not yet been verified. Historical archives retain their original wording and do not establish current availability.
+Use `Summon & Buff Manager vX.Y.Z - Update theme` and the shared bilingual publication format. The current v4.1.3 notes are in [RELEASE_NOTES.md](../../RELEASE_NOTES.md); the package and in-game checks were accepted on 2026-12-11. See GitHub Releases for current availability. The preceding GitHub package is [v4.1.2](https://github.com/AnakinHuang/SummonBuffManager/releases/tag/v4.1.2). The preceding Workshop update was confirmed public by the maintainer. Historical archives retain their original wording and do not establish current availability.
 
-现行 v4.1.3 源码已准备，编译包验收及发行待完成；上一 GitHub 编译包为 v4.1.2。此前工坊更新已提交，公开可用性尚待确认。历史归档保留原始口径，不代表当前发行状态。
+现行 v4.1.3 编译包及实机专项验收于 2026-12-11 完成；上一 GitHub 编译包为 v4.1.2。维护者已确认上一版本工坊公开可用，当前发行状态见 GitHub Releases。历史归档保留原始口径，不代表当前发行状态。
 
 The v4.1.2 EVS trusted catalog rich-text hotfix is preserved. The v4.1.1 initial Workshop submission and earlier development milestones are separate history.
 
@@ -12,7 +12,7 @@ The v4.1.2 EVS trusted catalog rich-text hotfix is preserved. The v4.1.1 initial
 | v4.1.0 | Accepted Joint III-F core / 核心验收基线 | [Core commit](https://github.com/AnakinHuang/SummonBuffManager/tree/71e2dbdba88e0ccfecdfe9cd48c6b79df6f854db) |
 | v4.1.1 | Initial publication / 首次提交 | [Archived notes](v4.1.1.md) |
 | v4.1.2 | Rich-text hotfix / 富文本修复 | [Archived notes](v4.1.2.md) |
-| v4.1.3 | Package validation pending / 编译包验收待完成 | [Current notes](../../RELEASE_NOTES.md) |
+| v4.1.3 | Package accepted / 编译包验收完成 | [Current notes](../../RELEASE_NOTES.md) |
 
 Use `Summon & Buff Manager vX.Y.Z - Update theme` and the shared bilingual publication format. The old developer README remains available [at the accepted core](https://github.com/AnakinHuang/SummonBuffManager/blob/71e2dbdba88e0ccfecdfe9cd48c6b79df6f854db/README.md). The original joint test manifest remains immutable and records the historical authored plan, not executed test results; see the separate [Core Freeze acceptance record](https://github.com/AnakinHuang/SummonBuffManager/blob/5c032bc99497c95d462da96e9368b3db2d48c607/docs/core_freeze_v4.1.0_20261210.md).
 
