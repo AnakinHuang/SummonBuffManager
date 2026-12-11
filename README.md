@@ -9,7 +9,11 @@
 
 ![Version](https://img.shields.io/badge/version-v4.1.2-F0A66E) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **v4.1.2 Stable / 稳定版** - EVS trusted catalog rich-text hotfix; first public v4.1.1 release complete, v4.1.2 Workshop update complete. / 修复 EVS 可信目录富文本显示；v4.1.1 已首发，v4.1.2 已更新。
+> **v4.1.2 Stable / 稳定版** - Final maintainer acceptance complete; GitHub package available. Workshop update submitted; public availability not yet verified. / 最终维护者验收已完成，GitHub 编译包已发布；工坊更新已提交，尚未确认公开可用。
+>
+> **v4.1.3** - Documentation & Publication Alignment in progress; not yet released. / 文档与发行规范统一进行中，尚未发行。
+>
+> v4.1.1 was the initial Workshop submission; v4.1.2 fixes EVS trusted catalog rich-text names. / v4.1.1 为首次工坊提交，v4.1.2 修复 EVS 可信目录富文本名称。
 
 <img src="icon_workshop.png" width="360" alt="Summon & Buff Manager artwork">
 
@@ -26,6 +30,8 @@
 ### 💡 Why I made this mod
 
 In large Terraria modpacks, losing a carefully chosen summon when capacity drops, reaching the native Buff limit, or searching through a crowded HUD can interrupt the fun. SBM brings these problems together: choose summon priorities, manage capacity and organize native Buff information without replacing the underlying gameplay.
+
+SBM combines summon policy, native Buff organization and optional cross-mod status presentation in one tool; grouping and gameplay capacity are separate choices.
 
 ### ✨ Features
 
@@ -87,6 +93,8 @@ LMC can edit eligible local/server scalars under native authorization; reload-re
 
 在泰拉瑞亚大型整合包中，召唤栏下降时失去精心选择的召唤物、遇到原生 Buff 容量限制，或在拥挤的 HUD 中寻找状态，都可能打断游玩体验。SBM 将这些问题整合起来：选择召唤物优先级、管理容量及整理原生 Buff 信息，同时保留底层原生游戏机制。
 
+SBM 将召唤策略、原生 Buff 组织及可选跨模组状态展示整合于同一工具；HUD 分组与游戏机制容量可独立选择。
+
 ### ✨ 主要功能
 
 - **Buff 容量：**44-200 个 Buff/Debuff 总栏位，默认 99，服务端设置，修改需重载。实验性强制容量默认开启，在加载时覆盖原生汇总值；关闭后保留更大的原生请求。
@@ -140,7 +148,7 @@ LMC 可在原生授权下编辑符合条件的本地/服务端标量；需要重
 
 ## 📸 Screenshots / 游戏截图
 
-> These captures retain their original Icon v2 appearance; the approved Icon v3 artwork from v4.1.1 remains unchanged in v4.1.2. / 实机图保留拍摄时的 Icon v2 外观，v4.1.2 沿用 v4.1.1 的正式 Icon v3 素材。
+> These real in-game captures retain the original Icon v2 appearance. Current approved artwork uses Icon v3; historical screenshots are preserved without retouching. / 真实实机截图保留拍摄时的 Icon v2 外观，现行正式美术采用 Icon v3；历史截图保留原样，不进行修饰。
 
 Real captures from the accepted core with selected options enabled. Paired images illustrate the same feature, not necessarily identical settings or scenes; removal badges illustrate a prediction, not proof of actual removal. / 已验收核心在特定选项开启时的真实实机画面；双语组展示同类功能，不一定采用相同设置或场景；移除角标是预测，不是实际移除证据。
 
@@ -171,19 +179,30 @@ Real captures from the accepted core with selected options enabled. Paired image
 ## 📦 Installation / 安装
 
 - 🎮 [Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) - subscribe and enable on both sides / 双端订阅并启用。
-- 📦 [GitHub Releases / 正式版本](https://github.com/AnakinHuang/SummonBuffManager/releases) - install a matching published `.tmod` when available / 正式编译包发布后下载对应版本。
+- 📦 [GitHub Releases / 正式版本](https://github.com/AnakinHuang/SummonBuffManager/releases) - install a matching published `.tmod` in the Mods folder / 下载已发行的对应版本并放入 Mods 目录。
 - 🛠️ Source / 源码：place `SummonBuffManager` under ModSources, keep native `tModLoader.targets`, then Workshop -> Develop Mods -> Build + Reload. / 将同名源码目录放入 ModSources，保留原生 targets 文件，构建并重载。
 - Multiplayer / 联机：install matching versions on both sides and match loaded capacity / 双端安装匹配版本并保持加载容量一致。
 
 ## 📋 Changelog & documentation / 更新日志与文档
 
-[CHANGELOG.md](CHANGELOG.md) / [Release notes / 发行说明](RELEASE_NOTES.md) / [Development Standard / 开发规范](docs/development_standard.md) / [Historical development / 历史开发版本](docs/releases/README.md)
+[CHANGELOG.md](CHANGELOG.md) / [Release notes / 发行说明](RELEASE_NOTES.md) / [Development Standard / 开发规范](docs/development_standard.md) / [Historical releases / 历史版本](docs/releases/README.md)
 
 [Public API V1](docs/api_public_standard_v1.md) / [Statistics V2](docs/api_statistics_v2.md) / [Status Buff API](docs/status_buff_api.md) / [Statistics / 统计](docs/statistics_api.md) / [Trusted HUD catalog / 可信目录](docs/trusted_hud_catalog.md) / [Development plan / 开发计划](docs/development_plan.md) / [Joint acceptance / 联合验收](docs/joint_validation_contract.md) / [Screenshot index / 截图索引](docs/screenshots/README.md)
 
 ## 🧩 Anakin's QoL Collection / 同系列模组
 
-[View the collection / 查看合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
+<div align="center">
+
+<a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975"><img src="docs/assets/collection/background/background.png" width="720" alt="Anakin's QoL Collection artwork / 模组合集美术"></a>
+
+**Your game. Your control. / 你的游戏，由你掌控。**
+
+*Five independent quality-of-life mods. One consistent experience.*  
+*五个独立的体验优化模组，一套统一的游玩体验。*
+
+[🎮 View the collection / 查看合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
+
+</div>
 
 - <img src="docs/assets/movement_speed_limiter/icon_small.png" width="30" height="30" alt="MovementSpeedLimiter icon"> **Movement Speed Limiter 移动速度限制器** - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589) / [💻 GitHub](https://github.com/AnakinHuang/MovementSpeedLimiter)
 - <img src="docs/assets/live_mod_config/icon_small.png" width="30" height="30" alt="LiveModConfig icon"> **Live Mod Config 模组实时配置器** - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) / [💻 GitHub](https://github.com/AnakinHuang/LiveModConfig)
