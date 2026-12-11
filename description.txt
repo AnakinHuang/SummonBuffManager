@@ -2,13 +2,17 @@ Summon & Buff Manager
 Your summons. Your buffs. Your control.
 Keep what matters, see what matters.
 
-44-200 total Buff slots (reload required), summon priority and removal prediction, native Buff collections, three custom groups, Status Panels and 15 read-only statistics. Native HUD integration opt-in; exact capacity default on (risk). Both-side, server authority, optional LMC integration, bilingual, no extra dependencies.
+Manage summon replacement and capacity-drop priorities, removal predictions, 44-200 total Buff/Debuff slots, native Buff collections and three custom groups. Opt-in native HUD integration, cross-mod read-only Status Panels and 15 read-only statistics. Optional LMC integration.
+
+Capacity changes require a reload and matching client/server capacity; experimental exact capacity defaults on (risk). Server authority applies. Both sides required in multiplayer. No additional mod dependencies. English and Simplified Chinese.
 
 召唤与Buff管理器
 你的召唤物，你的 Buff，由你掌控。
 保留重要的，看清重要的。
 
-44-200 个 Buff 总栏位（需重载）、召唤物优先级及移除预测、原生 Buff 合集、三组自定义合集、状态面板及 15 项只读统计。原生 HUD 集成需启用，强制容量默认开启（风险）。双端安装、服务端授权、可选 LMC 联动、中英双语，无额外前置依赖。
+管理召唤物替换与召唤栏下降优先级、移除预测、44-200 个 Buff/Debuff 总栏位、原生 Buff 合集及三组自定义合集。支持可选原生 HUD 集成、跨模组只读状态面板及 15 项只读统计。可选 LMC 联动。
+
+容量修改需重载且双端容量一致；实验性强制容量默认开启（风险）。遵循服务端授权。联机双方均需安装。无额外模组前置依赖，中英双语。
 
 Anakin's QoL Collection / 同系列模组合集:
 https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975
