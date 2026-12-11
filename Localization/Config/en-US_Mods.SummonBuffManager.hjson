@@ -73,45 +73,23 @@ Configs: {
 			Diagnostics: "[i:3123] Diagnostics"
 		}
 
-		Enabled: {
-			Label: Enable minion priority (master switch)
+		ApplicationScope: {
+			Label: When to apply summon priority
 			Tooltip:
 				'''
-				Use the local player's ordered removal lists and selected removal mode.
-				The server must allow this feature. Default on.
-				'''
-		}
-
-		HandleNewSummons: {
-			Label: Enable new-summon replacement priority
-			Tooltip:
-				'''
-				Apply priority when a standard staff needs room for a new minion.
-				Native replacement runs afterward. Default on.
-				Yields to FIFO Minions when that mod is loaded.
-				'''
-		}
-
-		HandleCapacityDrop: {
-			Label: Enable capacity reduction handling
-			Tooltip:
-				'''
-				Apply priority before projectile updates when slots decrease.
-				Also checks initial enable and setting changes. Default on.
-				Unknown or unsupported cases retain native handling.
+				Choose when to make room using your lists and removal order.
+				Default: both situations. The server must allow this feature.
+				Turning it off restores normal removal and keeps your lists.
 				'''
 		}
 
 		RemovalMode: {
-			Label: Removal mode
+			Label: Removal order
 			Tooltip:
 				'''
-				Default FILO: remove the newest summons first.
-				Smart modes first minimize excess freed slots,
-				then the number of removed entities.
-				Spawn order breaks ties within the same priority rank.
-				Native exclusions and ordered priority lists still win.
-				Applies to both enabled removal paths.
+				Default: newest first (FILO).
+				Smart modes try to free just enough slots, then remove fewer minions.
+				Your priority lists and exclusions still take precedence.
 				'''
 		}
 
@@ -119,9 +97,8 @@ Configs: {
 			Label: Drop first
 			Tooltip:
 				'''
-				Choose projectile types in first-to-drop order, top to bottom.
-				Within a priority rank, use the selected removal mode.
-				Unlisted standard minions are considered after this list.
+				Choose which minion types to dismiss first, from top to bottom.
+				Unlisted standard minions come after this list.
 				'''
 		}
 
@@ -129,9 +106,9 @@ Configs: {
 			Label: Drop last
 			Tooltip:
 				'''
-				Only after the first list and unlisted standard minions.
-				Top to bottom within this list. Not permanent protection.
-				If a type is in both lists, Drop first wins.
+				Consider these only after Drop first and unlisted standard minions.
+				Top to bottom. This is not permanent protection.
+				If a type appears in both lists, Drop first wins.
 				'''
 		}
 
@@ -139,10 +116,9 @@ Configs: {
 			Label: Excluded summons
 			Tooltip:
 				'''
-				Exclude these projectile types from proactive SBM removal.
-				Takes precedence over both priority lists.
-				Use for linked, stacked, or special mod summons.
-				Native behavior may still remove them when necessary.
+				Keep these minion types out of SBM's own removal decisions.
+				Useful for linked, stacked or special modded summons.
+				The game may still dismiss them when necessary.
 				'''
 		}
 
@@ -157,34 +133,78 @@ Configs: {
 		}
 	}
 
+	MinionPriorityScope: {
+		Tooltip: ""
+
+		Both: {
+			Label: Both situations
+			Tooltip:
+				'''
+				Apply when summoning needs room or when minion slots decrease.
+				'''
+		}
+
+		NewSummons: {
+			Label: Only when summoning
+			Tooltip:
+				'''
+				Apply when a summoning weapon needs room.
+				FIFO Minions takes over this case if installed.
+				'''
+		}
+
+		CapacityDrop: {
+			Label: Only when minion slots decrease
+			Tooltip:
+				'''
+				Apply when gear changes, potion expiry or other slot losses leave too many minions.
+				Also checks current capacity after enabling or changing settings.
+				'''
+		}
+
+		Off: {
+			Label: Off
+			Tooltip:
+				'''
+				Use normal game removal. Keep your lists and removal order.
+				'''
+		}
+	}
+
 	MinionRemovalMode: {
 		Tooltip: ""
 
 		FILO: {
-			Label: FILO (Newest first)
-			Tooltip: Strict newest-first removal within each rank.
+			Label: Newest first (FILO)
+			Tooltip:
+				'''
+				Dismiss newer minions first within each priority rank.
+				'''
 		}
 
 		SmartFILO: {
-			Label: SM FILO (Smart newest)
+			Label: Smart newest first
 			Tooltip:
 				'''
-				Minimize excess freed slots, then the number of victims.
-				Prefer newer summons on ties. Bounded best-effort search.
+				Try to free just enough slots, then remove fewer minions.
+				Prefer newer minions when those results tie.
 				'''
 		}
 
 		FIFO: {
-			Label: FIFO (Oldest first)
-			Tooltip: Strict oldest-first removal within each rank.
+			Label: Oldest first (FIFO)
+			Tooltip:
+				'''
+				Dismiss older minions first within each priority rank.
+				'''
 		}
 
 		SmartFIFO: {
-			Label: SM FIFO (Smart oldest)
+			Label: Smart oldest first
 			Tooltip:
 				'''
-				Minimize excess freed slots, then the number of victims.
-				Prefer older summons on ties. Bounded best-effort search.
+				Try to free just enough slots, then remove fewer minions.
+				Prefer older minions when those results tie.
 				'''
 		}
 	}

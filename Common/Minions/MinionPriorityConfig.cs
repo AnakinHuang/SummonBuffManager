@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Runtime.Serialization;
 using Newtonsoft.Json;
 using Terraria.ModLoader.Config;
 
@@ -11,17 +12,38 @@ public sealed class MinionPriorityConfig : ModConfig
     public override ConfigScope Mode => ConfigScope.ClientSide;
 
     [Header("Policy")]
-    [DefaultValue(true)]
+    [DefaultValue(MinionPriorityScope.Both)]
     [BackgroundColor(101, 70, 50, 224)]
-    public bool Enabled = true;
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
+    public MinionPriorityScope ApplicationScope = MinionPriorityScope.Both;
 
-    [DefaultValue(true)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool HandleNewSummons = true;
+    // Read legacy keys only. Explicit new values win, even the default.
+    private bool? legacyEnabled, legacyStaff, legacyCapacity;
+    [JsonProperty("Enabled", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool? LegacyEnabled { set => legacyEnabled = value; }
+    [JsonProperty("HandleNewSummons", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool? LegacyStaff { set => legacyStaff = value; }
+    [JsonProperty("HandleCapacityDrop", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool? LegacyCapacity { set => legacyCapacity = value; }
 
-    [DefaultValue(true)]
-    [BackgroundColor(101, 70, 50, 224)]
-    public bool HandleCapacityDrop = true;
+    [OnDeserializing]
+    private void BeginScopeMigration(StreamingContext context)
+    {
+        ApplicationScope = MinionPriorityScopePolicy.Missing;
+        legacyEnabled = legacyStaff = legacyCapacity = null;
+    }
+
+    [OnDeserialized]
+    private void CompleteScopeMigration(StreamingContext context)
+    {
+        ApplicationScope = MinionPriorityScopePolicy.Resolve(ApplicationScope,
+            legacyEnabled, legacyStaff, legacyCapacity);
+        legacyEnabled = legacyStaff = legacyCapacity = null;
+    }
+
+    internal bool AppliesToNewSummons => MinionPriorityScopePolicy.Staff(ApplicationScope);
+    internal bool AppliesToCapacityDrop => MinionPriorityScopePolicy.Capacity(ApplicationScope);
+    internal bool PriorityEnabled => AppliesToNewSummons || AppliesToCapacityDrop;
 
     [Header("Priority")]
     [DefaultValue(MinionRemovalMode.FILO)]

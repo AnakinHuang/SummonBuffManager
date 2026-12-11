@@ -188,3 +188,22 @@ Check((string)apiFresh[0] == "SmartFIFO" && (double)((object[][])apiFresh[7])[0]
 Check(((object[][])new RemovalPreviewSnapshot(new Dictionary<int, double>(), MinionRemovalMode.FILO, true, 1, 1, 1, 1, true).CopyApi()[7]).Length == 0, "API unmapped plan has empty targets not guessed IDs");
 if (passed != 5) throw new Exception($"Unexpected removal preview API cases: {passed}/5.");
 Console.WriteLine($"Removal preview API: {passed}/5 PASS");
+
+// Scope migration preserves every legacy effective behavior.
+passed = 0;
+for (int bits = 0; bits < 8; bits++)
+{
+    bool enabled = (bits & 1) != 0, staff = (bits & 2) != 0, capacity = (bits & 4) != 0;
+    var scope = MinionPriorityScopePolicy.Resolve(MinionPriorityScopePolicy.Missing, enabled, staff, capacity);
+    Check(MinionPriorityScopePolicy.Staff(scope) == (enabled && staff) &&
+        MinionPriorityScopePolicy.Capacity(scope) == (enabled && capacity), "legacy application scope " + bits);
+}
+Check(MinionPriorityScopePolicy.Resolve(MinionPriorityScopePolicy.Missing, null, null, null) ==
+    MinionPriorityScope.Both, "missing keys preserve defaults");
+foreach (var scope in Enum.GetValues<MinionPriorityScope>())
+    Check(MinionPriorityScopePolicy.Resolve(scope, false, false, false) == scope, "explicit scope wins " + scope);
+Check(MinionPriorityScopePolicy.Resolve((MinionPriorityScope)99, true, true, true) == MinionPriorityScope.Off &&
+    !MinionPriorityScopePolicy.Staff((MinionPriorityScope)99) && !MinionPriorityScopePolicy.Capacity((MinionPriorityScope)99),
+    "unknown scope disables priority");
+if (passed != 14) throw new Exception($"Unexpected application scope cases: {passed}/14.");
+Console.WriteLine($"Application scope: {passed}/14 PASS");

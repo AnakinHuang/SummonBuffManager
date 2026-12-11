@@ -7,6 +7,40 @@ namespace SummonBuffManager.Common.Minions;
 internal readonly record struct MinionCandidate(
     int Slot, int Identity, int Type, long Sequence, float Slots, int Rank);
 
+// Four effective application scopes, independent of the removal algorithm.
+public enum MinionPriorityScope
+{
+    Both = 0,
+    NewSummons = 1,
+    CapacityDrop = 2,
+    Off = 3
+}
+
+internal static class MinionPriorityScopePolicy
+{
+    internal const MinionPriorityScope Missing = (MinionPriorityScope)int.MinValue;
+    internal static bool Staff(MinionPriorityScope scope) =>
+        scope is MinionPriorityScope.Both or MinionPriorityScope.NewSummons;
+    internal static bool Capacity(MinionPriorityScope scope) =>
+        scope is MinionPriorityScope.Both or MinionPriorityScope.CapacityDrop;
+
+    internal static MinionPriorityScope Resolve(MinionPriorityScope saved,
+        bool? enabled, bool? staff, bool? capacity)
+    {
+        if (saved != Missing)
+            return saved is MinionPriorityScope.Both or MinionPriorityScope.NewSummons or
+                MinionPriorityScope.CapacityDrop or MinionPriorityScope.Off ? saved : MinionPriorityScope.Off;
+        if (enabled == false) return MinionPriorityScope.Off;
+        return (staff ?? true, capacity ?? true) switch
+        {
+            (true, true) => MinionPriorityScope.Both,
+            (true, false) => MinionPriorityScope.NewSummons,
+            (false, true) => MinionPriorityScope.CapacityDrop,
+            _ => MinionPriorityScope.Off
+        };
+    }
+}
+
 // Numeric order controls both native and LMC UI. Persisted encoding is independent.
 public enum MinionRemovalMode
 {

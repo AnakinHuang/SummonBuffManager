@@ -46,12 +46,12 @@ public sealed class MinionPrioritySystem : ModSystem
     private bool applying;
 
     private static MinionPriorityConfig Settings => ModContent.GetInstance<MinionPriorityConfig>();
-    private static bool Enabled => ModContent.GetInstance<MinionAuthorityConfig>().AllowPriority && Settings.Enabled;
+    private static bool Enabled => ModContent.GetInstance<MinionAuthorityConfig>().AllowPriority && Settings.PriorityEnabled;
 
     // Read effective local permissions, never resolve ranks or apply a plan.
     internal bool PriorityEffective(Player player) => Owns(player) && Enabled;
-    internal bool StaffEffective(Player player) => PriorityEffective(player) && Settings.HandleNewSummons && staffHook && !fifoConflict;
-    internal bool CapacityEffective(Player player) => PriorityEffective(player) && Settings.HandleCapacityDrop;
+    internal bool StaffEffective(Player player) => PriorityEffective(player) && Settings.AppliesToNewSummons && staffHook && !fifoConflict;
+    internal bool CapacityEffective(Player player) => PriorityEffective(player) && Settings.AppliesToCapacityDrop;
 
     public override void Load()
     {
@@ -297,7 +297,7 @@ public sealed class MinionPrioritySystem : ModSystem
                 // than assuming the previous plan is still needed.
                 if (!Owns(player) || !Enabled || player.maxMinions != limit ||
                     MinionPriorityConfig.Revision != revision || Settings.RemovalMode != mode ||
-                    !(staff ? Settings.HandleNewSummons : Settings.HandleCapacityDrop))
+                    !(staff ? Settings.AppliesToNewSummons : Settings.AppliesToCapacityDrop))
                     break;
                 double current = Measure(player.whoAmI, staff, collect: false);
                 if (!double.IsFinite(current) || current - target <= MinionPlanner.Epsilon)
@@ -339,7 +339,7 @@ public sealed class MinionPrioritySystem : ModSystem
 
     private void BeforeStaffSummon(On_Player.orig_FreeUpPetsAndMinions orig, Player player, Item item)
     {
-        if (!fifoConflict && Owns(player) && Enabled && Settings.HandleNewSummons &&
+        if (!fifoConflict && Owns(player) && Enabled && Settings.AppliesToNewSummons &&
             player.altFunctionUse != 2 && item != null && item.type > 0 &&
             item.type < ItemLoader.ItemCount && !item.sentry && StandardType(item.shoot))
         {
@@ -372,7 +372,7 @@ public sealed class MinionPrioritySystem : ModSystem
         if (!Owns(player)) return "not-local-owner";
         if (!Main.hasFocus) return "unfocused";
         if (!Enabled) return "priority-disabled";
-        if (!Settings.HandleNewSummons) return "staff-replacement-disabled";
+        if (!Settings.AppliesToNewSummons) return "staff-replacement-disabled";
         if (!staffHook) return "staff-hook-unavailable";
         if (fifoConflict) return "fifo-conflict";
         if (applying) return "applying";
@@ -505,7 +505,7 @@ public sealed class MinionPrioritySystem : ModSystem
             return;
         }
 
-        bool active = Enabled && Settings.HandleCapacityDrop;
+        bool active = Enabled && Settings.AppliesToCapacityDrop;
         int limit = Math.Max(0, player.maxMinions);
         bool shouldCheck = active && (!previousEnabled || limit < previousLimit ||
             resolvedRevision != MinionPriorityConfig.Revision);
