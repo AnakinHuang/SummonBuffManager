@@ -201,7 +201,7 @@ require("[SBM][HUD][BEGIN]" in hud_preview and "[SBM][HUD][CLASSIFY]" in hud_pre
 require('Main.debuff[id] ? "Debuff" : "Buff"' in snapshot and "ModContent.GetModBuff(id)" in snapshot and "nativeClass={NativeClass(id)}" in snapshot, "Independent native classification baseline")
 require("const int PageSize = 100" in snapshot and "Take(PageSize)" in snapshot and "[SBM][HUD][CATALOG]" in hud_preview, "Explicit bounded native registry catalog")
 require("ordinaryItems" not in snapshot and "native-positive-owner" in read("Common/Hud/BuffGrouping.cs"), "Native positive fallback independent of timers")
-require("public bool SplitEquipment;" in hud_config and "public bool GroupPlaceables;" in hud_config, "Optional equipment split and stations")
+require(all(token in hud_config for token in ("[DefaultValue(EquipmentGroupingMode.Off)]", "public EquipmentGroupingMode EquipmentGrouping = EquipmentGroupingMode.Off;", 'JsonProperty("SplitEquipment",', "HudGroupingPolicy.ResolveEquipment(EquipmentGrouping, legacyEquipment, legacySplitEquipment)", "SplitEquipment: EquipmentGrouping == EquipmentGroupingMode.Separate", "public bool GroupPlaceables;")), "Optional equipment grouping and stations")
 grouping = read("Common/Hud/BuffGrouping.cs")
 require("BuffKind.Equipment => individual" in grouping and "manual-equipment-resolved" in grouping and "equipment-rule-needs-subtype" in grouping, "Equipment merge is presentation only; no generic third category")
 require("ManualRuleIssues(config)" in hud_preview and "RuleReviewPending" in hud_config and "ShowMarked" in read("Common/Hud/BuffHudPreviewState.cs"), "Invalid equipment rule feedback")
