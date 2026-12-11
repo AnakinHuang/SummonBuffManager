@@ -249,14 +249,12 @@ Configs: {
 			Tooltip:
 				'''
 				[c/7DDC9B:［Continuously updated］]
-				Default on. Admit verified catalog-owned outer HUD hooks.
-				In Default mode, enable experimental compatibility when
-				all observed relevant HUD hooks and global draw extensions
-				are catalog-owned.
-				Mixed or unknown owners do not elevate.
-				Safe mode stays Safe, retaining known compatibility adapters.
-				Off follows the selected mode and reviewed hook rules.
-
+				Default on. Allow compatible HUD changes from mods on our list.
+				In Default mode, use experimental compatibility automatically
+				only if every relevant HUD extension belongs to a listed mod.
+				Unknown or mixed mods keep the normal compatibility checks.
+				Safe mode stays safe. Off follows your selected mode.
+				
 				Hover: Page Up / Page Down; 1–4 entries per page,
 				depending on available screen space.
 				Range / total (page / page count).
@@ -269,13 +267,12 @@ Configs: {
 			Tooltip:
 				'''
 				[c/FF6E6E:［Use at your own risk］]
-				Defaults to Default mode. Safe retains strict layout checks.
-				Default supports irregular layouts, verified Mod-owned
-				outer hooks and native pass-through for custom Buffs.
-				Experimental attempts native extensions without legacy
-				foreign-hook admission gates. Custom geometry stays native.
-				Unknown foreign drawing may overlap.
-				All modes retain SBM attachment, transaction and input recovery.
+				Default: Default mode.
+				Safe mode keeps stricter checks on the Buff bar layout.
+				Default supports more layouts and known HUD mods; special Buffs
+				keep their usual display. Experimental tries more HUD mods
+				without prior compatibility checks. Some drawings may overlap.
+				Every mode keeps SBM's checks and normal input recovery.
 				'''
 		}
 
@@ -382,8 +379,8 @@ Configs: {
 			Tooltip:
 				'''
 				Range 10–100%, default 100%, step 1%.
-				Adjust individual and group member Buff icons in SBM surfaces.
-				Native fallback and timers are unchanged.
+				Adjust individual Buff icons and icons inside collections.
+				Normal display used as a fallback and Buff timers are unchanged.
 				'''
 		}
 
@@ -391,9 +388,9 @@ Configs: {
 			Label: Show HUD conflict markers
 			Tooltip:
 				'''
-				Default on. Mark observed native pass-through slots
-				with a red dashed outline.
-				Off hides the marker, not the reserved cell or native input.
+				Default on. A red dashed outline marks slots that keep
+				their normal display because of an observed HUD conflict.
+				Off hides the outline, not the reserved slot or its input.
 				'''
 		}
 
@@ -877,8 +874,8 @@ Configs: {
 			Label: "[c/7DDC9B:Safe mode]"
 			Tooltip:
 				'''
-				Strict native layout checks and passive recovery.
-				The catalog does not elevate this mode.
+				Use stricter checks for the Buff bar layout and recover
+				normal display when needed. The mod list cannot change this mode.
 				'''
 		}
 
@@ -886,10 +883,9 @@ Configs: {
 			Label: "[c/E3C989:Default mode]"
 			Tooltip:
 				'''
-				Former Experimental compatibility. Supports reflow,
-				verified Mod-owned outer hooks and native pass-through.
-				Other interfaces may overlap visually.
-				Retains membership, attachment, resource and input checks.
+				Recommended for most players. Supports more Buff layouts
+				and known HUD mods; special Buffs keep their usual display.
+				Other interfaces may overlap. SBM retains its checks.
 				'''
 		}
 
@@ -898,11 +894,10 @@ Configs: {
 			Tooltip:
 				'''
 				[c/FF6E6E:［Use at your own risk］]
-				Native-first compatibility: attempt foreign hooks and global
-				draw extensions on the observed HUD path without prior review.
-				Keep custom slots native; skip known occupied cells.
-				Unobservable foreign drawing may overlap.
-				SBM retains structural, membership and input recovery.
+				Try compatibility with more HUD mods without prior review.
+				Special Buffs keep their normal positions; known occupied
+				slots are skipped. Unrecognized drawings may overlap.
+				SBM retains its own layout and input checks.
 				'''
 		}
 
