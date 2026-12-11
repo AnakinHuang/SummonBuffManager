@@ -1,3 +1,7 @@
+# SBM development history / 历史开发计划
+
+> Historical planning and implementation record, including the former v3.0.1 target and stage-specific candidate/default statements. The current public identity is Summon & Buff Manager (SBM), internal `SummonBuffManager`, Workshop ID 3854022157. Current defaults, compatibility and release status follow the [native configuration and README](../README.md), [release notes](../RELEASE_NOTES.md) and [shared DS](development_standard.md). The original development plan below is preserved; it is not a current release checklist.
+
 # SBM development plan — final v3.0.1 Stable
 
 ## Architecture and release boundary
