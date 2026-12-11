@@ -69,7 +69,7 @@ Configs: {
 			Policy: "[i:1309] 召唤物策略"
 			Priority: "[i:753] 移除优先级"
 			Compatibility: "[i:398] 兼容性"
-			Diagnostics: "[i:3123] 调试诊断"
+			Diagnostics: "[i:3123] 调试模式"
 		}
 
 		ApplicationScope: {
@@ -219,7 +219,7 @@ Configs: {
 			Rules: "[i:753] 手动规则"
 			Custom: "[i:1923] 自定义合集"
 			StatusDisplay: "[i:395] 状态显示"
-			Diagnostics: "[i:3123] 调试诊断"
+			Diagnostics: "[i:3123] 调试模式"
 		}
 
 		ShowWelcomeMessage: {

@@ -730,7 +730,7 @@ for name, size in (("icon.png", 80), ("icon_small.png", 30), ("icon_workshop.png
     data = (root / name).read_bytes() if (root / name).is_file() else b""
     require(data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24 and int.from_bytes(data[16:20], "big") == size and int.from_bytes(data[20:24], "big") == size, "Native placeholder or final asset dimensions " + name)
 from native_section_contract import audit_native_sections
-require(hashlib.sha1(b"blob " + str(len((root / "docs/native_section_contract.py").read_bytes())).encode() + b"\0" + (root / "docs/native_section_contract.py").read_bytes()).hexdigest() == "598b9faed7bd6be014dffcdd158ab555526f224a", "Canonical native section contract")
+require(hashlib.sha1(b"blob " + str(len((root / "docs/native_section_contract.py").read_bytes())).encode() + b"\0" + (root / "docs/native_section_contract.py").read_bytes()).hexdigest() == "47d67acd677d7478562d829e75b70b7d373bc0b3", "Canonical native section contract")
 errors.extend(audit_native_sections(root, "SummonBuffManager"))
 # Icon v3 publication assets: exact original bytes, including sibling documentation copies.
 for rel, expected_blob in {

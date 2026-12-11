@@ -70,7 +70,7 @@ Configs: {
 			Policy: "[i:1309] Summon Policy"
 			Priority: "[i:753] Removal Priority"
 			Compatibility: "[i:398] Compatibility"
-			Diagnostics: "[i:3123] Diagnostics"
+			Diagnostics: "[i:3123] Debug Mode"
 		}
 
 		ApplicationScope: {
@@ -220,7 +220,7 @@ Configs: {
 			Rules: "[i:753] Manual Rules"
 			Custom: "[i:1923] Custom Group"
 			StatusDisplay: "[i:395] Status display"
-			Diagnostics: "[i:3123] Diagnostics"
+			Diagnostics: "[i:3123] Debug Mode"
 		}
 
 		ShowWelcomeMessage: {
