@@ -2,7 +2,7 @@ Summon & Buff Manager
 Your summons. Your buffs. Your control.
 Keep what matters, see what matters.
 
-Lost your favorite summon again? Choose which summons should go first, and when priority should apply. Make room with 44-200 Buff/Debuff slots, then let SBM tidy your Buff bar automatically. Choose how to group companions, equipment and ordinary Buffs, or make your own collections. Includes 15 stats and optional LMC integration.
+Lost your favorite summon again? Choose which summons should go first, and when priority should apply. Make room with 44-200 Buff/Debuff slots, then let SBM tidy your Buff bar automatically. Choose how to group companions, equipment and ordinary Buffs, or make your own collections. Includes 15 stats, cross-mod Status Panels and optional LMC integration.
 
 Capacity changes need a reload and matching loaded capacity on both sides. Experimental exact capacity starts on (risk); back up before lowering it. Server authority applies. Both sides need the mod. No extra mod dependencies. English and Simplified Chinese.
 
