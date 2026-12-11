@@ -2,7 +2,7 @@
 
 <img src="icon.png" width="80" alt="Summon & Buff Manager icon">
 
-# $`\bf\color{#F0A66E}{\text{Summon \& Buff}}\ \color{#E3C989}{\text{Manager}}\ \color{#F0A66E}{\text{召唤与Buff}}\color{#E3C989}{\text{管理器}}`$
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/summon_buff_manager/title_dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/assets/summon_buff_manager/title_light.svg"><img src="docs/assets/summon_buff_manager/title_light.svg" width="662" alt="Summon &amp; Buff Manager 召唤与Buff管理器"></picture></h1>
 
 **Your summons. Your buffs. Your control.**  
 *Keep what matters, see what matters.*
