@@ -2,6 +2,8 @@
 
 **Your summons. Your buffs. Your control.**
 
+*Keep what matters, see what matters.*
+
 ## ✨ What's new
 
 - Automatically organize the regular and equipment Buff bars by default; turn off one setting to restore normal display.
