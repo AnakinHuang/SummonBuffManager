@@ -66,6 +66,14 @@ internal static class MinionRemovalModeEncoding
     };
 }
 
+// Capacity observations are independent of the resolved rule-cache version.
+internal static class CapacityCheckPolicy
+{
+    internal static bool ShouldCheck(bool active, bool previousEnabled, int limit, int previousLimit,
+        bool sameConfig, int checkedRevision, int revision) =>
+        active && (!previousEnabled || limit < previousLimit || !sameConfig || checkedRevision != revision);
+}
+
 internal static class MinionPlanner
 {
     internal const double Epsilon = 0.00001;

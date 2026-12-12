@@ -22,6 +22,7 @@ with tempfile.TemporaryDirectory(prefix="sbm_native_hud_layout_tests_") as direc
         '<RestoreIgnoreFailedSources>true</RestoreIgnoreFailedSources>'
         '</PropertyGroup></Project>\n', encoding="utf-8")
     shutil.copyfile(root / "Common/Hud/BuffGrouping.cs", p / "BuffGrouping.cs")
+    shutil.copyfile(root / "Common/CleanupPolicy.cs", p / "CleanupPolicy.cs")
     shutil.copyfile(root / "Common/Hud/NativeHudLayoutPlanner.cs", p / "NativeHudLayoutPlanner.cs")
     shutil.copyfile(root / "Common/Hud/NativeVisibilityPlanner.cs", p / "NativeVisibilityPlanner.cs")
     shutil.copyfile(root / "Common/Hud/NativeCompactPolicy.cs", p / "NativeCompactPolicy.cs")

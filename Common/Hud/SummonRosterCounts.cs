@@ -85,12 +85,13 @@ internal static class SummonRosterCounts
         private Dictionary<int, SummonCountPolicy.Observation> active;
         private Dictionary<int, int> claims;
         private double totalSlots;
+        private bool scanValid = true;
         internal bool BudgetReliable
         {
             get
             {
                 EnsureScan();
-                return SummonCountPolicy.BudgetMatches(player.maxMinions, player.slotsMinions, totalSlots);
+                return SummonCountPolicy.BudgetMatches(player.maxMinions, player.slotsMinions, totalSlots, scanValid);
             }
         }
         internal Counts(Player player) => this.player = player;
@@ -119,8 +120,12 @@ internal static class SummonRosterCounts
                     float role = projectile.ai != null && projectile.ai.Length > 1 ? projectile.ai[1] : float.NaN;
                     float index = projectile.ai != null && projectile.ai.Length > 0 ? projectile.ai[0] : float.NaN;
                     active[projectile.type] = previous.Add(projectile.minion && !projectile.sentry, projectile.minionSlots, role, index);
-                    if (projectile.minion && !projectile.sentry && float.IsFinite(projectile.minionSlots) && projectile.minionSlots > 0f)
-                        totalSlots += projectile.minionSlots;
+                    if (projectile.minion && !projectile.sentry)
+                    {
+                        if (SummonCountPolicy.ValidSlotWeight(projectile.minionSlots))
+                            totalSlots += projectile.minionSlots;
+                        else scanValid = false;
+                    }
                 }
             }
         }
@@ -138,10 +143,11 @@ internal static class SummonRosterCounts
             {
                 EnsureReviewedLinks();
                 claims = new Dictionary<int, int>();
-                for (int i = 0; i < player.buffType.Length; i++)
+                int length = Math.Min(player.buffType.Length, player.buffTime.Length);
+                for (int i = 0; i < length; i++)
                 {
+                    if (!SummonCountPolicy.LiveClaim(player.buffType, player.buffTime, i, BuffLoader.BuffCount)) continue;
                     int id = player.buffType[i];
-                    if (id <= 0 || id >= BuffLoader.BuffCount) continue;
                     if (reviewedLinks.TryGetValue(id, out var link))
                     {
                         foreach (int candidate in link.Types) Claim(id, candidate);

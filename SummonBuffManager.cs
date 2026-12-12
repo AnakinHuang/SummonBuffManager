@@ -134,8 +134,10 @@ public sealed class SummonBuffManager : Mod
 
     public override void Unload()
     {
-        StatusBuffRegistry.ClearAll();
-        exactHook?.Dispose();
+        var owned = exactHook;
         exactHook = null;
+        void Warn(string stage) => Logger.Warn("[SBM] cleanup " + stage);
+        CleanupPolicy.Attempt(StatusBuffRegistry.ClearAll, Warn, "status registry");
+        CleanupPolicy.Attempt(() => owned?.Dispose(), Warn, "exact capacity hook detach");
     }
 }

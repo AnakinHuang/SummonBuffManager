@@ -532,9 +532,9 @@ if (passed != 8) throw new Exception($"Unexpected Semantic and gem icon policy c
 Console.WriteLine($"Semantic and gem icon policy: {passed}/8 PASS");
 
 passed = 0;
-Check("our team catalog 85 unique Workshop IDs including EVS", NativeCompactPolicy.TrustedCatalog.Split('\n').Length == 85 &&
+Check("our team catalog 93 unique Workshop IDs including EVS", NativeCompactPolicy.TrustedCatalog.Split('\n').Length == 93 &&
     NativeCompactPolicy.TrustedCatalog.Split('\n').Select(line => line.Substring(line.LastIndexOf('(') + 1).TrimEnd(')').Split('|')[0])
-        .Where(key => ulong.TryParse(key, out _)).Distinct().Count() == 85 &&
+        .Where(key => ulong.TryParse(key, out _)).Distinct().Count() == 93 &&
     NativeCompactPolicy.TrustedCatalogOwner("EquipmentVanitySwitch", 0) && NativeCompactPolicy.TrustedCatalogOwner("EVS", 3854015368UL));
 Check("approved installed and additional choice IDs", NativeCompactPolicy.TrustedCatalogOwner("CalamityMod", 2824688072UL) && NativeCompactPolicy.TrustedCatalogOwner("FargowiltasSouls", 2815540735UL) && NativeCompactPolicy.TrustedCatalogOwner("ThoriumMod", 2909886416UL) && NativeCompactPolicy.TrustedCatalogOwner("DialogueTweak", 2563815443UL) && NativeCompactPolicy.TrustedCatalogOwner("ExampleMod", 2615761271UL));
 Check("canonical reviewed aliases retain numeric identity", NativeCompactPolicy.TrustedCatalogOwner("ImproveGame", 0) && NativeCompactPolicy.TrustedCatalogOwner("QoT", 2797518634UL) && NativeCompactPolicy.TrustedCatalogOwner("ZenithArmor", 0) && NativeCompactPolicy.TrustedCatalogOwner("HighFPSSupport", 0));
@@ -562,17 +562,17 @@ Console.WriteLine($"Ordered native achievement fallback: {passed}/13 PASS");
 passed = 0;
 var r8Catalog = NativeCompactPolicy.TrustedCatalog.Split('\n');
 var r8Page = new TooltipCatalogPage(r8Catalog);
-Check("catalog first page and dynamic count", r8Page.Page == 1 && r8Page.Count == 85 && r8Page.PageCount == 22 && r8Page.Text.Contains(r8Catalog[0]) && r8Page.Text.Contains(r8Catalog[3]) && !r8Page.Text.Contains(r8Catalog[4]));
+Check("catalog first page and dynamic count", r8Page.Page == 1 && r8Page.Count == 93 && r8Page.PageCount == 24 && r8Page.Text.Contains(r8Catalog[0]) && r8Page.Text.Contains(r8Catalog[3]) && !r8Page.Text.Contains(r8Catalog[4]));
 r8Page.Move(-1);
 Check("catalog clamps first page", r8Page.Page == 1);
 for (int i = 0; i < 30; i++) r8Page.Move(1);
-Check("catalog clamps last partial page", r8Page.Page == 22 && r8Page.Text.Contains(r8Catalog[84]) && !r8Page.Text.Contains(r8Catalog[83]));
+Check("catalog clamps last partial page", r8Page.Page == 24 && r8Page.Text.Contains(r8Catalog[92]) && !r8Page.Text.Contains(r8Catalog[91]));
 r8Page.Move(-1);
-Check("catalog previous page", r8Page.Page == 21 && r8Page.Text.Contains(r8Catalog[80]));
+Check("catalog previous page", r8Page.Page == 23 && r8Page.Text.Contains(r8Catalog[88]));
 r8Page.Resize(2);
-Check("catalog constrained viewport preserves anchor", r8Page.PageCount == 43 && r8Page.Page == 41 && r8Page.Text.Contains(r8Catalog[80]));
+Check("catalog constrained viewport preserves anchor", r8Page.PageCount == 47 && r8Page.Page == 45 && r8Page.Text.Contains(r8Catalog[88]));
 r8Page.Resize(1);
-Check("catalog single entry pagination", r8Page.PageCount == 85 && r8Page.Page == 81 && r8Page.Text.Contains(r8Catalog[80]));
+Check("catalog single entry pagination", r8Page.PageCount == 93 && r8Page.Page == 89 && r8Page.Text.Contains(r8Catalog[88]));
 Check("catalog metadata rejects empty and markup", !TooltipCatalogPage.Valid(Array.Empty<string>()) && !TooltipCatalogPage.Valid(new[] { "[i:1]" }) && !TooltipCatalogPage.Valid(new[] { "a\nb" }));
 var r8Mutable = new[] { "original", "second" };
 var r8Isolated = new TooltipCatalogPage(r8Mutable);
@@ -1143,3 +1143,50 @@ Check("own status invalid arrays", !OwnStatusPolicy.LiveSlot(null,new[]{10},23,0
 Check("own status invalid type", !OwnStatusPolicy.LiveSlot(new[]{0},new[]{10},0,0));
 if (passed != 20) throw new Exception($"Unexpected own status cases: {passed}/20");
 Console.WriteLine($"Own status Buff policy: {passed}/20 PASS");
+
+// E.4-r1: independent cleanup, budget validity, live claim slots and catalog identities.
+passed = 0;
+var cleanupOrder = new System.Collections.Generic.List<int>();
+var cleanupWarnings = new System.Collections.Generic.List<string>();
+bool cleanupOk = global::SummonBuffManager.Common.CleanupPolicy.Attempt(() => cleanupOrder.Add(1), cleanupWarnings.Add, "first");
+cleanupOk &= global::SummonBuffManager.Common.CleanupPolicy.Attempt(() => { cleanupOrder.Add(2); throw new InvalidOperationException(); }, cleanupWarnings.Add, "second");
+cleanupOk &= global::SummonBuffManager.Common.CleanupPolicy.Attempt(() => cleanupOrder.Add(3), cleanupWarnings.Add, "third");
+Check("cleanup continues after independent failure", !cleanupOk && cleanupOrder.SequenceEqual(new[] {1,2,3}));
+Check("cleanup reports failed stage", cleanupWarnings.Count == 1 && cleanupWarnings[0] == "second: InvalidOperationException");
+Check("diagnostic failure cannot escape cleanup", !global::SummonBuffManager.Common.CleanupPolicy.Attempt(() => throw new Exception(), _ => throw new Exception(), "warning"));
+Check("empty cleanup remains safe", global::SummonBuffManager.Common.CleanupPolicy.Attempt(() => {}, cleanupWarnings.Add, "empty"));
+Check("valid finite slot weights including zero", SummonCountPolicy.ValidSlotWeight(0f) && SummonCountPolicy.ValidSlotWeight(.5f) && SummonCountPolicy.ValidSlotWeight(3f));
+Check("negative slot weight invalid", !SummonCountPolicy.ValidSlotWeight(-.5f));
+Check("NaN slot weight invalid", !SummonCountPolicy.ValidSlotWeight(float.NaN));
+Check("infinite slot weights invalid", !SummonCountPolicy.ValidSlotWeight(float.PositiveInfinity) && !SummonCountPolicy.ValidSlotWeight(float.NegativeInfinity));
+Check("matching total with invalid scan is unreliable", !SummonCountPolicy.BudgetMatches(20, 18f, 18d, false));
+Check("valid matching budget unchanged", SummonCountPolicy.BudgetMatches(20, 18f, 18d, true));
+Check("valid mismatched budget remains unreliable", !SummonCountPolicy.BudgetMatches(20, 18f, 17d, true));
+Check("zero-weight valid scan may be reliable", SummonCountPolicy.BudgetMatches(20, 0f, 0d, true));
+int[] liveClaimTypes = { 7, 8, 0, 9, 100, -1 };
+int[] liveClaimTimes = { 3600, 0, 3600, -1, 3600, 3600 };
+Check("live slot claims", SummonCountPolicy.LiveClaim(liveClaimTypes, liveClaimTimes, 0, 100));
+Check("expired slot never claims", !SummonCountPolicy.LiveClaim(liveClaimTypes, liveClaimTimes, 1, 100));
+Check("empty slot never claims", !SummonCountPolicy.LiveClaim(liveClaimTypes, liveClaimTimes, 2, 100));
+Check("negative duration never claims", !SummonCountPolicy.LiveClaim(liveClaimTypes, liveClaimTimes, 3, 100));
+Check("invalid IDs never claim", !SummonCountPolicy.LiveClaim(liveClaimTypes, liveClaimTimes, 4, 100) && !SummonCountPolicy.LiveClaim(liveClaimTypes, liveClaimTimes, 5, 100));
+Check("mismatched arrays bounded", !SummonCountPolicy.LiveClaim(liveClaimTypes, new[] { 1 }, 1, 100) && !SummonCountPolicy.LiveClaim(new[] { 7 }, liveClaimTimes, 1, 100));
+Check("missing arrays and negative slot", !SummonCountPolicy.LiveClaim(null, liveClaimTimes, 0, 100) && !SummonCountPolicy.LiveClaim(liveClaimTypes, null, 0, 100) && !SummonCountPolicy.LiveClaim(liveClaimTypes, liveClaimTimes, -1, 100));
+int liveClaim = 0;
+for (int i = 0; i < liveClaimTypes.Length; i++)
+    if (SummonCountPolicy.LiveClaim(liveClaimTypes, liveClaimTimes, i, 100))
+        liveClaim = SummonCountPolicy.MergeClaim(liveClaim, liveClaimTypes[i]);
+Check("expired conflicting claim does not mask active Buff", liveClaim == 7);
+Check("two active claims still ambiguous", SummonCountPolicy.MergeClaim(7, 8) == -1);
+Check("approved Workshop identity 2567580488", NativeCompactPolicy.TrustedCatalogOwner("FixtureOwner", 2567580488UL) && !NativeCompactPolicy.TrustedCatalogOwner("2567580488", 0));
+Check("approved Workshop identity 2782337219", NativeCompactPolicy.TrustedCatalogOwner("FixtureOwner", 2782337219UL) && !NativeCompactPolicy.TrustedCatalogOwner("2782337219", 0));
+Check("approved Workshop identity 2906451681", NativeCompactPolicy.TrustedCatalogOwner("FixtureOwner", 2906451681UL) && !NativeCompactPolicy.TrustedCatalogOwner("2906451681", 0));
+Check("approved Workshop identity 2982372319", NativeCompactPolicy.TrustedCatalogOwner("FixtureOwner", 2982372319UL) && !NativeCompactPolicy.TrustedCatalogOwner("2982372319", 0));
+Check("approved Workshop identity 3044249615", NativeCompactPolicy.TrustedCatalogOwner("FixtureOwner", 3044249615UL) && !NativeCompactPolicy.TrustedCatalogOwner("3044249615", 0));
+Check("approved Workshop identity 3055383223", NativeCompactPolicy.TrustedCatalogOwner("FixtureOwner", 3055383223UL) && !NativeCompactPolicy.TrustedCatalogOwner("3055383223", 0));
+Check("approved Workshop identity 3449149200", NativeCompactPolicy.TrustedCatalogOwner("FixtureOwner", 3449149200UL) && !NativeCompactPolicy.TrustedCatalogOwner("3449149200", 0));
+Check("approved Workshop identity 3449158983", NativeCompactPolicy.TrustedCatalogOwner("FixtureOwner", 3449158983UL) && !NativeCompactPolicy.TrustedCatalogOwner("3449158983", 0));
+Check("new display names do not bypass identity", !NativeCompactPolicy.TrustedCatalogOwner("Spirit Reforged", 0) && !NativeCompactPolicy.TrustedCatalogOwner("Fargo's Music Mod", 0));
+Check("catalog stays inside native and LMC paging contract", TooltipCatalogPage.Valid(NativeCompactPolicy.TrustedCatalog.Split('\n')));
+if (passed != 31) throw new Exception($"Unexpected E.4-r1 hardening cases: {passed}/31");
+Console.WriteLine($"E.4-r1 hardening: {passed}/31 PASS");

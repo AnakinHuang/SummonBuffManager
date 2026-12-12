@@ -24,6 +24,9 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     private int nextEntryTraceSeconds, entryTraceSequence;
     private SummonEntryTrace entryTrace;
     private bool closePending;
+    // A failed detach is not permission to stack another native hook.
+    private bool teardownFailed;
+    private void CleanupWarning(string reason) => Mod.Logger.Warn("[SBM][HUD] cleanup " + reason);
     private bool autoRequested, autoOwned, autoSuppressed;
     private bool? observedHookAllowlist;
     private HudCompatibilityMode? observedLayoutSettings;
@@ -97,9 +100,12 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     private void CloseNow()
     {
         closePending = false;
-        if (ui?.CurrentState != null)
-            ui.SetState(null);
-        HudTooltipText.Clear();
+        try
+        {
+            if (ui?.CurrentState != null)
+                ui.SetState(null);
+        }
+        finally { HudTooltipText.Clear(); }
     }
 
     private static bool HasPlayer() => !Main.dedServ && !Main.gameMenu && Main.myPlayer >= 0 &&
@@ -436,7 +442,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         autoSuppressed = true;
         StopFrameProbe("probe-switch");
         StopProbe();
-        if (ui == null || Main.gameMenu)
+        if (teardownFailed || ui == null || Main.gameMenu)
             return false;
         try
         {
@@ -455,14 +461,13 @@ internal sealed class BuffHudPreviewSystem : ModSystem
     {
         if (probe == null)
             return;
-        string status = "";
-        try { probe.Flush(); status = probe.Status; }
-        finally
-        {
-            probe.Dispose();
-            probe = null;
-        }
-        Mod.Logger.Info("[SBM][HUD][PROBE] stopped " + status);
+        var current = probe;
+        probe = null;
+        string status = current.Status;
+        CleanupPolicy.Attempt(current.Flush, CleanupWarning, "probe flush");
+        if (!CleanupPolicy.Attempt(current.Dispose, CleanupWarning, "probe detach"))
+            teardownFailed = true;
+        Mod.Logger.Info("[SBM][HUD][PROBE] stopped " + status + " detachFailed=" + teardownFailed);
     }
 
     internal bool StartFrameProbe(bool compactMode = false, bool equipmentMode = false)
@@ -477,6 +482,11 @@ internal sealed class BuffHudPreviewSystem : ModSystem
 
     private bool InstallFrameProbe(bool compactMode, bool equipmentMode, bool automatic)
     {
+        if (teardownFailed)
+        {
+            lastInstallFailure = "hook-unavailable";
+            return false;
+        }
         try
         {
             frameProbe = new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode, equipmentMode, automatic);
@@ -487,6 +497,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         }
         catch (Exception ex)
         {
+            if (ex is IncompleteCleanupException) teardownFailed = true;
             lastInstallFailure = ex is InvalidOperationException &&
                 (ex.Message.StartsWith("unreviewed-detour:", StringComparison.Ordinal) ||
                  ex.Message.StartsWith("unreviewed-il:", StringComparison.Ordinal) ||
@@ -702,18 +713,19 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         frameProbe = null;
         autoOwned = false;
         bool compactMode = current.IsCompact;
-        try { current.Flush(); }
-        finally { current.Dispose(); }
-        Mod.Logger.Info((compactMode ? "[SBM][HUD][COMPACT] stopped" : "[SBM][HUD][FRAME] stopped") + " reason=" + reason);
+        CleanupPolicy.Attempt(current.Flush, CleanupWarning, "frame flush");
+        if (!CleanupPolicy.Attempt(current.Dispose, CleanupWarning, "frame detach"))
+            teardownFailed = true;
+        Mod.Logger.Info((compactMode ? "[SBM][HUD][COMPACT] stopped" : "[SBM][HUD][FRAME] stopped") + " reason=" + reason + " detachFailed=" + teardownFailed);
     }
 
     public override void OnWorldUnload()
     {
         StopFrameProbe("world-unload");
-        HudTooltipText.ResetFailures();
-        StatusBuffRegistry.ClearWorld();
+        CleanupPolicy.Attempt(HudTooltipText.ResetFailures, CleanupWarning, "tooltip failures");
+        CleanupPolicy.Attempt(StatusBuffRegistry.ClearWorld, CleanupWarning, "status rows");
         StopProbe();
-        CloseNow();
+        CleanupPolicy.Attempt(CloseNow, CleanupWarning, "preview close");
         auditRequested = false;
         layerNames = "";
         GroupTooltipTrace.Clear();
@@ -727,18 +739,18 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         observedHookAllowlist = null;
         observedLayoutSettings = null;
         lastInstallFailure = "hook-unavailable";
-        StopRuntimeProfile("world-unload");
-        FinishEntryTrace("world-unload", false);
+        CleanupPolicy.Attempt(() => StopRuntimeProfile("world-unload"), CleanupWarning, "runtime profile");
+        CleanupPolicy.Attempt(() => FinishEntryTrace("world-unload", false), CleanupWarning, "entry trace");
     }
 
     public override void Unload()
     {
-        OnWorldUnload();
+        CleanupPolicy.Attempt(OnWorldUnload, CleanupWarning, "world teardown");
         ui = null;
-        BuffSnapshot.ClearContentIndex();
-        NativeGroupRenderer.ClearPanel();
-        GroupIcons.Clear();
-        HudTooltipText.Clear();
+        CleanupPolicy.Attempt(BuffSnapshot.ClearContentIndex, CleanupWarning, "content index");
+        CleanupPolicy.Attempt(NativeGroupRenderer.ClearPanel, CleanupWarning, "native panel");
+        CleanupPolicy.Attempt(GroupIcons.Clear, CleanupWarning, "group icons");
+        CleanupPolicy.Attempt(HudTooltipText.Clear, CleanupWarning, "tooltip");
         dumpSequence = 0;
         nextEntryTraceSeconds = entryTraceSequence = 0;
     }

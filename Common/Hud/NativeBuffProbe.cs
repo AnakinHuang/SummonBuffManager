@@ -20,6 +20,7 @@ internal sealed class NativeBuffProbe : IDisposable
     private readonly Stopwatch timer = Stopwatch.StartNew();
     private readonly Action<string> log;
     private Hook hook;
+    private bool disposed;
     private bool regularDone, equipmentDone;
     private readonly HashSet<int> inventoryPages = new();
     private bool? lastInventory;
@@ -45,7 +46,7 @@ internal sealed class NativeBuffProbe : IDisposable
         int buff = 0;
         try
         {
-            if (!Main.gameMenu && !Main.ingameOptionsWindow)
+            if (!disposed && !Main.gameMenu && !Main.ingameOptionsWindow)
             {
                 if (Main.playerInventory)
                 {
@@ -144,7 +145,9 @@ internal sealed class NativeBuffProbe : IDisposable
 
     public void Dispose()
     {
-        hook?.Dispose();
+        disposed = true;
+        var owned = hook;
         hook = null;
+        owned?.Dispose();
     }
 }

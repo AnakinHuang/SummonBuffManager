@@ -16,6 +16,7 @@ internal sealed class ExactCapacityHook : IDisposable
     private readonly FieldInfo extraCount;
     private readonly int requestedExtra;
     private Hook hook;
+    private bool disposed;
     internal bool Applied { get; private set; }
 
     internal ExactCapacityHook(int total)
@@ -34,14 +35,17 @@ internal sealed class ExactCapacityHook : IDisposable
     private void Resize(ResizeOrig orig)
     {
         orig();
+        if (disposed) return;
         extraCount.SetValue(null, requestedExtra);
         Applied = true;
     }
 
     public void Dispose()
     {
-        hook?.Dispose();
-        hook = null;
+        disposed = true;
         Applied = false;
+        var owned = hook;
+        hook = null;
+        owned?.Dispose();
     }
 }

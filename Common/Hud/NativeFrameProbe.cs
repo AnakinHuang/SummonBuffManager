@@ -478,17 +478,18 @@ internal sealed class NativeFrameProbe : IDisposable
     public void Dispose()
     {
         if (ReferenceEquals(active, this)) active = null;
-        try { outer?.Dispose(); }
-        finally
-        {
-            outer = null;
-            try { icon?.Dispose(); }
-            finally
-            {
-                icon = null;
-                try { pre?.Dispose(); }
-                finally { pre = null; compact?.Dispose(); compact = null; }
-            }
-        }
+        finished = true;
+        scoped = false;
+        var oldOuter = outer;
+        var oldIcon = icon;
+        var oldPre = pre;
+        var oldCompact = compact;
+        outer = icon = pre = null;
+        compact = null;
+        bool ok = CleanupPolicy.Attempt(() => oldOuter?.Dispose(), log, "outer hook detach");
+        ok &= CleanupPolicy.Attempt(() => oldIcon?.Dispose(), log, "icon hook detach");
+        ok &= CleanupPolicy.Attempt(() => oldPre?.Dispose(), log, "pre hook detach");
+        ok &= CleanupPolicy.Attempt(() => oldCompact?.Dispose(), log, "compact dispose");
+        if (!ok) throw new IncompleteCleanupException("Native frame cleanup incomplete");
     }
 }

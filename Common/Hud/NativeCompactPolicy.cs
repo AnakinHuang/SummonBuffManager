@@ -212,6 +212,7 @@ internal static class NativeCompactPolicy
         "• Ore Excavator (2565639705)\n" +
         "• Chat Source (2566083800)\n" +
         "• Ultimate Potions Mod (2566387467)\n" +
+        "• Fargo's Enemy Modifiers (2567580488)\n" +
         "• Better Friendly NPCs (2568214360)\n" +
         "• Fargo's Mutant Mod (2570931073)\n" +
         "• Wing Slot Extra (2597324266)\n" +
@@ -223,6 +224,7 @@ internal static class NativeCompactPolicy
         "• Lights And Shadows (2670628346)\n" +
         "• Census - Town NPC Checklist (2687866031)\n" +
         "• ArmamentDisplay (2763158325)\n" +
+        "• Fargo's Music Mod (2782337219)\n" +
         "• Subworld Library (2785100219)\n" +
         "• Structure Helper (2790924965)\n" +
         "• Colored Damage Types (2793782057)\n" +
@@ -252,11 +254,13 @@ internal static class NativeCompactPolicy
         "• Chinese Patch for Fargo's Mutant Mod & Fargo's Souls Mod (2847120725)\n" +
         "• Snatcher from AlchemistNPC (2859362196)\n" +
         "• Smarter Cursor (2877850919)\n" +
+        "• Fargo's Soul Mod Extras (2906451681)\n" +
         "• absoluteAquarian Utilities (2908170107)\n" +
         "• Thorium Mod (2909886416)\n" +
         "• Shoe Slot (2917091521)\n" +
         "• Pinyin Search Support for Recipe Browser (2938711389)\n" +
         "• DragonLens (2939737748)\n" +
+        "• Spirit Classic (2982372319)\n" +
         "• Extra Accessory Slot (2984386500)\n" +
         "• In-game Translate (3001536716)\n" +
         "• Disable Meteor Dropping (3009011436)\n" +
@@ -265,8 +269,10 @@ internal static class NativeCompactPolicy
         "• Magic Builder (3024322683)\n" +
         "• Magic Storage Pinyin Search (3025497808)\n" +
         "• Zenith Armor (3036601662|ZenithArmor)\n" +
+        "• Calamity - Fargo's Souls DLC (3044249615)\n" +
         "• Cursor Indicator (3045309304)\n" +
         "• UltraSonic (3046264015)\n" +
+        "• 瑟银&更多附属汉化补丁(繁体暂时停更) (3055383223)\n" +
         "• High FPS Support (3119712528|HighFPSSupport)\n" +
         "• More Accessories CN (3128243548)\n" +
         "• Generated Housing (3141716573)\n" +
@@ -278,6 +284,8 @@ internal static class NativeCompactPolicy
         "• SilkyUI (3403460014)\n" +
         "• BetterChatBox (3429640606)\n" +
         "• Surge Protector 电涌保护器 (3434540432)\n" +
+        "• Spirit Music Mod (3449149200)\n" +
+        "• Spirit Reforged (3449158983)\n" +
         "• ExoticFruits汉化 (3542415511)\n" +
         "• Liquid Slopes Patch (3567964103)\n" +
         "• Movement Speed Limiter 移动速度限制器 (3849511589)\n" +

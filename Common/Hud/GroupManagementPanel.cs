@@ -165,7 +165,7 @@ internal sealed class GroupManagementPanel
 
     internal void Close(string reason)
     {
-        if (selected.HasValue) log("[SBM][HUD][COMPACT] management action=close reason=" + reason);
+        bool wasOpen = selected.HasValue;
         BlurSearch();
         SetQuery("");
         selected = null;
@@ -178,6 +178,7 @@ internal sealed class GroupManagementPanel
         dragging = hasLayout = false;
         rows = Array.Empty<ManagementRow>();
         cachedMembers = Array.Empty<BuffEntry>();
+        if (wasOpen) log("[SBM][HUD][COMPACT] management action=close reason=" + reason);
     }
 
     // UpdateUI claims scroll/world mouse ownership from the last committed

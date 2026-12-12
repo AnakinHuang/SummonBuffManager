@@ -207,3 +207,16 @@ Check(MinionPriorityScopePolicy.Resolve((MinionPriorityScope)99, true, true, tru
     "unknown scope disables priority");
 if (passed != 14) throw new Exception($"Unexpected application scope cases: {passed}/14.");
 Console.WriteLine($"Application scope: {passed}/14 PASS");
+
+passed = 0;
+Check(!CapacityCheckPolicy.ShouldCheck(false, true, 4, 5, false, 1, 2), "capacity inactive never checks");
+Check(CapacityCheckPolicy.ShouldCheck(true, false, 5, 5, true, 2, 2), "capacity newly enabled checks");
+Check(CapacityCheckPolicy.ShouldCheck(true, true, 4, 5, true, 2, 2), "capacity decrease checks");
+Check(!CapacityCheckPolicy.ShouldCheck(true, true, 6, 5, true, 2, 2), "capacity increase alone does not check");
+Check(!CapacityCheckPolicy.ShouldCheck(true, true, 5, 5, true, 2, 2), "unchanged capacity and revision no check");
+Check(CapacityCheckPolicy.ShouldCheck(true, true, 5, 5, true, 1, 2), "capacity revision pending despite resolved rule cache");
+Check(CapacityCheckPolicy.ShouldCheck(true, true, 5, 5, false, 2, 2), "new config instance triggers capacity observation");
+Check(CapacityCheckPolicy.ShouldCheck(true, false, 5, -1, false, -1, 2), "world reset triggers capacity observation");
+Check(CapacityCheckPolicy.ShouldCheck(true, true, 5, 5, true, 2, 3), "revision changed during previous application remains pending");
+if (passed != 9) throw new Exception($"Unexpected capacity observation cases: {passed}/9");
+Console.WriteLine($"Capacity observation: {passed}/9 PASS");

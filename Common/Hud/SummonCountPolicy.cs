@@ -71,10 +71,16 @@ internal static class SummonCountPolicy
 
     // Native used budget must agree with the same live owner scan before
     // calculating additional units. Small float accumulation noise is allowed.
-    internal static bool BudgetMatches(int capacity, float used, double observed) =>
-        capacity >= 0 && float.IsFinite(used) && used >= 0f &&
+    internal static bool ValidSlotWeight(float weight) => float.IsFinite(weight) && weight >= 0f;
+
+    internal static bool BudgetMatches(int capacity, float used, double observed, bool scanValid = true) =>
+        scanValid && capacity >= 0 && float.IsFinite(used) && used >= 0f &&
         double.IsFinite(observed) && observed >= 0d &&
         Math.Abs(used - observed) <= Math.Max(0.00001d, Math.Abs(used) * 0.000001d);
+
+    internal static bool LiveClaim(int[] types, int[] times, int slot, int buffCount) =>
+        types != null && times != null && slot >= 0 && slot < types.Length && slot < times.Length &&
+        types[slot] > 0 && types[slot] < buffCount && times[slot] > 0;
 
     internal static int MergeClaim(int prior, int buff) => prior == 0 || prior == buff ? buff : -1;
 

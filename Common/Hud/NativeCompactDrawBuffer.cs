@@ -55,7 +55,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     // Per-probe slot/type only. Do not replay or infer foreign callbacks.
     private readonly Dictionary<int, int> deferredNativeSlots = new();
     private ILHook hook;
-    private bool buffering, failed;
+    private bool buffering, failed, disposed;
     private string frameTypeRejection;
     private int slot = -1, compactFrames, fallbackFrames, events;
     private int hoverFrames, blockedNativeHits, consumedLeft, consumedRight;
@@ -115,7 +115,15 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         log($"[SBM][HUD][COMPACT] named-hook-allowlist={TrustedHudHookAllowlist} qot-layout-reviewed={reviewedQoTEquipment}");
         hook = new ILHook(draw, Edit, null, false);
         try { hook.Apply(); }
-        catch { hook.Dispose(); hook = null; throw; }
+        catch
+        {
+            var owned = hook;
+            hook = null;
+            disposed = failed = true;
+            if (!CleanupPolicy.Attempt(() => owned?.Dispose(), log, "failed compact install detach"))
+                throw new IncompleteCleanupException("Native compact install cleanup incomplete");
+            throw;
+        }
     }
 
     // Inspect only the concrete native entry points at session start. Other
@@ -433,6 +441,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
 
     internal void SetSlot(int value)
     {
+        if (disposed) return;
         slot = value;
         PassthroughSlot = false;
         nativeHiddenVeto = false;
@@ -874,14 +883,16 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
 
     public void Dispose()
     {
-        CloseManagement("dispose");
+        if (disposed) return;
+        disposed = failed = true;
         buffering = false;
+        hasCommitted = false;
         commands.Clear();
-        try { hook?.Dispose(); }
-        finally
-        {
-            hook = null;
-            log($"[SBM][HUD][COMPACT] totals scope={(equipmentMode ? "equipment" : "regular")} compactFrames={compactFrames} fallbackFrames={fallbackFrames} hoverFrames={hoverFrames} blockedNativeHits={blockedNativeHits} consumedLeft={consumedLeft} consumedRight={consumedRight}");
-        }
+        var owned = hook;
+        hook = null;
+        bool ok = CleanupPolicy.Attempt(() => CloseManagement("dispose"), log, "management close");
+        ok &= CleanupPolicy.Attempt(() => owned?.Dispose(), log, "compact IL hook detach");
+        log($"[SBM][HUD][COMPACT] totals scope={(equipmentMode ? "equipment" : "regular")} compactFrames={compactFrames} fallbackFrames={fallbackFrames} hoverFrames={hoverFrames} blockedNativeHits={blockedNativeHits} consumedLeft={consumedLeft} consumedRight={consumedRight}");
+        if (!ok) throw new IncompleteCleanupException("Native compact cleanup incomplete");
     }
 }

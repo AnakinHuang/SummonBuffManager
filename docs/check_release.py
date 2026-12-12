@@ -41,10 +41,10 @@ require("[DefaultValue(true)]" in config and "public bool ExactCapacity = true;"
 require("[BackgroundColor(73, 53, 42, 216)]" in config and "[BackgroundColor(101, 70, 50, 224)]" in config and "[SliderColor(240, 166, 110)]" in config, "Series theme")
 require("[BackgroundColor(116, 46, 53)]" in config, "Risk red")
 mod = read("SummonBuffManager.cs")
-require("override uint ExtraPlayerBuffSlots" in mod and "Player.MaxBuffs" in mod and "exactHook?.Dispose()" in mod, "Native capacity and lifecycle")
+require("override uint ExtraPlayerBuffSlots" in mod and "Player.MaxBuffs" in mod and "owned?.Dispose()" in mod, "Native capacity and lifecycle")
 require("exact && (exactHook == null || !exactHook.Applied || actual != requested)" in mod, "Strict mode checks")
 hook = read("Common/ExactCapacityHook.cs")
-require('GetMethod("ResizeArrays"' in hook and 'GetField("extraPlayerBuffCount"' in hook and "orig();\n        extraCount.SetValue" in hook and "hook?.Dispose()" in hook, "Narrow load hook")
+require('GetMethod("ResizeArrays"' in hook and 'GetField("extraPlayerBuffCount"' in hook and "orig();\n        if (disposed) return;\n        extraCount.SetValue" in hook and "owned?.Dispose()" in hook, "Narrow load hook")
 planner = read("Common/Minions/MinionPlanner.cs")
 system = read("Common/Minions/MinionPrioritySystem.cs")
 tracker = read("Common/Minions/MinionSpawnTracker.cs")
@@ -55,7 +55,7 @@ require('[Header("ServerSettings")]' in authority and '[Header("Policy")]' in au
 require("ConfigScope.ClientSide" in priority and "public MinionPriorityScope ApplicationScope = MinionPriorityScope.Both;" in priority and "[DefaultValue(MinionPriorityScope.Both)]" in priority and "MinionPriorityScopePolicy.Resolve(ApplicationScope" in priority and "DefaultValueHandling.Include" in priority and all(f'JsonProperty("{name}",' in priority for name in ("Enabled", "HandleNewSummons", "HandleCapacityDrop")) and all(f"Settings.{name}" in system for name in ("PriorityEnabled", "AppliesToNewSummons", "AppliesToCapacityDrop")), "Local application scope defaults and legacy migration")
 require(all(f"List<ProjectileDefinition> {name}" in priority for name in ("DropFirst", "DropLast", "NativeOnly")), "Stable native priority definitions")
 require("On_Player.FreeUpPetsAndMinions += BeforeStaffSummon" in system and "On_Player.FreeUpPetsAndMinions -= BeforeStaffSummon" in system and system.count("orig(player, item);") == 1, "Balanced staff hook")
-require("PreUpdateProjectiles()" in system and "limit < previousLimit" in system and "resolvedRevision != MinionPriorityConfig.Revision" in system and "Main.myPlayer" in system, "Owner-scoped capacity transition")
+require("PreUpdateProjectiles()" in system and "CapacityCheckPolicy.ShouldCheck" in system and "capacityCheckedRevision" in system and "limit < previousLimit" in read("Common/Minions/MinionPlanner.cs") and "Main.myPlayer" in system, "Owner-scoped capacity transition")
 require("OnSpawn(" in tracker and "OnKill(" in tracker and "record.Sequence == candidate.Sequence" in system, "Spawn identity and lifecycle")
 require("MinionCannotBeFreed" in system and "NativeSpecial" in system and "nativeOnly.Contains" in system and "p.Kill();" in system and 'ModLoader.HasMod("FIFO_Minions")' in system, "Native compatibility and kill path")
 require("MinionPlanner.Select" in system and "if (count == 0)" in system and "StillMatches" in system and "collect: false" in system, "Preflight and revalidation")
@@ -221,7 +221,7 @@ require("internal static string OwnerTitle(string owner)" in hud_state and "stri
 require("LegacyGameInterfaceLayer" in hud_preview and "layers.Insert" in hud_preview and "layer.Active =" not in hud_preview and "layers.Remove" not in hud_preview, "Additive preview only")
 require((root / "docs/test_buff_grouping.py").is_file() and (root / "docs/buff_grouping_tests.cs.txt").is_file(), "Independent grouping fixtures")
 native_probe = read("Common/Hud/NativeBuffProbe.cs")
-require(native_probe.count("orig(drawBuffText, slot, x, y)") == 1 and "return result;" in native_probe and "hook?.Dispose();" in native_probe, "Native probe forwards exactly once and disposes")
+require(native_probe.count("orig(drawBuffText, slot, x, y)") == 1 and "return result;" in native_probe and "owned?.Dispose();" in native_probe, "Native probe forwards exactly once and disposes")
 require("timer.Elapsed.TotalSeconds >= 45" in native_probe and "probe.Finished" in hud_preview and "StopProbe();" in hud_preview, "Bounded diagnostic lifetime")
 
 shadow = read("Common/Hud/NativeHudLayoutPlanner.cs")
@@ -259,12 +259,12 @@ for lang in ("en-US", "zh-Hans"):
 
 frame = read("Common/Hud/NativeFrameProbe.cs")
 observer = read("Common/Hud/NativeFrameDrawObserver.cs")
-require(all(token in frame for token in ("DrawInterface_Resources_Buffs", "DrawBuffIcon", "MouseRectangle", "replacement=false", "NativeHudLayoutPlanner.TryPlan", "outer?.Dispose()", "icon?.Dispose()", "timer.Elapsed.TotalSeconds >= 45")), "Scoped same-frame native observation")
+require(all(token in frame for token in ("DrawInterface_Resources_Buffs", "DrawBuffIcon", "MouseRectangle", "replacement=false", "NativeHudLayoutPlanner.TryPlan", "oldOuter?.Dispose()", "oldIcon?.Dispose()", "timer.Elapsed.TotalSeconds >= 45")), "Scoped same-frame native observation")
 require("override void PostDraw" in observer and "NativeFrameProbe.ObservePost" in observer
         and "internal bool StartFrameProbe(bool compactMode = false, bool equipmentMode = false)" in hud_preview
         and "new NativeFrameProbe(message => Mod.Logger.Info(message), compactMode, equipmentMode, automatic)" in hud_preview
         and "if (frameProbe != null && frameProbe.Finished)" in hud_preview
-        and "finally { current.Dispose(); }" in hud_preview
+        and 'CleanupPolicy.Attempt(current.Dispose, CleanupWarning, "frame detach")' in hud_preview
         and re.search(r'public override void OnWorldUnload\(\)\s*\{\s*StopFrameProbe\("world-unload"\);', hud_preview) is not None
         and "system.StartFrameProbe()" in read("Common/Hud/BuffHudPreviewCommand.cs"),
         "Passive native post-draw and explicit session lifetime")
@@ -277,17 +277,17 @@ for lang in ("en-US", "zh-Hans"):
 require(all(token not in frame + observer for token in ("DelBuff(", "TryRemovingBuff(", "BuffLoader.RightClick(", "SpriteBatch.Begin(", "SpriteBatch.End(")), "Native observation has no cancellation or batch manipulation")
 
 visibility = read("Common/Hud/NativeVisibilityPlanner.cs")
-require("bool result = orig(batch, type, slot, ref parameters);" in frame and "pre?.Dispose()" in frame and "NativeVisibilityPlanner.TryPlan" in frame, "Actual aggregate PreDraw veto observed without modification")
+require("bool result = orig(batch, type, slot, ref parameters);" in frame and "oldPre?.Dispose()" in frame and "NativeVisibilityPlanner.TryPlan" in frame, "Actual aggregate PreDraw veto observed without modification")
 require(all(token in visibility for token in ("custom-draw-veto", "callback-mismatch", "all-hidden-candidate", "BuffGrouping.Build", "NativeHudLayoutPlanner.TryPlan")), "Visible membership planning and conservative rejection")
 
 compact = read("Common/Hud/NativeCompactDrawBuffer.cs")
 compact_policy = read("Common/Hud/NativeCompactPolicy.cs")
-require(all(token in compact for token in ("new ILHook(draw, Edit, null, false)", "hook.Apply()", "CheckExistingHooks", "unreviewed-detour:", "unreviewed-il:", "overlapping-compact-cells", "sites.Length != 2", "hits.Length != 1", "Fingerprint(draw, IconHash)", "unreviewed-global:", "unreviewed-buff:", "NativeCompactPolicy.Reject", "command.Draw(Vector2.Zero)", "DrawCompact(config", "hook?.Dispose()")), "Bounded audited local draw transaction and fail-closed compatibility")
+require(all(token in compact for token in ("new ILHook(draw, Edit, null, false)", "hook.Apply()", "CheckExistingHooks", "unreviewed-detour:", "unreviewed-il:", "overlapping-compact-cells", "sites.Length != 2", "hits.Length != 1", "Fingerprint(draw, IconHash)", "unreviewed-global:", "unreviewed-buff:", "NativeCompactPolicy.Reject", "command.Draw(Vector2.Zero)", "DrawCompact(config", "owned?.Dispose()")), "Bounded audited local draw transaction and fail-closed compatibility")
 require(all(token in compact_policy for token in ("veto-with-draw", "native-hover", "unexpected-native-draw", "command-membership", "invalid-group-count")), "Complete command coverage before compact submission")
 require(all(token in compact for token in ("cursor.Goto(hits[0], MoveType.After)", "EmitDelegate<Func<bool, bool>>(NativeHit)", "NativeCompactPolicy.AllowNativeHit(buffering && !PassthroughSlot, hit)", "cell.Contains(mouse)", "PresentHover(groups[hovered]", "Main.LocalPlayer.mouseInterface = true", "Main.mouseLeftRelease = false", "Main.mouseRightRelease = false", "ShowGroupTooltip", "hoverFrames=", "blockedNativeHits=")) and "nativeHover |= result >= 0;" in frame and "nativeHover |= result >= 0 ||" not in frame, "Scoped native hit suppression and same-frame compact target ownership")
 require('"native-input"' not in compact and '"compact-hover"' not in compact and 'if (reason != "master-disabled") failed = true;' in compact and "AllowNativeHit(bool capturing, bool nativeHit) => !capturing && nativeHit" in compact_policy, "No pointer-triggered layout fallback; manual rejection ends trial")
 require("internal static void ShowGroupTooltip" in render_state and "L(hintKey)" in render_state, "Reuse frozen roster with contextual usage hint")
-require("compact?.Dispose()" in frame and "compact.Finish" in frame and "StartFrameProbe(true)" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Explicit compact mode shares diagnostic disposal")
+require("oldCompact?.Dispose()" in frame and "compact.Finish" in frame and "StartFrameProbe(true)" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Explicit compact mode shares diagnostic disposal")
 require("(!IsCompact && timer.Elapsed.TotalSeconds >= 45)" in frame and "IsCompact || NativeCompactPolicy.AllowInteraction" in frame and "NativeCompactPolicy.AllowInteraction(Main.hasFocus, Main.drawingPlayerChat, TextEntryActive())" in frame and "if (allowInteraction && hovered >= 0 && !StatisticsWindowSystem.PointerOwned)" in compact and "frameProbe?.ReportContext();" in hud_preview and 'StopFrameProbe("probe-switch")' in hud_preview and "contextLog.ShouldReport(state, FrameContext, timer.ElapsedMilliseconds)" in frame and "reported >= 32" in compact_policy, "Persistent compact session, separate input eligibility and bounded context diagnostics")
 require('"no-active-buffs"' in compact and 'if (failed || events++ < 32)' in compact and "groups > visible || (groups == 0 && visible > 0)" in compact_policy, "Empty and unreduced frames are not terminal; hard failure is reported")
 require(all(token not in compact for token in ("DelBuff(", "TryRemovingBuff(", "BuffLoader.RightClick(", "new Hook(", "SpriteBatch.Begin(", "SpriteBatch.End(")), "No global batch or native cancellation hook")
@@ -497,7 +497,7 @@ require("public override void PostUpdateEverything()" in hud_preview and "public
 require(all(token in entry_trace for token in ("p.owner != player.whoAmI", "SummonEntryTracePolicy.Expired", "SummonEntryTracePolicy.CanRecord", "dropped=", "Main.GameUpdateCount", "player.slotsMinions", "p.minionSlots")), "Bounded local entry evidence")
 # Preserve native cleanup priority; entry trace flushing must follow existing teardown.
 entry_unload = re.search(r'public override void OnWorldUnload\(\)\s*\{(?P<body>.*?)\n    \}', hud_preview, re.S)
-require(entry_unload is not None and re.search(r'^\s*StopFrameProbe\("world-unload"\);.*?GroupTooltipTrace\.Clear\(\);.*?FinishEntryTrace\("world-unload", false\);\s*$', entry_unload.group("body"), re.S) is not None, "Native teardown precedes entry trace flush")
+require(entry_unload is not None and re.search(r'^\s*StopFrameProbe\("world-unload"\);.*?GroupTooltipTrace\.Clear\(\);.*?FinishEntryTrace\("world-unload", false\), CleanupWarning, "entry trace"\);\s*$', entry_unload.group("body"), re.S) is not None, "Native teardown precedes entry trace flush")
 # Native color editor and opt-in named admission; preserve strict path and teardown.
 color_editor = read("Common/Hud/CustomTitleColorElement.cs")
 require(hud_config.count("[CustomModConfigItem(typeof(CustomTitleColorElement))]") == 3 and "SwatchSize = ConfigControlFrame.Size, RightInset = 10, HeaderHeight = NativeCustomEditorLayout.HeaderHeight" in color_editor and "ConfigControlFrame.Draw" in color_editor and "PrimitiveRangeElement<byte>" in color_editor and "RegisterScalarEditor" in mod, "Native right-aligned RGB preview and optional LMC scalar registration")
@@ -570,6 +570,33 @@ require("TooltipCatalogPage.Decorate" in read("Common/UI/TooltipCatalogPager.cs"
 require('3854015368UL => "EquipmentVanitySwitch"' in read("Common/UI/TooltipCatalogPager.cs"), "Published EVS rich-text local alias")
 require("GroupKind.Mod => OwnerTitle(group.Key.Owner)" in hud_state and "BuffHudPreviewState.OwnerTitle(row.Owner)" in management and "BuffHudPreviewState.OwnerSectionName(entry.Owner)" in management, "Rich owner captions with plain search identity")
 require("HudRuntimeProfilePolicy.ParseCommand(args, out int seconds)" in read("Common/Hud/BuffHudPreviewCommand.cs") and "command-action={action}" in read("Common/Hud/BuffHudPreviewCommand.cs") and "CommandAction.Invalid" in read("Common/Hud/HudRuntimeProfilePolicy.cs"), "Explicit opt-in profile dispatch and command evidence")
+# E.4-r1: keep cleanup independent and preserve native safety gates.
+cleanup = read("Common/CleanupPolicy.cs")
+require(all(t in cleanup for t in ("try { action(); return true; }", "catch (Exception ex)", "return false;")) and
+        all(t in frame for t in ("finished = true;", "scoped = false;", "outer = icon = pre = null;", "oldCompact?.Dispose()")) and
+        all(t in hud_preview for t in ("teardownFailed = true;", "if (teardownFailed)", "CleanupPolicy.Attempt(CloseNow", "CleanupPolicy.Attempt(OnWorldUnload")) and
+        "CleanupPolicy.Attempt(() => CloseManagement" in compact and "disposed = failed = true;" in compact and
+        "if (disposed) return;" in hook and "staffHook && !fifoConflict" in system,
+        "E.4-r1 isolated teardown and inert detached callbacks")
+count_policy = read("Common/Hud/SummonCountPolicy.cs")
+require("totalSlots, scanValid" in roster_counts and "else scanValid = false;" in roster_counts and
+        "SummonCountPolicy.ValidSlotWeight" in roster_counts and "scanValid && capacity >= 0" in count_policy and
+        "Math.Min(player.buffType.Length, player.buffTime.Length)" in roster_counts and
+        "SummonCountPolicy.LiveClaim(player.buffType, player.buffTime" in roster_counts and "times[slot] > 0" in count_policy,
+        "E.4-r1 reliable budget and active claim guards")
+require("capacityCheckedConfig = config;" in system and "capacityCheckedRevision = revision;" in system and
+        "capacityCheckedConfig = null;" in system and "capacityCheckedRevision = -1;" in system and
+        "ReferenceEquals(config, resolvedConfig)" in system and "resolvedRevision = revision;" in system and
+        "CapacityCheckPolicy.ShouldCheck" in system,
+        "E.4-r1 independent capacity observation")
+catalog_text = compact_policy.split("internal const string TrustedCatalog =", 1)[1].split("internal const string TrustedCatalogCommand", 1)[0]
+catalog_ids = re.findall(r"\((\d+)(?:\|[^)]*)?\)", catalog_text)
+require(len(catalog_ids) == len(set(catalog_ids)) == 93 and
+        set(["2567580488","2782337219","2906451681","2982372319","3044249615","3055383223","3449149200","3449158983"]).issubset(catalog_ids),
+        "E.4-r1 approved catalog exact unique Workshop identities")
+require("Unexpected E.4-r1 hardening cases: {passed}/31" in read("docs/native_hud_layout_tests.cs.txt") and
+        "Unexpected capacity observation cases: {passed}/9" in read("docs/minion_policy_tests.cs.txt"),
+        "E.4-r1 regression fixtures")
 # SBM's own presentation-only status Buff uses the existing native action path.
 own_status = read("Common/Status/SummonManagerStatusSystem.cs")
 own_buff = read("Common/Status/SummonManagerStatusBuff.cs")

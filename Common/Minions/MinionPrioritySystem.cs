@@ -39,6 +39,8 @@ public sealed class MinionPrioritySystem : ModSystem
     private PreviewStamp publishedStamp;
     private int previousLimit = -1;
     private int resolvedRevision = -1;
+    private int capacityCheckedRevision = -1;
+    private MinionPriorityConfig capacityCheckedConfig;
     private MinionPriorityConfig resolvedConfig;
     private bool previousEnabled;
     private bool fifoConflict;
@@ -80,9 +82,11 @@ public sealed class MinionPrioritySystem : ModSystem
 
     public override void Unload()
     {
-        if (staffHook)
-            On_Player.FreeUpPetsAndMinions -= BeforeStaffSummon;
+        bool detach = staffHook;
         staffHook = false;
+        if (detach)
+            CleanupPolicy.Attempt(() => { On_Player.FreeUpPetsAndMinions -= BeforeStaffSummon; },
+                reason => Mod.Logger.Warn("[SBM] cleanup " + reason), "staff hook detach");
         ResetTracking();
         ranks.Clear();
         nativeOnly.Clear();
@@ -99,6 +103,8 @@ public sealed class MinionPrioritySystem : ModSystem
         sequence = 0;
         previousLimit = -1;
         previousEnabled = false;
+        capacityCheckedRevision = -1;
+        capacityCheckedConfig = null;
         applying = false;
         previewFailed = false;
         previewPreUsed = previewAttemptPreUsed = previewAttemptPostUsed = float.NaN;
@@ -339,7 +345,7 @@ public sealed class MinionPrioritySystem : ModSystem
 
     private void BeforeStaffSummon(On_Player.orig_FreeUpPetsAndMinions orig, Player player, Item item)
     {
-        if (!fifoConflict && Owns(player) && Enabled && Settings.AppliesToNewSummons &&
+        if (staffHook && !fifoConflict && Owns(player) && Enabled && Settings.AppliesToNewSummons &&
             player.altFunctionUse != 2 && item != null && item.type > 0 &&
             item.type < ItemLoader.ItemCount && !item.sentry && StandardType(item.shoot))
         {
@@ -507,13 +513,21 @@ public sealed class MinionPrioritySystem : ModSystem
 
         bool active = Enabled && Settings.AppliesToCapacityDrop;
         int limit = Math.Max(0, player.maxMinions);
-        bool shouldCheck = active && (!previousEnabled || limit < previousLimit ||
-            resolvedRevision != MinionPriorityConfig.Revision);
+        var config = Settings;
+        int revision = MinionPriorityConfig.Revision;
+        bool shouldCheck = CapacityCheckPolicy.ShouldCheck(active, previousEnabled, limit, previousLimit,
+            ReferenceEquals(capacityCheckedConfig, config), capacityCheckedRevision, revision);
         previousLimit = limit;
         previousEnabled = active;
 
         if (shouldCheck)
+        {
+            // Only the actual capacity path consumes this observation. Staff
+            // and preview rule-cache refreshes cannot consume it.
+            capacityCheckedConfig = config;
+            capacityCheckedRevision = revision;
             Apply(player, limit, staff: false);
+        }
 
         // A cheap diagnostic sample, not a native budget used for prediction.
         previewPreUsed = player.slotsMinions;
