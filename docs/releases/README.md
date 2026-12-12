@@ -8,9 +8,11 @@ Current release / 当前版本: [v4.2.0](../../RELEASE_NOTES.md)
 | v4.1.0 | Accepted Joint III-F core / 核心验收基线 | [Core commit](https://github.com/AnakinHuang/SummonBuffManager/tree/71e2dbdba88e0ccfecdfe9cd48c6b79df6f854db) |
 | v4.1.1 | Initial publication / 首次提交 | [Archived notes](v4.1.1.md) |
 | v4.1.2 | Rich-text hotfix / 富文本修复 | [Archived notes](v4.1.2.md) |
-| v4.1.3 | Documentation & Publication Alignment | [Archived notes](v4.1.3.md) |
+| v4.1.3 | Documentation & Publication Alignment | [Archived notes](v4.1.3.md) / [Original / 原文](https://github.com/AnakinHuang/SummonBuffManager/blob/72024bdcdccda364f5730fcc5b7c6d9d4417061e/docs/releases/v4.1.3.md) |
 | v4.2.0 | Streamlined Buff and Summon Controls | [Current notes](../../RELEASE_NOTES.md) |
+
+[Original v4.2.0 notes / v4.2.0 初版说明](https://github.com/AnakinHuang/SummonBuffManager/blob/72024bdcdccda364f5730fcc5b7c6d9d4417061e/RELEASE_NOTES.md)
 
 ## Repository About / 仓库简介
 
-Automatic Buff grouping, summon priority, capacity, custom collections and cross-mod status panels. English / 简体中文.
+Choose which minions to dismiss first, group your buffs and set the buff limit separately. / 自己定先换掉哪只召唤物，给 Buff 分组，单独调整 Buff 数量上限。

@@ -6,26 +6,28 @@
 
 ## ✨ What's new
 
-- Automatically organize the regular and equipment Buff bars by default; turn off one setting to restore normal display.
-- Choose five ordinary Buff grouping modes, three equipment modes and three companion modes without redundant split switches.
-- Choose when summon priority applies: both situations, new summons only, slot reduction only or off. All four removal algorithms and priority lists remain available.
-- Choose rule badges and removal hints independently with four display scopes each; keep all three custom groups and compatibility modes.
-- Migrate previous settings where available and improve bilingual labels and tooltips. Capacity, server permissions and native cancellation rules remain unchanged.
+- SBM now groups buffs on the Regular and Equipment pages by default. Turn off automatic organization to restore the usual layout.
+- Choose from five ways to group regular buffs and three each for equipment and companions. You no longer need separate switches to split a group.
+- Apply minion priority when you summon, when you lose slots, in both cases or never. All four dismissal rules and your priority lists are still available.
+- Choose where rule badges and removal hints appear. Each has four options. The three custom collections and HUD compatibility modes are still available.
+- Existing settings carry over where possible. English and Chinese labels and tooltips are clearer. Buff capacity, server permissions and cancellation rules are unchanged.
 
 ## 🇨🇳 中文更新日志
 
-- 默认自动整理常规与装备页面的 Buff 栏，关闭一个设置即可恢复游戏原有显示。
-- 普通 Buff 五种分组方式、装备三种及随从三种，去除重复拆分开关。
-- 召唤物优先级可选始终应用、仅召唤新召唤物时、仅召唤栏减少时或关闭；保留四种移除算法及优先级名单。
-- 规则角标与移除提示分别提供四种显示范围；保留三个自定义合集及兼容模式。
-- 迁移可识别的旧配置，优化双语名称及提示；容量、服务端权限及原版取消规则不变。
+- 常规页和装备页默认自动整理 Buff 栏。关闭自动整理即可恢复原来的布局。
+- 普通 Buff 有五种分组方式，装备和随从各有三种。想把一组拆开，不用再找单独的开关。
+- 优先级可以只在新召唤时用、只在召唤栏减少时用、两种情况都用或关闭。四种移除方式和优先级名单都保留。
+- 规则角标和移除提示可以分开设置，各有四种显示范围。三个自定义合集和 HUD 兼容模式仍然可用。
+- 升级时会尽量沿用旧设置，中英文名称和提示也更清楚了。Buff 容量、服务端权限和取消 Buff 的规则不变。
 
 ## 🛠️ Stability & Compatibility / 稳定性与兼容性
 
-Install matching versions on both sides and match loaded Buff capacity. Capacity changes require reload. Experimental exact capacity remains on by default; back up before lowering it. Automatic HUD organization is on by default, while experimental HUD compatibility is optional. Unsupported layouts retain normal display. An explicitly saved legacy HUD off is preserved; if the old off value was omitted, the new default applies. Removal predictions may differ from actual game or mod behavior. Server authority and native cancellation rules remain unchanged.
+Experimental exact capacity is on by default. Back up characters and worlds before lowering it. Reload after changes and use `/bsmstatus` in chat to compare your active limit with the server setting. Automatic grouping starts on unless your old config explicitly saved it as off. If that field was missing, the new default applies. Experimental HUD compatibility is optional. Unsupported layouts keep their usual display. Removal badges are estimates. Server permissions and buff cancellation rules are unchanged.
 
-双端安装匹配版本，并保持加载后的 Buff 容量一致。容量修改需重载；实验性强制容量仍默认开启，降低前请备份。自动整理 Buff 栏默认开启，实验性 HUD 兼容可选；不支持的布局保留游戏原有显示。旧版明确保存的 HUD 关闭状态予以保留，若旧配置省略该字段则采用新默认值。移除预测可能与实际游戏或模组行为不同，服务端权限及原版取消规则保持不变。
+实验性的强制容量默认开启。调低前请先备份角色和世界。修改后要重载，在聊天栏输入 `/bsmstatus`，核对当前容量和服务端设置，并确认双方实际容量一致。旧配置明确保存了关闭自动整理时，升级后仍然关闭。没有保存这个字段时，采用默认开启的新设置。实验性 HUD 兼容可以自行选择，不支持的布局会保持原样。移除角标只作预测。服务端权限和取消 Buff 的规则不变。
 
 ## 📦 Installation / 安装
 
 [🎮 Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) / [📦 Releases / 正式版本](https://github.com/AnakinHuang/SummonBuffManager/releases)
+
+Install the same version on every client and the server through the Workshop or the released `.tmod`. No other mods are required. / 通过创意工坊或发行版 `.tmod` 安装，所有玩家和服务端都要用相同版本。无需其他前置模组。

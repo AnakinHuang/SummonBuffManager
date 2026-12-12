@@ -1,5 +1,9 @@
 # Joint II / III validation contract
 
+> Historical record. The versions, defaults and test status below apply to that stage. For current behavior, see the [player guide](../README.md), [release notes](../RELEASE_NOTES.md) and [development standard](development_standard.md).
+>
+> 以下记录保留了当时的版本、默认值和测试进度。当前行为和开发要求请以上面的使用说明、发行说明和开发规范为准。
+
 Candidate only. All five branches are `dev/v4.1.0` and all build versions are `4.1.0`. Preserve earlier branches and local source trees. Fresh-clone the five exact candidates into the five native source-folder identities; retain tModLoader.targets, other sources, configs, player/world data and prior evidence. Stop tML before migration. Verify the new SBM checkout against its independently recorded candidate HEAD. The manifest pins the other four exact candidate commits; SBM uses the actual tracked runner HEAD and verifies that remote branch matches it. Do not change source/version/assets during this workflow. Run from any directory using the actual SBM script path.
 
 Capture publication screenshots in external evidence, not in the candidate worktrees. See [joint acceptance checklist](acceptance_checklist_v4.1.0.md) and [screenshot capture plan](screenshot_capture_v4.1.0.md). The runner rejects unexpected index flags, a reused preflight folder and mismatched build versions. The existing 12 runner tests include extra index-flag assertions; the R7 historical acceptance was 1,820/1,820; III-F adds eight native-section/source-audit methods, three LMC hover checks and eight EVS payload checks, giving 1,839 expected cases for this candidate.

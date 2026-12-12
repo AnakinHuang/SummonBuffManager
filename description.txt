@@ -2,17 +2,17 @@ Summon & Buff Manager
 Your summons. Your buffs. Your control.
 Keep what matters, see what matters.
 
-Lost your favorite summon again? Choose which summons should go first, and when priority should apply. Make room with 44-200 Buff/Debuff slots, then let SBM tidy your Buff bar automatically. Choose how to group companions, equipment and ordinary Buffs, or make your own collections. Includes 15 stats, cross-mod Status Panels and optional LMC integration.
+Choose which minions go first when you summon more or lose slots. SBM groups buffs automatically. You can organize equipment and companions separately or make three custom groups. Grouping only changes the display. Includes 15 stats, Status Panels and optional LMC support.
 
-Capacity changes need a reload and matching loaded capacity on both sides. Experimental exact capacity starts on (risk); back up before lowering it. Server authority applies. Both sides need the mod. No extra mod dependencies. English and Simplified Chinese.
+The server sets the combined buff and debuff limit (44-200, default 99). Experimental exact capacity is on by default. Back up characters and worlds before lowering it. Reload after changes. Match versions and active limits on clients and server. No other mods required. English and Simplified Chinese.
 
 召唤与Buff管理器
 你的召唤物，你的 Buff，由你掌控。
 保留重要的，看清重要的。
 
-最想留的召唤物又被挤掉了？给召唤物排个优先级，还能选择什么时候应用。Buff/Debuff 总容量可调至 44-200，Buff 栏默认自动整理。随从、装备和普通 Buff 怎么分组由你决定，也能创建三个自己的合集。提供 15 项统计及跨模组状态面板，可搭配 LMC。
+新召唤或召唤栏减少时，自己定先换掉哪只召唤物。Buff 栏默认自动整理，装备和随从可以分开归组，也能建三个自定义合集。分组只改变显示。提供 15 项统计和状态面板，可搭配 LMC。
 
-容量修改需重载，双端加载后的容量要一致。实验性强制容量默认开启（风险），降低前请备份。遵循服务端授权，联机双方均需安装。无额外模组前置依赖，中英双语。
+服务端设置 Buff 和 Debuff 的总容量，范围 44-200 格，默认 99 格。实验性的强制容量默认开启。调低前先备份角色和世界，改完请重载。联机双方的版本和实际容量都要一致。无需其他前置模组，支持中英双语。
 
-Anakin's QoL Collection / 同系列模组合集:
+Anakin's QoL Collection / Anakin的自制模组合集
 https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975

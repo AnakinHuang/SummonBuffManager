@@ -1,8 +1,8 @@
 # Anakin's QoL Collection - Public API & HUD Integration Standard V1
 
-Current v4.2.0 contract. Existing public signatures are retained. / 当前 v4.2.0 接口契约，保留原有公开接口。
+Use the calls below to query buff capacity, the current minion roster, a cached removal preview or the HUD. V1 calls keep their original names and return types. Use [Statistics V2](api_statistics_v2.md) for typed display states and [Status Buff API](status_buff_api.md) for panel registration.
 
-Shared V1 contract introduced in III-B.5c and adopted across the released series. SBM implements the domain-specific calls below. Keep all published legacy calls and internal identities. No mandatory shared mod or assembly.
+以下接口可以查询 Buff 容量、当前召唤物列表、已有的移除预测和 HUD 状态。V1 名称和返回类型不变。统计行状态见 V2 文档，注册状态面板请看状态 Buff 接口。
 
 ## Common contract
 
@@ -38,14 +38,16 @@ Known ID returns Unavailable without valid local player context, Disabled if cor
 
 All five mods provide common V1 Statistics and HUD queries; enumerate each provider's actual surface IDs. MSL, OTC and EVS expose Statistics; LMC exposes Launcher and ConfigWindow; SBM exposes the surfaces listed above. See each owning repository's API documentation for domain contracts. Existing V1 calls and internal identities remain stable. No cross-window docking or fabricated Status Buff surface.
 
-III-B.5b adds the Statistics surface and extends both Statistics aliases to 15 display rows with stable legacy IDs/relative order. Use row IDs, not positional indexes; see statistics_api.md for the local presentation and effective priority fields. Other mods retain their own domain contracts.
+Since III-B.5b both statistics aliases can return 15 display rows. Use row IDs so your code still works if a provider adds a row. See the [statistics guide](statistics_api.md) for the available priority fields.
 
-## III-B.5c evidence
+## Checking the API in game / 游戏内检查
 Explicit /sbmhud api self-check exercises the public dispatcher, alias schema, invalid args, copies, local domain and HUD state. Empty roster or unavailable preview is reported as skipped coverage, not proof of those cases. Call from a live local world; repeat at spare/full capacity with a published plan. /sbmhud stats or unbound PrintBuffStatistics prints localized rows. No automatic diagnostics, game mutation or extra planning. Self-check coverage is scoped to the executed context.
 
-## Joint II
+## Statistics V2 / 统计接口 V2
 Statistics V2 and Status Rows V2 are additive; see [Statistics V2](api_statistics_v2.md) and [Status Buff API](status_buff_api.md). All original HUD/Summon/Status registration and statistics aliases retain V1. The additive V2 contracts shipped in the v4.1.1 series.
 
 ## v4.2.0 settings / 设置
 
-Automatic Buff HUD organization defaults on; the four priority scopes, grouping modes and badge scopes replace redundant local switches without changing public Mod.Call signatures or server authority. / 自动整理 Buff 栏默认开启；优先级、分组及角标选择器替代冗余开关，公开 Mod.Call 接口与服务端权限不变。
+Automatic grouping is on by default. Apply minion priority to new summons, fewer slots, both or neither. Rule badges and predictions have separate display settings. These choices leave server permissions and public Mod.Call signatures unchanged.
+
+默认自动整理 Buff 栏。召唤物优先级可以在新召唤时、召唤栏减少时或两种情况下使用，也可以关闭。规则角标和移除预测分别设置。服务端权限和 Mod.Call 接口不变。

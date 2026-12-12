@@ -2,19 +2,19 @@
 
 ## 4.2.0 - Streamlined Buff and Summon Controls
 
-- Automatically organize the regular and equipment Buff bars by default; turn off one setting to restore normal display.
-- Choose five ordinary Buff grouping modes, three equipment modes and three companion modes without redundant split switches.
-- Choose when summon priority applies: both situations, new summons only, slot reduction only or off. All four removal algorithms and priority lists remain available.
-- Choose rule badges and removal hints independently with four display scopes each; keep all three custom groups and compatibility modes.
-- Migrate previous settings where available and improve bilingual labels and tooltips. Capacity, server permissions and native cancellation rules remain unchanged.
+- SBM now groups buffs on the Regular and Equipment pages by default. Turn off automatic organization to restore the usual layout.
+- Choose from five ways to group regular buffs and three each for equipment and companions. You no longer need separate switches to split a group.
+- Apply minion priority when you summon, when you lose slots, in both cases or never. All four dismissal rules and your priority lists are still available.
+- Choose where rule badges and removal hints appear. Each has four options. The three custom collections and HUD compatibility modes are still available.
+- Existing settings carry over where possible. English and Chinese labels and tooltips are clearer. Buff capacity, server permissions and cancellation rules are unchanged.
 
 ### 🇨🇳 中文更新日志
 
-- 默认自动整理常规与装备页面的 Buff 栏，关闭一个设置即可恢复游戏原有显示。
-- 普通 Buff 五种分组方式、装备三种及随从三种，去除重复拆分开关。
-- 召唤物优先级可选始终应用、仅召唤新召唤物时、仅召唤栏减少时或关闭；保留四种移除算法及优先级名单。
-- 规则角标与移除提示分别提供四种显示范围；保留三个自定义合集及兼容模式。
-- 迁移可识别的旧配置，优化双语名称及提示；容量、服务端权限及原版取消规则不变。
+- 常规页和装备页默认自动整理 Buff 栏。关闭自动整理即可恢复原来的布局。
+- 普通 Buff 有五种分组方式，装备和随从各有三种。想把一组拆开，不用再找单独的开关。
+- 优先级可以只在新召唤时用、只在召唤栏减少时用、两种情况都用或关闭。四种移除方式和优先级名单都保留。
+- 规则角标和移除提示可以分开设置，各有四种显示范围。三个自定义合集和 HUD 兼容模式仍然可用。
+- 升级时会尽量沿用旧设置，中英文名称和提示也更清楚了。Buff 容量、服务端权限和取消 Buff 的规则不变。
 
 ## 4.1.3 - Documentation & Publication Alignment
 

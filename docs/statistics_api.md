@@ -1,26 +1,26 @@
-# SBM read-only statistics API (V1)
+# SBM read-only statistics / SBM 只读统计
 
-Optional client-side Mod.Call API. No compile-time LMC/MSL dependency. Call on the game thread; no live Player, projectile, arrays or mutable config references are returned.
+Call `Mod.Call` on the client game thread. SBM returns a fresh snapshot of up to 15 display rows. Match rows by ID. For example, `Summons.Slots` can include fractions, while `Summons.Count` counts minions. `Buffs.Requested` shows the setting and `Buffs.Actual` shows the loaded value of `Player.MaxBuffs`. They can differ until you reload or when another mod requests more slots.
 
-- `Call("GetBuffStatisticsApiVersion")` returns integer 1.
-- `Call("GetBuffStatisticsRowsV1")` returns a fresh string[][] with the LMC V1 schema: stable row ID, localized section, localized label, formatted value, localized tooltip. Empty array on dedicated server, main menu or absent/inactive local player.
-- Original three rows: Buffs.Capacity (active registered native slots / Player.MaxBuffs), Summons.Slots (native player.slotsMinions / player.maxMinions, fractional slots retained), Summons.Count (native player.numMinions). These are native counters, not inferred per-summon caps; no sentry capacity or arbitrary mod-specific resource maximum is promised.
-- LMC registration uses GetReadOnlyPanelApiVersion == 1 and RegisterReadOnlyPanel in PostSetupContent, visible from SBM config pages as permissions allow. Registration failure does not disable SBM. Unknown calls return null.
+在客户端游戏主线程调用，按 ID 读取最多 15 项统计。`Summons.Slots` 是占用的召唤栏位，可以有小数。`Summons.Count` 是召唤物数量。改完 Buff 上限后，配置值和当前实际容量可能不同。想知道这一局有多少格，看 `Buffs.Actual`。
 
-This V1 API is retained in the released series. Consumers must not assume localization, display format or the presence of a specific row in every context. No mutations or cancellation requests are exposed.
+## Reading rows / 读取统计
 
-Additional V1 rows: Buffs.Requested, Buffs.Actual, Buffs.Mode. Requested and configured mode are configuration values; actual capacity is the loaded native value. Reload-required fields remain excluded from LMC editing. Existing row IDs are unchanged.
+- `GetBuffStatisticsApiVersion` and `GetStatisticsApiVersion` both return 1.
+- `GetBuffStatisticsRowsV1` and `GetStatisticsRowsV1` return the same five columns in a fresh `string[][]` (ID, localized section, label, formatted value and tooltip). The result is empty on a dedicated server, in the main menu or without an active local player.
+- When `GetStatisticsApiVersionV2` returns 2, use `GetStatisticsRowsV2` for a sixth column, `ValueState`. See [Statistics V2](api_statistics_v2.md). Use the [public API](api_public_standard_v1.md) when you need numbers for calculations.
+- The six original IDs keep their relative order. The other nine rows cover free buff slots, free minion slots, minion slot usage and six priority settings or observations. The preview lists at most two known target names in ascending ID order. It does not predict the order in which minions will be dismissed.
 
-The independent status-Buff panel V1 uses the same five-column data shape, but is provider-owned, push-only and rendered through the existing SBM group management shell. See [Status Buff API](status_buff_api.md). Neither contract changes the other's version or returns live game objects.
+## Live Mod Config
 
-## III-B.5a aliases
-GetStatisticsApiVersion and GetStatisticsRowsV1 are exact aliases of the legacy GetBuffStatisticsApiVersion and GetBuffStatisticsRowsV1. Both return the same provider data and preserve existing IDs/order. No LMC registration change in this stage. See [public API standard](api_public_standard_v1.md) for machine-readable summon and HUD queries. III-B.5b subsequently added the standalone Statistics surface.
+In [PostSetupContent](../Common/LiveConfigCompatibility.cs), SBM checks for LMC. If `GetReadOnlyPanelApiVersionV2` returns 2, SBM calls `RegisterReadOnlyPanelV2` with both row providers. With a V1-only host, it uses `RegisterReadOnlyPanel` and `GetBuffStatisticsRowsV1`. SBM works on its own if LMC is absent or rejects registration. Settings that require a reload stay out of the editor.
 
-## III-B.5b - shared expanded display
-15 rows total: the six legacy IDs retain relative order, Buffs.Free inserted in Buffs, Summons.Free/Utilization and six Priority rows appended. Consumers key by ID, never index. Effective authority/staff-hook/FIFO/capacity state, configured mode, existing mapped preview targets (up to two names, ascending ID, not victim order), reference/actual deficit; unknown is localized unavailable. No roster scans or forced prediction. Existing LMC registration uses legacy alias; standalone uses the exact same GetRows(). Local window is closed by default, ToggleBuffStatistics unbound, MSL-style 480x520 max, native scroll, 75% opacity (10-100%, +/-5), lock/reset/drag and local statistics-layout.json. Row tooltips retain complete values. Statistics HUD surface is now advertised; visible means recent committed draw with valid context. No cross-window docking or remote UI control. III-B.5c subsequently added unified print/diagnostics.
-Window text fits with an ellipsis and full row tooltip; a too-small viewport suspends and can recover after resize. While the statistics window owns the pointer, SBM's committed group/member cancellation and management wheel/click/tooltip handling yield to it. This is local input isolation, not cross-mod docking or global input interception.
+安装 LMC 后，SBM 优先注册 V2 面板。旧版 LMC 只支持 V1 时，SBM 会注册 V1 面板。没装 LMC 或注册失败也能单独查看统计。其他模组要在 Buff 栏显示自己的统计，请看 [Status Buff API](status_buff_api.md)。
 
-## III-B.5c
-PrintBuffStatistics default unbound; /sbmhud stats prints the same 15 rows with [SBM] header, sections and label: value, and logs schema/MVID only on request. /sbmhud api runs a bounded local contract self-check after world update. Both requests coalesce and clear on world unload. Conditional coverage is explicit. No changes to LMC provider registration in III-B.5c.
+## Window and chat / 窗口与聊天栏
 
-Current full V1 row count is 15; see [Statistics V2](api_statistics_v2.md) for the additive typed display contract and [release notes](../RELEASE_NOTES.md) for historical acceptance and current package status.
+`ToggleBuffStatistics` and `PrintBuffStatistics` start unbound. The window starts closed. Drag, lock or reset it. Its maximum size is 480x520 and opacity starts at 75% (10-100% in steps of 5%). Layout is saved locally in `statistics-layout.json`. Hover over clipped text to read the full value. If the viewport is too small, the window waits for more space. When it has the pointer, SBM's group controls ignore that click or scroll.
+
+Use `/sbmhud stats` to print the same rows and `/sbmhud api` to run a local API check after the world update. Repeated requests are combined and cleared on world unload. The HUD reports the window as visible only after a recent draw in a valid context.
+
+统计窗口默认关闭，打开窗口和输出统计的快捷键都需要自己绑定。也可以用 `/sbmhud stats` 在聊天栏查看同一组数据，用 `/sbmhud api` 检查本地接口。
