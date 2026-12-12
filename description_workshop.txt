@@ -27,7 +27,7 @@ Install matching versions on clients and server. Host protection is on by defaul
 
 [b]Back up characters and worlds before lowering capacity.[/b] Exact capacity is on by default. Reload after changes and match active limits on clients and server. Unsupported loaders can fail to load SBM. With exact capacity off, other mods can set a higher limit. Other mods may still remove buffs.
 
-Safe never switches automatically. Default can switch when the whitelist is on and all relevant HUD extensions are listed. Experimental is manual. Some layouts stay unchanged; icons may overlap. No extra dependencies.
+Safe never switches automatically. Default can switch when the whitelist is on and all relevant HUD extensions are listed. Experimental is manual. Some layouts stay unchanged; icons may overlap. The maintained HUD catalog has 93 entries, including eight newly reviewed mods. It only governs SBM's own HUD integration and does not guarantee every feature of a listed mod. See the compatibility guide for the full list. No extra dependencies.
 
 [hr][/hr]
 [h1]🇨🇳 召唤与Buff管理器[/h1]
@@ -59,7 +59,7 @@ Safe never switches automatically. Default can switch when the whitelist is on a
 
 [b]调低容量前请备份角色和世界。[/b]强制容量默认开启。改完重载，确认联机双方实际容量一致。版本不兼容时可能加载失败。关闭强制容量后会保留其他模组要求的更高上限。其他模组仍可能自行移除 Buff。
 
-安全模式不会自动切换。默认模式下，白名单开启且相关 HUD 扩展都在名单内时才可能自动切换，也可手动选实验性兼容。部分布局保留原样，图标可能重叠。无需前置。
+安全模式不会自动切换。默认模式下，白名单开启且相关 HUD 扩展都在名单内时才可能自动切换，也可手动选实验性兼容。部分布局保留原样，图标可能重叠。HUD 白名单现有 93 项，本轮新增 8 项经过开发者验证和社区玩家实机测试。名单只用于 SBM 自身的 HUD 兼容判断，不代表列出的模组所有功能都已适配。完整名单见兼容说明。无需前置。
 
 [hr][/hr]
 [h2]💬 Project Links / 项目链接[/h2]

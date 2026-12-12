@@ -597,6 +597,21 @@ require(len(catalog_ids) == len(set(catalog_ids)) == 93 and
 require("Unexpected E.4-r1 hardening cases: {passed}/31" in read("docs/native_hud_layout_tests.cs.txt") and
         "Unexpected capacity observation cases: {passed}/9" in read("docs/minion_policy_tests.cs.txt"),
         "E.4-r1 regression fixtures")
+catalog_doc = read("docs/trusted_hud_catalog.md")
+compat_doc = read("docs/compatibility.md")
+require("93-entry" in catalog_doc and "93 unique Workshop IDs" in catalog_doc and
+        all(token in catalog_doc for token in ("2567580488", "2782337219", "2906451681", "2982372319",
+            "3044249615", "3055383223", "3449149200", "3449158983")),
+        "E.4-r1 current catalog history and eight added Workshop IDs")
+require("93 mods" in compat_doc and "All 93 entries" in compat_doc and
+        "The maintainer has personally verified ten mods" in compat_doc and
+        all(name in readme for name in ("Fargo's Enemy Modifiers", "Fargo's Music Mod",
+            "Fargo's Soul Mod Extras", "Calamity - Fargo's Souls DLC", "Spirit Classic",
+            "Spirit Reforged", "Spirit Music Mod")),
+        "E.4-r1 bilingual compatibility scope and README summary")
+require("93 entries" in read("description.txt") and "93 entries" in read("description_workshop.txt") and
+        "93-entry catalog" in read("RELEASE_NOTES.md"),
+        "E.4-r1 in-game and Workshop description count alignment")
 # SBM's own presentation-only status Buff uses the existing native action path.
 own_status = read("Common/Status/SummonManagerStatusSystem.cs")
 own_buff = read("Common/Status/SummonManagerStatusBuff.cs")

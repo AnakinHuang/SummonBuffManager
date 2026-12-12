@@ -298,8 +298,12 @@ def audit_compatibility_artwork(root, owner):
             target = (root / rel).parent / link.split("#", 1)[0]
             check(target.exists(), "Broken guide/artwork local link: " + rel + " -> " + link)
     ids = re.findall(r"(?m)^\| \d+ \| \[[^\n]+?\]\(https://steamcommunity\.com/sharedfiles/filedetails/\?id=(\d+)\) \| (\d+) \|$", guide)
-    check(len(ids) == 85 and len({a for a, b in ids}) == 85 and all(a == b for a, b in ids),
-          "Complete linked HUD whitelist (85 unique IDs)")
+    new_ids = {"2567580488", "2782337219", "2906451681", "2982372319", "3044249615", "3055383223", "3449149200", "3449158983"}
+    ordered_ids = [a for a, b in ids]
+    check(len(ids) == 93 and len(set(ordered_ids)) == 93 and all(a == b for a, b in ids)
+          and ordered_ids == sorted(ordered_ids),
+          "Complete linked HUD whitelist (93 unique sorted IDs)")
+    check(new_ids.issubset(set(ordered_ids)), "All eight newly reviewed Workshop IDs are listed")
     if owner == "SummonBuffManager":
         source = read("Common/Hud/NativeCompactPolicy.cs")
         catalog = source.partition("internal const string TrustedCatalog =")[2].partition("internal const string TrustedCatalogCommand")[0]

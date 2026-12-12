@@ -1,10 +1,10 @@
 # Trusted HUD catalog / HUD 兼容白名单
 
-Use `/sbmhud trusted [page]` to browse the 85 entries in v4.2.1, 12 per page. This includes [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072), [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) and [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368). The tables below record how the list grew. See the [HUD settings](../README.md) for current defaults.
+Use `/sbmhud trusted [page]` to browse the current **93-entry** catalog, 12 per page. It includes [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072), [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) and [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368). The sections below record how the list grew; older counts remain historical. See the [compatibility guide](compatibility.md) and [HUD settings](../README.md) for current details.
 
 Safe never switches to NativeFirst automatically. Default can switch only when the catalog is enabled and every relevant HUD hook it detects belongs to a listed mod. Experimental lets you try NativeFirst with other mods. Even with the catalog on, icons can overlap if another mod draws something SBM cannot detect.
 
-用 `/sbmhud trusted [页码]` 查看 v4.2.1 的 85 条记录，每页 12 条，包含 [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)、[Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416)，以及 [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368)。安全模式不会自动切换到 NativeFirst。默认模式下，只有启用白名单且检测到的相关 HUD 扩展都在名单里，才可能自动切换。实验模式允许尝试名单外的模组。其他模组自行绘制的内容仍有可能挡住图标。
+用 `/sbmhud trusted [页码]` 查看当前 **93 项**白名单，每页 12 项。名单包含 [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)、[Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) 和 [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368)。下方保留白名单历次扩展记录，旧数量均对应当时的版本。详见[兼容说明](compatibility.md)及[HUD 设置](../README.md)。安全模式不会自动切换到 NativeFirst。默认模式下，只有启用白名单且检测到的相关 HUD 扩展都在名单里，才可能自动切换。实验模式允许尝试名单外的模组。其他模组自行绘制的内容仍有可能挡住图标。
 
 ## First review / 首次核对 (2026-12-07)
 
@@ -100,3 +100,35 @@ After SBM first publication, I noticed a plain white EVS catalog name. The prese
 Added Fargo's Souls Mod and Thorium Mod after local testing and community playtesting. The catalog now contains 85 unique Workshop IDs. Both EVS armor inventory hooks are recognized on the equipment page.
 
 Fargo's Souls 和瑟银通过本地测试和玩家公测后加入白名单，共 85 个模组。装备页同时识别 EVS 的原盔甲栏和时装栏绘制入口。
+
+## v4.3.0 - E.4-r1 catalog expansion / 白名单扩展
+
+After maintainer verification and community playtesting, eight Workshop entries were added to the existing 85-entry catalog. The ten confirmed mods are Fargo's Souls Mod and Thorium Mod (already listed), plus the eight additions below. The catalog now contains 93 unique Workshop IDs.
+
+| Added mod | Workshop ID |
+| --- | ---: |
+| [Fargo's Enemy Modifiers](https://steamcommunity.com/sharedfiles/filedetails/?id=2567580488) | 2567580488 |
+| [Fargo's Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2782337219) | 2782337219 |
+| [Fargo's Soul Mod Extras](https://steamcommunity.com/sharedfiles/filedetails/?id=2906451681) | 2906451681 |
+| [Spirit Classic](https://steamcommunity.com/sharedfiles/filedetails/?id=2982372319) | 2982372319 |
+| [Calamity - Fargo's Souls DLC](https://steamcommunity.com/sharedfiles/filedetails/?id=3044249615) | 3044249615 |
+| [瑟银&更多附属汉化补丁(繁体暂时停更)](https://steamcommunity.com/sharedfiles/filedetails/?id=3055383223) | 3055383223 |
+| [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200) | 3449149200 |
+| [Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) | 3449158983 |
+
+Fargo's Souls and Thorium were already in the 85-entry catalog. No display-name-only entries were added. The list remains an exact Workshop-ID catalog used by SBM's existing reviewed HUD admission paths; it does not certify every feature of these mods or every AQoL combination.
+
+经过开发者本人验证和社区玩家实机体验，在原有 85 项白名单中新增以上八个 Workshop 条目。此次确认的十个模组还包括原本就在名单里的 Fargo's Souls Mod 和 Thorium Mod。白名单现有 93 个唯一 Workshop ID。
+
+| 新增模组 | Workshop ID |
+| --- | ---: |
+| [Fargo's Enemy Modifiers](https://steamcommunity.com/sharedfiles/filedetails/?id=2567580488) | 2567580488 |
+| [Fargo's Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2782337219) | 2782337219 |
+| [Fargo's Soul Mod Extras](https://steamcommunity.com/sharedfiles/filedetails/?id=2906451681) | 2906451681 |
+| [Spirit Classic](https://steamcommunity.com/sharedfiles/filedetails/?id=2982372319) | 2982372319 |
+| [Calamity - Fargo's Souls DLC](https://steamcommunity.com/sharedfiles/filedetails/?id=3044249615) | 3044249615 |
+| [瑟银&更多附属汉化补丁(繁体暂时停更)](https://steamcommunity.com/sharedfiles/filedetails/?id=3055383223) | 3055383223 |
+| [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200) | 3449149200 |
+| [Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) | 3449158983 |
+
+Fargo's Souls 和 Thorium 原本就在 85 项名单里。本轮没有增加仅凭显示名称匹配的条目。白名单仍然只通过精确 Workshop ID 用于 SBM 已审查的 HUD 入口，不代表这些模组的所有功能或所有 AQoL 搭配都已获保证。
