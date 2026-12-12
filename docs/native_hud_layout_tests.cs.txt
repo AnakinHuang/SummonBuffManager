@@ -552,7 +552,10 @@ Check("primary wins", GroupIconPolicy.FirstAvailable(SemanticGroupIcon.Companion
 Check("missing primary falls to secondary", GroupIconPolicy.FirstAvailable(SemanticGroupIcon.Companions, key => key, key => key != "ALL_TOWN_SLIMES") == "INTERDIMENSIONAL_RECYCLING");
 Check("missing recycling falls to petty", GroupIconPolicy.FirstAvailable(SemanticGroupIcon.Pets, key => key, key => key == "PET_THE_PET") == "PET_THE_PET");
 Check("no available achievement returns default for gem", GroupIconPolicy.FirstAvailable(SemanticGroupIcon.Pets, key => key, key => false) == null);
-Check("other categories unchanged", GroupIconPolicy.AchievementKeys(SemanticGroupIcon.World).Length == 0 && GroupIconPolicy.AchievementKeys(SemanticGroupIcon.Placeable).Length == 0 && GroupIconPolicy.AchievementKeys(SemanticGroupIcon.None).Length == 0);
+Check("placeable uses Benched", GroupIconPolicy.AchievementKeys(SemanticGroupIcon.Placeable).SequenceEqual(new[] { "BENCHED" }));
+Check("placeable resolves native achievement", GroupIconPolicy.FirstAvailable(SemanticGroupIcon.Placeable, key => key, key => key == "BENCHED") == "BENCHED");
+Check("missing Benched returns default for gem", GroupIconPolicy.FirstAvailable(SemanticGroupIcon.Placeable, key => key, key => false) == null);
+Check("other categories unchanged", GroupIconPolicy.AchievementKeys(SemanticGroupIcon.World).Length == 0 && GroupIconPolicy.AchievementKeys(SemanticGroupIcon.None).Length == 0);
 if (passed != 10) throw new Exception($"Unexpected Ordered native achievement fallback count: {passed}/10.");
 Console.WriteLine($"Ordered native achievement fallback: {passed}/10 PASS");
 
