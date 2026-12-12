@@ -9,7 +9,7 @@ Ever summoned one more minion and lost your favorite? Pick which minions go firs
 
 [h2]✨ Features[/h2]
 [list]
-[*][b]Set the buff limit[/b] from 44 to 200, including debuffs. The server default is 99. Reload after changes. Experimental exact capacity is on by default.
+[*][b]Set the buff limit in Buff Capacity[/b] from 44 to 200, including debuffs. The server default is 99. Reload after changes. Experimental exact capacity is on by default.
 [*][b]Choose which minions go first.[/b] Use FILO, Smart FILO, FIFO or Smart FIFO when summoning, losing slots, both or neither. Set priorities and exclusions.
 [*][b]Check slot costs[/b] down to fractions of a slot. Badges show which minions might go next.
 [*][b]Group buffs[/b] in five ways for regular buffs and three each for equipment and companions. Customize names, colors, icons and members for three groups.
@@ -19,12 +19,12 @@ Ever summoned one more minion and lost your favorite? Pick which minions go firs
 [/list]
 
 [h2]🎮 Getting Started[/h2]
-With server permission, SBM dismisses newest minions first (FILO) when summoning or losing slots. Hover to inspect; right-click a group to manage or a removable buff to cancel. Turn off grouping for the usual layout. /sbmhud stats: stats; /bsmstatus: capacity; /sbmhud trusted: whitelist.
+By default, the newest minion goes first (FILO) if the server allows it. Hover for details. Right-click a group to manage it or a removable buff to cancel it. Disable grouping for the usual layout. Try /sbmhud stats, /bsmstatus or /sbmhud trusted.
 
 [h2]🛠️ Stability & Compatibility[/h2]
 Install matching versions on clients and server. Host protection is on by default. Special, unknown and excluded summons follow normal rules. [url=https://github.com/tieeeeen1994/tModLoader-FIFO-Minions]FIFO Minions[/url] handles staff replacements if installed. SBM adds no minion slots and leaves AI and damage alone. Grouping only changes the display.
 
-[b]Back up characters and worlds before lowering capacity.[/b] Exact capacity is on by default. Reload after changes and match active limits on clients and server. Unsupported loaders can fail to load SBM. Normal mode respects larger requests. Other mods may still remove buffs.
+[b]Back up characters and worlds before lowering capacity.[/b] Exact capacity is on by default. Reload after changes and match active limits on clients and server. Unsupported loaders can fail to load SBM. With exact capacity off, other mods can set a higher limit. Other mods may still remove buffs.
 
 Safe never switches automatically. Default can switch when the whitelist is on and all relevant HUD extensions are listed. Experimental is manual. Some layouts stay unchanged; icons may overlap. No extra dependencies.
 
@@ -40,22 +40,22 @@ Safe never switches automatically. Default can switch when the whitelist is on a
 
 [h2]✨ 主要功能[/h2]
 [list]
-[*][b]Buff 和 Debuff 合计 44-200 格[/b]，默认 99 格。容量由服务端设置，修改后需要重载。实验性的强制容量默认开启。
-[*][b]自己选先换掉哪只。[/b]可选后召先移、先召先移和各自的智能模式。只在新召唤时用、只在召唤栏减少时用、两种情况都用或关闭都可以。支持优先移除、最后移除和排除名单。
-[*][b]查看每只占了几格[/b]，小数也能显示。角标提示可能被换掉的召唤物，结果以实际为准。
+[*][b]Buff 和 Debuff 合计 44-200 格[/b]，默认 99 格。在服务端的「Buff 栏容量」里改，改完要重载。实验性的强制容量默认开启。
+[*][b]自己选先换掉哪只。[/b]可选后召先移、先召先移和各自的智能模式。可以选只在新召唤时用、只在栏位减少时用、始终用或关闭。支持优先移除、最后移除和排除名单。
+[*][b]查看每只占几格[/b]，小数也能显示。角标提示可能被换掉的召唤物，结果以实际为准。
 [*][b]按自己的习惯分组。[/b]普通 Buff 有五种分法，装备和随从各有三种。另有三个自定义合集，名称、颜色、图标和成员都能改。
 [*][b]默认自动整理 Buff 栏[/b]，支持常规页和装备页。悬停查看，右键管理或取消，还能搜索、改图标、调不透明度、选角标。
-[*][b]三种 HUD 兼容模式[/b]，支持可信名单，必要时保留原布局。
+[*][b]三种 HUD 模式[/b]，支持白名单，必要时保留原布局。
 [*][b]独立窗口可查看 15 项统计[/b]，还可以打开其他模组的状态面板。LMC 为可选联动。
 [/list]
 
 [h2]🎮 使用方式[/h2]
-服务端允许时，默认在新召唤或召唤栏减少时先移除最后召出的召唤物（FILO）。悬停查看成员，右键合集进行管理，右键其中可取消的 Buff 即可取消。关闭自动整理就能恢复原布局。用 /sbmhud stats 看统计，/bsmstatus 查容量，/sbmhud trusted 看可信名单。
+服务端允许时，默认先换掉最后召出的那只（FILO）。悬停看成员，右键合集管理，右键可移除的 Buff 取消。关闭自动整理可恢复原布局。用 /sbmhud stats 看统计，/bsmstatus 查容量，/sbmhud trusted 看白名单。
 
 [h2]🛠️ 稳定性与兼容性[/h2]
-联机双方要装相同版本，房主保护默认开启。特殊、无法识别和已排除的召唤物照常处理。装了 [url=https://github.com/tieeeeen1994/tModLoader-FIFO-Minions]FIFO Minions[/url] 时，召唤杖替换由它处理。SBM 不增加召唤栏，不改 AI 和伤害。分组只改变显示。
+联机双方要装相同版本，房主保护默认开启。特殊、无法识别和已排除的召唤物照常处理。装了 [url=https://github.com/tieeeeen1994/tModLoader-FIFO-Minions]FIFO Minions[/url] 时，用召唤杖换掉哪只由它决定。SBM 不增加召唤栏，不改 AI 和伤害。分组只改变显示。
 
-[b]调低容量前请备份角色和世界。[/b]强制容量默认开启。修改后请重载，确认客户端和服务端生效的容量相同。版本不兼容时可能加载失败。普通模式会保留更大的容量请求。其他模组仍可能自行移除 Buff。
+[b]调低容量前请备份角色和世界。[/b]强制容量默认开启。改完重载，确认联机双方实际容量一致。版本不兼容时可能加载失败。关闭强制容量后会保留其他模组要求的更高上限。其他模组仍可能自行移除 Buff。
 
 安全模式不会自动切换。默认模式下，白名单开启且相关 HUD 扩展都在名单内时才可能自动切换，也可手动选实验性兼容。部分布局保留原样，图标可能重叠。无需前置。
 
@@ -75,10 +75,10 @@ Safe never switches automatically. Default can switch when the whitelist is on a
 🎮 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669]Opacity & Transparency Controller 透明度控制器[/url] / 💻 [url=https://github.com/AnakinHuang/OpacityTransparencyController]GitHub[/url]
 🎮 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368]Equipment & Vanity Switch 装备与时装切换器[/url] / 💻 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch]GitHub[/url]
 
-[b]HUD whitelist / HUD 白名单[/b]: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735]Fargo's Souls（魂灵）[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072]Calamity（灾厄）[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416]Thorium（瑟银）[/url].
+[b]HUD whitelist / HUD 白名单[/b]: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735]Fargo's Souls[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072]Calamity（灾厄）[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416]Thorium（瑟银）[/url].
 
 Thanks to tModLoader, Lan's Unlimited Buff Slots, FIFO Minions, Enhanced Buff Display, Quality of Terraria and other authors. Independently implemented; see GitHub references.
-感谢 tModLoader 及上述模组作者的启发与兼容性研究参考。独立实现，详见 GitHub 参考来源。
+感谢 tModLoader 社区及以上作者的启发。SBM 独立开发，参考资料见 GitHub。
 
 [b]Made for players who want to keep their summons and Buffs under control.[/b]
 [b]献给每一位希望自由管理泰拉瑞亚召唤物与 Buff 的玩家。[/b]

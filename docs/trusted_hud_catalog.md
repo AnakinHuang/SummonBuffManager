@@ -4,7 +4,7 @@ Use `/sbmhud trusted [page]` to browse the 85 entries in v4.2.1, 12 per page. Th
 
 Safe never switches to NativeFirst automatically. Default can switch only when the catalog is enabled and every relevant HUD hook it detects belongs to a listed mod. Experimental lets you try NativeFirst with other mods. Even with the catalog on, icons can overlap if another mod draws something SBM cannot detect.
 
-用 `/sbmhud trusted [页码]` 查看 v4.2.1 的 85 条记录，每页 12 条，包含 [Fargo's Souls（魂灵）](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072) 和 [Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416)，以及 [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368)。安全模式不会自动切换到 NativeFirst。默认模式下，只有启用白名单且检测到的相关 HUD 扩展都在名单里，才可能自动切换。实验模式允许尝试名单外的模组。其他模组自行绘制的内容仍有可能挡住图标。
+用 `/sbmhud trusted [页码]` 查看 v4.2.1 的 85 条记录，每页 12 条，包含 [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)、[Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416)，以及 [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368)。安全模式不会自动切换到 NativeFirst。默认模式下，只有启用白名单且检测到的相关 HUD 扩展都在名单里，才可能自动切换。实验模式允许尝试名单外的模组。其他模组自行绘制的内容仍有可能挡住图标。
 
 ## First review / 首次核对 (2026-12-07)
 
@@ -99,4 +99,4 @@ After SBM first publication, I noticed a plain white EVS catalog name. The prese
 
 Added Fargo's Souls Mod and Thorium Mod after local testing and community playtesting. The catalog now contains 85 unique Workshop IDs. Both EVS armor inventory hooks are recognized on the equipment page.
 
-魂灵和瑟银通过本地测试和玩家公测后加入白名单，共 85 个模组。装备页同时识别 EVS 的原盔甲栏和时装栏绘制入口。
+Fargo's Souls 和瑟银通过本地测试和玩家公测后加入白名单，共 85 个模组。装备页同时识别 EVS 的原盔甲栏和时装栏绘制入口。

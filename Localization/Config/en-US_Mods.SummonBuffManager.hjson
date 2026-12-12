@@ -896,36 +896,36 @@ Hud: {
 	RenderPreviewHint: Render preview: hover to inspect members, scroll to browse groups; clicks do not cancel buffs.
 	RenderRosterLimited: Showing {0} / {1} members.
 	StatisticsRequested: Requested capacity
-	StatisticsRequestedTip: Configured request; change in native Mod Config and reload.
+	StatisticsRequestedTip: The buff limit set in Mod Configuration. Reload after changing it.
 	StatisticsActual: Actual native capacity
-	StatisticsActualTip: Actual loaded native capacity; other mods may request more.
+	StatisticsActualTip: The buff limit in this world. Other mods can request more slots.
 	StatisticsMode: Configured capacity mode
-	StatisticsModeTip: Configured load-time capacity mode. Changes require a reload.
+	StatisticsModeTip: How the buff limit is set when mods load. Changes require a reload.
 	PreviewDisabled: Buff grouping is disabled. Enable grouping to open the preview.
 	StatisticsTitle: Summon & Buff Statistics
 	StatisticsBuffs: Buffs
 	StatisticsCapacity: Occupied Buff slots
-	StatisticsCapacityTip: Actual occupied native buff slots / native capacity.
+	StatisticsCapacityTip: Buff slots used / total, including debuffs.
 	StatisticsSummons: Summons
 	StatisticsSlots: Minion slots (used / max)
-	StatisticsSlotsTip: Native occupied minion slots / current capacity; not the number of projectiles.
+	StatisticsSlotsTip: Minion slots used / total. One summon can use several slots.
 	StatisticsCount: Minion count
-	StatisticsCountTip: Native current minion count; individual summon maximums may be unknown.
+	StatisticsCountTip: Terraria's minion count. Some summons have their own limits that SBM can't see.
 	StatisticsBuffFree: Available Buff slots
-	StatisticsBuffFreeTip: Actual native capacity minus occupied registered buff slots.
+	StatisticsBuffFreeTip: Total buff slots minus those occupied by registered buffs and debuffs.
 	StatisticsSummonFree: Available minion slots
-	StatisticsSummonFreeTip: Remaining shared native minion slots; not additional units of a specific summon.
+	StatisticsSummonFreeTip: Free minion slots. How many more minions fit depends on what you summon.
 	StatisticsUtilization: Occupied capacity
-	StatisticsUtilizationTip: Native occupied slots divided by maximum slots; may exceed 100%.
+	StatisticsUtilizationTip: The share of minion slots in use. It can exceed 100% if you lose slots.
 	StatisticsPriority: Minion priority
 	StatisticsPriorityEnabled: Priority system
-	StatisticsPriorityEnabledTip: Effective local priority permission and enabled state.
+	StatisticsPriorityEnabledTip: Whether your priority rules are on and the server allows them.
 	StatisticsRemovalMode: Removal mode
-	StatisticsRemovalModeTip: Configured removal order; does not imply permission to remove.
+	StatisticsRemovalModeTip: Your chosen dismissal order. The server decides whether it applies.
 	StatisticsStaff: Handle new summons
-	StatisticsStaffTip: Effective staff replacement path, including authority, native hook and FIFO Minions compatibility.
+	StatisticsStaffTip: What handles replacements when you summon. This depends on server permissions, game support and FIFO Minions.
 	StatisticsCapacityDrop: Capacity reduction handling
-	StatisticsCapacityDropTip: Effective local capacity-drop policy.
+	StatisticsCapacityDropTip: How SBM handles your minions when you lose slots.
 	StatisticsTargets: Predicted targets
 	StatisticsTargetsTip: Existing cached prediction, up to two mapped Buff names in ID order, not victim order. Unmapped targets are not guessed.
 	StatisticsPrediction: Prediction type

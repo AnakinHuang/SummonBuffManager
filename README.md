@@ -73,7 +73,7 @@ LMC can change supported local and server settings when permitted. Use the origi
 
 ### 🛠️ Stability & Compatibility
 
-- **Capacity warning** - Back up characters and worlds before lowering the limit or changing how it loads. Exact capacity starts on. If the loader is incompatible, SBM fails to load with an error. Reload after changes and check that the active capacity matches on the server and clients. Normal mode respects larger requests. Other mods such as [Lan's Unlimited Buff Slots](https://github.com/Lanboost/TModLoader_LansUnlimitedBuffSlots) can still remove buffs. SBM doesn't resize buff arrays during play or delete buffs to meet its limit.
+- **Capacity warning** - Back up characters and worlds before lowering the limit or changing how it loads. Exact capacity starts on. If the loader is incompatible, SBM fails to load with an error. Reload after changes and check that the active capacity matches on the server and clients. With exact capacity off, other mods can set a higher limit. Other mods such as [Lan's Unlimited Buff Slots](https://github.com/Lanboost/TModLoader_LansUnlimitedBuffSlots) can still remove buffs. SBM doesn't resize buff arrays during play or delete buffs to meet its limit.
 - **Which minions can be replaced** - SBM can prioritize only your own standard minions that the game allows it to identify and replace. Linked, stacked, protected, unknown and excluded summons keep their usual behavior. If eligible minions can't free enough slots, SBM skips the partial replacement. Terraria's staff replacement still runs afterward. If installed, [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions) handles staff replacement. SBM checks for slot loss when capacity falls, when you enable the feature or when settings change. It adds no minion slots and leaves AI and damage alone. Predictions may be missing or differ from the result.
 - **HUD modes** - Safe checks the layout strictly and never switches automatically. Default handles supported layout changes and can switch to NativeFirst only if the trusted list is enabled and all relevant HUD extensions it detects are on that list. Unknown or mixed sources prevent the switch. Experimental lets you try NativeFirst with unreviewed extensions. SBM keeps custom layouts, avoids known occupied cells and checks resources, group membership and input before falling back where needed. It can miss drawings from other mods, so icons may overlap even with a trusted list.
 - **Buff interactions** - Grouping leaves buff flags, duration and effects alone. Use visible, supported icons to interact. The usual game rules determine which buffs you can cancel. Hidden slots, conflicting input or unsupported screens keep their normal behavior. SBM handles specific cases involving [Quality of Terraria](https://github.com/487666123/ImproveGame)'s Hide option and switching between Regular and Equipment. Other layouts may behave differently.
@@ -100,7 +100,7 @@ Buff 和 Debuff 的总容量可以单独调。把图标归到一组只会腾出�
 - **召唤物列表** - 每只占几格都能看到，小数也会显示。有空位时，单只召唤物旁可以显示预测角标。满栏或超出上限时，合集图标上会显示预测。实际被移除的召唤物可能不同。
 - **Buff 合集** - 普通 Buff 可以按来源分组，也可以跨模组合并。召唤物、盔甲与饰品、增益站、随从和 Debuff 都可以单独分组。另有三个自定义合集，可以改名称、富文本、RGB 标题颜色、图标和成员。
 - **Buff 栏** - 常规页和装备页默认自动整理。悬停查看，右键管理，可以搜索和取消单个 Buff。图标样式、三项不透明度和规则角标都能调整。
-- **HUD 兼容性** - 可选安全、默认和实验性三种模式。SBM 会按设置检查可信名单，必要时保留游戏原有布局。白名单包含 [Fargo's Souls（魂灵）](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072) 和 [Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416)，也支持 [Quality of Terraria](https://github.com/487666123/ImproveGame) 的部分界面操作。
+- **HUD 兼容性** - 可选安全、默认和实验性三种模式。SBM 会按设置检查白名单，必要时保留游戏原有布局。白名单包含 [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)、[Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416)，也支持 [Quality of Terraria](https://github.com/487666123/ImproveGame) 的部分界面操作。
 - **统计与联动** - 独立窗口可以移动，提供 15 项统计。右键其他模组支持联动的状态 Buff 可打开只读面板，在里面搜索。也能用 LMC 查看统计。右键 LMC 自己的状态 Buff 仍会打开实时配置。联机双方都要装 SBM，支持中英双语，无需其他前置模组。
 
 - **分组方式** - 普通 Buff 默认按来源分组，也可以只分原版、只分模组、全部合并或不分组。装备默认不分组，可以合并，也能把盔甲和饰品分开。随从默认合并，可以让坐骑单独显示，也可以都不分组。
@@ -111,7 +111,7 @@ Buff 和 Debuff 的总容量可以单独调。把图标归到一组只会腾出�
 
 | 页面 | 默认值与用途 |
 | --- | --- |
-| Buff 容量 | 总容量 99，44-200 步长 1；强制容量开启（风险），修改需重载 |
+| Buff 栏容量 | 总容量 99，44-200 步长 1；强制容量开启（风险），修改需重载 |
 | 召唤物策略（服务端） | 允许优先级，服务端保护开启 |
 | 召唤物优先级（本地） | 始终应用；FILO；空名单 |
 | Buff HUD 分组 | 自动整理开启、默认兼容模式、可信白名单开启 |
@@ -126,11 +126,11 @@ Buff 和 Debuff 的总容量可以单独调。把图标归到一组只会腾出�
 
 | 命令 | 用途 |
 | --- | --- |
-| `/bsmstatus` | 请求/实际容量、活跃数量及原生数组长度 |
+| `/bsmstatus` | 查看设置上限、实际容量、生效数量和游戏分配的数组长度 |
 | `/sbmhud` | 切换分组预览 |
 | `/sbmhud stats` | 输出 15 项统计 |
 | `/sbmhud trusted [page]` | 浏览持续维护的白名单（聊天每页 12 项） |
-| `/sbmhud native status` | 查看实际原生集成状态 |
+| `/sbmhud native status` | 查看 SBM 能否接管当前 Buff 栏 |
 | `/sbmhud stop` / `/sbmhud native retry` | 暂停集成 / 请求重试（需开启自动整理） |
 
 权限允许时，可用 LMC 修改支持实时调整的本地和服务端设置。容量需要重载，和复杂列表一样，请在原配置页里改。
@@ -139,7 +139,7 @@ Buff 和 Debuff 的总容量可以单独调。把图标归到一组只会腾出�
 
 - **容量风险** - 调低容量或修改加载方式前请先备份角色和世界。强制容量默认开启，加载器不兼容时 SBM 会报错并停止加载。修改后请重载，确认服务端和客户端实际生效的容量相同。普通模式会保留其他模组要求的更大容量。[Lan's Unlimited Buff Slots](https://github.com/Lanboost/TModLoader_LansUnlimitedBuffSlots) 等模组仍可能自行移除 Buff。SBM 不会在游戏中调整数组大小，也不会为了满足容量限制而主动删除 Buff。
 - **哪些召唤物可以被替换** - 只处理你自己的、能识别且允许替换的普通召唤物。关联、堆叠、受保护、无法识别和已排除的召唤物仍按原规则处理。如果全部符合条件的召唤物都腾不出足够的栏位，SBM 就不会只换掉一部分。之后游戏仍会执行召唤杖的替换规则。装了 [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions) 时由它处理召唤杖替换。召唤栏减少、初次启用或改设置时才会检查栏位不足。SBM 不增加召唤栏，不改 AI 和伤害。预测可能缺失，也可能与实际结果不同。
-- **HUD 模式** - 安全模式严格检查布局，不会自动切换。默认模式支持部分布局调整。只有开启可信名单，且检测到的相关 HUD 扩展都在名单里时，才可能自动切换到 NativeFirst。来源不明或混用名单外扩展时不会切换。手动选实验性兼容后，可以尝试尚未验证的扩展。SBM 会保留自定义布局，避开已知占用格，检查布局、成员、资源和输入，必要时恢复原样。即使有可信名单，没检测到的图标仍可能重叠。
+- **HUD 模式** - 安全模式严格检查布局，不会自动切换。默认模式支持部分布局调整。只有开启白名单，且检测到的相关 HUD 扩展都在名单里时，才可能自动切换到 NativeFirst。来源不明或混用名单外扩展时不会切换。手动选实验性兼容后，可以尝试尚未验证的扩展。SBM 会保留自定义布局，避开已知占用格，检查布局、成员、资源和输入，必要时恢复原样。即使有白名单，没检测到的图标仍可能重叠。
 - **Buff 操作** - 分组不改 Buff 标记、持续时间和效果。能否取消仍由游戏决定。只有实际显示且受支持的图标能交互。栏位隐藏、输入冲突或界面不支持时，游戏照常处理。SBM 能处理 [Quality of Terraria](https://github.com/487666123/ImproveGame) 的隐藏选项和常规页、装备页切换时的部分恢复情况，其他界面的表现可能不同。
 - **联机** - 服务端和所有玩家都要装相同版本。优先级和两个服务端设置页由服务端控制。房主保护默认开启，关闭后其他在线玩家也能申请修改普通设置，但不能改保护开关。SBM 不另加玩法通信协议，也不提供专用服务器的远程管理员登录功能。
 - **怎么看统计** - 设置的容量和实际生效的容量分别显示。计数来自游戏，移除角标是预测。状态面板只显示对应模组提供的数据。兼容性和性能取决于实际安装的模组。

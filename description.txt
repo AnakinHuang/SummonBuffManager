@@ -2,7 +2,7 @@ Summon & Buff Manager
 Your summons. Your buffs. Your control.
 Keep what matters, see what matters.
 
-Choose which minions go first when you summon more or lose slots. SBM groups buffs automatically. You can organize equipment and companions separately or make three custom groups. Grouping only changes the display. Includes 15 stats, Status Panels and optional LMC support.
+Choose which minions to dismiss when you summon another one or lose slots. SBM groups buffs automatically. You can organize equipment and companions separately or make three custom groups. Grouping only changes the display. Includes 15 stats, Status Panels and optional LMC support.
 
 The server sets the combined buff and debuff limit (44-200, default 99). Experimental exact capacity is on by default. Back up characters and worlds before lowering it. Reload after changes. Match versions and active limits on clients and server. No other mods required. English and Simplified Chinese.
 
@@ -10,7 +10,7 @@ The server sets the combined buff and debuff limit (44-200, default 99). Experim
 你的召唤物，你的 Buff，由你掌控。
 保留重要的，看清重要的。
 
-新召唤或召唤栏减少时，自己定先换掉哪只召唤物。Buff 栏默认自动整理，装备和随从可以分开归组，也能建三个自定义合集。分组只改变显示。提供 15 项统计和状态面板，可搭配 LMC。
+召出新的召唤物或失去召唤栏位时，自己选先换掉哪只。Buff 栏默认自动整理，装备和随从可以分开归组，也能建三个自定义合集。分组只改变显示。提供 15 项统计和状态面板，可搭配 LMC。
 
 服务端设置 Buff 和 Debuff 的总容量，范围 44-200 格，默认 99 格。实验性的强制容量默认开启。调低前先备份角色和世界，改完请重载。联机双方的版本和实际容量都要一致。无需其他前置模组，支持中英双语。
 

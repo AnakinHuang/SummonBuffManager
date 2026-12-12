@@ -879,36 +879,36 @@ Hud: {
 	RenderPreviewHint: 渲染预览：悬停查看成员，滚轮浏览合集；点击不会取消 Buff。
 	RenderRosterLimited: 当前显示 {0} / {1} 个成员。
 	StatisticsRequested: 请求 Buff 容量
-	StatisticsRequestedTip: 配置请求值；请在原生模组设置中修改并重新加载。
+	StatisticsRequestedTip: 模组配置里设置的 Buff 上限。修改后请重载。
 	StatisticsActual: 当前原生容量
-	StatisticsActualTip: 实际加载的原生容量；其他模组可能请求更大容量。
+	StatisticsActualTip: 本次加载后实际生效的 Buff 上限。其他模组也可能申请更多栏位。
 	StatisticsMode: 配置容量模式
-	StatisticsModeTip: 配置的加载阶段容量模式。修改后需要重新加载。
+	StatisticsModeTip: 加载模组时如何确定 Buff 上限。修改后需要重载。
 	PreviewDisabled: Buff 分组已关闭。请启用分组后打开预览。
 	StatisticsTitle: 召唤与Buff统计
 	StatisticsBuffs: Buff
 	StatisticsCapacity: 已占用 Buff 栏位
-	StatisticsCapacityTip: 实际占用的原生 Buff 栏位 / 原生容量。
+	StatisticsCapacityTip: 已用 Buff 栏位 / 总栏位，包含 Debuff。
 	StatisticsSummons: 召唤物
 	StatisticsSlots: 召唤栏位（已用 / 最大）
-	StatisticsSlotsTip: 原生已占用召唤栏 / 当前容量，不等于弹幕数量。
+	StatisticsSlotsTip: 已用召唤栏位 / 总栏位。一只召唤物可能占好几格。
 	StatisticsCount: 召唤物数量
-	StatisticsCountTip: 原生当前召唤物数量，单种召唤物的上限可能未知。
+	StatisticsCountTip: 游戏记录的召唤物数量。部分召唤物有自己的数量上限，SBM 不一定能读到。
 	StatisticsBuffFree: 剩余 Buff 栏位
-	StatisticsBuffFreeTip: 实际原生容量减去已占用的注册 Buff 栏位。
+	StatisticsBuffFreeTip: Buff 总栏位减去已登记的 Buff 和 Debuff 占用的栏位。
 	StatisticsSummonFree: 剩余召唤栏位
-	StatisticsSummonFreeTip: 共享剩余原生召唤栏位，不等于单种召唤物的可追加数量。
+	StatisticsSummonFreeTip: 剩余召唤栏位。还能召几只，取决于每只要占几格。
 	StatisticsUtilization: 召唤栏使用率
-	StatisticsUtilizationTip: 原生已占用栏位除以最大栏位，可能超过 100%。
+	StatisticsUtilizationTip: 已用召唤栏位占总栏位的比例。栏位减少时可能超过 100%。
 	StatisticsPriority: 召唤物优先级
 	StatisticsPriorityEnabled: 优先级系统
-	StatisticsPriorityEnabledTip: 当前本地有效权限及优先级启用状态。
+	StatisticsPriorityEnabledTip: 你是否开启了召唤优先级，以及服务端是否允许使用。
 	StatisticsRemovalMode: 移除模式
-	StatisticsRemovalModeTip: 配置的移除顺序，不代表当前具有移除权限。
+	StatisticsRemovalModeTip: 你选的移除顺序。能否生效由服务端决定。
 	StatisticsStaff: 处理新增召唤
-	StatisticsStaffTip: 考虑权限、原生 Hook 及 FIFO Minions 兼容性的实际新增召唤处理状态。
+	StatisticsStaffTip: 使用召唤杖时由谁决定换掉哪只，取决于服务端权限、游戏支持情况和 FIFO Minions。
 	StatisticsCapacityDrop: 召唤栏位减少处理
-	StatisticsCapacityDropTip: 当前本地有效容量下降处理状态。
+	StatisticsCapacityDropTip: 召唤栏位减少时，SBM 会怎样处理你的召唤物。
 	StatisticsTargets: 预计移除目标
 	StatisticsTargetsTip: 现有缓存预测，按 ID 顺序最多显示两个已映射 Buff 名称，不代表移除顺序；未知目标不猜测。
 	StatisticsPrediction: 预测类型
