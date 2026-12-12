@@ -73,3 +73,9 @@ The revised rule in Section 6.3 of the shared DS covers native hover text. In pa
 
 ## Joint II - V2 rows only
 GetStatusBuffRowsApiVersionV2 returns int 2. PublishStatusBuffRowsV2(Mod source, int type, string[][] rows) returns bool. Registration, open query, native hover/action, unregister and V1 payload rules stay unchanged. Six-field payload, shared bounds in DS Section 6.4, max 256 rows; state is explicit, never inferred. One snapshot, invalid publication clears stale rows, 180-tick expiry and open-only cadence unchanged. Compact presentation groups by first section occurrence, no empty header; native 30px geometry retained. New V2 provider must still register via V1. Native Action never publishes. The additive V2 row contract shipped in the v4.1.1 series; consult the current release notes and historical evidence for scoped acceptance.
+
+## v4.3.0: SBM status shortcut / SBM 自身状态 Buff
+
+SBM registers its own native-action Status Buff at preferred index 4, pinned. EVS keeps index 4; the existing owner-name tie-breaker places EVS before SBM. Right-click queues a toggle of the saved local HUD setting. It does not open a panel or bypass compatibility checks. No API version change. The Buff remains available with grouping off, subject to its display setting and native slot availability.
+
+SBM 自身状态 Buff 使用原生右键动作，置顶，index 4。EVS 的 index 4 不变，按原有模组名称排序规则排列在 SBM 前面。右键开关已有本地 HUD 整理设置并保存，不打开面板，不绕过兼容检查，不增加接口版本。关闭整理后仍可显示，受独立显示设置及原生空栏位限制。

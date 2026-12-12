@@ -11,7 +11,12 @@ SIBLINGS = {
 }
 COLLECTION = "3850056975"
 TARGET_VERSION = "4.2.1"
-PREVIOUS_VERSION = {owner: "4.2.0" for owner in SIBLINGS}
+UPDATED_OWNERS = {"OpacityTransparencyController", "SummonBuffManager"}
+PREVIOUS_VERSION = {owner: ("4.2.1" if owner in UPDATED_OWNERS else "4.2.0") for owner in SIBLINGS}
+
+
+def target_version(owner):
+    return "4.3.0" if owner in UPDATED_OWNERS else TARGET_VERSION
 # Decorative typography only; Chinese punctuation, emoji and native rich text remain valid.
 ASCII_TYPOGRAPHY = "—–−‑‐‒→←↔⇒⇔·×÷±≤≥≠≈…‘’“”§•   ​"
 
@@ -20,7 +25,7 @@ ASCII_TYPOGRAPHY = "—–−‑‐‒→←↔⇒⇔·×÷±≤≥≠≈…‘�
 def audit_release_version(build, owner, final=False):
     """Permit the explicit previous build only during staged document preparation."""
     version = build.get("version")
-    return version == TARGET_VERSION or (not final and version == PREVIOUS_VERSION[owner])
+    return version == target_version(owner) or (not final and version == PREVIOUS_VERSION[owner])
 
 
 def current_md_entry(value, version):
@@ -59,15 +64,15 @@ def audit_publication(root, owner):
     workshop = read("description_workshop.txt")
     build = dict(line.split(" = ", 1) for line in read("build.txt").splitlines() if " = " in line)
     check("version-v" + build.get("version", "") + "-" in readme, "README badge matches tracked build version")
-    check("v" + TARGET_VERSION in readme, "Current release target documented")
-    md = current_md_entry(read("CHANGELOG.md"), TARGET_VERSION)
-    plain = current_text_entry(read("changelog.txt"), TARGET_VERSION)
+    check("v" + target_version(owner) in readme, "Current release target documented")
+    md = current_md_entry(read("CHANGELOG.md"), target_version(owner))
+    plain = current_text_entry(read("changelog.txt"), target_version(owner))
     notes = read("RELEASE_NOTES.md")
-    check(notes.splitlines() and notes.splitlines()[0].startswith("# ") and " v" + TARGET_VERSION + " - " in notes.splitlines()[0], "Current release notes version")
+    check(notes.splitlines() and notes.splitlines()[0].startswith("# ") and " v" + target_version(owner) + " - " in notes.splitlines()[0], "Current release notes version")
     note_match = re.search(r"(?ms)^## ✨ What's new\n(.*?)^## 🛠️ Stability", notes)
     check(bool(md and plain and note_match), "Current bilingual changelog and release notes sections")
     if md and plain and note_match:
-        check("### 🇨🇳 中文更新日志" in md and "v" + TARGET_VERSION + " - " in plain and "## 🇨🇳 中文更新日志" in note_match.group(1), "Bilingual release sections")
+        check("### 🇨🇳 中文更新日志" in md and "v" + target_version(owner) + " - " in plain and "## 🇨🇳 中文更新日志" in note_match.group(1), "Bilingual release sections")
         en, _, zh = md.partition("### 🇨🇳 中文更新日志")
         check(bool(bullets(en)) and len(bullets(en)) == len(bullets(zh)), "Bilingual changelog bullet counts")
         check(bullets(md) == bullets(plain) == bullets(note_match.group(1)), "Current changelog and release-note bullet parity")
@@ -78,7 +83,7 @@ def audit_publication(root, owner):
             check((root / "docs/releases" / local).is_file(), "Broken release index link: " + local)
     previous = PREVIOUS_VERSION[owner]
     check("[Archived notes](v" + previous + ".md)" in index and (root / ("docs/releases/v" + previous + ".md")).is_file(), "Previous release archive")
-    check(any(line.startswith("| v" + TARGET_VERSION + " |") and "../../RELEASE_NOTES.md" in line for line in index.splitlines()), "Current release index")
+    check(any(line.startswith("| v" + target_version(owner) + " |") and "../../RELEASE_NOTES.md" in line for line in index.splitlines()), "Current release index")
     gallery = re.findall(r'src="docs/screenshots/(screenshot_[^"]+\.png)"', readme)
     selected = re.findall(r'\]\((screenshot_[^)]+\.png)\)', read("docs/screenshots/README.md"))
     check(bool(gallery) and gallery == selected, "Selected screenshot index matches README order")
@@ -311,8 +316,8 @@ def audit_compatibility_artwork(root, owner):
         check("](" + rel + ")" in readme, "README guide link: " + rel)
         check("[url=" + url + "]" in workshop, "Workshop guide link: " + rel)
         check("](" + url + ")" in notes and
-              "](" + url + ")" in current_md_entry(read("CHANGELOG.md"), TARGET_VERSION) and
-              url in current_text_entry(read("changelog.txt"), TARGET_VERSION),
+              "](" + url + ")" in current_md_entry(read("CHANGELOG.md"), target_version(owner)) and
+              url in current_text_entry(read("changelog.txt"), target_version(owner)),
               "Current release notes and both changelogs link to: " + rel)
     check('alt="' + slogan + '"' in readme and "**" + zh + "**" in readme,
           "README slogan and Chinese text")

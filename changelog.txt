@@ -1,3 +1,18 @@
+v4.3.0 - Status Buff & HUD Toggle
+
+- Added SBM's own Status Buff, on by default. Right-click to toggle HUD grouping without opening Mod Configuration or installing LMC.
+- The Status Buff remains available with grouping off. Hover to see the HUD setting, occupied Buff slots and summon slots.
+- HUD grouping changes save automatically. Existing grouping, capacity, priorities, whitelist and compatibility checks stay unchanged.
+
+v4.3.0 - 状态 Buff 与 HUD 快捷切换
+
+- 新增 SBM 自己的状态 Buff，默认开启。右键即可开关 HUD 整理，不用打开模组配置，也不需要 LMC。
+- 关闭整理后，状态 Buff 仍可使用。悬停查看 HUD 开关、已占用 Buff 栏位和召唤栏位。
+- 切换 HUD 后自动保存，原有分组、容量、优先级、白名单及兼容检查保持不变。
+
+Compatibility / 模组兼容: https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/compatibility.md
+Artwork / 美术设计: https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/artwork.md
+
 v4.2.1 - Stable Maintenance Release
 
 - Added Fargo's Souls and Thorium to the HUD compatibility whitelist after local testing and community playtesting. The list now contains 85 mods.

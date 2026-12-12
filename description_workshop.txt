@@ -5,7 +5,7 @@
 Terraria / tModLoader 1.4.4 Stable / English / 简体中文
 
 [h2]💡 Why I Made This Mod[/h2]
-Ever summoned one more minion and lost your favorite? Pick which minions go first and group your buffs so you can find them mid-fight.
+Pick which minions go first and group buffs so you can find them mid-fight.
 
 [h2]✨ Features[/h2]
 [list]
@@ -15,11 +15,12 @@ Ever summoned one more minion and lost your favorite? Pick which minions go firs
 [*][b]Group buffs[/b] in five ways for regular buffs and three each for equipment and companions. Customize names, colors, icons and members for three groups.
 [*][b]Automatic grouping[/b] is on by default on Regular and Equipment pages. Hover, search or right-click to manage buffs. Adjust icons, opacity and badges.
 [*][b]Three HUD modes[/b] support a trusted list and fallback to the original layout.
+[*][b]SBM Status Buff[/b] toggles HUD grouping on right-click. Hover for slot counts.
 [*][b]View 15 stats[/b] in a separate window and open other mods' Status Panels. LMC is optional.
 [/list]
 
 [h2]🎮 Getting Started[/h2]
-By default, the newest minion goes first (FILO) if the server allows it. Hover for details. Right-click a group to manage it or a removable buff to cancel it. Disable grouping for the usual layout. Try /sbmhud stats, /bsmstatus or /sbmhud trusted.
+Default removal is FILO, subject to server settings. Right-click groups to manage or individual removable buffs to cancel. SBM's Status Buff toggles and saves grouping. Try /sbmhud stats, /bsmstatus or /sbmhud trusted.
 
 [h2]🛠️ Stability & Compatibility[/h2]
 Install matching versions on clients and server. Host protection is on by default. Special, unknown and excluded summons follow normal rules. [url=https://github.com/tieeeeen1994/tModLoader-FIFO-Minions]FIFO Minions[/url] handles staff replacements if installed. SBM adds no minion slots and leaves AI and damage alone. Grouping only changes the display.
@@ -36,7 +37,7 @@ Safe never switches automatically. Default can switch when the whitelist is on a
 适用于泰拉瑞亚及 tModLoader 1.4.4 Stable，中英双语。
 
 [h2]💡 开发初衷[/h2]
-新召了一只，偏偏把最想留的那只挤掉了？用 SBM 自己定先换掉哪只，还能把 Buff 分组，打 Boss 时找图标也方便些。
+自己定先换掉哪只召唤物，给 Buff 分组，打 Boss 时找图标更方便。
 
 [h2]✨ 主要功能[/h2]
 [list]
@@ -46,11 +47,12 @@ Safe never switches automatically. Default can switch when the whitelist is on a
 [*][b]按自己的习惯分组。[/b]普通 Buff 有五种分法，装备和随从各有三种。另有三个自定义合集，名称、颜色、图标和成员都能改。
 [*][b]默认自动整理 Buff 栏[/b]，支持常规页和装备页。悬停查看，右键管理或取消，还能搜索、改图标、调不透明度、选角标。
 [*][b]三种 HUD 模式[/b]，支持白名单，必要时保留原布局。
+[*][b]SBM 状态 Buff[/b]右键开关 HUD 整理，悬停查看栏位统计。
 [*][b]独立窗口可查看 15 项统计[/b]，还可以打开其他模组的状态面板。LMC 为可选联动。
 [/list]
 
 [h2]🎮 使用方式[/h2]
-服务端允许时，默认先换掉最后召出的那只（FILO）。悬停看成员，右键合集管理，右键可移除的 Buff 取消。关闭自动整理可恢复原布局。用 /sbmhud stats 看统计，/bsmstatus 查容量，/sbmhud trusted 看白名单。
+默认后召先移（FILO），受服务端设置限制。右键合集管理，右键可移除的 Buff 取消。右键 SBM 状态 Buff 开关整理并保存。用 /sbmhud stats 看统计，/bsmstatus 查容量，/sbmhud trusted 看白名单。
 
 [h2]🛠️ 稳定性与兼容性[/h2]
 联机双方要装相同版本，房主保护默认开启。特殊、无法识别和已排除的召唤物照常处理。装了 [url=https://github.com/tieeeeen1994/tModLoader-FIFO-Minions]FIFO Minions[/url] 时，用召唤杖换掉哪只由它决定。SBM 不增加召唤栏，不改 AI 和伤害。分组只改变显示。
