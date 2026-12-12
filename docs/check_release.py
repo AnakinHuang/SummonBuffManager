@@ -612,6 +612,9 @@ require("93 mods" in compat_doc and "All 93 entries" in compat_doc and
 require("93 entries" in read("description.txt") and "93 entries" in read("description_workshop.txt") and
         "93-entry catalog" in read("RELEASE_NOTES.md"),
         "E.4-r1 in-game and Workshop description count alignment")
+require("only governs its own HUD integration" in read("description_workshop.txt") and
+        "只用于 SBM 自身的 HUD 兼容判断" in read("description_workshop.txt"),
+        "Workshop description limits the 93-entry list to SBM HUD integration")
 # SBM's own presentation-only status Buff uses the existing native action path.
 own_status = read("Common/Status/SummonManagerStatusSystem.cs")
 own_buff = read("Common/Status/SummonManagerStatusBuff.cs")

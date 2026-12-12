@@ -23,12 +23,11 @@ Pick which minions go first and group buffs so you can find them mid-fight.
 Default removal is FILO, subject to server settings. Right-click groups to manage or individual removable buffs to cancel. SBM's Status Buff toggles and saves grouping. Try /sbmhud stats, /bsmstatus or /sbmhud trusted.
 
 [h2]🛠️ Stability & Compatibility[/h2]
-Install matching versions on clients and server. Host protection is on by default. Special, unknown and excluded summons follow normal rules. [url=https://github.com/tieeeeen1994/tModLoader-FIFO-Minions]FIFO Minions[/url] handles staff replacements if installed. SBM adds no minion slots and leaves AI and damage alone. Grouping only changes the display.
+Install matching versions on clients and server; host protection is on. Special, unknown and excluded summons keep normal behavior. If installed, FIFO Minions handles staff replacements. SBM adds no minion slots and leaves AI and damage unchanged; grouping only changes display.
 
-[b]Back up characters and worlds before lowering capacity.[/b] Exact capacity is on by default. Reload after changes and match active limits on clients and server. Unsupported loaders can fail to load SBM. With exact capacity off, other mods can set a higher limit. Other mods may still remove buffs.
+Back up characters and worlds before lowering capacity. Exact capacity is on by default; reload after changes and match active limits on clients and server. Unsupported loaders may fail to load. With exact capacity off, other mods can set a higher limit or remove buffs.
 
-Safe never switches automatically. Default can switch when the whitelist is on and all relevant HUD extensions are listed. Experimental is manual. Some layouts stay unchanged; icons may overlap. The maintained HUD catalog has 93 entries, including eight newly reviewed mods. It only governs SBM's own HUD integration and does not guarantee every feature of a listed mod. See the compatibility guide for the full list. No extra dependencies.
-
+Safe never switches automatically. Default requires the whitelist to cover every detected HUD extension. Experimental is manual; unsupported layouts stay native. SBM's 93-entry HUD whitelist only governs its own HUD integration. See the compatibility link below.
 [hr][/hr]
 [h1]🇨🇳 召唤与Buff管理器[/h1]
 [b]你的召唤物，你的 Buff，由你掌控。[/b]
@@ -55,12 +54,11 @@ Safe never switches automatically. Default can switch when the whitelist is on a
 默认后召先移（FILO），受服务端设置限制。右键合集管理，右键可移除的 Buff 取消。右键 SBM 状态 Buff 开关整理并保存。用 /sbmhud stats 看统计，/bsmstatus 查容量，/sbmhud trusted 看白名单。
 
 [h2]🛠️ 稳定性与兼容性[/h2]
-联机双方要装相同版本，房主保护默认开启。特殊、无法识别和已排除的召唤物照常处理。装了 [url=https://github.com/tieeeeen1994/tModLoader-FIFO-Minions]FIFO Minions[/url] 时，用召唤杖换掉哪只由它决定。SBM 不增加召唤栏，不改 AI 和伤害。分组只改变显示。
+联机双方要装相同版本，房主保护默认开启。特殊、无法识别和已排除的召唤物照常处理。装了 FIFO Minions 后，用召唤杖换掉哪只由它决定。SBM 不增加召唤栏，不改 AI 和伤害；分组只改变显示。
 
-[b]调低容量前请备份角色和世界。[/b]强制容量默认开启。改完重载，确认联机双方实际容量一致。版本不兼容时可能加载失败。关闭强制容量后会保留其他模组要求的更高上限。其他模组仍可能自行移除 Buff。
+调低容量前请备份角色和世界。强制容量默认开启，改完要重载并确认联机双方实际容量一致。版本不兼容时可能加载失败。关闭强制容量后会保留其他模组要求的更高上限；其他模组仍可能自行移除 Buff。
 
-安全模式不会自动切换。默认模式下，白名单开启且相关 HUD 扩展都在名单内时才可能自动切换，也可手动选实验性兼容。部分布局保留原样，图标可能重叠。HUD 白名单现有 93 项，本轮新增 8 项经过开发者验证和社区玩家实机测试。名单只用于 SBM 自身的 HUD 兼容判断，不代表列出的模组所有功能都已适配。完整名单见兼容说明。无需前置。
-
+安全模式不会自动切换。默认模式须将检测到的 HUD 扩展全部列入白名单。实验性兼容需手动选择；不支持的布局保留原样。白名单现有 93 项，只用于 SBM 自身的 HUD 兼容判断，完整名单见下方链接。
 [hr][/hr]
 [h2]💬 Project Links / 项目链接[/h2]
 💻 [url=https://github.com/AnakinHuang/SummonBuffManager]GitHub / 源码[/url]
