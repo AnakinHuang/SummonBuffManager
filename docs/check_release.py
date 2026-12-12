@@ -347,7 +347,7 @@ require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh 
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
 standard = root / "docs/development_standard.md"
-expected_hash = "ea1ac8bd327bfbee0ea869f3f7260ec13bfc279d"
+expected_hash = "0aa6fa5a704fdcb9840795c4a5de8414f63c8694"
 if not args.source_only or args.final:
     require(standard.is_file(), "Run docs/sync_development_standard.py first")
     if standard.is_file():

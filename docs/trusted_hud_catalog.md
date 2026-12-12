@@ -1,10 +1,10 @@
 # Trusted HUD catalog / HUD 兼容白名单
 
-Use `/sbmhud trusted [page]` to browse the 83 entries in v4.2.0, 12 per page. This includes [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368). The tables below record how the list grew. See the [HUD settings](../README.md) for current defaults.
+Use `/sbmhud trusted [page]` to browse the 85 entries in v4.2.1, 12 per page. This includes [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072), [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) and [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368). The tables below record how the list grew. See the [HUD settings](../README.md) for current defaults.
 
 Safe never switches to NativeFirst automatically. Default can switch only when the catalog is enabled and every relevant HUD hook it detects belongs to a listed mod. Experimental lets you try NativeFirst with other mods. Even with the catalog on, icons can overlap if another mod draws something SBM cannot detect.
 
-用 `/sbmhud trusted [页码]` 查看 v4.2.0 的 83 条记录，每页 12 条，已包含 EVS。安全模式不会自动切换到 NativeFirst。默认模式下，只有启用白名单且检测到的相关 HUD 扩展都在名单里，才可能自动切换。实验模式允许尝试名单外的模组。其他模组自行绘制的内容仍有可能挡住图标。
+用 `/sbmhud trusted [页码]` 查看 v4.2.1 的 85 条记录，每页 12 条，包含魂灵、灾厄、瑟银和 EVS。安全模式不会自动切换到 NativeFirst。默认模式下，只有启用白名单且检测到的相关 HUD 扩展都在名单里，才可能自动切换。实验模式允许尝试名单外的模组。其他模组自行绘制的内容仍有可能挡住图标。
 
 ## First review / 首次核对 (2026-12-07)
 
@@ -94,3 +94,9 @@ I published EVS on [Steam Workshop 3854015368](https://steamcommunity.com/shared
 ## v4.1.2 rich-text hotfix
 
 After SBM first publication, I noticed a plain white EVS catalog name. The presentation-only known-alias table lacked the newly published EVS ID. Register `3854015368 -> EquipmentVanitySwitch` in TooltipCatalogPager so the local zero-ID build can use its installed native DisplayName, including original color tags. Actual ID matching, ambiguous/conflicting ID rejection, width fallback and all admission logic are unchanged. The same alias has been added to the optional LMC consumer before its v4.1.1 update. The our team confirmed the SBM fix and supplied [Workshop 3854022157](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157).
+
+## v4.2.1 - Souls and Thorium / 魂灵与瑟银
+
+Added Fargo's Souls Mod and Thorium Mod after local testing and community playtesting. The catalog now contains 85 unique Workshop IDs. Both EVS armor inventory hooks are recognized on the equipment page.
+
+魂灵和瑟银通过本地测试和玩家公测后加入白名单，共 85 个模组。装备页同时识别 EVS 的原盔甲栏和时装栏绘制入口。
