@@ -570,6 +570,33 @@ require("TooltipCatalogPage.Decorate" in read("Common/UI/TooltipCatalogPager.cs"
 require('3854015368UL => "EquipmentVanitySwitch"' in read("Common/UI/TooltipCatalogPager.cs"), "Published EVS rich-text local alias")
 require("GroupKind.Mod => OwnerTitle(group.Key.Owner)" in hud_state and "BuffHudPreviewState.OwnerTitle(row.Owner)" in management and "BuffHudPreviewState.OwnerSectionName(entry.Owner)" in management, "Rich owner captions with plain search identity")
 require("HudRuntimeProfilePolicy.ParseCommand(args, out int seconds)" in read("Common/Hud/BuffHudPreviewCommand.cs") and "command-action={action}" in read("Common/Hud/BuffHudPreviewCommand.cs") and "CommandAction.Invalid" in read("Common/Hud/HudRuntimeProfilePolicy.cs"), "Explicit opt-in profile dispatch and command evidence")
+# SBM's own presentation-only status Buff uses the existing native action path.
+own_status = read("Common/Status/SummonManagerStatusSystem.cs")
+own_buff = read("Common/Status/SummonManagerStatusBuff.cs")
+own_policy = read("Common/Hud/OwnStatusPolicy.cs")
+require("public bool ShowStatusBuff { get; set; } = true;" in hud_config and
+        hud_config.index('[Header("StatusDisplay")]') < hud_config.index("public bool ShowStatusBuff") < hud_config.index("public bool ShowSourceMod"),
+        "Default-on own status Buff in existing status section")
+require(all(t in own_status for t in ("StatusBuffRegistry.RegisterNativeAction", "new StatusPlacement(true, OwnStatusPolicy.PreferredIndex)",
+        "StatusBuffRegistry.Unregister", "ConfigManager.GeneratePopulatedClone(config)",
+        "pending.Enabled = !config.Enabled;", "config.SaveChanges(pending, silent: true, broadcast: false)",
+        "PostUpdateEverything()", "OwnStatusPolicy.LiveSlot", "p.DelBuff(own)", "p.AddBuff(buffType",
+        "togglePending = false", "ResetWorld()", "Player.MaxBuffs", "Main.dedServ", "NetmodeID.Server")) and
+        "PreferredIndex = 4" in own_policy and "free > 0 && due" in own_policy and
+        all(t not in own_status for t in ("PauseNativeIntegration(", "RetryNativeIntegration(", "StopFrameProbe(", "LiveModConfig", "config.Enabled =")),
+        "Own status lifetime and single native config transaction, no recovery bypass")
+require(all(t in own_buff for t in ("Main.buffNoSave[Type] = true", "Main.buffNoTimeDisplay[Type] = true",
+        "RequestToggle(buffIndex)", "return false;", "ModifyBuffText")) and
+        "PreDraw(" not in own_buff and "PostDraw(" not in own_buff,
+        "Own status native drawing and right-click removal veto")
+require((root / "Common/Status/SummonManagerStatusBuff.png").read_bytes() == (root / "icon_small.png").read_bytes(),
+        "Own status Buff uses exact approved 30px icon")
+require("Unexpected own status cases: {passed}/20" in read("docs/native_hud_layout_tests.cs.txt") and
+        "OwnStatusPolicy.cs" in read("docs/test_native_hud_layout.py"), "Own status policy regression cases")
+for lang in ("en-US", "zh-Hans"):
+    loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
+    require(all(t in loc for t in ("ShowStatusBuff:", "SummonManagerStatusBuff:", "HudEnabled:", "HudDisabled:",
+        "SwitchToNative:", "SwitchToHud:", "SaveFailed:")), f"{lang}: own status localization")
 # Status providers are independent from ordinary Buff group membership and mutations.
 status_registry = read("Common/Hud/StatusBuffRegistry.cs")
 status_policy = read("Common/Hud/StatusBuffPolicy.cs")

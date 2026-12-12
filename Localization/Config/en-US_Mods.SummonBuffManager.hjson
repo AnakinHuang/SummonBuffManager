@@ -666,6 +666,18 @@ Configs: {
 				'''
 		}
 
+		ShowStatusBuff: {
+			Label: Show status Buff
+			Tooltip:
+				'''
+				Default on. Show SBM's status Buff.
+				Right-click to switch between the native Buff bar and HUD grouping.
+				Changes the same HUD setting in Mod Configuration and saves it.
+				Uses one native Buff slot; waits for a free slot when full.
+				Remains visible when HUD grouping is off; other settings stay unchanged.
+				'''
+		}
+
 		ShowSourceMod: {
 			Label: Show source mod
 			Tooltip:
@@ -982,6 +994,21 @@ Hud: {
 	RuleCorrected: Rule Resolved
 	RuleCorrectedBody: A manual display rule was applied or resolved.
 	BannerNativeTooltip: Hover over the original banner icon to view all active monster banner details.
+}
+
+Buffs: {
+	SummonManagerStatusBuff: {
+		DisplayName: "[c/F0A66E:Summon & Buff] [c/E3C989:Manager]"
+		Description: Does not affect summons, Buff effects or other settings.
+	}
+}
+
+StatusBuff: {
+	HudEnabled: "HUD grouping: [c/7DDC9B:On]"
+	HudDisabled: "HUD grouping: [c/AAAAAA:Off]"
+	SwitchToNative: Right-click to switch to the native Buff bar.
+	SwitchToHud: Right-click to enable HUD grouping.
+	SaveFailed: Could not save the HUD setting. Please use Mod Configuration.
 }
 
 Welcome: {

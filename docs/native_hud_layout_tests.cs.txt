@@ -1119,3 +1119,27 @@ Check("V2 does not accept V1",!StatusBuffPolicy.TryCopyV2(new[]{new[]{"id","A","
 Check("V2 empty",StatusBuffPolicy.TryCopyV2(Array.Empty<string[]>(),out var v2Empty)&&v2Empty.Length==0);
 if(passed != 12) throw new Exception($"Unexpected typed status rows: {passed}/12");
 Console.WriteLine($"Typed status rows: {passed}/12 PASS");
+
+passed = 0;
+Check("own status index matches series placement", OwnStatusPolicy.PreferredIndex == 4);
+Check("own status add when space", OwnStatusPolicy.Decide(true,true,-1,1,0,true)==OwnStatusAction.Add);
+Check("own status full never adds", OwnStatusPolicy.Decide(true,true,-1,0,0,true)==OwnStatusAction.None);
+Check("own status retry bounded", OwnStatusPolicy.Decide(true,true,-1,1,0,false)==OwnStatusAction.None);
+Check("own status healthy no refresh", OwnStatusPolicy.Decide(true,true,2,0,121,true)==OwnStatusAction.None);
+Check("own status refresh existing full slot", OwnStatusPolicy.Decide(true,true,2,0,120,false)==OwnStatusAction.Refresh);
+Check("own status hidden removes own", OwnStatusPolicy.Decide(false,true,2,0,120,true)==OwnStatusAction.Remove);
+Check("own status hidden absent no action", OwnStatusPolicy.Decide(false,true,-1,1,0,true)==OwnStatusAction.None);
+Check("own status dead removes own", OwnStatusPolicy.Decide(true,false,2,0,120,true)==OwnStatusAction.Remove);
+Check("own status dead absent no action", OwnStatusPolicy.Decide(true,false,-1,1,0,true)==OwnStatusAction.None);
+Check("own status initial retry", OwnStatusPolicy.Due(false,0,0));
+Check("own status rate limit", !OwnStatusPolicy.Due(true,100,159));
+Check("own status retry boundary", OwnStatusPolicy.Due(true,100,160));
+Check("own status reset clock", OwnStatusPolicy.Due(true,100,0));
+Check("own status exact active slot", OwnStatusPolicy.LiveSlot(new[]{0,23},new[]{0,10},23,1));
+Check("own status wrong slot", !OwnStatusPolicy.LiveSlot(new[]{0,23},new[]{0,10},23,0));
+Check("own status stale slot", !OwnStatusPolicy.LiveSlot(new[]{0,23},new[]{0,0},23,1));
+Check("own status bounds", !OwnStatusPolicy.LiveSlot(new[]{23},new[]{10},23,-1) && !OwnStatusPolicy.LiveSlot(new[]{23},new[]{10},23,1));
+Check("own status invalid arrays", !OwnStatusPolicy.LiveSlot(null,new[]{10},23,0) && !OwnStatusPolicy.LiveSlot(new[]{23},new int[0],23,0));
+Check("own status invalid type", !OwnStatusPolicy.LiveSlot(new[]{0},new[]{10},0,0));
+if (passed != 20) throw new Exception($"Unexpected own status cases: {passed}/20");
+Console.WriteLine($"Own status Buff policy: {passed}/20 PASS");

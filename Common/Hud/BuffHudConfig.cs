@@ -313,6 +313,10 @@ public sealed class BuffHudConfig : ModConfig
     [Header("StatusDisplay")]
     [DefaultValue(true)]
     [BackgroundColor(101, 70, 50, 224)]
+    public bool ShowStatusBuff { get; set; } = true;
+
+    [DefaultValue(true)]
+    [BackgroundColor(101, 70, 50, 224)]
     public bool ShowSourceMod { get; set; } = true;
 
     [Header("Diagnostics")]

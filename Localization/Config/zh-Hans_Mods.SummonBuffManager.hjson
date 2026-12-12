@@ -650,6 +650,18 @@ Configs: {
 				'''
 		}
 
+		ShowStatusBuff: {
+			Label: 显示状态 Buff
+			Tooltip:
+				'''
+				默认开启。显示 SBM 的状态 Buff。
+				右键在原生 Buff 栏和 HUD 整理模式之间切换。
+				与模组配置中的 HUD 开关相同，切换后自动保存。
+				占用一个原生 Buff 栏位，满栏时等待空位。
+				关闭 HUD 整理时仍然显示，不影响其他设置。
+				'''
+		}
+
 		ShowSourceMod: {
 			Label: 显示所属模组
 			Tooltip:
@@ -965,6 +977,21 @@ Hud: {
 	RuleCorrected: 规则已解析
 	RuleCorrectedBody: 手动显示规则已生效或成功解析。
 	BannerNativeTooltip: 将鼠标悬停于原生旗帜图标，查看所有当前生效的怪物旗帜详情。
+}
+
+Buffs: {
+	SummonManagerStatusBuff: {
+		DisplayName: "[c/F0A66E:召唤与Buff][c/E3C989:管理器]"
+		Description: 不影响召唤物、Buff 效果或其他设置。
+	}
+}
+
+StatusBuff: {
+	HudEnabled: "HUD 整理：[c/7DDC9B:已开启]"
+	HudDisabled: "HUD 整理：[c/AAAAAA:已关闭]"
+	SwitchToNative: 右键切换至原生 Buff 栏。
+	SwitchToHud: 右键开启 HUD 整理。
+	SaveFailed: 无法保存 HUD 设置，请在模组配置中调整。
 }
 
 Welcome: {
