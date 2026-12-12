@@ -1,4 +1,4 @@
-# Summon & Buff Manager v4.2.0 - Streamlined Buff and Summon Controls
+# Summon & Buff Manager v4.2.1 - Stable Maintenance Release
 
 **Your summons. Your buffs. Your control.**
 
@@ -6,19 +6,15 @@
 
 ## ✨ What's new
 
-- SBM now groups buffs on the Regular and Equipment pages by default. Turn off automatic organization to restore the usual layout.
-- Choose from five ways to group regular buffs and three each for equipment and companions. You no longer need separate switches to split a group.
-- Apply minion priority when you summon, when you lose slots, in both cases or never. All four dismissal rules and your priority lists are still available.
-- Choose where rule badges and removal hints appear. Each has four options. The three custom collections and HUD compatibility modes are still available.
-- Existing settings carry over where possible. English and Chinese labels and tooltips are clearer. Buff capacity, server permissions and cancellation rules are unchanged.
+- Added Fargo's Souls and Thorium to the HUD compatibility whitelist after local testing and community playtesting. The list now contains 85 mods.
+- The placeable Buff collection now uses the original Benched achievement icon.
+- Updated compatibility with EVS's original armor-slot visibility buttons.
 
 ## 🇨🇳 中文更新日志
 
-- 常规页和装备页默认自动整理 Buff 栏。关闭自动整理即可恢复原来的布局。
-- 普通 Buff 有五种分组方式，装备和随从各有三种。想把一组拆开，不用再找单独的开关。
-- 优先级可以只在新召唤时用、只在召唤栏减少时用、两种情况都用或关闭。四种移除方式和优先级名单都保留。
-- 规则角标和移除提示可以分开设置，各有四种显示范围。三个自定义合集和 HUD 兼容模式仍然可用。
-- 升级时会尽量沿用旧设置，中英文名称和提示也更清楚了。Buff 容量、服务端权限和取消 Buff 的规则不变。
+- 魂灵和瑟银通过本地测试和玩家公测后加入 HUD 兼容白名单，名单现有 85 个模组。
+- 放置物 Buff 合集改用原版 Benched 成就图标。
+- 同步适配 EVS 原盔甲栏的显示按钮。
 
 ## 🛠️ Stability & Compatibility / 稳定性与兼容性
 

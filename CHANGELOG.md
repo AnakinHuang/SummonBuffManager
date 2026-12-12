@@ -1,5 +1,17 @@
 # 📋 Changelog
 
+## 4.2.1 - Stable Maintenance Release
+
+- Added Fargo's Souls and Thorium to the HUD compatibility whitelist after local testing and community playtesting. The list now contains 85 mods.
+- The placeable Buff collection now uses the original Benched achievement icon.
+- Updated compatibility with EVS's original armor-slot visibility buttons.
+
+### 🇨🇳 中文更新日志
+
+- 魂灵和瑟银通过本地测试和玩家公测后加入 HUD 兼容白名单，名单现有 85 个模组。
+- 放置物 Buff 合集改用原版 Benched 成就图标。
+- 同步适配 EVS 原盔甲栏的显示按钮。
+
 ## 4.2.0 - Streamlined Buff and Summon Controls
 
 - SBM now groups buffs on the Regular and Equipment pages by default. Turn off automatic organization to restore the usual layout.
