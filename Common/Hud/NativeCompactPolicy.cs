@@ -186,12 +186,13 @@ internal static class NativeCompactPolicy
           h.Method == "ClickBuff"));
 
     // Reviewed sibling integration: only the actual EVS armor inventory
-    // manipulator, only on DrawInventory's equipment outer, only when
+    // manipulators, only on DrawInventory's equipment outer, only when
     // catalog trust is enabled by the caller. Not a general EVS exemption.
     internal static bool NamedSeriesEquipmentHook(NativeHookIdentity h, bool equipment) =>
         equipment && !h.Detour && h.AssemblyMatches && h.Mod == "EquipmentVanitySwitch" &&
         !string.IsNullOrEmpty(h.Version) && !string.IsNullOrEmpty(h.Hash) &&
-        h.Type == "EquipmentVanitySwitch.Common.Vanity.ArmorVanityHooks" && h.Method == "EditInventory";
+        h.Type == "EquipmentVanitySwitch.Common.Vanity.ArmorVanityHooks" &&
+        (h.Method == "EditInventory" || h.Method == "EditFunctionalInventory");
 
     // Single release-pinned catalog. Native, LMC and chat all derive pages
     // from this literal; admission derives keys from the same data. Published
@@ -230,6 +231,7 @@ internal static class NativeCompactPolicy
         "• Equipment Modifiers & Reforging (2805399398)\n" +
         "• Player Swap (2806899404)\n" +
         "• Shared World Map (2815010161)\n" +
+        "• Fargo's Souls Mod (2815540735)\n" +
         "• Vanilla Calamity Mod Music (2816188633)\n" +
         "• Boss Cursor (2816694149)\n" +
         "• Better Blending (2816941454)\n" +
@@ -251,6 +253,7 @@ internal static class NativeCompactPolicy
         "• Snatcher from AlchemistNPC (2859362196)\n" +
         "• Smarter Cursor (2877850919)\n" +
         "• absoluteAquarian Utilities (2908170107)\n" +
+        "• Thorium Mod (2909886416)\n" +
         "• Shoe Slot (2917091521)\n" +
         "• Pinyin Search Support for Recipe Browser (2938711389)\n" +
         "• DragonLens (2939737748)\n" +

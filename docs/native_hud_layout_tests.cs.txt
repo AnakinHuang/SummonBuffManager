@@ -532,13 +532,13 @@ if (passed != 8) throw new Exception($"Unexpected Semantic and gem icon policy c
 Console.WriteLine($"Semantic and gem icon policy: {passed}/8 PASS");
 
 passed = 0;
-Check("our team catalog 83 unique Workshop IDs including EVS", NativeCompactPolicy.TrustedCatalog.Split('\n').Length == 83 &&
+Check("our team catalog 85 unique Workshop IDs including EVS", NativeCompactPolicy.TrustedCatalog.Split('\n').Length == 85 &&
     NativeCompactPolicy.TrustedCatalog.Split('\n').Select(line => line.Substring(line.LastIndexOf('(') + 1).TrimEnd(')').Split('|')[0])
-        .Where(key => ulong.TryParse(key, out _)).Distinct().Count() == 83 &&
+        .Where(key => ulong.TryParse(key, out _)).Distinct().Count() == 85 &&
     NativeCompactPolicy.TrustedCatalogOwner("EquipmentVanitySwitch", 0) && NativeCompactPolicy.TrustedCatalogOwner("EVS", 3854015368UL));
-Check("approved installed and additional choice IDs", NativeCompactPolicy.TrustedCatalogOwner("CalamityMod", 2824688072UL) && NativeCompactPolicy.TrustedCatalogOwner("DialogueTweak", 2563815443UL) && NativeCompactPolicy.TrustedCatalogOwner("ExampleMod", 2615761271UL));
+Check("approved installed and additional choice IDs", NativeCompactPolicy.TrustedCatalogOwner("CalamityMod", 2824688072UL) && NativeCompactPolicy.TrustedCatalogOwner("FargowiltasSouls", 2815540735UL) && NativeCompactPolicy.TrustedCatalogOwner("ThoriumMod", 2909886416UL) && NativeCompactPolicy.TrustedCatalogOwner("DialogueTweak", 2563815443UL) && NativeCompactPolicy.TrustedCatalogOwner("ExampleMod", 2615761271UL));
 Check("canonical reviewed aliases retain numeric identity", NativeCompactPolicy.TrustedCatalogOwner("ImproveGame", 0) && NativeCompactPolicy.TrustedCatalogOwner("QoT", 2797518634UL) && NativeCompactPolicy.TrustedCatalogOwner("ZenithArmor", 0) && NativeCompactPolicy.TrustedCatalogOwner("HighFPSSupport", 0));
-Check("approved catalog still fails closed for unknown owner", !NativeCompactPolicy.TrustedCatalogOwner("CalamityMod", 0) && !NativeCompactPolicy.TrustedCatalogOwner("Unknown", 9999999999UL));
+Check("approved catalog still fails closed for unknown owner", !NativeCompactPolicy.TrustedCatalogOwner("CalamityMod", 0) && !NativeCompactPolicy.TrustedCatalogOwner("FargowiltasSouls", 0) && !NativeCompactPolicy.TrustedCatalogOwner("ThoriumMod", 0) && !NativeCompactPolicy.TrustedCatalogOwner("Unknown", 9999999999UL));
 if (passed != 4) throw new Exception($"Unexpected Our Team approved catalog count: {passed}/4.");
 Console.WriteLine($"Our Team approved catalog: {passed}/4 PASS");
 
@@ -556,23 +556,23 @@ Check("placeable uses Benched", GroupIconPolicy.AchievementKeys(SemanticGroupIco
 Check("placeable resolves native achievement", GroupIconPolicy.FirstAvailable(SemanticGroupIcon.Placeable, key => key, key => key == "BENCHED") == "BENCHED");
 Check("missing Benched returns default for gem", GroupIconPolicy.FirstAvailable(SemanticGroupIcon.Placeable, key => key, key => false) == null);
 Check("other categories unchanged", GroupIconPolicy.AchievementKeys(SemanticGroupIcon.World).Length == 0 && GroupIconPolicy.AchievementKeys(SemanticGroupIcon.None).Length == 0);
-if (passed != 10) throw new Exception($"Unexpected Ordered native achievement fallback count: {passed}/10.");
-Console.WriteLine($"Ordered native achievement fallback: {passed}/10 PASS");
+if (passed != 13) throw new Exception($"Unexpected Ordered native achievement fallback count: {passed}/13.");
+Console.WriteLine($"Ordered native achievement fallback: {passed}/13 PASS");
 
 passed = 0;
 var r8Catalog = NativeCompactPolicy.TrustedCatalog.Split('\n');
 var r8Page = new TooltipCatalogPage(r8Catalog);
-Check("catalog first page and dynamic count", r8Page.Page == 1 && r8Page.Count == 83 && r8Page.PageCount == 21 && r8Page.Text.Contains(r8Catalog[0]) && r8Page.Text.Contains(r8Catalog[3]) && !r8Page.Text.Contains(r8Catalog[4]));
+Check("catalog first page and dynamic count", r8Page.Page == 1 && r8Page.Count == 85 && r8Page.PageCount == 22 && r8Page.Text.Contains(r8Catalog[0]) && r8Page.Text.Contains(r8Catalog[3]) && !r8Page.Text.Contains(r8Catalog[4]));
 r8Page.Move(-1);
 Check("catalog clamps first page", r8Page.Page == 1);
 for (int i = 0; i < 30; i++) r8Page.Move(1);
-Check("catalog clamps last partial page", r8Page.Page == 21 && r8Page.Text.Contains(r8Catalog[80]) && r8Page.Text.Contains(r8Catalog[81]) && r8Page.Text.Contains(r8Catalog[82]) && !r8Page.Text.Contains(r8Catalog[79]));
+Check("catalog clamps last partial page", r8Page.Page == 22 && r8Page.Text.Contains(r8Catalog[84]) && !r8Page.Text.Contains(r8Catalog[83]));
 r8Page.Move(-1);
-Check("catalog previous page", r8Page.Page == 20 && r8Page.Text.Contains(r8Catalog[76]));
+Check("catalog previous page", r8Page.Page == 21 && r8Page.Text.Contains(r8Catalog[80]));
 r8Page.Resize(2);
-Check("catalog constrained viewport preserves anchor", r8Page.PageCount == 42 && r8Page.Page == 39 && r8Page.Text.Contains(r8Catalog[76]));
+Check("catalog constrained viewport preserves anchor", r8Page.PageCount == 43 && r8Page.Page == 41 && r8Page.Text.Contains(r8Catalog[80]));
 r8Page.Resize(1);
-Check("catalog single entry pagination", r8Page.PageCount == 83 && r8Page.Page == 77 && r8Page.Text.Contains(r8Catalog[76]));
+Check("catalog single entry pagination", r8Page.PageCount == 85 && r8Page.Page == 81 && r8Page.Text.Contains(r8Catalog[80]));
 Check("catalog metadata rejects empty and markup", !TooltipCatalogPage.Valid(Array.Empty<string>()) && !TooltipCatalogPage.Valid(new[] { "[i:1]" }) && !TooltipCatalogPage.Valid(new[] { "a\nb" }));
 var r8Mutable = new[] { "original", "second" };
 var r8Isolated = new TooltipCatalogPage(r8Mutable);
@@ -971,7 +971,9 @@ var evsOuter = new NativeHookIdentity(false, true, "EquipmentVanitySwitch", "0.1
     "8df9bd4f-e4f7-4d31-98b6-a59ac39bc0e1", 0x06000042,
     "9353FED07FB7873CF99605114EC07A630F091D640597EC85F984C5FFB2845E88");
 Check("series EVS exact named equipment outer", NativeCompactPolicy.NamedSeriesEquipmentHook(evsOuter, true) &&
-    !NativeCompactPolicy.NamedSeriesEquipmentHook(evsOuter, false));
+    !NativeCompactPolicy.NamedSeriesEquipmentHook(evsOuter, false) &&
+    NativeCompactPolicy.NamedSeriesEquipmentHook(evsOuter with { Method = "EditFunctionalInventory" }, true) &&
+    !NativeCompactPolicy.NamedSeriesEquipmentHook(evsOuter with { Method = "EditFunctionalInventory" }, false));
 Check("series EVS loaded owner and method required",
     !NativeCompactPolicy.NamedSeriesEquipmentHook(evsOuter with { AssemblyMatches = false }, true) &&
     !NativeCompactPolicy.NamedSeriesEquipmentHook(evsOuter with { Method = "Other" }, true) &&

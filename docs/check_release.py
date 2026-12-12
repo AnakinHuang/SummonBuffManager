@@ -696,7 +696,8 @@ require("NativeCompactPolicy.TryExtensionScope(mode, catalogPath, rejected == nu
     "sample.DurationReservation.Valid" in shadow and
     "Unexpected A.2 native-first policy cases: {passed}/23" in read("docs/native_hud_layout_tests.cs.txt"), "A.2 native-first extension scope and pre-draw slot isolation with bounded late recovery")
 require("TryReflow" in shadow and "ExperimentalOuterHook" in compact_policy and "catalogPath = trustedSeen && !otherSeen" in compact and "compact?.OwnershipEnabled != true" in frame and "PassthroughSlot" in compact and "NativeHudLayoutPlanner.Reservations" in compact and "OwnershipRetryDelay" in frame and "DrawConflictMarkers(samples)" in compact and "ShowHudConflictMarkers = true" in hud_config and "Unexpected ownership V2 cases: {passed}/20" in read("docs/native_hud_layout_tests.cs.txt"), "Scoped ownership and bounded geometry")
-require("NamedSeriesEquipmentHook" in compact_policy and
+require('h.Method == "EditFunctionalInventory"' in compact_policy and
+        "NamedSeriesEquipmentHook" in compact_policy and
         "method == outer && namedTrust" in compact and "trusted-series-outer" in compact and
         "Unexpected series equipment cases: {passed}/4" in read("docs/native_hud_layout_tests.cs.txt"),
         "Scoped EVS equipment outer coexistence; catalog enabled")
