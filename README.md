@@ -36,7 +36,7 @@ You can change the total number of buff and debuff slots separately. Moving icon
 - **Minion roster** - See how many slots each minion uses, including fractional costs. When you have free slots, individual badges can show which minions might go next. At or above the limit, the badge appears on the group. The preview is an estimate.
 - **Buff collections** - Group regular buffs by source or across mods. You can also group summons, armor and accessories, buff stations, companions and debuffs. Give each of three custom groups a name, colored text, an RGB title color, an icon and members.
 - **Buff bar** - Automatic grouping starts on for Regular and Equipment pages. Hover to inspect a group, search it or cancel individual buffs. Choose icons, adjust three opacity settings and select which rule badges appear.
-- **HUD compatibility** - Choose Safe, Default or Experimental. SBM can check a trusted list of mods that change the HUD and fall back to the game's layout. It also supports specific [Quality of Terraria](https://github.com/487666123/ImproveGame) interactions.
+- **HUD compatibility** - Choose Safe, Default or Experimental. SBM can check a trusted list of mods that change the HUD and fall back to the game's layout. The whitelist includes [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072) and [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416). It also supports specific [Quality of Terraria](https://github.com/487666123/ImproveGame) interactions.
 - **Stats and integrations** - See 15 stats in a movable window. Open searchable, read-only Status Panels from other mods' Status Buffs. You can also view stats in LMC. LMC's own buff opens live config. Install SBM on the server and clients. SBM supports English and Simplified Chinese. No other mods required.
 
 - **Grouping options** - Group regular buffs by source (default), group only vanilla or only modded buffs, combine them all or show each one individually. Equipment buffs start ungrouped. Combine them or split armor from accessories. Companions start together. You can separate mounts from pets or show each one individually.
@@ -100,7 +100,7 @@ Buff 和 Debuff 的总容量可以单独调。把图标归到一组只会腾出�
 - **召唤物列表** - 每只占几格都能看到，小数也会显示。有空位时，单只召唤物旁可以显示预测角标。满栏或超出上限时，合集图标上会显示预测。实际被移除的召唤物可能不同。
 - **Buff 合集** - 普通 Buff 可以按来源分组，也可以跨模组合并。召唤物、盔甲与饰品、增益站、随从和 Debuff 都可以单独分组。另有三个自定义合集，可以改名称、富文本、RGB 标题颜色、图标和成员。
 - **Buff 栏** - 常规页和装备页默认自动整理。悬停查看，右键管理，可以搜索和取消单个 Buff。图标样式、三项不透明度和规则角标都能调整。
-- **HUD 兼容性** - 可选安全、默认和实验性三种模式。SBM 会按设置检查可信名单，必要时保留游戏原有布局。也支持 [Quality of Terraria](https://github.com/487666123/ImproveGame) 的部分界面操作。
+- **HUD 兼容性** - 可选安全、默认和实验性三种模式。SBM 会按设置检查可信名单，必要时保留游戏原有布局。白名单包含 [Fargo's Souls（魂灵）](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072) 和 [Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416)，也支持 [Quality of Terraria](https://github.com/487666123/ImproveGame) 的部分界面操作。
 - **统计与联动** - 独立窗口可以移动，提供 15 项统计。右键其他模组支持联动的状态 Buff 可打开只读面板，在里面搜索。也能用 LMC 查看统计。右键 LMC 自己的状态 Buff 仍会打开实时配置。联机双方都要装 SBM，支持中英双语，无需其他前置模组。
 
 - **分组方式** - 普通 Buff 默认按来源分组，也可以只分原版、只分模组、全部合并或不分组。装备默认不分组，可以合并，也能把盔甲和饰品分开。随从默认合并，可以让坐骑单独显示，也可以都不分组。
@@ -247,7 +247,7 @@ Integrations are optional. / 联动功能按需使用。
 
 ## 💬 Feedback & credits / 反馈与致谢
 
-[GitHub Issues](https://github.com/AnakinHuang/SummonBuffManager/issues). Thanks to the tModLoader community and the authors of [[Lan's Unlimited Buff Slots](https://github.com/Lanboost/TModLoader_LansUnlimitedBuffSlots)](https://github.com/Lanboost/TModLoader_LansUnlimitedBuffSlots), [[FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions)](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions), [Enhanced Buff Display](https://steamcommunity.com/sharedfiles/filedetails/?id=2863092349), [Quality of Terraria](https://github.com/487666123/ImproveGame) and other reviewed mods for inspiration and compatibility research. SBM is independently implemented; no third-party mod source or game artwork is bundled. / 感谢 tModLoader 社区及上述模组作者带来的启发与兼容性研究参考。SBM 独立实现，不打包第三方模组源码或游戏美术资源。See [references](docs/references.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) / 详见参考来源及第三方声明。
+[GitHub Issues](https://github.com/AnakinHuang/SummonBuffManager/issues). Thanks to the tModLoader community and the authors of [Lan's Unlimited Buff Slots](https://github.com/Lanboost/TModLoader_LansUnlimitedBuffSlots), [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions), [Enhanced Buff Display](https://steamcommunity.com/sharedfiles/filedetails/?id=2863092349), [Quality of Terraria](https://github.com/487666123/ImproveGame) and other reviewed mods for inspiration and compatibility research. SBM is independently implemented; no third-party mod source or game artwork is bundled. / 感谢 tModLoader 社区及上述模组作者带来的启发与兼容性研究参考。SBM 独立实现，不打包第三方模组源码或游戏美术资源。See [references](docs/references.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) / 详见参考来源及第三方声明。
 
 ## 📜 License / 开源协议
 
