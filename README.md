@@ -23,27 +23,27 @@
 
 ## 🌐 English
 
-### 💡 Why we made this mod
+### 💡 Why I made this mod
 
-In large Terraria modpacks, losing a carefully chosen summon when capacity drops, reaching the native Buff limit, or searching through a crowded HUD can interrupt the fun. SBM brings these problems together: choose summon priorities, manage capacity and organize native Buff information without replacing the underlying gameplay.
+I'd summon one more minion and lose the one I wanted to keep. In a boss fight, I also wanted a quicker way to find a buff among all those icons. SBM lets you set a dismissal order and group the buffs on your screen.
 
-SBM combines summon policy, native Buff organization and optional cross-mod status presentation in one tool; grouping and gameplay capacity are separate choices.
+You can change the total number of buff and debuff slots separately. Moving icons into groups won't free up slots or change how long buffs last.
 
 ### ✨ Features
 
-- **Buff capacity:** 44-200 total Buff/Debuff slots, default 99, server-side and reload-required. Experimental exact capacity (default on) overrides the native aggregate at load time; turn it off to retain larger native requests.
-- **Summon removal priority:** independent standard-staff replacement and capacity-drop handling; FILO (default), SM FILO, FIFO and SM FIFO, ordered Drop first/Drop last lists and excluded summons. Server permission and local preferences are independent.
-- **Summon roster and prediction:** native fractional slot usage, verified roster information and potential removal targets, including member badges with spare slots and group badges at full/over capacity. Predictions are not guaranteed victims.
-- **Buff collections:** ordinary vanilla/by-mod or cross-mod grouping; optional summon, armor/accessory, buff station, companions and Debuff groups. Three custom collections with editable names, rich text, RGB title colors, chosen Buff icons and members.
-- **Native HUD integration:** default-on automatic Regular/Equipment layouts, native-style hover, searchable management, native member cancellation, semantic or classic gem icons, three opacity controls and configurable rule badges.
-- **Compatibility:** Safe, Default and Experimental compatibility modes, a maintained trusted HUD Hook catalog and native fallback; optional [Quality of Terraria](https://github.com/487666123/ImproveGame) coexistence and recovery.
-- **Statistics and integrations:** 15 read-only statistics, standalone movable window, native provider Status Buff cells and searchable read-only Status Panels; LMC native actions and optional LMC read-only statistics. Both-side, bilingual, no additional dependencies.
+- **Buff capacity** - Choose 44-200 slots for buffs and debuffs combined. The server default is 99. Reload after changing it. Experimental exact capacity starts on and overrides the limit calculated at load time. Turn it off to respect larger requests from other mods.
+- **Minion priority** - Choose what happens when you use a summon staff or lose minion slots. Pick FILO (default), Smart FILO, FIFO or Smart FIFO. Order the Drop first and Drop last lists or exclude minions. The server decides whether you can use your local rules.
+- **Minion roster** - See how many slots each minion uses, including fractional costs. When you have free slots, individual badges can show which minions might go next. At or above the limit, the badge appears on the group. The preview is an estimate.
+- **Buff collections** - Group regular buffs by source or across mods. You can also group summons, armor and accessories, buff stations, companions and debuffs. Give each of three custom groups a name, colored text, an RGB title color, an icon and members.
+- **Buff bar** - Automatic grouping starts on for Regular and Equipment pages. Hover to inspect a group, search it or cancel individual buffs. Choose icons, adjust three opacity settings and select which rule badges appear.
+- **HUD compatibility** - Choose Safe, Default or Experimental. SBM can check a trusted list of mods that change the HUD and fall back to the game's layout. It also supports specific [Quality of Terraria](https://github.com/487666123/ImproveGame) interactions.
+- **Stats and integrations** - See 15 stats in a movable window. Open searchable, read-only Status Panels from other mods' Status Buffs. You can also view stats in LMC. LMC's own buff opens live config. Install SBM on the server and clients. SBM supports English and Simplified Chinese. No other mods required.
 
-- **Flexible grouping:** Ordinary Buffs by source (default), vanilla only, mods only, all together or individual. Equipment groups are off by default, combined or armor/accessories separately; companions together (default), pets together with mounts separate, or individual.
+- **Grouping options** - Group regular buffs by source (default), group only vanilla or only modded buffs, combine them all or show each one individually. Equipment buffs start ungrouped. Combine them or split armor from accessories. Companions start together. You can separate mounts from pets or show each one individually.
 
 ### 🎮 Getting started
 
-Start in Mod Configuration. SBM has four native pages:
+Open Mod Configuration. SBM has four pages.
 
 | Page | Defaults and usage |
 | --- | --- |
@@ -52,13 +52,13 @@ Start in Mod Configuration. SBM has four native pages:
 | Summon Priority (Local) | Both situations; FILO; empty lists |
 | Buff HUD Grouping | Automatic organization on, Default compatibility, trusted catalog on |
 
-To group the actual HUD, enable native integration in addition to grouping. Ordinary Terraria, owning-Mod and companions grouping are on by default; cross-mod ordinary, summons, equipment, buff stations, Debuffs and custom groups are off. Companion splits and armor/accessory splits are optional. Native slot order is off; semantic order is default. Group icon / tooltip / individual icon opacity defaults to 75% / 75% / 100% (10-100%, step 1%). Semantic icons are default; classic large gems are optional.
+Leave automatic organization on to see groups on your buff bar. Vanilla buffs, buffs grouped by mod and companions start grouped. Cross-mod groups, summons, equipment, buff stations, debuffs and custom collections start off. You can split companions and equipment into smaller groups. The default order and icons follow buff categories. Slot order and classic gems are optional. Group icons, tooltips and individual icons start at 75%, 75% and 100% opacity. Each ranges from 10% to 100% in 1% steps.
 
-Hover over a committed group to inspect members, right-click to open/close management, search or scroll, and right-click a removable member to request native cancellation. Custom groups 1 > 2 > 3 override ordinary exclusion/group rules when enabled; only active native Buff slots appear. Select a custom icon or use its default gem. Custom names support native color text; inline colors override the title palette for those spans. Disabled settings remain saved.
+Hover over a group to see what's active. Right-click to open or close its management window. Search or scroll, then right-click a removable buff to cancel it. Custom groups override regular grouping and exclusion rules, with group 1 first, then 2, then 3. Only active buffs appear. Choose an icon or keep the default gem. Color tags in names override the title color for that text. Turning a group off preserves its settings.
 
-Summon removal ranks are Drop first -> unlisted -> Drop last, with the first listed occurrence winning and excluded summons taking precedence. Strict modes use spawn order within a rank; smart modes use bounded best-effort search to minimize excess freed slots, then victim count, then spawn-order ties. Drop last is not immunity.
+SBM checks Drop first, then unlisted minions, then Drop last. Exclusions take priority. If a minion appears twice, the first entry wins. Within a group, FILO dismisses newer minions first and FIFO dismisses older ones first. Smart modes compare a limited number of options to free as few extra slots as possible, then remove as few minions as possible. Spawn order breaks ties. Even a minion in Drop last may have to go.
 
-Right-click a registered panel-mode Status Buff to open its provider's read-only panel; LMC's native-action status instead toggles its live config. SBM does not create or cancel provider status Buffs. For its own independent statistics, bind the toggle/print keys in Controls or use the commands below.
+Right-click a supported Status Buff to open the mod's read-only panel. LMC's buff toggles its editor instead. Each mod manages its own Status Buff. Bind SBM's stats shortcuts in Controls or use the commands below.
 
 | Command | Purpose |
 | --- | --- |
@@ -69,16 +69,16 @@ Right-click a registered panel-mode Status Buff to open its provider's read-only
 | `/sbmhud native status` | Inspect actual native integration state |
 | `/sbmhud stop` / `/sbmhud native retry` | Pause integration / request retry (automatic organization must be enabled) |
 
-LMC can edit eligible local/server scalars under native authorization; reload-required capacity and complex definition lists stay in native settings.
+LMC can change supported local and server settings when permitted. Use the original config menu for capacity changes that require a reload and for complex lists.
 
 ### 🛠️ Stability & Compatibility
 
-- **Use at your own risk - exact capacity:** default on; match client/server capacity, reload, and back up characters/worlds before lowering capacity or changing loader behavior. Unsupported exact loader signatures fail explicitly. Native mode preserves larger requests. Other mods' independent pruning (e.g. [Lan's Unlimited Buff Slots](https://github.com/Lanboost/TModLoader_LansUnlimitedBuffSlots)) is not intercepted. No runtime array resize or SBM capacity-driven Buff deletion.
-- **Removal scope:** only supported local-owner standard minions, with native eligibility and known identity. Linked, stacked, protected, unknown or excluded types retain native handling. No partial proactive plan if eligible slots cannot cover the deficit; native staff replacement follows SBM and [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions) owns that staff path when loaded. Capacity-drop handling is triggered by decreases, initial enable or config changes, not every spawn/death. No extra minion slots, AI or damage changes. Prediction can be unavailable or differ from actual native/Mod removal.
-- **HUD mode:** Safe retains strict layout checks and never elevates. Default supports reviewed reflow, Mod-owned outer hooks and native pass-through; with catalog enabled, fully catalog-owned observed relevant extensions can elevate to NativeFirst. Mixed or unknown owners do not elevate. Experimental compatibility (NativeFirst) is opt-in and can attempt unreviewed foreign hooks/global draw extensions on the observed path. Custom geometry stays native, known occupied cells are reserved, invisible foreign drawing may overlap; SBM structural/membership/resource/input checks and fallback remain. The catalog is not blanket compatibility certification.
-- **Native interaction:** grouping changes presentation, not native Buff flags, duration or effects. Group and status interactions require committed supported cells. Unsafe paths, certain interfaces, input conflicts and hidden cells retain native behavior; native cancellation rules still apply. [Quality of Terraria](https://github.com/487666123/ImproveGame) Hide and Regular/Equipment context changes use scoped recovery; not every third-party UI is supported.
-- **Multiplayer:** install on both clients and server. Native server permission governs priority and both server pages; host protection defaults on. When off, active guests may request ordinary changes, not the protection itself. No new SBM gameplay network protocol or remote dedicated-server admin authentication.
-- **Evidence:** statistics distinguish requested vs actual capacity, native counters, observations and predictions. Status Panels are provider-owned read-only data, not editable configuration. No guarantee of all-mod compatibility, deterministic victim selection or zero overhead.
+- **Capacity warning** - Back up characters and worlds before lowering the limit or changing how it loads. Exact capacity starts on. If the loader is incompatible, SBM fails to load with an error. Reload after changes and check that the active capacity matches on the server and clients. Normal mode respects larger requests. Other mods such as [Lan's Unlimited Buff Slots](https://github.com/Lanboost/TModLoader_LansUnlimitedBuffSlots) can still remove buffs. SBM doesn't resize buff arrays during play or delete buffs to meet its limit.
+- **Which minions can be replaced** - SBM can prioritize only your own standard minions that the game allows it to identify and replace. Linked, stacked, protected, unknown and excluded summons keep their usual behavior. If eligible minions can't free enough slots, SBM skips the partial replacement. Terraria's staff replacement still runs afterward. If installed, [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions) handles staff replacement. SBM checks for slot loss when capacity falls, when you enable the feature or when settings change. It adds no minion slots and leaves AI and damage alone. Predictions may be missing or differ from the result.
+- **HUD modes** - Safe checks the layout strictly and never switches automatically. Default handles supported layout changes and can switch to NativeFirst only if the trusted list is enabled and all relevant HUD extensions it detects are on that list. Unknown or mixed sources prevent the switch. Experimental lets you try NativeFirst with unreviewed extensions. SBM keeps custom layouts, avoids known occupied cells and checks resources, group membership and input before falling back where needed. It can miss drawings from other mods, so icons may overlap even with a trusted list.
+- **Buff interactions** - Grouping leaves buff flags, duration and effects alone. Use visible, supported icons to interact. The usual game rules determine which buffs you can cancel. Hidden slots, conflicting input or unsupported screens keep their normal behavior. SBM handles specific cases involving [Quality of Terraria](https://github.com/487666123/ImproveGame)'s Hide option and switching between Regular and Equipment. Other layouts may behave differently.
+- **Multiplayer** - Install matching versions on clients and server. The server controls priority and both server settings pages. Host protection starts on. If disabled, connected guests can request ordinary changes but can't change protection itself. SBM adds no gameplay protocol or remote admin login for dedicated servers.
+- **Reading the stats** - Check the requested and active limits separately. Counts show what the game reports. Removal badges are estimates. Status Panels show read-only data from each mod. Compatibility and performance depend on your setup.
 
 <a id="simplified-chinese"></a>
 
@@ -89,25 +89,25 @@ LMC can edit eligible local/server scalars under native authorization; reload-re
 
 ### 💡 开发初衷
 
-在泰拉瑞亚大型整合包中，召唤栏下降时失去精心选择的召唤物、遇到原生 Buff 容量限制，或在拥挤的 HUD 中寻找状态，都可能打断游玩体验。SBM 将这些问题整合起来：选择召唤物优先级、管理容量及整理原生 Buff 信息，同时保留底层原生游戏机制。
+新召了一只，偏偏把最想留的那只挤掉了。打 Boss 时想看药水还剩多久，又得在好几排 Buff 里找图标。我做 SBM 是想自己定先换掉哪只召唤物，顺手也把 Buff 栏理一理。
 
-SBM 将召唤策略、原生 Buff 组织及可选跨模组状态展示整合于同一工具；HUD 分组与游戏机制容量可独立选择。
+Buff 和 Debuff 的总容量可以单独调。把图标归到一组只会腾出屏幕上的位置，不会空出实际栏位，也不改变 Buff 的持续时间。
 
 ### ✨ 主要功能
 
-- **Buff 容量：** 44-200 个 Buff/Debuff 总栏位，默认 99，服务端设置，修改需重载。实验性强制容量默认开启，在加载时覆盖原生汇总值；关闭后保留更大的原生请求。
-- **召唤物移除优先级：** 四种应用范围控制新召唤物替换和召唤栏减少；FILO（默认）、智能后召先移、FIFO、智能先召先移，支持有序优先移除/最后移除及排除召唤物。服务端许可与本地偏好独立。
-- **召唤物列表与预测：** 原生小数栏位用量、经验证的召唤物列表及潜在移除目标；有空位时仍可显示成员预测角标，满栏或超栏时显示合集预测角标。预测不保证实际移除对象。
-- **Buff 合集：** 原版及按所属模组或跨模组普通 Buff 合集；可选召唤、盔甲/饰品、增益站、随从及 Debuff 合集。三组自定义合集支持名称、富文本、RGB 标题色、自选 Buff 图标及成员。
-- **原生 HUD 集成：** 默认自动整理常规/装备页面、原生风格悬停、可搜索管理、原生成员取消、语义或经典宝石图标、三项不透明度及规则角标。
-- **兼容性：** 安全模式、默认模式及实验性兼容，持续维护可信 HUD Hook 白名单及原生回退；支持已审查的 [Quality of Terraria](https://github.com/487666123/ImproveGame) 共存及恢复路径。
-- **统计与联动：** 15 项只读统计、独立可移动窗口、原生提供者状态 Buff 格及可搜索只读状态面板；LMC 原生动作及可选 LMC 只读统计。双端安装，中英双语，无额外前置依赖。
+- **Buff 容量** - Buff 和 Debuff 合计 44-200 格，服务端默认设为 99 格，修改后要重载。实验性的强制容量默认开启，会覆盖游戏加载时算出的上限。关闭后会保留其他模组要求的更大容量。
+- **召唤物优先级** - 可以选新召唤时、召唤栏减少时、两种情况都用或关闭。支持后召先移（FILO，默认）、智能后召先移、先召先移（FIFO）和智能先召先移。优先移除和最后移除名单都能排序，还能单独排除。服务端决定是否允许使用本地规则。
+- **召唤物列表** - 每只占几格都能看到，小数也会显示。有空位时，单只召唤物旁可以显示预测角标。满栏或超出上限时，合集图标上会显示预测。实际被移除的召唤物可能不同。
+- **Buff 合集** - 普通 Buff 可以按来源分组，也可以跨模组合并。召唤物、盔甲与饰品、增益站、随从和 Debuff 都可以单独分组。另有三个自定义合集，可以改名称、富文本、RGB 标题颜色、图标和成员。
+- **Buff 栏** - 常规页和装备页默认自动整理。悬停查看，右键管理，可以搜索和取消单个 Buff。图标样式、三项不透明度和规则角标都能调整。
+- **HUD 兼容性** - 可选安全、默认和实验性三种模式。SBM 会按设置检查可信名单，必要时保留游戏原有布局。也支持 [Quality of Terraria](https://github.com/487666123/ImproveGame) 的部分界面操作。
+- **统计与联动** - 独立窗口可以移动，提供 15 项统计。右键其他模组支持联动的状态 Buff 可打开只读面板，在里面搜索。也能用 LMC 查看统计。右键 LMC 自己的状态 Buff 仍会打开实时配置。联机双方都要装 SBM，支持中英双语，无需其他前置模组。
 
-- **灵活分组：** 普通 Buff 按来源（默认）、仅原版、仅模组、全部合并或不分组；装备默认不分组，也可合并或盔甲与饰品分开；随从默认合并，也可宠物合并坐骑单独显示，或不分组。
+- **分组方式** - 普通 Buff 默认按来源分组，也可以只分原版、只分模组、全部合并或不分组。装备默认不分组，可以合并，也能把盔甲和饰品分开。随从默认合并，可以让坐骑单独显示，也可以都不分组。
 
 ### 🎮 使用方式
 
-进入模组配置。SBM 提供四个原生页面：
+打开模组配置，SBM 有四个设置页。
 
 | 页面 | 默认值与用途 |
 | --- | --- |
@@ -116,13 +116,13 @@ SBM 将召唤策略、原生 Buff 组织及可选跨模组状态展示整合于�
 | 召唤物优先级（本地） | 始终应用；FILO；空名单 |
 | Buff HUD 分组 | 自动整理开启、默认兼容模式、可信白名单开启 |
 
-需要在实际 HUD 分组时，除分组总开关外还需开启原生集成。原版、按所属模组及随从合集默认开启；跨模组普通、召唤、装备、增益站、Debuff 和自定义合集默认关闭。随从拆分及盔甲/饰品拆分可选。原生栏位顺序默认关闭，采用语义排序。合集图标 / 悬停提示 / 独立 Buff 图标不透明度默认 75% / 75% / 100%（10-100%，步长 1%）。默认语义图标，可选经典大宝石。
+开启自动整理后，就能在 Buff 栏看到分组。默认会把原版 Buff、各模组的普通 Buff 和随从分别归组。跨模组合并、召唤物、装备、增益站、Debuff 和自定义合集默认关闭。随从和装备还可以细分。默认按类别排序并显示对应图标，也能换成栏位顺序和经典大宝石。合集图标、悬停提示、单个图标的不透明度依次为 75%、75%、100%，可在 10-100% 之间调整，每次调 1%。
 
-悬停已实际绘制的合集查看成员，右键打开/关闭管理窗口，搜索或滚动；右键可取消成员请求原生取消。启用的自定义合集按 1 > 2 > 3 优先，覆盖普通排除及分组规则，仅显示实际活跃原生 Buff。可选择图标或使用默认宝石。自定义名称支持原生富文本，内联颜色覆盖对应文字的标题色。关闭后保留设置。
+鼠标移到合集上查看当前成员。右键合集开关管理窗口，搜索或滚动找到目标，右键允许取消的 Buff 就能取消。自定义合集优先于普通分组和排除规则，按 1、2、3 的顺序匹配。只显示生效中的 Buff。图标可以自己选，也可以保留默认宝石。名称中单独标色的文字优先使用指定颜色。关闭合集会保留设置。
 
-移除优先顺序为优先移除 -> 未列出 -> 最后移除，同一类型首次出现优先，排除召唤物优先于名单。严格模式按同级召唤时间排序；智能模式采用有界尽力搜索，先尽量减少多释放栏位，再减少移除数量，最后按召唤顺序破同分。最后移除不等于免除回收。
+先看排除名单，再按「优先移除 -> 未列出 -> 最后移除」处理。同一种召唤物出现多次时，以第一次出现的位置为准。同一档里，FILO 先换掉新召的，FIFO 先换掉最早召的。智能模式会比较有限数量的方案，先尽量少浪费栏位，再尽量少移除召唤物。两项都相同时，再看召唤顺序。放进「最后移除」也可能被换掉。
 
-右键已注册的面板模式状态 Buff 打开所属模组只读面板；LMC 的原生动作状态则切换其实时配置窗口。SBM 不创建或取消提供者状态 Buff。自身独立统计可在控制设置绑定切换/输出快捷键，也可使用以下命令。
+右键支持联动的状态 Buff 可以打开对应模组的只读面板。LMC 的状态 Buff 仍然开关实时配置。状态 Buff 由各模组自行管理。想看 SBM 自己的统计，可以在控制设置里绑定切换和输出快捷键，也可以用下面的命令。
 
 | 命令 | 用途 |
 | --- | --- |
@@ -133,24 +133,24 @@ SBM 将召唤策略、原生 Buff 组织及可选跨模组状态展示整合于�
 | `/sbmhud native status` | 查看实际原生集成状态 |
 | `/sbmhud stop` / `/sbmhud native retry` | 暂停集成 / 请求重试（需开启自动整理） |
 
-LMC 可在原生授权下编辑符合条件的本地/服务端标量；需要重载的容量及复杂定义列表保留原生编辑。
+权限允许时，可用 LMC 修改支持实时调整的本地和服务端设置。容量需要重载，和复杂列表一样，请在原配置页里改。
 
 ### 🛠️ 稳定性与兼容性
 
-- **风险自负 - 强制容量：** 默认开启；客户端与服务器容量需一致，修改后重载。降低容量或改变加载行为前备份角色和世界。不支持的精确加载器签名明确报错；原生模式保留较大请求。不接管 [Lan's Unlimited Buff Slots](https://github.com/Lanboost/TModLoader_LansUnlimitedBuffSlots) 等模组的独立删除逻辑。不在运行中调整数组，也不因 SBM 容量功能主动删除 Buff。
-- **移除范围：** 仅支持符合原生资格、身份已知的本地所有者标准召唤物；关联、堆叠、受保护、未知及排除类型保留原生处理。合格栏位不足时不主动执行不完整计划；SBM 之后仍执行原生法杖替换，加载 [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions) 时让其接管法杖路径。召唤栏下降处理由容量下降、初次启用或配置变化触发，而非每次生成/死亡。不会增加召唤栏或改变 AI、伤害。预测可能不可用或与实际原生/模组移除不同。
-- **HUD 模式：** 安全模式严格验证布局，永不自动提升。默认模式支持经审查的重排、模组归属外层 Hook 及原生透传；启用白名单且实际观察到的相关扩展全部属于白名单时可提升为 NativeFirst，混合或未知归属不提升。实验性兼容（NativeFirst）主动尝试当前 HUD 路径未经预审的第三方 Hook/全局绘制扩展；特殊几何保留原生，避开已知占用格，不可观测的绘制可能重叠。SBM 结构、成员、资源与输入检查及回退仍保留。白名单不是普遍兼容保证。
-- **原生交互：** 分组只改变展示，不改变原生 Buff 标记、持续时间或效果。合集和状态交互要求实际提交且受支持的栏位；不安全路径、特定界面、输入冲突及隐藏栏位保留原生行为，取消仍遵循原生规则。[Quality of Terraria](https://github.com/487666123/ImproveGame) 隐藏设置和常规/装备页面切换采用限定恢复路径，不保证所有第三方 UI。
-- **联机：** 客户端及服务器均需安装。原生服务端权限控制优先级及两个服务端页面，房主保护默认开启；关闭后活跃访客可请求普通修改，不能修改保护本身。不新增 SBM 游戏机制网络协议或远程专用服务器管理员认证。
-- **证据边界：** 统计区分请求/实际容量、原生计数、观察及预测；状态面板为提供者只读数据，不是可编辑配置。不保证兼容所有模组、确定移除目标或零开销。
+- **容量风险** - 调低容量或修改加载方式前请先备份角色和世界。强制容量默认开启，加载器不兼容时 SBM 会报错并停止加载。修改后请重载，确认服务端和客户端实际生效的容量相同。普通模式会保留其他模组要求的更大容量。[Lan's Unlimited Buff Slots](https://github.com/Lanboost/TModLoader_LansUnlimitedBuffSlots) 等模组仍可能自行移除 Buff。SBM 不会在游戏中调整数组大小，也不会为了满足容量限制而主动删除 Buff。
+- **哪些召唤物可以被替换** - 只处理你自己的、能识别且允许替换的普通召唤物。关联、堆叠、受保护、无法识别和已排除的召唤物仍按原规则处理。如果全部符合条件的召唤物都腾不出足够的栏位，SBM 就不会只换掉一部分。之后游戏仍会执行召唤杖的替换规则。装了 [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions) 时由它处理召唤杖替换。召唤栏减少、初次启用或改设置时才会检查栏位不足。SBM 不增加召唤栏，不改 AI 和伤害。预测可能缺失，也可能与实际结果不同。
+- **HUD 模式** - 安全模式严格检查布局，不会自动切换。默认模式支持部分布局调整。只有开启可信名单，且检测到的相关 HUD 扩展都在名单里时，才可能自动切换到 NativeFirst。来源不明或混用名单外扩展时不会切换。手动选实验性兼容后，可以尝试尚未验证的扩展。SBM 会保留自定义布局，避开已知占用格，检查布局、成员、资源和输入，必要时恢复原样。即使有可信名单，没检测到的图标仍可能重叠。
+- **Buff 操作** - 分组不改 Buff 标记、持续时间和效果。能否取消仍由游戏决定。只有实际显示且受支持的图标能交互。栏位隐藏、输入冲突或界面不支持时，游戏照常处理。SBM 能处理 [Quality of Terraria](https://github.com/487666123/ImproveGame) 的隐藏选项和常规页、装备页切换时的部分恢复情况，其他界面的表现可能不同。
+- **联机** - 服务端和所有玩家都要装相同版本。优先级和两个服务端设置页由服务端控制。房主保护默认开启，关闭后其他在线玩家也能申请修改普通设置，但不能改保护开关。SBM 不另加玩法通信协议，也不提供专用服务器的远程管理员登录功能。
+- **怎么看统计** - 设置的容量和实际生效的容量分别显示。计数来自游戏，移除角标是预测。状态面板只显示对应模组提供的数据。兼容性和性能取决于实际安装的模组。
 
 <a id="screenshots"></a>
 
 ## 📸 Screenshots / 游戏截图
 
-> Real gameplay screenshots from different versions of AQoL. Some older captures show Icon v2 and earlier setting names; current mod icons remain Icon v3. New captures are cropped only. / 真实实机截图，部分旧图仍为 Icon v2 及旧版设置名称；当前模组图标沿用 Icon v3。新图仅裁切。
+> Screenshots span several versions. Some icons and setting names have changed. New screenshots have only been cropped. / 截图来自不同版本，部分旧图中的图标和设置名称与当前版本有出入。新增截图只做了裁切。
 
-Removal badges show predictions, not actual removals. / 移除角标展示的是预测结果。
+Removal badges show which minions might go next. / 移除角标提示接下来可能被换掉的召唤物。
 
 ### Summon roster and removal prediction / 召唤物合集与移除预测
 
@@ -178,10 +178,10 @@ Removal badges show predictions, not actual removals. / 移除角标展示的是
 
 ## 📦 Installation / 安装
 
-- 🎮 [Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) - subscribe and enable on both sides / 双端订阅并启用。
-- 📦 [GitHub Releases / 正式版本](https://github.com/AnakinHuang/SummonBuffManager/releases) - install a matching published `.tmod` in the Mods folder / 下载已发行的对应版本并放入 Mods 目录。
-- 🛠️ Source / 源码：place `SummonBuffManager` under ModSources, keep native `tModLoader.targets`, then Workshop -> Develop Mods -> Build + Reload. / 将同名源码目录放入 ModSources，保留原生 targets 文件，构建并重载。
-- Multiplayer / 联机：install matching versions on both sides and match loaded capacity / 双端安装匹配版本并保持加载容量一致。
+- 🎮 [Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) - Subscribe, then enable the mod in tModLoader. / 订阅后，在 tModLoader 中启用模组。
+- 📦 [GitHub Releases / 正式版本](https://github.com/AnakinHuang/SummonBuffManager/releases) - Download the matching `.tmod` file and put it in your Mods folder. / 下载对应版本的 `.tmod` 文件，放入 Mods 文件夹。
+- 🛠️ Source / 源码 - Put the source in `ModSources/SummonBuffManager` and keep `tModLoader.targets`. In tModLoader, choose Workshop -> Develop Mods -> Build + Reload. / 将源码放入 `ModSources/SummonBuffManager`，保留 `tModLoader.targets`，然后在创意工坊的模组开发页面构建并重载。
+- Multiplayer / 联机 - Install the same version on the server and every client. / 服务端和所有玩家都要安装相同版本。 Check that the loaded Buff capacity matches, too. / 重载后还要确认实际 Buff 容量一致。
 
 ## 📋 Changelog & documentation / 更新日志与文档
 
@@ -197,8 +197,8 @@ Removal badges show predictions, not actual removals. / 移除角标展示的是
 
 **Your game. Your control. / 你的游戏，由你掌控。**
 
-*Five independent quality-of-life mods. One consistent experience.*  
-*五个独立的体验优化模组，一套统一的游玩体验。*
+*Five standalone Terraria mods. Pick the ones you want.*<br>
+*五个模组都能单独用，挑喜欢的装就好。*
 
 [🎮 View the collection / 查看合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
 
@@ -209,7 +209,7 @@ Removal badges show predictions, not actual removals. / 移除角标展示的是
 - <img src="docs/assets/opacity_transparency_controller/icon_small.png" width="30" height="30" alt="OpacityTransparencyController icon"> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/opacity_transparency_controller/title_dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/assets/opacity_transparency_controller/title_light.svg"><img src="docs/assets/opacity_transparency_controller/title_light.svg" width="376" height="30" alt="Opacity &amp; Transparency Controller 透明度控制器"></picture> - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669) / [💻 GitHub](https://github.com/AnakinHuang/OpacityTransparencyController)
 - <img src="docs/assets/equipment_vanity_switch/icon_small.png" width="30" height="30" alt="EquipmentVanitySwitch icon"> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/equipment_vanity_switch/title_dark.svg"><source media="(prefers-color-scheme: light)" srcset="docs/assets/equipment_vanity_switch/title_light.svg"><img src="docs/assets/equipment_vanity_switch/title_light.svg" width="349" height="30" alt="Equipment &amp; Vanity Switch 装备与时装切换器"></picture> - [🎮 Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) / [💻 GitHub](https://github.com/AnakinHuang/EquipmentVanitySwitch)
 
-All five mods are independently usable; integrations are optional. / 五个模组均可独立使用，联动为可选功能。
+Integrations are optional. / 联动功能按需使用。
 
 ## 💬 Feedback & credits / 反馈与致谢
 
