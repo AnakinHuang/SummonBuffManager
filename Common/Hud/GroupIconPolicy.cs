@@ -28,6 +28,7 @@ internal static class GroupIconPolicy
         SemanticGroupIcon.Companions => new[] { "ALL_TOWN_SLIMES", "INTERDIMENSIONAL_RECYCLING", "PET_THE_PET" },
         SemanticGroupIcon.Pets => new[] { "INTERDIMENSIONAL_RECYCLING", "PET_THE_PET" },
         SemanticGroupIcon.Debuff => new[] { "LUCKY_BREAK" },
+        SemanticGroupIcon.Placeable => new[] { "BENCHED" },
         _ => System.Array.Empty<string>()
     };
 

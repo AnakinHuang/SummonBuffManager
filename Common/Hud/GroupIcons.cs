@@ -113,7 +113,6 @@ internal static class GroupIcons
             if (resolved.Valid)
                 ModContent.GetInstance<SummonBuffManager>().Logger.Info($"[SBM][HUD] semantic-icon={kind} achievement={chosen}");
         }
-        semantic[SemanticGroupIcon.Placeable] = new(Native("Item_" + ItemID.BewitchingTable, warn));
         // The blue/green/yellow defaults match the three title palettes.
         customGems[1] = new(presets[GroupKind.Accessory]);
         customGems[2] = new(presets[GroupKind.Pets]);
