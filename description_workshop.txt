@@ -26,7 +26,7 @@ Install matching versions on clients and server. Host protection is on by defaul
 
 [b]Back up characters and worlds before lowering capacity.[/b] Exact capacity is on by default. Reload after changes and match active limits on clients and server. Unsupported loaders can fail to load SBM. Normal mode respects larger requests. Other mods may still remove buffs.
 
-Safe never switches to experimental handling. Default can switch if the trusted list is enabled and covers all relevant HUD extensions. Experimental lets you try it manually. Some layouts stay unchanged and icons can overlap. No other mods required.
+Safe never switches automatically. Default can switch when the whitelist is on and all relevant HUD extensions are listed. Experimental is manual. Some layouts stay unchanged; icons may overlap. No extra dependencies.
 
 [hr][/hr]
 [h1]🇨🇳 召唤与Buff管理器[/h1]
@@ -57,7 +57,7 @@ Safe never switches to experimental handling. Default can switch if the trusted 
 
 [b]调低容量前请备份角色和世界。[/b]强制容量默认开启。修改后请重载，确认客户端和服务端生效的容量相同。版本不兼容时可能加载失败。普通模式会保留更大的容量请求。其他模组仍可能自行移除 Buff。
 
-安全模式不会自动切换。默认模式下，只有启用可信名单且相关 HUD 扩展全在名单内时，才可能切换到实验性处理方式。也可手动选实验性兼容。部分布局会保持原样，图标可能重叠。无需其他前置模组。
+安全模式不会自动切换。默认模式下，白名单开启且相关 HUD 扩展都在名单内时才可能自动切换，也可手动选实验性兼容。部分布局保留原样，图标可能重叠。无需前置。
 
 [hr][/hr]
 [h2]💬 Feedback & Project Links / 反馈与项目链接[/h2]
@@ -74,7 +74,7 @@ Safe never switches to experimental handling. Default can switch if the trusted 
 🎮 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669]Opacity & Transparency Controller 透明度控制器[/url] / 💻 [url=https://github.com/AnakinHuang/OpacityTransparencyController]GitHub[/url]
 🎮 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368]Equipment & Vanity Switch 装备与时装切换器[/url] / 💻 [url=https://github.com/AnakinHuang/EquipmentVanitySwitch]GitHub[/url]
 
-Integrations are optional. / 联动功能按需使用。
+[b]HUD whitelist / HUD 白名单[/b]: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735]Fargo's Souls（魂灵）[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072]Calamity（灾厄）[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416]Thorium（瑟银）[/url].
 
 Thanks to tModLoader, Lan's Unlimited Buff Slots, FIFO Minions, Enhanced Buff Display, Quality of Terraria and other authors for inspiration and compatibility research. Independent implementation; see GitHub references.
 感谢 tModLoader 及上述模组作者的启发与兼容性研究参考。独立实现，详见 GitHub 参考来源。
