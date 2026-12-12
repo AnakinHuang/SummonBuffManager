@@ -15,7 +15,7 @@
 
 [🎮 Steam Workshop / 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) / [📦 Releases / 正式版本](https://github.com/AnakinHuang/SummonBuffManager/releases) / [💬 Issues / 问题反馈](https://github.com/AnakinHuang/SummonBuffManager/issues) / [🧩 Collection / 合集](https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975)
 
-[English](#english) / [简体中文](#simplified-chinese) / [Screenshots / 游戏截图](#screenshots)
+[English](#english) / [简体中文](#simplified-chinese) / [Screenshots / 游戏截图](#screenshots) / [Compatibility & artwork / 兼容与美术](docs/compatibility_and_artwork.md)
 
 </div>
 
