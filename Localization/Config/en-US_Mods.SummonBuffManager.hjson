@@ -999,15 +999,12 @@ Hud: {
 Buffs: {
 	SummonManagerStatusBuff: {
 		DisplayName: "[c/F0A66E:Summon & Buff] [c/E3C989:Manager]"
-		Description: Does not affect summons, Buff effects or other settings.
+		Description: "[c/AAAAAA:Right-click to switch between the native Buff bar and HUD grouping.]"
 	}
 }
 
 StatusBuff: {
-	HudEnabled: "HUD grouping: [c/7DDC9B:On]"
-	HudDisabled: "HUD grouping: [c/AAAAAA:Off]"
-	SwitchToNative: Right-click to switch to the native Buff bar.
-	SwitchToHud: Right-click to enable HUD grouping.
+	HudGrouping: HUD grouping
 	SaveFailed: Could not save the HUD setting. Please use Mod Configuration.
 }
 

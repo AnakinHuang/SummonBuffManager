@@ -595,8 +595,17 @@ require("Unexpected own status cases: {passed}/20" in read("docs/native_hud_layo
         "OwnStatusPolicy.cs" in read("docs/test_native_hud_layout.py"), "Own status policy regression cases")
 for lang in ("en-US", "zh-Hans"):
     loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
-    require(all(t in loc for t in ("ShowStatusBuff:", "SummonManagerStatusBuff:", "HudEnabled:", "HudDisabled:",
-        "SwitchToNative:", "SwitchToHud:", "SaveFailed:")), f"{lang}: own status localization")
+    require(all(t in loc for t in ("ShowStatusBuff:", "SummonManagerStatusBuff:", "HudGrouping:", "SaveFailed:",
+        'Description: "[c/AAAAAA:', "StatisticsCapacity:", "StatisticsSlots:")) and
+        all(t not in loc for t in ("HudEnabled:", "HudDisabled:", "SwitchToNative:", "SwitchToHud:")),
+        f"{lang}: own status localization and gray native hint")
+require(all(t in own_buff for t in ("BuffStatistics.TryLocalPlayer", "BuffStatistics.ActiveBuffSlots(player)",
+        "Player.MaxBuffs", "player.slotsMinions", "player.maxMinions", "StatisticsUnavailable",
+        '"[c/E3C989:"', '"F0A66E"', '"AAAAAA"', 'tip = hud + "\\n" + buffs + "\\n" + summons')) and
+        all(t not in own_buff for t in ("GetRows(", "GetRowsV2(", "CurrentRemovalPreview(", "Mod.DisplayName", "OwnerLine(")),
+        "Own status compact series summary, native counts and no self footer")
+require('string.Equals(owner, "SummonBuffManager", StringComparison.Ordinal)' in read("Common/Hud/BuffHudPreviewState.cs"),
+        "Own status source footer remains suppressed by existing policy")
 # Status providers are independent from ordinary Buff group membership and mutations.
 status_registry = read("Common/Hud/StatusBuffRegistry.cs")
 status_policy = read("Common/Hud/StatusBuffPolicy.cs")
