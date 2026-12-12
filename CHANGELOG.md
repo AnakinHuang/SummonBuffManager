@@ -12,6 +12,8 @@
 - 放置物 Buff 合集改用原版 Benched 成就图标。
 - 同步适配 EVS 原盔甲栏的显示按钮。
 
+[🎨 Compatibility & artwork / 兼容与美术](https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/compatibility_and_artwork.md)
+
 ## 4.2.0 - Streamlined Buff and Summon Controls
 
 - SBM now groups buffs on the Regular and Equipment pages by default. Turn off automatic organization to restore the usual layout.
