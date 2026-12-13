@@ -609,7 +609,7 @@ require("93 entries" in compat_doc and "All 93 entries" in compat_doc and
             "Fargo's Soul Mod Extras", "Calamity - Fargo's Souls DLC", "the Thorium & More Add-ons translation patch",
             "瑟银&更多附属汉化补丁(繁体暂时停更)", "Spirit Classic", "Spirit Reforged", "Spirit Music Mod")),
         "E.4-r1 bilingual compatibility scope and README summary")
-require("93 entries" in read("description.txt") and "93 entries" in read("description_workshop.txt") and
+require("93 entries" in read("description.txt") and "93-entry list" in read("description_workshop.txt") and
         "93-entry HUD whitelist" in read("RELEASE_NOTES.md"),
         "E.4-r1 in-game and Workshop description count alignment")
 require("only covers SBM's own Buff bar" in read("description_workshop.txt") and
