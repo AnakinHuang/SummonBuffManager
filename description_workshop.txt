@@ -27,7 +27,7 @@ Install matching versions on clients and server; host protection is on. Special,
 
 Back up characters and worlds before lowering capacity. Exact capacity is on by default; reload after changes and match active limits on clients and server. Unsupported loaders may fail to load. With exact capacity off, other mods can set a higher limit or remove buffs.
 
-Safe never switches automatically. Default requires the whitelist to cover every detected HUD extension. Experimental is manual; unsupported layouts stay native. SBM's HUD whitelist has 93 entries and only governs its own HUD integration. See the compatibility link below.
+Safe never switches automatically. Default requires the whitelist to cover every detected HUD extension. Experimental is manual; unsupported layouts stay native. SBM's HUD whitelist has 93 entries and only governs its own HUD integration. See the compatibility link below. No extra dependencies.
 [hr][/hr]
 [h1]🇨🇳 召唤与Buff管理器[/h1]
 [b]你的召唤物，你的 Buff，由你掌控。[/b]
@@ -58,7 +58,7 @@ Safe never switches automatically. Default requires the whitelist to cover every
 
 调低容量前请备份角色和世界。强制容量默认开启，改完要重载并确认联机双方实际容量一致。版本不兼容时可能加载失败。关闭强制容量后会保留其他模组要求的更高上限；其他模组仍可能自行移除 Buff。
 
-安全模式不会自动切换。默认模式须将检测到的 HUD 扩展全部列入白名单。实验性兼容需手动选择；不支持的布局保留原样。白名单现有 93 项，只用于 SBM 自身的 HUD 兼容判断，完整名单见下方链接。
+安全模式不会自动切换。默认模式须将检测到的 HUD 扩展全部列入白名单。实验性兼容需手动选择；不支持的布局保留原样。白名单现有 93 项，只用于 SBM 自身的 HUD 兼容判断，完整名单见下方链接。无需前置。
 [hr][/hr]
 [h2]💬 Project Links / 项目链接[/h2]
 💻 [url=https://github.com/AnakinHuang/SummonBuffManager]GitHub / 源码[/url]
