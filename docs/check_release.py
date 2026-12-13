@@ -91,7 +91,21 @@ for path in root.rglob("*.cs"):
     s = path.read_text(encoding="utf-8")
     require("Array.Resize" not in s and not re.search(r"\.buff(?:Type|Time)\s*(?:\[.*?\])?\s*=(?!=)", s), f"No live array writes: {path.name}")
     require(state_write.search(s) is None, f"No direct minion/projectile state writes: {path.name}")
-    require(".DelBuff(" not in s and ".ClearBuff(" not in s and ".AddBuff(" not in s, f"No state mutation: {path.name}")
+    # Only the reviewed local lifecycle of SBM's own informational Buff may
+    # use native AddBuff/DelBuff. Pin the entire reviewed source (including
+    # ownership, slot selection and capacity guards), then check all remaining
+    # text normally. Any future source change requires a fresh review.
+    mutation_source = s
+    if path.relative_to(root).as_posix() == "Common/Status/SummonManagerStatusSystem.cs":
+        raw = path.read_bytes()
+        require(hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+                == "99742637abb3b35f971bdf6d8bb58875b68f32da", "Reviewed own status Buff lifecycle source")
+        for statement, count in (("p.DelBuff(own);", 1),
+                                 ("p.AddBuff(buffType, OwnStatusPolicy.Duration, quiet: true);", 2)):
+            require(s.count(statement) == count, "Exact own status Buff operation: " + statement)
+            mutation_source = mutation_source.replace(statement, "", count)
+    require(".DelBuff(" not in mutation_source and ".ClearBuff(" not in mutation_source
+            and ".AddBuff(" not in mutation_source, f"No state mutation: {path.name}")
 
 
 def keys(data):
@@ -300,7 +314,7 @@ require(all(token in tooltip_layout for token in ("PreferredWidth = 480", "Space
 
 require("RuleProblem Problems" in grouping and "RuleUnresolvedShort" in grouping and "RuleBothProblemsBody" in grouping and "RuleUnresolved" in grouping and "RulePresentation.Text(mark, problems, L)" in hud_state and "group.Problems" in render_state and "entry.Problems" in hud_state, "Independent problem status and combined heading")
 require("group.Key.Kind == GroupKind.Individual) return group.IsDebuff ? 103 : 102" in grouping, "All groups before independent entries")
-require("new UIPanel { IgnoresMouseInteraction = true }" in renderer and "panelSkin.BorderColor = Gold * opacity" in renderer and "NativeGroupRenderer.ClearPanel()" in hud_preview, "Native rounded passive skin")
+require("new UIPanel { IgnoresMouseInteraction = true }" in renderer and "panelSkin.BorderColor = Gold * opacity" in renderer and 'CleanupPolicy.Attempt(NativeGroupRenderer.ClearPanel, CleanupWarning, "native panel");' in hud_preview, "Native rounded passive skin")
 require("SummonRosterCounts.Label" in render_state and "rowStep = summon ? 54" in render_state and "limited ? Limited(layout.Count)" in render_state and "TrySummonRosterLink" in read("Common/Hud/SummonRosterCounts.cs"), "Summon-only counters with explicit uncertainty and truncated roster notice")
 require(all(f"public bool Custom{suffix}Enabled {{ get; set; }}" in hud_config and f"List<BuffDefinition> Custom{suffix}Buffs" in hud_config and f"BuffDefinition Custom{suffix}GroupIcon" in hud_config for suffix in ("", "2", "3")), "Three independent opt-in custom groups")
 require("EnabledCustomMask" in grouping and "CustomGroupPolicy.OverridesRule" in grouping and "RulePresentation.ResolveEntry(entry, options)" in snapshot and "a.Key.Type.CompareTo(b.Key.Type)" in grouping and "new GroupKey(GroupKind.Custom, \"\", custom, -1)" in grouping, "Deterministic first enabled custom precedence and numbered identity")
@@ -335,7 +349,7 @@ require("observed.Slots, capacity, !complete" in roster_counts and "SummonCountP
 
 group_icons = read("Common/Hud/GroupIcons.cs")
 require(all(token in group_icons for token in ("ItemID.LargeDiamond", "ItemID.LargeSapphire", "ItemID.LargeTopaz", "ItemID.LargeEmerald", "ItemID.LargeAmber", "ItemID.LargeAmethyst", "ItemID.LargeRuby", "UI/Bestiary/Icon_Tags_Shadow", "UI/Bestiary/Icon_Locked", "ModContent.RequestIfExists", "Buff(group.CustomIcon)", "Mod.PlaceholderModIcon")), "Native preset icon mapping and configured custom override")
-require("GroupIcons.TryResolve" in renderer and "GroupIcons.TryResolve" in compact and "GroupIcons.TryResolve" in hud_state and "GroupIcons.Load" in hud_preview and "GroupIcons.Clear();" in hud_preview, "Shared icon selection and precommit asset validation")
+require("GroupIcons.TryResolve" in renderer and "GroupIcons.TryResolve" in compact and "GroupIcons.TryResolve" in hud_state and "GroupIcons.Load" in hud_preview and 'CleanupPolicy.Attempt(GroupIcons.Clear, CleanupWarning, "group icons");' in hud_preview, "Shared icon selection and precommit asset validation")
 require("position + Vector2.One" in renderer and "DrawSummonCounter(batch, count, cell, Color.White" in render_state and "0.90f, GroupTooltipLayout.Step, rowStep, 0.45f" in render_state, "Thin bounded summon counters only")
 require("GroupIcons.Draw" in renderer and "GroupIcons.Draw" in group_icons and "GroupIconElement(resolved, group.Key.Kind != GroupKind.Individual)" in hud_state and "new Color(23, 34, 56) * opacity" in group_icons and "RoundedIconGeometry.NextBand" in group_icons, "Shared rounded group backing and independent individual alpha")
 require("unknown = Native(\"UI/Bestiary/Icon_Locked\", warn);" in group_icons and 'Native("Buff_Icon"' not in group_icons, "Bestiary Unknown last-resort fallback; explicit native icon wins")
@@ -654,7 +668,7 @@ require('string.Equals(owner, "SummonBuffManager", StringComparison.Ordinal)' in
 # Status providers are independent from ordinary Buff group membership and mutations.
 status_registry = read("Common/Hud/StatusBuffRegistry.cs")
 status_policy = read("Common/Hud/StatusBuffPolicy.cs")
-require(all(token in mod for token in ("GetStatusBuffApiVersion", "RegisterStatusBuffV1", "UnregisterStatusBuffV1", "IsStatusBuffPanelOpenV1", "PublishStatusBuffRowsV1", "StatusBuffRegistry.ClearAll()")), "Versioned data-only status Buff contract")
+require(all(token in mod for token in ("GetStatusBuffApiVersion", "RegisterStatusBuffV1", "UnregisterStatusBuffV1", "IsStatusBuffPanelOpenV1", "PublishStatusBuffRowsV1", 'CleanupPolicy.Attempt(StatusBuffRegistry.ClearAll, Warn, "status registry");')), "Versioned data-only status Buff contract")
 require(all(token in status_registry for token in ("ReferenceEquals(ModContent.GetModBuff(type)?.Mod, source)", "Flag(Main.buffNoSave, type)", "Flag(Main.buffNoTimeDisplay, type)", "Main.dedServ", "StatusBuffPolicy.TryCopy", "180UL", "StatusBuffPolicy.MaxProviders")) and "MaxProviders = 32, MaxRows = 256" in status_policy and "row.Length != 5" in status_policy and "ids.Add(row[0])" in status_policy and "char.IsControl(c)" in status_policy, "Owned registered status Buff, bounded copied plain rows and freshness")
 require("StatusBuffRegistry.ClearWorld()" in hud_preview and "StatusBuffRegistry.Contains(id)" in snapshot and "entry.StatusBuff" in grouping and "ApplyStatusPlacement(result)" in grouping and "StatusBuffRegistry.TryPlacement(id" in snapshot and "MovementSpeedLimiter" not in grouping and "GroupKind.Status" in renderer and "GroupKind.Status" in group_icons and "source.SmallModIcon" in group_icons, "Separate pinned status cell and load/world lifecycle")
 require("StatusBuffRegistry.SetOpen" in management and "StatusBuffPolicy.Filter" in management and "StatusBuffPolicy.RowHeight" in management and "StatusReadOnlyHint" in management and "StatusBuffRegistry.Contains(type)" in cancellation, "Shared committed management shell, read-only status rows, cancellation guard")
@@ -796,7 +810,7 @@ require("try { return PresentBuffTooltip(player, entry, compact); }" in hud_stat
     'HudTooltipText.ReportFailure("status-native-callback", ex);' in status_registry and
     'HudTooltipText.ReportFailure("status-native-content", ex);' in status_registry and
     "FailureLogLimit = 8" in tooltip_source and "if (failureLogs >= FailureLogLimit) return;" in tooltip_source and
-    "HudTooltipText.ResetFailures();" in hud_preview and
+    'CleanupPolicy.Attempt(HudTooltipText.ResetFailures, CleanupWarning, "tooltip failures");' in hud_preview and
     "pendingCancellation = PresentHover" in compact and "NativeBuffCancellation.Request(target, equipmentMode, log)" in compact,
     "Local hover-only exception boundary, bounded diagnostics and unchanged native input dispatch")
 require('"EquipmentVanitySwitch" => new Color(242, 154, 174)' in read("Common/UI/SeriesValueColor.cs"),

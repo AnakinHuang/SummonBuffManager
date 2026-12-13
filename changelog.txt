@@ -15,6 +15,7 @@ v4.3.0 - 状态 Buff 与 HUD 快捷切换
 - 改进 HUD 清理和召唤统计。HUD 钩子未能完整卸载时，SBM 不会再次安装；无效的召唤栏位占用值不会计入容量判断，召唤物归属统计也只看仍在生效的 Buff。规则缓存和实际容量检查现在各自使用独立的版本判断。原有召唤物优先级和 Buff 分组不变。
 
 Compatibility / 模组兼容: https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/compatibility.md
+Artwork / 美术设计: https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/artwork.md
 
 v4.2.1 - Stable Maintenance Release
 
