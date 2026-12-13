@@ -27,7 +27,7 @@ Install matching versions on clients and server; host protection is on. Special,
 
 Back up characters and worlds before lowering capacity. Exact capacity is on by default; reload after changes and match active limits on clients and server. Unsupported loaders may fail to load. With exact capacity off, other mods can set a higher limit or remove buffs.
 
-Safe never switches to SBM's layout automatically. Default switches only when the whitelist covers every relevant HUD change SBM detects. Experimental lets you try other mods manually; unsupported layouts stay native. The 93-entry whitelist only covers SBM's own Buff bar. See the compatibility link below. No extra dependencies.
+Safe never switches to SBM's layout automatically. Default switches only when the whitelist is on and covers every relevant HUD change SBM detects. Experimental lets you try other mods manually; unsupported layouts stay native. The 93-entry whitelist only covers SBM's own Buff bar. See the compatibility link below. No extra dependencies.
 [hr][/hr]
 [h1]🇨🇳 召唤与Buff管理器[/h1]
 [b]你的召唤物，你的 Buff，由你掌控。[/b]
@@ -45,7 +45,7 @@ Safe never switches to SBM's layout automatically. Default switches only when th
 [*][b]查看每只占几格[/b]，小数也能显示。角标提示可能被换掉的召唤物，结果以实际为准。
 [*][b]按自己的习惯分组。[/b]普通 Buff 有五种分法，装备和随从各有三种。另有三个自定义合集，名称、颜色、图标和成员都能改。
 [*][b]默认自动整理 Buff 栏[/b]，支持常规页和装备页。悬停查看，右键管理或取消，还能搜索、改图标、调不透明度、选角标。
-[*][b]三种 HUD 模式[/b]可选，SBM 会按白名单决定是否使用自己的 Buff 栏布局。
+[*][b]三种 HUD 模式[/b]可选，SBM 会按白名单决定是否使用自己的 Buff 分组布局。
 [*][b]SBM 状态 Buff[/b]右键开关 HUD 整理，悬停查看栏位统计。
 [*][b]独立窗口可查看 15 项统计[/b]，还可以打开其他模组的状态面板。LMC 为可选联动。
 [/list]

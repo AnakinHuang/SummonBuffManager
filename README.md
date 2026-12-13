@@ -31,7 +31,7 @@ You can change the total number of buff and debuff slots separately. Moving icon
 
 ### ✨ Features
 
-- **Buff capacity** - Choose 44-200 slots for buffs and debuffs combined. The server default is 99. Reload after changing it. Experimental exact capacity starts on and overrides the limit calculated at load time. Turn it off to respect larger requests from other mods.
+- **Buff capacity** - Choose 44-200 slots for buffs and debuffs combined. The server default is 99. Reload after changing it. Experimental exact capacity is on by default and forces the limit you set. Turn it off to let other mods request a higher limit.
 - **Minion priority** - Choose what happens when you use a summon staff or lose minion slots. Pick FILO (default), Smart FILO, FIFO or Smart FIFO. Order the Drop first and Drop last lists or exclude minions. The server controls whether local priority rules are allowed.
 - **Minion roster** - See how many slots each minion uses, including fractional costs. When you have free slots, individual badges can show which minions might go next. At or above the limit, the badge appears on the group. The preview is an estimate.
 - **Buff collections** - Group regular buffs by source or across mods. You can also group summons, armor and accessories, buff stations, companions and debuffs. Give each of three custom groups a name, colored text, an RGB title color, an icon and members.
@@ -74,8 +74,8 @@ LMC can change supported local and server settings when permitted. Use the origi
 
 ### 🛠️ Stability & Compatibility
 
-- **Capacity warning** - Back up characters and worlds before lowering the limit or changing how it loads. Exact capacity starts on. If the loader is incompatible, SBM fails to load with an error. Reload after changes and check that the active capacity matches on the server and clients. With exact capacity off, other mods can set a higher limit. Other mods such as [Lan's Unlimited Buff Slots](https://github.com/Lanboost/TModLoader_LansUnlimitedBuffSlots) can still remove buffs. SBM doesn't resize buff arrays during play or delete buffs to meet its limit.
-- **Which minions can be replaced** - SBM can prioritize only your own standard minions that the game allows it to identify and replace. Linked, stacked, protected, unknown and excluded summons keep their usual behavior. If eligible minions can't free enough slots, SBM skips the partial replacement. Terraria's staff replacement still runs afterward. If installed, [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions) handles staff replacement. SBM checks for slot loss when capacity falls, when you enable the feature or when settings change. It adds no minion slots and leaves AI and damage alone. Predictions may be missing or differ from the result.
+- **Capacity warning** - Back up characters and worlds before lowering the limit or changing how it loads. Exact capacity starts on. If your tModLoader build doesn't support exact capacity, SBM reports an error and stops loading. Reload after changes and check that the active capacity matches on the server and clients. Turn exact capacity off to let other mods request a higher limit. Other mods such as [Lan's Unlimited Buff Slots](https://github.com/Lanboost/TModLoader_LansUnlimitedBuffSlots) can still remove buffs. SBM doesn't resize the game's Buff storage while you play or remove Buffs to force the limit.
+- **Which minions can be replaced** - SBM can prioritize only your own standard minions that the game allows it to identify and replace. Linked, stacked, protected, unknown and excluded summons keep their usual behavior. If eligible minions can't free enough slots, SBM skips the partial replacement. Terraria's staff replacement still runs afterward. If installed, [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions) handles staff replacement. SBM checks for slot shortages when capacity drops, when you turn the feature on or when you change its settings. It adds no minion slots and leaves AI and damage alone. Predictions may be missing or differ from the result.
 - **HUD modes** - Safe mode never switches to SBM's layout automatically. Default mode can switch only when the HUD whitelist is on and every relevant change SBM detects comes from a listed mod. If it detects an unlisted mod or can't identify the source, it keeps the game's layout. Experimental mode lets you try SBM's layout with other mods manually. SBM checks available space and keeps custom layouts where possible, but some mods draw icons in ways it can't detect. Those icons may still overlap.
 - **Buff interactions** - Grouping doesn't change which Buffs are active, how long they last or what they do. You can only interact with icons that are visible and supported, and the game still decides which Buffs can be canceled. Hidden slots, input conflicts and unsupported screens keep their normal behavior. SBM also supports some of [Quality of Terraria](https://github.com/487666123/ImproveGame)'s Hide option and switching between the Regular and Equipment pages. Other layouts may behave differently.
 - **Multiplayer** - Install matching versions on clients and server. The server controls priority and both server settings pages. Host protection starts on. If disabled, connected guests can request ordinary changes but can't change protection itself. SBM adds no gameplay protocol or remote admin login for dedicated servers.
@@ -96,7 +96,7 @@ Buff 和 Debuff 的总容量可以单独调。把图标归到一组只会腾出�
 
 ### ✨ 主要功能
 
-- **Buff 容量** - Buff 和 Debuff 合计 44-200 格，服务端默认设为 99 格，修改后要重载。实验性的强制容量默认开启，会覆盖游戏加载时算出的上限。关闭后会保留其他模组要求的更大容量。
+- **Buff 容量** - Buff 和 Debuff 合计 44-200 格，服务端默认设为 99 格，修改后要重载。实验性的强制容量默认开启，会强制使用你设置的上限。关闭后，其他模组仍可要求更大的容量。
 - **召唤物优先级** - 可以选新召唤时、召唤栏减少时、两种情况都用或关闭。支持后召先移（FILO，默认）、智能后召先移、先召先移（FIFO）和智能先召先移。优先移除和最后移除名单都能排序，还能单独排除。服务端决定是否允许使用本地优先级规则。
 - **召唤物列表** - 每只占几格都能看到，小数也会显示。有空位时，单只召唤物旁可以显示预测角标。满栏或超出上限时，合集图标上会显示预测。实际被移除的召唤物可能不同。
 - **Buff 合集** - 普通 Buff 可以按来源分组，也可以跨模组合并。召唤物、盔甲与饰品、增益站、随从和 Debuff 都可以单独分组。另有三个自定义合集，可以改名称、富文本、RGB 标题颜色、图标和成员。
@@ -139,8 +139,8 @@ Buff 和 Debuff 的总容量可以单独调。把图标归到一组只会腾出�
 
 ### 🛠️ 稳定性与兼容性
 
-- **容量风险** - 调低容量或修改加载方式前请先备份角色和世界。强制容量默认开启，加载器不兼容时 SBM 会报错并停止加载。修改后请重载，确认服务端和客户端实际生效的容量相同。普通模式会保留其他模组要求的更大容量。[Lan's Unlimited Buff Slots](https://github.com/Lanboost/TModLoader_LansUnlimitedBuffSlots) 等模组仍可能自行移除 Buff。SBM 不会在游戏中调整数组大小，也不会为了满足容量限制而主动删除 Buff。
-- **哪些召唤物可以被替换** - 只处理你自己的、能识别且允许替换的普通召唤物。关联、堆叠、受保护、无法识别和已排除的召唤物仍按原规则处理。如果全部符合条件的召唤物都腾不出足够的栏位，SBM 就不会只换掉一部分。之后游戏仍会执行召唤杖的替换规则。装了 [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions) 时由它处理召唤杖替换。召唤栏减少、初次启用或改设置时才会检查栏位不足。SBM 不增加召唤栏，不改 AI 和伤害。预测可能缺失，也可能与实际结果不同。
+- **容量风险** - 调低容量或修改加载方式前请先备份角色和世界。强制容量默认开启。如果当前 tModLoader 版本不支持，SBM 会报错并停止加载。修改后请重载，确认服务端和客户端实际容量一致。关闭强制容量后，其他模组仍可要求更大的容量。[Lan's Unlimited Buff Slots](https://github.com/Lanboost/TModLoader_LansUnlimitedBuffSlots) 等模组仍可能自行移除 Buff。SBM 不会在游戏过程中调整游戏分配的 Buff 栏位，也不会为了达到上限而主动删除 Buff。
+- **哪些召唤物可以被替换** - 只处理你自己的、能识别且允许替换的普通召唤物。关联、堆叠、受保护、无法识别和已排除的召唤物仍按原规则处理。如果全部符合条件的召唤物都腾不出足够的栏位，SBM 就不会只换掉一部分。之后游戏仍会执行召唤杖的替换规则。装了 [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions) 时由它处理召唤杖替换。容量降低、首次开启功能或修改设置时，SBM 会检查召唤栏是否超出上限。SBM 不增加召唤栏，不改 AI 和伤害。预测可能缺失，也可能与实际结果不同。
 - **HUD 模式** - 安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且 SBM 检测到的相关 HUD 改动都来自名单内的模组时，才会自动切换。检测到名单外或无法确认来源的模组时，会继续使用游戏原来的布局。实验性模式可以手动尝试其他模组。SBM 会尽量避开已占用的位置并保留自定义布局，但有些模组会用 SBM 无法识别的方式绘制图标，因此仍可能出现重叠。
 - **Buff 操作** - 分组不会改变 Buff 的生效状态、持续时间和效果。只有当前显示且受支持的图标可以交互，能否取消仍由游戏决定。栏位隐藏、输入冲突或界面不支持时，游戏照常处理。SBM 也支持 [Quality of Terraria](https://github.com/487666123/ImproveGame) 的隐藏选项，以及常规页和装备页切换时的部分恢复处理。其他界面的表现可能不同。
 - **联机** - 服务端和所有玩家都要装相同版本。优先级和两个服务端设置页由服务端控制。房主保护默认开启，关闭后其他在线玩家也能申请修改普通设置，但不能改保护开关。SBM 不另加玩法通信协议，也不提供专用服务器的远程管理员登录功能。
