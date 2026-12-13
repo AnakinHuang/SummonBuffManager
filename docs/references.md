@@ -1,8 +1,8 @@
 # Source references / 参考来源
 
-The notes below refer to tModLoader 1.4.4 commit `954010955f813652afc12c95388b2fe952bd5cc3`. Check the installed Stable build separately before enabling strict mode. SBM was written independently and bundles no third-party source or game artwork.
+The notes below refer to tModLoader 1.4.4 commit `954010955f813652afc12c95388b2fe952bd5cc3`. Check the installed Stable build separately before enabling strict mode. SBM was written independently and bundles no third-party source or game artwork. These are point-in-time implementation references, not the current approved HUD catalog. For current identities and scope, see the [Trusted HUD catalog](trusted_hud_catalog.md) and [compatibility guide](compatibility.md).
 
-以下记录对应上面的 tModLoader 源码版本。启用严格模式前，请另行核对本地安装的 Stable 版本。当前选项和默认值见 [README](../README.md)。
+以下记录对应上面的 tModLoader 源码版本。启用严格模式前，请另行核对本地安装的 Stable 版本。当前选项和默认值见 [README](../README.md)。 这里记录的是当时的实现参考，不是当前白名单。最新身份名单及适用范围见 [HUD 兼容白名单](trusted_hud_catalog.md) 和 [兼容说明](compatibility.md)。
 
 - [Mod.Hooks.cs](https://github.com/tModLoader/tModLoader/blob/954010955f813652afc12c95388b2fe952bd5cc3/patches/tModLoader/Terraria/ModLoader/Mod.Hooks.cs): ExtraPlayerBuffSlots runs after Load and before PostSetupContent.
 - [BuffLoader.cs](https://github.com/tModLoader/tModLoader/blob/954010955f813652afc12c95388b2fe952bd5cc3/patches/tModLoader/Terraria/ModLoader/BuffLoader.cs): private/internal aggregate uses max; ResizeArrays selection.
