@@ -27,7 +27,7 @@ Install matching versions on clients and server; host protection is on. Special,
 
 Back up characters and worlds before lowering capacity. Exact capacity is on by default; reload after changes and match active limits on clients and server. Unsupported loaders may fail to load. With exact capacity off, other mods can set a higher limit or remove buffs.
 
-Safe never switches automatically. Default requires the whitelist to cover every detected HUD extension. Experimental is manual; unsupported layouts stay native. SBM's 93-entry HUD whitelist only governs its own HUD integration. See the compatibility link below.
+Safe never switches automatically. Default requires the whitelist to cover every detected HUD extension. Experimental is manual; unsupported layouts stay native. SBM's HUD whitelist has 93 entries and only governs its own HUD integration. See the compatibility link below.
 [hr][/hr]
 [h1]🇨🇳 召唤与Buff管理器[/h1]
 [b]你的召唤物，你的 Buff，由你掌控。[/b]
