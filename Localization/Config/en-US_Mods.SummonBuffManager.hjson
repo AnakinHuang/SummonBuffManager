@@ -158,8 +158,9 @@ Configs: {
 			Label: Only when minion slots decrease
 			Tooltip:
 				'''
-				Apply when gear changes, potion expiry or other slot losses leave too many minions.
-				Also checks current capacity after enabling or changing settings.
+				Applies when you lose slots, for example after a gear change or
+				when a potion wears off. Also checks your slots when you turn this on
+				or change the settings.
 				'''
 		}
 
@@ -218,8 +219,8 @@ Configs: {
 			Label: Show welcome message
 			Tooltip:
 				'''
-				Default on. Show a short entry guide on entering a world.
-				Independent of debug mode.
+				Default on. Show a quick guide when you enter a world.
+				Works even with debug mode off.
 				'''
 		}
 
@@ -870,10 +871,18 @@ Keybinds: {
 }
 
 Hud: {
-	CompactStarted: Compact drawing test armed until stopped or the world is unloaded. Hover to inspect; expansion and cancellation are not enabled. Repeat the command to restore native rendering.
-	EquipmentCompactStarted: Equipment compact trial armed. Open the equipment Buff page; unsafe layouts stay native. Repeat the command to stop.
-	CompactReadOnlyHint: Hover to inspect members; clicks are read-only.
-	CompactManageHint: Hover to inspect; right-click to open or close the group.
+	CompactStarted:
+		'''
+		Testing compact layout. Hover to inspect. Expanding groups and
+		canceling Buffs are disabled. Repeat the command or leave the world to stop.
+		'''
+	EquipmentCompactStarted:
+		'''
+		Open the equipment Buff page to test compact layout.
+		Unsupported layouts stay unchanged. Repeat the command to stop.
+		'''
+	CompactReadOnlyHint: Hover for details. Clicking has no effect.
+	CompactManageHint: Hover for details. Right-click to toggle the group.
 	ManagementCancelHint: Right-click a removable Buff to cancel it.
 	ManagementBanner: Banners
 	ManagementUnknown: Other Buffs
@@ -894,18 +903,22 @@ Hud: {
 	NativeStateRejected: Rejected
 	NativeStateStopped: Stopped
 	NativeRejected: Native HUD safely restored: {0}. See client.log or /sbmhud native status.
-	NativeRetry: Native integration retry requested. Enable native integration and grouping in config first.
+	NativeRetry: Retry requested. Make sure native integration and Buff grouping are on.
 	CompactStopped: Compact drawing test stopped.
 	CompactUnavailable: Compact drawing test unavailable. Original HUD remains active; see client.log.
 	FrameStarted: Native frame observation armed. Close inventory and chat; see client.log.
-	EquipmentFrameStarted: Equipment frame observation armed. Close chat and open the equipment Buff page within 45 seconds. Native rendering and input remain unchanged.
+	EquipmentFrameStarted:
+		'''
+		Close chat and open the equipment Buff page within 45 seconds.
+		SBM will sample one frame. Display and controls stay unchanged.
+		'''
 	Ordinary: Ordinary Buffs
 	Pets: Pets
 	Pet: Regular Pets
 	LightPet: Light Pets
 	Mount: Mounts
 	RenderPreviewTitle: Native icon render test
-	RenderPreviewHint: Render preview: hover to inspect members, scroll to browse groups; clicks do not cancel buffs.
+	RenderPreviewHint: Hover for details. Scroll to browse. Buffs stay active.
 	RenderRosterLimited: Showing {0} / {1} members.
 	StatisticsRequested: Requested capacity
 	StatisticsRequestedTip: The buff limit set in Mod Configuration. Reload after changing it.
@@ -926,7 +939,11 @@ Hud: {
 	StatisticsBuffFree: Available Buff slots
 	StatisticsBuffFreeTip: Total buff slots minus those occupied by registered buffs and debuffs.
 	StatisticsSummonFree: Available minion slots
-	StatisticsSummonFreeTip: Free minion slots. How many more minions fit depends on what you summon.
+	StatisticsSummonFreeTip:
+		'''
+		How many more fit depends on free slots, the cost per summon
+		and the limit for that summon.
+		'''
 	StatisticsUtilization: Occupied capacity
 	StatisticsUtilizationTip: The share of minion slots in use. It can exceed 100% if you lose slots.
 	StatisticsPriority: Minion priority
@@ -935,13 +952,25 @@ Hud: {
 	StatisticsRemovalMode: Removal mode
 	StatisticsRemovalModeTip: Your chosen dismissal order. The server decides whether it applies.
 	StatisticsStaff: Handle new summons
-	StatisticsStaffTip: What handles replacements when you summon. This depends on server permissions, game support and FIFO Minions.
+	StatisticsStaffTip:
+		'''
+		Shows who decides which minions to replace when you summon.
+		This depends on server permissions, game support and FIFO Minions.
+		'''
 	StatisticsCapacityDrop: Capacity reduction handling
 	StatisticsCapacityDropTip: How SBM handles your minions when you lose slots.
 	StatisticsTargets: Predicted targets
-	StatisticsTargetsTip: Existing cached prediction, up to two mapped Buff names in ID order, not victim order. Unmapped targets are not guessed.
+	StatisticsTargetsTip:
+		'''
+		Shows up to two known Buff names from the latest prediction.
+		Names follow ID order. Removal order can differ.
+		'''
 	StatisticsPrediction: Prediction type
-	StatisticsPredictionTip: Actual verified slot deficit or hypothetical one-slot release. Unavailable if no valid cached plan.
+	StatisticsPredictionTip:
+		'''
+		Uses the actual slot shortage or assumes you need one more slot.
+		Shows “Unavailable” if there is no current prediction.
+		'''
 	StatisticsReference: Reference
 	StatisticsActualPrediction: Actual deficit
 	StatisticsEnabled: Enabled
@@ -956,9 +985,13 @@ Hud: {
 	StatisticsAuditFailed: API self-check failed; see the log.
 	Title: Buff HUD Grouping Preview
 	Hint: Hover to inspect / click to pin / native Buff bar unchanged
-	Command: Toggle the read-only buff grouping preview; native status and native retry manage automatic integration.
+	Command: Toggle read-only preview. Check with native status or retry with native retry.
 	Audit: Native HUD audit requested; see client.log.
-	ProbeStarted: Observe ordinary HUD and the inventory buff page with active buffs. Stops after both are sampled or 45 seconds.
+	ProbeStarted:
+		'''
+		Keep Buffs active. Show the regular HUD and the inventory Buff page.
+		Stops after sampling both or after 45 seconds.
+		'''
 	ProbeUnavailable: Native observation unavailable. Original HUD remains active.
 	DumpComplete: Buff classification snapshot written to client.log.
 	DumpFailed: Classification snapshot failed; see client.log.
@@ -974,23 +1007,27 @@ Hud: {
 	Owner: Source mod:
 	ContentIdentity: Content ID:
 	Companions: Companions
-	EquipmentRuleWarning: Manual rules not applied ({0}). Check conflicting rules and equipment sources ({1}).
-	EquipmentRuleTooltip: Equipment rule not applied. Choose the verified Armor or Accessory source and resolve conflicting rules.
+	EquipmentRuleWarning: Skipped {0} manual rules. Check for conflicts and equipment sources ({1}).
+	EquipmentRuleTooltip: Rule skipped. Check the Armor or Accessory source and resolve conflicts.
 	Custom: Custom Group {0}
-	CustomHint: Explicit display grouping only. Inspect each member for its native status and details.
+	CustomHint: Only changes grouping. Hover over each Buff for details.
 	RuleRejected: Rule Not Applied
 	RuleRejectedBody: A rule was not applied; review conflicting or higher-priority settings.
 	RuleUnresolved: Rule Unresolved
-	RuleUnresolvedBody: The rule could not be resolved to a unique category; safe automatic classification was retained.
+	RuleUnresolvedBody: More information is needed to pick a category. Kept the automatic category.
 	RuleUnresolvedShort: Unresolved
-	RuleBothProblemsBody: Some rules were not applied and others could not be resolved; review precedence, conflicts and classification evidence.
-	SummonCountHint: Occupied minion slots / additional complete summons without replacing existing minions, within shared free slots and the summon's own limit. * = confirmed partial slots; - = unknown. No count means unidentified.
+	RuleBothProblemsBody: Some rules were skipped or unresolved. Check priority, conflicts and sources.
+	SummonCountHint:
+		'''
+		Slots used / extra summons without replacements
+		* partial count, - unknown, blank if unrecognized
+		'''
 	RemovalPreviewHeading: Predicted Removal
-	RemovalPreviewBody: Some or all entities of this summon may be removed when additional slots are needed. Prediction only.
-	RemovalPreviewGroupBody: This group contains predicted removal targets. Some entities may be removed when additional slots are needed.
+	RemovalPreviewBody: Some or all of these minions may be removed to free slots. Preview only.
+	RemovalPreviewGroupBody: Minions in this group may be removed to free slots. Preview only.
 	RemovalPreviewMode: Removal Mode: {0}
 	RemovalPreviewFreed: Predicted Freed Slots: {0}
-	RemovalPreviewReference: Reference prediction: assuming one minion slot must be freed (even with free slots).
+	RemovalPreviewReference: Assumes you need to free one slot, even if you have space.
 	RuleCorrected: Rule Resolved
 	RuleCorrectedBody: A manual display rule was applied or resolved.
 	BannerNativeTooltip: Hover over the original banner icon to view all active monster banner details.

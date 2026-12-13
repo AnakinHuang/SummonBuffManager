@@ -1,3 +1,16 @@
+v4.3.1 - Minion Counts and HUD Tips
+
+- The minion tooltip now explains both numbers. The first shows slots used. The second shows how many more you can summon without replacing any, taking each summon's limit into account.
+- Shortened hints for removal previews and rule conflicts. Your minion priorities, Buff groups and slot limits work as before.
+
+v4.3.1 - 召唤计数与 HUD 提示
+
+- 召唤计数的提示现在会分开说明两个数字。左边是已占用的召唤栏位，右边是按剩余栏位和自身上限计算、不替换已有召唤物还能召唤的数量。
+- 精简了移除预测和规则冲突提示。召唤优先级、Buff 分组和栏位上限保持不变。
+
+Compatibility / 模组兼容: https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/compatibility.md
+Artwork / 美术设计: https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/artwork.md
+
 v4.3.0 - Status Buff & HUD Toggle
 
 - Added SBM's own Status Buff. It's on by default. Right-click it to switch HUD grouping without opening Mod Configuration or installing LMC.

@@ -9,7 +9,7 @@
 **你的召唤物，你的 Buff，由你掌控。**  
 *Keep what matters, see what matters.*
 
-![Source version](https://img.shields.io/badge/version-v4.3.0-F0A66E) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
+![Source version](https://img.shields.io/badge/version-v4.3.1-F0A66E) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 
 <img src="icon_workshop.png" width="360" alt="Summon & Buff Manager artwork">
 

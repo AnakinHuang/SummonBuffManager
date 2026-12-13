@@ -1,4 +1,4 @@
-# Summon & Buff Manager v4.3.0 - Status Buff & HUD Toggle
+# Summon & Buff Manager v4.3.1 - Minion Counts and HUD Tips
 
 **Your summons. Your buffs. Your control.**
 
@@ -6,19 +6,13 @@
 
 ## ✨ What's new
 
-- Added SBM's own Status Buff. It's on by default. Right-click it to switch HUD grouping without opening Mod Configuration or installing LMC.
-- You can still use the Status Buff when grouping is off. Hover over it to see whether grouping is on, how many Buff slots are occupied and how many summon slots are in use.
-- Your HUD grouping choice saves automatically. Existing grouping, Buff capacity and minion-priority settings work as before. The expanded whitelist only adds more mods SBM can recognize when checking the Buff bar.
-- I checked eight more Workshop items, and community players tested them in game too. The HUD whitelist now has 93 entries, up from 85: Fargo's Enemy Modifiers, Fargo's Music Mod, Fargo's Soul Mod Extras, Calamity - Fargo's Souls DLC, the Thorium & More Add-ons translation patch, Spirit Classic, Spirit Reforged and Spirit Music Mod. Fargo's Souls and Thorium were already on the list.
-- Improved HUD cleanup and summon-slot checks. If a HUD hook can't be fully removed, SBM won't try to install it again. Invalid slot costs no longer count toward summon capacity, and summon ownership checks only count active Buffs. Rule-cache updates and actual capacity checks now use separate version checks. Minion priorities and Buff grouping are unchanged.
+- The minion tooltip now explains both numbers. The first shows slots used. The second shows how many more you can summon without replacing any, taking each summon's limit into account.
+- Shortened hints for removal previews and rule conflicts. Your minion priorities, Buff groups and slot limits work as before.
 
 ## 🇨🇳 中文更新日志
 
-- 新增 SBM 自己的状态 Buff，默认开启。右键即可开关 HUD 整理，不用打开模组配置，也不需要安装 LMC。
-- 关闭 HUD 整理后，状态 Buff 仍可使用。悬停即可查看整理开关、已占用的 Buff 栏位和召唤栏位。
-- HUD 整理开关会自动保存。原有分组、容量和召唤物优先级保持不变。这次只扩展了 SBM 检查 Buff 栏兼容情况时使用的白名单。
-- 这次新增的八项，我都亲自核对过，也有社区玩家实机测试。HUD 兼容白名单从 85 项增加到 93 项，新增 Fargo's Enemy Modifiers、Fargo's Music Mod、Fargo's Soul Mod Extras、Calamity - Fargo's Souls DLC、瑟银&更多附属汉化补丁(繁体暂时停更)、Spirit Classic、Spirit Reforged 和 Spirit Music Mod。Fargo's Souls 和 Thorium 原本就在名单里。
-- 改进 HUD 清理和召唤统计。HUD 钩子未能完整卸载时，SBM 不会再次安装；无效的召唤栏位占用值不会计入容量判断，召唤物归属统计也只看仍在生效的 Buff。规则缓存和实际容量检查现在各自使用独立的版本判断。原有召唤物优先级和 Buff 分组不变。
+- 召唤计数的提示现在会分开说明两个数字。左边是已占用的召唤栏位，右边是按剩余栏位和自身上限计算、不替换已有召唤物还能召唤的数量。
+- 精简了移除预测和规则冲突提示。召唤优先级、Buff 分组和栏位上限保持不变。
 
 ## 🛠️ Stability & Compatibility / 稳定性与兼容性
 

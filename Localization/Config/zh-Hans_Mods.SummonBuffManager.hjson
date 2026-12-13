@@ -853,8 +853,16 @@ Keybinds: {
 }
 
 Hud: {
-	CompactStarted: 已启用持续紧凑绘制测试，直到手动停止或退出世界。悬停查看，暂不支持展开或取消；再次执行命令恢复原生显示。
-	EquipmentCompactStarted: 已启动装备页面紧凑绘制测试。打开装备 Buff 页面；不安全布局保持原生显示。再次执行命令停止。
+	CompactStarted:
+		'''
+		紧凑布局测试中。悬停查看，暂时无法展开合集或取消 Buff。
+		再次输入命令或退出世界即可结束测试。
+		'''
+	EquipmentCompactStarted:
+		'''
+		请打开装备 Buff 页。布局不兼容时保留原样。
+		再次输入命令结束紧凑布局测试。
+		'''
 	CompactReadOnlyHint: 悬停查看成员，点击暂不执行操作。
 	CompactManageHint: 悬停查看成员，右键打开或关闭合集。
 	ManagementCancelHint: 右键点击可取消的 Buff，将其取消。
@@ -877,18 +885,22 @@ Hud: {
 	NativeStateRejected: 安全回退
 	NativeStateStopped: 已停止
 	NativeRejected: 已安全恢复原生 HUD：{0}。详情见 client.log 或 /sbmhud native status。
-	NativeRetry: 已请求重试原生集成。请先在配置中开启原生集成和分组。
+	NativeRetry: 已请求重试。请确认已开启原生集成和 Buff 分组。
 	CompactStopped: 已停止紧凑绘制测试。
 	CompactUnavailable: 无法启用紧凑绘制测试。原生 HUD 保持正常，详情见 client.log。
 	FrameStarted: 已启动原生单帧观察。关闭物品栏及聊天框，查看 client.log。
-	EquipmentFrameStarted: 已启动装备页面单帧观察。关闭聊天框并在 45 秒内打开装备 Buff 页面。原生绘制与输入保持不变。
+	EquipmentFrameStarted:
+		'''
+		请关闭聊天框，在 45 秒内打开装备 Buff 页。
+		仅记录一帧，不影响显示和操作。
+		'''
 	Ordinary: 普通 Buff
 	Pets: 宠物合集
 	Pet: 普通宠物
 	LightPet: 光照宠物
 	Mount: 坐骑
 	RenderPreviewTitle: 原生图标渲染测试
-	RenderPreviewHint: 渲染预览：悬停查看成员，滚轮浏览合集；点击不会取消 Buff。
+	RenderPreviewHint: 悬停查看成员，滚轮切换合集。预览时点击不会取消 Buff。
 	RenderRosterLimited: 当前显示 {0} / {1} 个成员。
 	StatisticsRequested: 请求 Buff 容量
 	StatisticsRequestedTip: 模组配置里设置的 Buff 上限。修改后请重载。
@@ -909,7 +921,7 @@ Hud: {
 	StatisticsBuffFree: 剩余 Buff 栏位
 	StatisticsBuffFreeTip: Buff 总栏位减去已登记的 Buff 和 Debuff 占用的栏位。
 	StatisticsSummonFree: 剩余召唤栏位
-	StatisticsSummonFreeTip: 剩余召唤栏位。还能召几只，取决于每只要占几格。
+	StatisticsSummonFreeTip: 还能召几只，取决于剩余栏位、每只占几格和该召唤物的数量上限。
 	StatisticsUtilization: 召唤栏使用率
 	StatisticsUtilizationTip: 已用召唤栏位占总栏位的比例。栏位减少时可能超过 100%。
 	StatisticsPriority: 召唤物优先级
@@ -918,13 +930,25 @@ Hud: {
 	StatisticsRemovalMode: 移除模式
 	StatisticsRemovalModeTip: 你选的移除顺序。能否生效由服务端决定。
 	StatisticsStaff: 处理新增召唤
-	StatisticsStaffTip: 使用召唤杖时由谁决定换掉哪只，取决于服务端权限、游戏支持情况和 FIFO Minions。
+	StatisticsStaffTip:
+		'''
+		显示召唤时由谁决定换掉哪只召唤物。
+		这取决于服务端权限、游戏支持情况和 FIFO Minions。
+		'''
 	StatisticsCapacityDrop: 召唤栏位减少处理
 	StatisticsCapacityDropTip: 召唤栏位减少时，SBM 会怎样处理你的召唤物。
 	StatisticsTargets: 预计移除目标
-	StatisticsTargetsTip: 现有缓存预测，按 ID 顺序最多显示两个已映射 Buff 名称，不代表移除顺序；未知目标不猜测。
+	StatisticsTargetsTip:
+		'''
+		最多显示两个能识别的 Buff 名称。
+		按 ID 排列，实际移除顺序可能不同。
+		'''
 	StatisticsPrediction: 预测类型
-	StatisticsPredictionTip: 已验证的实际栏位缺口或假设腾出一栏。没有有效缓存预测时不可用。
+	StatisticsPredictionTip:
+		'''
+		按实际缺少的栏位预测，或假设需要腾出一栏。
+		没有可用的预测时显示「不可用」。
+		'''
 	StatisticsReference: 参考预测
 	StatisticsActualPrediction: 实际缺口
 	StatisticsEnabled: 已启用
@@ -939,9 +963,13 @@ Hud: {
 	StatisticsAuditFailed: API 自检失败，请查看日志。
 	Title: Buff HUD 分组预览
 	Hint: 悬停查看 · 左键固定/取消固定 · 原生 Buff 栏不变
-	Command: 打开或关闭只读 Buff 分组预览；native status 和 native retry 管理自动集成。
+	Command: 切换只读分组预览。用 native status 查看状态，用 native retry 重试。
 	Audit: 已请求原生 HUD 审核，请查看 client.log。
-	ProbeStarted: 保持 Buff 生效，分别显示常规 HUD 与物品栏 Buff 页。两种布局取样后或 45 秒后停止。
+	ProbeStarted:
+		'''
+		请保持 Buff 生效，分别打开常规 HUD 和物品栏 Buff 页。
+		两处都记录后自动停止，最长等待 45 秒。
+		'''
 	ProbeUnavailable: 无法启用原生观察。原生 HUD 保持正常。
 	DumpComplete: 已记录当前 Buff 分类快照，请查看 client.log。
 	DumpFailed: 无法记录分类快照，请查看 client.log。
@@ -957,23 +985,27 @@ Hud: {
 	Owner: 所属模组：
 	ContentIdentity: 内容标识：
 	Companions: 随从
-	EquipmentRuleWarning: 未生效的手动规则共 {0} 项，请核对分类冲突及装备来源（{1}）。
-	EquipmentRuleTooltip: 装备规则未生效。请指定已确认的盔甲或饰品来源，并解决冲突规则。
+	EquipmentRuleWarning: 有 {0} 条手动规则未生效。请检查规则冲突和装备来源（{1}）。
+	EquipmentRuleTooltip: 装备规则未生效。请核对来源是盔甲还是饰品，并解决规则冲突。
 	Custom: 自定义合集{0}
-	CustomHint: 仅改变显示分组。请查看各成员的原生状态及详情。
+	CustomHint: 只改变显示分组。悬停查看各个 Buff 的状态和详情。
 	RuleRejected: 规则未生效
 	RuleRejectedBody: 规则未生效；请核对互斥或被更高优先级覆盖的设置。
 	RuleUnresolved: 规则未解析
-	RuleUnresolvedBody: 无法确认规则的唯一分类，已保留安全的自动分类。
+	RuleUnresolvedBody: 无法确定唯一分类，已保留自动分类。
 	RuleUnresolvedShort: 未解析
-	RuleBothProblemsBody: 存在未生效和未解析的规则；请核对优先级、冲突和分类依据。
-	SummonCountHint: 实际占用召唤栏位 / 不替换现有召唤物时，在共享剩余栏位及自身上限内还能增加的完整召唤单位数。* 表示已确认的部分占栏，- 表示未知；未显示计数表示无法识别。
+	RuleBothProblemsBody: 部分规则未生效或无法确定分类。请检查优先级、规则冲突和来源。
+	SummonCountHint:
+		'''
+		已占栏位 / 不替换现有召唤物还能召几只
+		* 仅统计部分栏位，- 未知，空白表示无法识别
+		'''
 	RemovalPreviewHeading: 预计移除
-	RemovalPreviewBody: 需要腾出召唤栏位时，此召唤物的部分或全部实体可能被移除。仅为预测。
-	RemovalPreviewGroupBody: 此合集包含预计移除目标。需要腾出召唤栏位时，部分实体可能被移除。
+	RemovalPreviewBody: 需要腾出栏位时，可能会移除这类召唤物中的一部分或全部。仅供参考。
+	RemovalPreviewGroupBody: 需要腾出栏位时，可能会移除此合集里的召唤物。仅供参考。
 	RemovalPreviewMode: 移除模式：{0}
 	RemovalPreviewFreed: 预计释放栏位：{0}
-	RemovalPreviewReference: 参考预测：假设需要腾出一个召唤栏位（即使当前还有空余栏位）。
+	RemovalPreviewReference: 假设需要腾出一栏，即使当前还有空位。
 	RuleCorrected: 规则已解析
 	RuleCorrectedBody: 手动显示规则已生效或成功解析。
 	BannerNativeTooltip: 将鼠标悬停于原生旗帜图标，查看所有当前生效的怪物旗帜详情。
