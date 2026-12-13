@@ -6,25 +6,25 @@
 
 ## ✨ What's new
 
-- Added SBM's own Status Buff, on by default. Right-click to toggle HUD grouping without opening Mod Configuration or installing LMC.
-- The Status Buff remains available with grouping off. Hover to see the HUD setting, occupied Buff slots and summon slots.
-- HUD grouping changes save automatically. Existing grouping, capacity and priority behavior stays the same; the catalog expansion changes only which reviewed HUD identities can use the existing compatibility rules.
-- Expanded the maintained HUD compatibility catalog from 85 to 93 entries after maintainer verification and community playtesting. Added Fargo's Enemy Modifiers, Fargo's Music Mod, Fargo's Soul Mod Extras, Calamity - Fargo's Souls DLC, the Thorium Simplified Chinese patch, Spirit Classic, Spirit Reforged and Spirit Music Mod. Fargo's Souls and Thorium were already listed.
-- Hardened HUD cleanup and summon accounting. Incomplete hook cleanup now blocks repeated installation; invalid slot weights and expired Buffs no longer count as reliable evidence. Rule-cache refreshes and actual capacity checks now track their own revisions. Existing minion dismissal rules and grouping behavior are unchanged.
+- Added SBM's own Status Buff. It's on by default. Right-click it to switch HUD grouping without opening Mod Configuration or installing LMC.
+- You can still use the Status Buff when grouping is off. Hover over it to see whether grouping is on, how many Buff slots are occupied and how many summon slots are in use.
+- Your HUD grouping choice saves automatically. Existing grouping, Buff capacity and minion-priority settings work as before. The expanded whitelist only adds more mods SBM can recognize when checking the Buff bar.
+- I checked eight more Workshop items, and community players tested them in game too. The HUD whitelist now has 93 entries, up from 85: Fargo's Enemy Modifiers, Fargo's Music Mod, Fargo's Soul Mod Extras, Calamity - Fargo's Souls DLC, the Thorium & More Add-ons translation patch, Spirit Classic, Spirit Reforged and Spirit Music Mod. Fargo's Souls and Thorium were already on the list.
+- Improved HUD cleanup and summon-slot checks. If a HUD hook can't be fully removed, SBM won't try to install it again. Invalid slot costs no longer count toward summon capacity, and summon ownership checks only count active Buffs. Rule-cache updates and actual capacity checks now use separate version checks. Minion priorities and Buff grouping are unchanged.
 
 ## 🇨🇳 中文更新日志
 
-- 新增 SBM 自己的状态 Buff，默认开启。右键即可开关 HUD 整理，不用打开模组配置，也不需要 LMC。
-- 关闭整理后，状态 Buff 仍可使用。悬停查看 HUD 开关、已占用 Buff 栏位和召唤栏位。
-- HUD 分组开关会自动保存。原有分组、容量和优先级行为保持不变；本次扩展白名单只增加已审查的 HUD 身份，不改变原有兼容判断规则。
-- 经过开发者验证和社区玩家实机测试，HUD 兼容白名单从 85 项扩展到 93 项，新增 Fargo's Enemy Modifiers、Fargo's Music Mod、Fargo's Soul Mod Extras、Calamity - Fargo's Souls DLC、瑟银简体中文汉化补丁、Spirit Classic、Spirit Reforged 和 Spirit Music Mod。Fargo's Souls 和 Thorium 原本就在名单里。
-- 加强 HUD 异常清理和召唤统计：Hook 未能完整卸载时，不会继续重复安装；无效栏位权重和已过期 Buff 不再作为可靠依据。规则缓存刷新与实际容量检查也已分开记录。原有召唤物移除规则和分组行为不变。
+- 新增 SBM 自己的状态 Buff，默认开启。右键即可开关 HUD 整理，不用打开模组配置，也不需要安装 LMC。
+- 关闭 HUD 整理后，状态 Buff 仍可使用。悬停即可查看整理开关、已占用的 Buff 栏位和召唤栏位。
+- HUD 整理开关会自动保存。原有分组、容量和召唤物优先级保持不变。这次只扩展了 SBM 检查 Buff 栏兼容情况时使用的白名单。
+- 这次新增的八项，我都亲自核对过，也有社区玩家实机测试。HUD 兼容白名单从 85 项增加到 93 项，新增 Fargo's Enemy Modifiers、Fargo's Music Mod、Fargo's Soul Mod Extras、Calamity - Fargo's Souls DLC、瑟银&更多附属汉化补丁(繁体暂时停更)、Spirit Classic、Spirit Reforged 和 Spirit Music Mod。Fargo's Souls 和 Thorium 原本就在名单里。
+- 改进 HUD 清理和召唤统计。HUD 钩子未能完整卸载时，SBM 不会再次安装；无效的召唤栏位占用值不会计入容量判断，召唤物归属统计也只看仍在生效的 Buff。规则缓存和实际容量检查现在各自使用独立的版本判断。原有召唤物优先级和 Buff 分组不变。
 
 ## 🛠️ Stability & Compatibility / 稳定性与兼容性
 
-Experimental exact capacity is on by default. Back up characters and worlds before lowering it. Reload after changes and use `/bsmstatus` in chat to compare your active limit with the server setting. Automatic grouping starts on unless your old config explicitly saved it as off. If that field was missing, the new default applies. Experimental HUD compatibility is optional. Unsupported layouts keep their usual display. Removal badges are estimates. The Status Buff toggles the saved HUD switch only; existing compatibility checks still apply. The 93-entry catalog is specific to SBM's HUD integration, not a blanket guarantee for every feature of each listed mod. Server permissions and buff cancellation rules are unchanged.
+Experimental exact capacity is on by default. Back up your characters and worlds before lowering the limit. Reload after changing it, then use `/bsmstatus` to compare the active capacity with the server setting. Check that the server and every client show the same value. If your tModLoader build doesn't support exact capacity, SBM reports an error and stops loading. Turning it off lets other mods request a higher limit, though other mods may still remove Buffs. Automatic grouping is on by default. If your old config saved it as off, it stays off; if it didn't save a value, the new default applies. You can choose whether to try Experimental HUD compatibility. Unsupported layouts keep the game's original display. Removal badges are estimates. The Status Buff only toggles your saved HUD setting; the usual compatibility checks still apply. The 93-entry HUD whitelist only covers SBM's own Buff bar. Server permissions and Buff cancellation rules are unchanged.
 
-实验性的强制容量默认开启。调低前请先备份角色和世界。修改后要重载，在聊天栏输入 `/bsmstatus`，核对当前容量和服务端设置，并确认双方实际容量一致。旧配置明确保存了关闭自动整理时，升级后仍然关闭。没有保存这个字段时，采用默认开启的新设置。实验性 HUD 兼容可以自行选择，不支持的布局会保持原样。移除角标只作预测。状态 Buff 只切换原有 HUD 开关，仍遵守兼容检查。服务端权限和取消 Buff 的规则不变。
+实验性的强制容量默认开启。调低上限前请先备份角色和世界。修改后重载，再用 `/bsmstatus` 对照服务端设置检查实际容量，并确认服务端和所有客户端显示一致。如果当前 tModLoader 版本不支持强制容量，SBM 会报错并停止加载。关闭强制容量后，其他模组仍可申请更高上限；其他模组也可能自行移除 Buff。旧配置如果明确关闭了自动整理，升级后仍会保持关闭；如果没有保存过这个选项，则采用默认开启的新设置。实验性 HUD 兼容可以自行选择，不支持的布局会保留游戏原来的显示。移除角标只是预测。状态 Buff 只切换已保存的 HUD 设置，仍遵守原有兼容检查。93 项白名单只用于 SBM 自己的 Buff 栏。服务端权限和 Buff 取消规则不变。
 
 ## 📦 Installation / 安装
 

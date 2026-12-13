@@ -14,7 +14,7 @@ Pick which minions go first and group buffs so you can find them mid-fight.
 [*][b]Check slot costs[/b] down to fractions of a slot. Badges show which minions might go next.
 [*][b]Group buffs[/b] in five ways for regular buffs and three each for equipment and companions. Customize names, colors, icons and members for three groups.
 [*][b]Automatic grouping[/b] is on by default on Regular and Equipment pages. Hover, search or right-click to manage buffs. Adjust icons, opacity and badges.
-[*][b]Three HUD modes[/b] support a trusted list and fallback to the original layout.
+[*][b]Three HUD modes[/b] let SBM check a whitelist and keep the game's layout when it can't safely use its own.
 [*][b]SBM Status Buff[/b] toggles HUD grouping on right-click. Hover for slot counts.
 [*][b]View 15 stats[/b] in a separate window and open other mods' Status Panels. LMC is optional.
 [/list]
@@ -27,7 +27,7 @@ Install matching versions on clients and server; host protection is on. Special,
 
 Back up characters and worlds before lowering capacity. Exact capacity is on by default; reload after changes and match active limits on clients and server. Unsupported loaders may fail to load. With exact capacity off, other mods can set a higher limit or remove buffs.
 
-Safe never switches automatically. Default requires the whitelist to cover every detected HUD extension. Experimental is manual; unsupported layouts stay native. SBM's HUD whitelist has 93 entries and only governs its own HUD integration. See the compatibility link below. No extra dependencies.
+Safe never switches to SBM's layout automatically. Default switches only when the whitelist covers every relevant HUD change SBM detects. Experimental lets you try other mods manually; unsupported layouts stay native. The 93-entry whitelist only covers SBM's own Buff bar. See the compatibility link below. No extra dependencies.
 [hr][/hr]
 [h1]🇨🇳 召唤与Buff管理器[/h1]
 [b]你的召唤物，你的 Buff，由你掌控。[/b]
@@ -45,7 +45,7 @@ Safe never switches automatically. Default requires the whitelist to cover every
 [*][b]查看每只占几格[/b]，小数也能显示。角标提示可能被换掉的召唤物，结果以实际为准。
 [*][b]按自己的习惯分组。[/b]普通 Buff 有五种分法，装备和随从各有三种。另有三个自定义合集，名称、颜色、图标和成员都能改。
 [*][b]默认自动整理 Buff 栏[/b]，支持常规页和装备页。悬停查看，右键管理或取消，还能搜索、改图标、调不透明度、选角标。
-[*][b]三种 HUD 模式[/b]，支持白名单，必要时保留原布局。
+[*][b]三种 HUD 模式[/b]可选，SBM 会按白名单决定是否使用自己的 Buff 栏布局。
 [*][b]SBM 状态 Buff[/b]右键开关 HUD 整理，悬停查看栏位统计。
 [*][b]独立窗口可查看 15 项统计[/b]，还可以打开其他模组的状态面板。LMC 为可选联动。
 [/list]
@@ -58,7 +58,7 @@ Safe never switches automatically. Default requires the whitelist to cover every
 
 调低容量前请备份角色和世界。强制容量默认开启，改完要重载并确认联机双方实际容量一致。版本不兼容时可能加载失败。关闭强制容量后会保留其他模组要求的更高上限；其他模组仍可能自行移除 Buff。
 
-安全模式不会自动切换。默认模式须将检测到的 HUD 扩展全部列入白名单。实验性兼容需手动选择；不支持的布局保留原样。白名单现有 93 项，只用于 SBM 自身的 HUD 兼容判断，完整名单见下方链接。无需前置。
+安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且检测到的相关 HUD 扩展都在名单里时，才会自动切换。实验性模式可手动尝试其他模组；不支持的布局仍保留游戏原样。93 项白名单只用于 SBM 自己的 Buff 栏，完整名单见下方链接。无需前置模组。
 [hr][/hr]
 [h2]💬 Project Links / 项目链接[/h2]
 💻 [url=https://github.com/AnakinHuang/SummonBuffManager]GitHub / 源码[/url]
