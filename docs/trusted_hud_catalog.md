@@ -1,10 +1,10 @@
 # Trusted HUD catalog / HUD 兼容白名单
 
-Use `/sbmhud trusted [page]` to browse the current **93-entry** catalog, 12 per page. It includes [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072), [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) and [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368). The sections below record how the list grew; older counts remain historical. See the [compatibility guide](compatibility.md) and [HUD settings](../README.md) for current details.
+Use `/sbmhud trusted [page]` to browse the current **93-entry HUD whitelist** (12 entries per page). It includes [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072), [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) and [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368). The sections below record how the list grew; older counts remain historical. See the [compatibility guide](compatibility.md) and [HUD settings](../README.md) for current details.
 
-Safe never switches to NativeFirst automatically. Default can switch only when the catalog is enabled and every relevant HUD hook it detects belongs to a listed mod. Experimental lets you try NativeFirst with other mods. Even with the catalog on, icons can overlap if another mod draws something SBM cannot detect.
+Safe mode never switches to SBM's layout automatically. Default mode only switches when the whitelist is on and every relevant HUD change SBM detects comes from a listed mod. Experimental mode lets you try SBM's layout with other mods manually. Some mods draw icons in ways SBM can't detect, so overlaps can still happen even with the whitelist on.
 
-用 `/sbmhud trusted [页码]` 查看当前 **93 项**白名单，每页 12 项。名单包含 [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)、[Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) 和 [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368)。下方保留白名单历次扩展记录，旧数量均对应当时的版本。详见[兼容说明](compatibility.md)及[HUD 设置](../README.md)。安全模式不会自动切换到 NativeFirst。默认模式下，只有启用白名单且检测到的相关 HUD 扩展都在名单里，才可能自动切换。实验模式允许尝试名单外的模组。其他模组自行绘制的内容仍有可能挡住图标。
+用 `/sbmhud trusted [页码]` 查看当前 **93 项 HUD 白名单**，每页 12 项。名单包含 [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)、[Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) 和 [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368)。下方保留历次扩展记录，旧数量均对应当时的版本。详见[兼容说明](compatibility.md)及[HUD 设置](../README.md)。安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且 SBM 检测到的相关 HUD 改动都来自名单内的模组时，才会自动切换。实验性模式可以手动尝试其他模组。部分模组会用 SBM 无法识别的方式绘制图标，因此即使开启白名单，也可能出现重叠。
 
 ## First review / 首次核对 (2026-12-07)
 
@@ -103,7 +103,7 @@ Fargo's Souls 和瑟银通过本地测试和玩家公测后加入白名单，共
 
 ## v4.3.0 - E.4-r1 catalog expansion / 白名单扩展
 
-After maintainer verification and community playtesting, eight Workshop entries were added to the existing 85-entry catalog. The ten confirmed entries cover Fargo's Souls Mod and Thorium Mod (already listed), plus the eight additions below. The catalog now contains 93 unique Workshop IDs.
+I checked eight more Workshop items myself, and community players tested them in game too. They join the 85 entries already on the list, bringing it to 93 unique Workshop IDs. Fargo's Souls and Thorium were already included.
 
 | Added entry | Workshop ID |
 | --- | ---: |
@@ -116,9 +116,9 @@ After maintainer verification and community playtesting, eight Workshop entries 
 | [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200) | 3449149200 |
 | [Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) | 3449158983 |
 
-Fargo's Souls and Thorium were already in the 85-entry catalog. No display-name-only entries were added. The list remains an exact Workshop-ID catalog used by SBM's existing reviewed HUD admission paths; it does not certify every feature of these mods or every AQoL combination.
+Fargo's Souls and Thorium were already on the list. SBM matches entries by Workshop ID, not by display name. The whitelist only covers HUD changes SBM has checked; it doesn't mean every feature of these mods or every AQoL combination is supported.
 
-经过开发者本人验证和社区玩家实机体验，在原有 85 项白名单中新增以上八个 Workshop 条目。此次确认的十项包括原本就在名单里的 Fargo's Souls Mod 和 Thorium Mod，以及下方新增的八项。白名单现有 93 个唯一 Workshop ID。
+这次我亲自核对了八个新增 Workshop 条目，也有社区玩家帮忙实机测试。加上原有的 85 项，白名单现在共有 93 个唯一 Workshop ID。Fargo's Souls 和 Thorium 原本就在名单里。
 
 | 新增条目 | Workshop ID |
 | --- | ---: |
@@ -131,4 +131,4 @@ Fargo's Souls and Thorium were already in the 85-entry catalog. No display-name-
 | [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200) | 3449149200 |
 | [Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) | 3449158983 |
 
-Fargo's Souls 和 Thorium 原本就在 85 项名单里。本轮没有增加仅凭显示名称匹配的条目。白名单仍然只通过精确 Workshop ID 用于 SBM 已审查的 HUD 入口，不代表这些模组的所有功能或所有 AQoL 搭配都已获保证。
+Fargo's Souls 和 Thorium 原本就在名单里。SBM 按 Workshop ID 识别名单项目，不会只凭显示名称判断。白名单只涉及 SBM 已检查过的 HUD 改动，不代表这些模组的所有功能或所有 AQoL 组合都受支持。

@@ -604,16 +604,16 @@ require("93-entry" in catalog_doc and "93 unique Workshop IDs" in catalog_doc an
             "3044249615", "3055383223", "3449149200", "3449158983")),
         "E.4-r1 current catalog history and eight added Workshop IDs")
 require("93 entries" in compat_doc and "All 93 entries" in compat_doc and
-        "The maintainer has personally verified ten Workshop entries" in compat_doc and
+        "I've checked all ten of these Workshop items myself" in compat_doc and
         all(name in readme for name in ("Fargo's Enemy Modifiers", "Fargo's Music Mod",
-            "Fargo's Soul Mod Extras", "Calamity - Fargo's Souls DLC", "Spirit Classic",
-            "Spirit Reforged", "Spirit Music Mod")),
+            "Fargo's Soul Mod Extras", "Calamity - Fargo's Souls DLC", "the Thorium & More Add-ons translation patch",
+            "瑟银&更多附属汉化补丁(繁体暂时停更)", "Spirit Classic", "Spirit Reforged", "Spirit Music Mod")),
         "E.4-r1 bilingual compatibility scope and README summary")
 require("93 entries" in read("description.txt") and "93 entries" in read("description_workshop.txt") and
-        "93-entry catalog" in read("RELEASE_NOTES.md"),
+        "93-entry HUD whitelist" in read("RELEASE_NOTES.md"),
         "E.4-r1 in-game and Workshop description count alignment")
-require("only governs its own HUD integration" in read("description_workshop.txt") and
-        "只用于 SBM 自身的 HUD 兼容判断" in read("description_workshop.txt"),
+require("only covers SBM's own Buff bar" in read("description_workshop.txt") and
+        "只用于 SBM 自己的 Buff 栏" in read("description_workshop.txt"),
         "Workshop description limits the 93-entry list to SBM HUD integration")
 # SBM's own presentation-only status Buff uses the existing native action path.
 own_status = read("Common/Status/SummonManagerStatusSystem.cs")
