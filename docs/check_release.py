@@ -603,8 +603,8 @@ require("93-entry" in catalog_doc and "93 unique Workshop IDs" in catalog_doc an
         all(token in catalog_doc for token in ("2567580488", "2782337219", "2906451681", "2982372319",
             "3044249615", "3055383223", "3449149200", "3449158983")),
         "E.4-r1 current catalog history and eight added Workshop IDs")
-require("93 mods" in compat_doc and "All 93 entries" in compat_doc and
-        "The maintainer has personally verified ten mods" in compat_doc and
+require("93 entries" in compat_doc and "All 93 entries" in compat_doc and
+        "The maintainer has personally verified ten Workshop entries" in compat_doc and
         all(name in readme for name in ("Fargo's Enemy Modifiers", "Fargo's Music Mod",
             "Fargo's Soul Mod Extras", "Calamity - Fargo's Souls DLC", "Spirit Classic",
             "Spirit Reforged", "Spirit Music Mod")),

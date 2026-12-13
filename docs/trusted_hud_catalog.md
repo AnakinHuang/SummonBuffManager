@@ -103,9 +103,9 @@ Fargo's Souls 和瑟银通过本地测试和玩家公测后加入白名单，共
 
 ## v4.3.0 - E.4-r1 catalog expansion / 白名单扩展
 
-After maintainer verification and community playtesting, eight Workshop entries were added to the existing 85-entry catalog. The ten confirmed mods are Fargo's Souls Mod and Thorium Mod (already listed), plus the eight additions below. The catalog now contains 93 unique Workshop IDs.
+After maintainer verification and community playtesting, eight Workshop entries were added to the existing 85-entry catalog. The ten confirmed entries cover Fargo's Souls Mod and Thorium Mod (already listed), plus the eight additions below. The catalog now contains 93 unique Workshop IDs.
 
-| Added mod | Workshop ID |
+| Added entry | Workshop ID |
 | --- | ---: |
 | [Fargo's Enemy Modifiers](https://steamcommunity.com/sharedfiles/filedetails/?id=2567580488) | 2567580488 |
 | [Fargo's Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2782337219) | 2782337219 |
@@ -118,9 +118,9 @@ After maintainer verification and community playtesting, eight Workshop entries 
 
 Fargo's Souls and Thorium were already in the 85-entry catalog. No display-name-only entries were added. The list remains an exact Workshop-ID catalog used by SBM's existing reviewed HUD admission paths; it does not certify every feature of these mods or every AQoL combination.
 
-经过开发者本人验证和社区玩家实机体验，在原有 85 项白名单中新增以上八个 Workshop 条目。此次确认的十个模组还包括原本就在名单里的 Fargo's Souls Mod 和 Thorium Mod。白名单现有 93 个唯一 Workshop ID。
+经过开发者本人验证和社区玩家实机体验，在原有 85 项白名单中新增以上八个 Workshop 条目。此次确认的十项包括原本就在名单里的 Fargo's Souls Mod 和 Thorium Mod，以及下方新增的八项。白名单现有 93 个唯一 Workshop ID。
 
-| 新增模组 | Workshop ID |
+| 新增条目 | Workshop ID |
 | --- | ---: |
 | [Fargo's Enemy Modifiers](https://steamcommunity.com/sharedfiles/filedetails/?id=2567580488) | 2567580488 |
 | [Fargo's Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2782337219) | 2782337219 |
