@@ -282,7 +282,16 @@ Check("same owner stable Buff name beats runtime type", B(three, tieStatus, name
 Check("preferred index does not reserve gaps", B(three, autoStatus, topStatus with { Placement = new(true, int.MaxValue) })[0].Key.Owner == "ZProvider");
 Check("nonpinned explicit preferences independent of pinned", B(three, E(0), afterStatus, tieStatus with { Placement = new(false, 0) }, topStatus).Select(g => g.Key.Owner).SequenceEqual(new[] { "ZProvider", "", "AProvider", "After" }));
 Check("status request removed returns normal classification", B(three, afterStatus with { StatusBuff = false }).Single().Key.Kind == GroupKind.Mod);
-const int expected = 210;
+foreach (int size in new[] { 256, 257, 512 })
+{
+    var many = Enumerable.Range(0, size).Select(i => E(i, BuffKind.Summon)).ToArray();
+    var packed = BuffGrouping.BuildOrdered(many, all);
+    var single = BuffGrouping.BuildOrdered(many, all with { Enabled = false });
+    Check("stable snapshot storage " + size, packed.Length == 1 &&
+        packed[0].Children.SequenceEqual(many) && single.Length == size &&
+        single.Select(g => g.Children.Single()).SequenceEqual(many));
+}
+const int expected = 213;
 if (passed != expected) throw new Exception($"Unexpected grouping test count: {passed}/{expected}.");
 Console.WriteLine($"Buff grouping: {passed}/{expected} PASS");
 

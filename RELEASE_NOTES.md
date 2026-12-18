@@ -1,4 +1,4 @@
-# Summon & Buff Manager v4.3.1 - Minion Counts and HUD Tips
+# Summon & Buff Manager v5.0.0 - Lighter Buff Groups and Smart Removal
 
 **Your summons. Your buffs. Your control.**
 
@@ -6,13 +6,13 @@
 
 ## ✨ What's new
 
-- The minion tooltip now explains both numbers. The first shows slots used. The second shows how many more you can summon without replacing any, taking each summon's limit into account.
-- Shortened hints for removal previews and rule conflicts. Your minion priorities, Buff groups and slot limits work as before.
+- SBM uses less temporary memory when grouping buffs, especially when you have lots of separate icons.
+- Smart removal now reuses its workspace while choosing which minions to dismiss. Your priorities and tie-break order stay the same.
 
 ## 🇨🇳 中文更新日志
 
-- 召唤计数的提示现在会分开说明两个数字。左边是已占用的召唤栏位，右边是按剩余栏位和自身上限计算、不替换已有召唤物还能召唤的数量。
-- 精简了移除预测和规则冲突提示。召唤优先级、Buff 分组和栏位上限保持不变。
+- Buff 分组时会少占用一些临时内存，单独显示的图标越多，改善越明显。
+- 需要腾出召唤栏位时，智能移除会减少重复分配。原有优先级和同级召唤物的移除顺序保持不变。
 
 ## 🛠️ Stability & Compatibility / 稳定性与兼容性
 

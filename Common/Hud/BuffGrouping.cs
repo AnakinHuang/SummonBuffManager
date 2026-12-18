@@ -423,8 +423,9 @@ internal static class BuffGrouping
     internal static BuffGroup[] BuildOrdered(IReadOnlyList<BuffEntry> source, GroupOptions options)
     {
         int previous = -1;
-        foreach (var entry in source)
+        for (int i = 0; i < source.Count; i++)
         {
+            var entry = source[i];
             if (entry.Slot <= previous || entry.Type <= 0) return Build(source, options);
             previous = entry.Slot;
         }
@@ -434,32 +435,58 @@ internal static class BuffGrouping
     private static BuffGroup[] BuildUniqueOrdered(IReadOnlyList<BuffEntry> valid, GroupOptions options)
     {
         if (valid.Count == 0) return Array.Empty<BuffGroup>();
-        var identities = new HashSet<(string, int)>();
+        var identities = new HashSet<(string, int)>(valid.Count);
         HashSet<(string, int)> duplicateTypes = null;
-        foreach (var entry in valid)
+        for (int i = 0; i < valid.Count; i++)
+        {
+            var entry = valid[i];
             if (!identities.Add((entry.Owner, entry.Type)))
                 (duplicateTypes ??= new HashSet<(string, int)>()).Add((entry.Owner, entry.Type));
-        var groups = new Dictionary<GroupKey, List<BuffEntry>>();
-        foreach (BuffEntry entry in valid)
+        }
+
+        // Count by group first so the published snapshot owns exactly one
+        // array per group. Bound stack use even with large modded buff limits.
+        int n = valid.Count;
+        Span<int> indices = n <= 256 ? stackalloc int[n] : new int[n];
+        Span<int> counts = n <= 256 ? stackalloc int[n] : new int[n];
+        var groups = new Dictionary<GroupKey, int>();
+        for (int i = 0; i < n; i++)
         {
-            var member = RulePresentation.ResolveEntry(entry, options);
+            var entry = valid[i];
             GroupKey key = Key(entry, options, duplicateTypes?.Contains((entry.Owner, entry.Type)) == true);
-            if (!groups.TryGetValue(key, out var children))
-                groups.Add(key, children = new List<BuffEntry>());
-            children.Add(member);
+            if (!groups.TryGetValue(key, out int index))
+            {
+                index = groups.Count;
+                groups.Add(key, index);
+                counts[index] = 0;
+            }
+            indices[i] = index;
+            counts[index]++;
+        }
+        var members = new BuffEntry[groups.Count][];
+        for (int i = 0; i < members.Length; i++)
+        {
+            members[i] = new BuffEntry[counts[i]];
+            counts[i] = 0;
+        }
+        for (int i = 0; i < n; i++)
+        {
+            int index = indices[i];
+            var entry = valid[i];
+            members[index][counts[index]++] = RulePresentation.ResolveEntry(entry, options);
         }
         var result = new BuffGroup[groups.Count];
-        int index = 0;
         foreach (var pair in groups)
         {
             bool debuff = false;
             RuleMark mark = RuleMark.None;
-            foreach (var entry in pair.Value)
+            var children = members[pair.Value];
+            foreach (var entry in children)
             {
                 debuff |= entry.Kind == BuffKind.Debuff;
                 mark = mark | entry.Mark;
             }
-            result[index++] = new BuffGroup(pair.Key, pair.Value.ToArray(), pair.Value[0].Slot, debuff, mark);
+            result[pair.Value] = new BuffGroup(pair.Key, children, children[0].Slot, debuff, mark);
         }
         Array.Sort(result, (a, b) => Compare(a, b, options));
         return options.Enabled ? ApplyStatusPlacement(result) : result;

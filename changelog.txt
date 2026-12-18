@@ -1,3 +1,16 @@
+v5.0.0 - Lighter Buff Groups and Smart Removal
+
+- SBM uses less temporary memory when grouping buffs, especially when you have lots of separate icons.
+- Smart removal now reuses its workspace while choosing which minions to dismiss. Your priorities and tie-break order stay the same.
+
+v5.0.0 - Buff 分组与智能移除优化
+
+- Buff 分组时会少占用一些临时内存，单独显示的图标越多，改善越明显。
+- 需要腾出召唤栏位时，智能移除会减少重复分配。原有优先级和同级召唤物的移除顺序保持不变。
+
+Compatibility / 模组兼容: https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/compatibility.md
+Artwork / 美术设计: https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/artwork.md
+
 v4.3.1 - Minion Counts and HUD Tips
 
 - The minion tooltip now explains both numbers. The first shows slots used. The second shows how many more you can summon without replacing any, taking each summon's limit into account.

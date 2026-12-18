@@ -185,15 +185,20 @@ internal static class MinionPlanner
 
         var states = new List<Plan> { root };
         var indices = new Dictionary<double, int> { [0d] = 0 };
+        // Keep the snapshot local to this selection. Replacements in states
+        // must not become inputs again for the same candidate.
+        Plan[] before = Array.Empty<Plan>();
         int work = 0;
         bool bounded = false;
         for (int i = first; i < end && !bounded; i++)
         {
-            // Snapshot previous states: each projectile may appear at most once.
-            Plan[] before = states.ToArray();
-            foreach (Plan previous in before)
+            int previousCount = states.Count;
+            if (before.Length < previousCount) before = new Plan[states.Capacity];
+            states.CopyTo(before);
+            for (int j = 0; j < previousCount; j++)
             {
                 if (++work > SmartWorkLimit) { bounded = true; break; }
+                Plan previous = before[j];
                 double total = previous.Total + candidates[i].Slots;
                 int count = previous.Count + 1;
                 if (total + Epsilon >= required)

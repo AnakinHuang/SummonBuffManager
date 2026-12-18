@@ -574,7 +574,7 @@ require("HudRuntimeProfile.Begin(HudRuntimeProfile.Path.Snapshot)" in snapshot a
 require("HudRuntimeProfile.Active" in hud_preview and "nextEntryTraceSeconds != 0 || !HudRuntimeProfile.Start(seconds)" in hud_preview and 'StopRuntimeProfile("world-unload")' in hud_preview and "HudRuntimeProfile.Expired" in hud_preview and "current = null;" in runtime_profile and "this.profileSession = profileSession;" in runtime_profile and "Environment.CurrentManagedThreadId" in runtime_profile and "Limit = 8192" in read("Common/Hud/HudRuntimeProfilePolicy.cs"), "Bounded opt-in main-thread profiling and independent lifecycle")
 trace_analysis = read("docs/analyze_summon_trace.py")
 require(all(token in trace_analysis for token in ("ROW_LIMIT = 4096", "SAMPLE_LIMIT = 7200", "GAP = 2", "dropped rows", "missing initial baseline", "repeated-isolated", "conflicted", "no automatic mapping")), "Offline bounded candidate evidence from existing ENTRY trace; no gameplay authority")
-require("const int expected = 210;" in read("docs/buff_grouping_tests.cs.txt") and "if (passed != expected)" in read("docs/buff_grouping_tests.cs.txt"), "Exact grouping count gate")
+require("const int expected = 213;" in read("docs/buff_grouping_tests.cs.txt") and "if (passed != expected)" in read("docs/buff_grouping_tests.cs.txt"), "Exact grouping count gate")
 require("EmptyRuleSet" in snapshot and "AnyOwned(candidates, player.ownedProjectileCounts)" in snapshot and "source.OrderBy(e => e.Slot)" in grouping and "BuffGrouping.BuildOrdered(entries, options)" in snapshot and "return Build(source, options)" in grouping and ".GroupBy(" not in grouping, "Allocation reduction without cross-frame cache")
 require("ReviewedComplex" in roster_counts and "SummonCountPolicy.CalamityVersion(calamity.Version.ToString())" in roster_counts and "stars.Version.ToString() == \"2.1.8.4\"" in roster_counts and "SummonRosterCounts.ClearReviewedLinks()" in snapshot and "projectile.GetType().FullName == clr" in roster_counts and all(token in roster_counts for token in ("SummonCountPolicy.PolePairs", "SummonCountPolicy.LilyPair", "SummonCountPolicy.FoxTier", "projectile.minion && !projectile.sentry")), "Version-pinned read-only complex summon shape validation")
 require(all("DrawLabel = false;" in editor and "TextDisplayFunction()" in editor and "dimensions.Y + 12f" in editor for editor in (name_editor, color_editor)), "Scoped padded native labels, native panel and tooltip retained")
@@ -872,7 +872,7 @@ for rel, expected_blob in {
 require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
 from publication_contract import audit_publication
 publication_raw = (root / "docs/publication_contract.py").read_bytes()
-require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "565db18a9c951b048addcc6d9b0831e7d85cb1b2", "Canonical publication contract")
+require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "493609565d842251f966654c970e04b1e8acfc6a", "Canonical publication contract")
 errors.extend(audit_publication(root, "SummonBuffManager"))
 for error in errors:
     print("ERROR:", error)
