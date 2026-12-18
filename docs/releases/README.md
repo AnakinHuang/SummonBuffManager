@@ -1,8 +1,8 @@
 # Releases / 发行记录
 
-Current release / 当前版本: [v5.0.0](../../RELEASE_NOTES.md)
+[v5.0.0 Release Notes / 发行说明](../../RELEASE_NOTES.md)
 
-| Version | Status | Notes |
+| Version | Title | Notes |
 | --- | --- | --- |
 | 1.0.0 / 2.0.0 | Historical development / 历史开发 | [Original notes](development_1.0.0_2.0.0.md) |
 | v4.1.0 | Accepted Joint III-F core / 核心验收基线 | [Core commit](https://github.com/AnakinHuang/SummonBuffManager/tree/71e2dbdba88e0ccfecdfe9cd48c6b79df6f854db) |

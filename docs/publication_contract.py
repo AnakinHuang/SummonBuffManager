@@ -73,6 +73,13 @@ def audit_publication(root, owner):
     build = dict(line.split(" = ", 1) for line in read("build.txt").splitlines() if " = " in line)
     check("version-v" + build.get("version", "") + "-" in readme, "README badge matches tracked build version")
     check("v" + target_version(owner) in readme, "Current release target documented")
+    if target_version(owner) == "5.0.0":
+        catalog = read("docs/api_statistics_v2.md")
+        counts = {"MSL": 81, "LMC": 24, "OTC": 46, "SBM": 15, "EVS": 47}
+        total = sum(counts.values())
+        check(all(catalog.count(f"| {name} | {size} |") == 1 for name, size in counts.items())
+              and f"{total} entries" in catalog and f"{total} 项" in catalog,
+              "v5 bilingual statistics catalog and row counts")
     md = current_md_entry(read("CHANGELOG.md"), target_version(owner))
     plain = current_text_entry(read("changelog.txt"), target_version(owner))
     notes = read("RELEASE_NOTES.md")
@@ -204,15 +211,43 @@ def audit_publication(root, owner):
           "Current release titles match in both changelogs")
     if owner in ("EquipmentVanitySwitch", "OpacityTransparencyController"):
         check("0-200%" in readme and readme.count("65%") >= 2 and
-              all(word in text for text in (readme, workshop, md, plain, notes)
+              all(word in text for text in (readme, workshop, read("docs/releases/v4.3.1.md"))
                   for word in ("65%", "0%", "Vortex", "Shroomite", "星璇", "蘑菇", "outline", "描边")),
               "Character visibility, armor stealth and outline in both languages")
-        check(all(word in text for text in (readme, md, plain, notes) for word in ("EVS", "OTC")),
+        plain_history = read("changelog.txt")
+        preview_docs = (current_md_entry(read("CHANGELOG.md"), "4.3.2"),
+                        current_text_entry(plain_history[plain_history.find("v4.3.2 - "):], "4.3.2"),
+                        read("docs/releases/v4.3.2.md"))
+        for text in (readme, workshop, *preview_docs, read("description.txt")):
+            check("character list" in text.lower() and "选角色" in text,
+                  "Character selection preview in both languages")
+        if owner == "EquipmentVanitySwitch":
+            check(all(word in text for text in (current_md_entry(read("CHANGELOG.md"), "4.3.3"),
+                                   current_text_entry(plain_history[plain_history.find("v4.3.3 - "):], "4.3.3"),
+                                   read("docs/releases/v4.3.3.md"), read("docs/compatibility.md"))
+                      for word in ("Multiple Armor Sets Framework", "1.2.1", "Antisocial", "1.7", "时装")),
+                  "EVS vanity set compatibility and provider versions")
+            check(all(word in text for text in (md, plain, notes, read("docs/compatibility.md"))
+                      for word in ("Super Armor Pocket", "超级盔甲袋", "额外盔甲栏", "TerraPlayerBot", "AccBag", "Armor Pockets", "More Armor Slots")),
+                  "EVS armor storage and multiplayer compatibility")
+            for text, ordered in ((readme, ("**Armor visibility**", "**Vanity visibility**", "**Vanity armor**", "**See yourself while invisible**")),
+                                  (readme, ("**盔甲显示开关**", "**时装显示开关**", "**时装栏里的盔甲**", "**隐身时")),
+                                  (workshop, ("Hide your armor.", "Toggle vanity gear too.", "Wear two armor sets.", "See yourself while invisible.")),
+                                  (workshop, ("盔甲分开显示", "时装也有开关", "两套盔甲都能生效", "隐身时也能看见自己"))):
+                indices = [text.find(label) for label in ordered]
+                check(min(indices) >= 0 and indices == sorted(indices), "Visibility controls lead the feature list")
+        check(all(word in text for text in (readme, *preview_docs) for word in ("EVS", "OTC")),
               "Document the optional EVS/OTC combination")
         check(all(x in readme for x in ("Use OTC character settings", "优先使用 OTC 的人物设置")),
               "Character source choice in both languages")
         if owner == "OpacityTransparencyController":
-            check(all(x in readme for x in ("55%", "20-100%", "19 values", "19 项", "18 drawing categories", "18 项绘制分类")),
+            check(all("custom" in text.lower() and "自定义弹幕" in text
+                      for text in (readme, workshop, md, plain, notes, read("description.txt"))),
+                  "Custom projectile group in both languages")
+            check(all("46 stats" in text and "46 项统计" in text
+                      for text in (readme, workshop, read("description.txt"))),
+                  "Public statistics counts")
+            check(all(x in readme for x in ("55%", "20-100%", "20 values", "20 项", "19 drawing categories", "19 项绘制分类")),
                   "Portrait defaults and sync scope remain distinct from character opacity")
         halves = readme.split("## 🇨🇳 简体中文")
         expected = (("💡", "✨", "🎮", "🛠️"),) * 2
