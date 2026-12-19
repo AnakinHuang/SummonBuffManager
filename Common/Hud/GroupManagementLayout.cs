@@ -10,17 +10,18 @@ internal readonly record struct ManagementBounds(int X, int Y, int Width, int He
     internal int Right => X + Width;
     internal int Bottom => Y + Height;
 }
-internal readonly record struct ManagementRow(BuffKind Kind, int SectionCount, BuffEntry[] Members, string Owner = null)
+internal readonly record struct ManagementRow(BuffKind Kind, int SectionCount, BuffEntry[] Members, string Owner = null, bool TimedSummon = false)
 {
     internal bool IsHeader => Members.Length == 0;
-    internal int Height => IsHeader ? GroupManagementLayout.SectionHeight : GroupManagementLayout.RowHeight;
+    internal int Height => IsHeader ? GroupManagementLayout.SectionHeight :
+        GroupManagementLayout.RowHeight + (TimedSummon ? GroupManagementLayout.TimerHeight : 0);
 }
 
 internal static class GroupManagementLayout
 {
     internal const int Margin = 8, Gap = 10, MaxWidth = 420, MaxHeight = 342,
         MinWidth = 180, MinHeight = 194, Top = 78, Bottom = 32, ScrollGutter = 24,
-        Pitch = 40, SectionHeight = 30, RowHeight = 54;
+        Pitch = 40, SectionHeight = 30, RowHeight = 54, TimerHeight = 18;
 
     internal static bool TryPlace(int width, int height, ManagementBounds anchor, bool equipment,
         out ManagementBounds result)
@@ -59,6 +60,7 @@ internal static class GroupManagementLayout
 
     internal static int Columns(int width) => Math.Max(1, (width - 2 * Margin - ScrollGutter) / Pitch);
     internal const int IconSize = 32;
+    internal static int TimerOffset(int availableHeight) => availableHeight - TimerHeight - IconSize;
     internal const int TrackGap = 8, TrackWidth = 11;
     internal static int ListContentWidth(int width) => (Columns(width) - 1) * Pitch + IconSize;
     internal static int ListWidth(int width) => ListContentWidth(width) + TrackGap + TrackWidth;

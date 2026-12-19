@@ -165,7 +165,8 @@ internal sealed class NativeGroupRenderState : UIState
         string body = (hasOwner ? BuffHudPreviewState.OwnerTitle(owner) : BuffHudPreviewState.GroupName(group)) +
             " [" + group.Children.Length + "]";
         bool summon = group.Key.Kind == GroupKind.Summon;
-        int rowStep = summon ? 54 : GroupTooltipLayout.Step;
+        int rowStep = BuffDuration.RowStep(group.Children, summon,
+            summon ? GroupManagementLayout.RowHeight : GroupTooltipLayout.Step);
         var player = Main.LocalPlayer;
         string footer = summon ? "[c/E3C989:" + L("StatisticsSlots") + ":] " +
             player.slotsMinions.ToString("0.##") + " / " + player.maxMinions :
@@ -245,8 +246,9 @@ internal sealed class NativeGroupRenderState : UIState
                     {
                         string count = SummonRosterCounts.Label(player, entry.Type, summonCounts);
                         NativeGroupRenderer.DrawSummonCounter(batch, count, cell, Color.White,
-                            0.90f, GroupTooltipLayout.Step, rowStep, 0.45f);
+                            0.90f, GroupTooltipLayout.Step, GroupManagementLayout.RowHeight, 0.45f);
                     }
+                    NativeGroupRenderer.DrawDuration(batch, entry, cell, summon, GroupTooltipLayout.Step, rowStep);
                 }
                 y = rosterY + ((placement.Count + placement.Columns - 1) / placement.Columns) * rowStep + GroupTooltipLayout.Gap;
             }

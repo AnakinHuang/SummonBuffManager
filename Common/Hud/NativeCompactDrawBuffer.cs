@@ -848,7 +848,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             }
         }
         if (group.Key.Kind == GroupKind.Individual)
-            BuffHudPreviewState.ShowBuffTooltip(Main.LocalPlayer, group.Children[0], compact: true);
+            BuffHudPreviewState.ShowBuffTooltip(Main.LocalPlayer, group.Children[0], compact: true, interactive: management != null);
         else if (management?.IsOpenFor(group.Key) != true)
             NativeGroupRenderState.ShowGroupTooltip(Main.spriteBatch, group, config, anchor,
                 management == null ? "CompactReadOnlyHint" : "CompactManageHint");

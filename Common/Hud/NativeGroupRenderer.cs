@@ -29,7 +29,11 @@ internal static class NativeGroupRenderer
     }
 
     private static UIPanel panelSkin;
-    internal static void ClearPanel() => panelSkin = null;
+    internal static void ClearPanel()
+    {
+        panelSkin = null;
+        BuffDuration.Clear();
+    }
 
     internal static void DrawPanel(SpriteBatch batch, Rectangle bounds, float opacity)
     {
@@ -66,8 +70,22 @@ internal static class NativeGroupRenderer
         DrawSmallCounter(batch, text, cell, color, maximumScale, stepX, stepY, shadowOpacity);
     }
 
-    // Only under-icon summon counters use a single offset shadow instead
-    // of the heavy native multi-direction border. Keep header/count/footer style.
+    internal static void DrawDuration(SpriteBatch batch, BuffEntry entry, Rectangle cell,
+        bool hasCounter, int pitch, int height)
+    {
+        string text = BuffDuration.Label(Main.LocalPlayer, entry);
+        if (string.IsNullOrEmpty(text)) return;
+        if (hasCounter)
+        {
+            // Start the timer below the entire counter strip, including its shadow.
+            int offset = GroupManagementLayout.TimerOffset(height);
+            cell.Y += offset;
+            height -= offset;
+        }
+        DrawSmallCounter(batch, text, cell, Color.White, 0.8f, pitch, height, 0.65f);
+    }
+
+    // Both captions fit their own strip below the unchanged icon hitbox.
     internal static void DrawSmallCounter(SpriteBatch batch, string text, Rectangle cell, Color color,
         float maximumScale, int stepX, int stepY, float shadowOpacity = 0.8f)
     {

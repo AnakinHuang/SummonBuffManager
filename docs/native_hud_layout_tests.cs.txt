@@ -1190,3 +1190,40 @@ Check("new display names do not bypass identity", !NativeCompactPolicy.TrustedCa
 Check("catalog stays inside native and LMC paging contract", TooltipCatalogPage.Valid(NativeCompactPolicy.TrustedCatalog.Split('\n')));
 if (passed != 31) throw new Exception($"Unexpected E.4-r1 hardening cases: {passed}/31");
 Console.WriteLine($"E.4-r1 hardening: {passed}/31 PASS");
+
+passed = 0;
+var timedMembers = new[] { new BuffEntry(1, 1, "Test", BuffKind.Summon) };
+var timedRow = new ManagementRow(BuffKind.Summon, 1, timedMembers, TimedSummon: true);
+var ordinaryRow = new ManagementRow(BuffKind.Ordinary, 1, entries);
+var timedRows = new[] { ordinaryRow, timedRow, ordinaryRow };
+Check("regular member height unchanged", ordinaryRow.Height == 54);
+Check("timed summon has two caption strips", timedRow.Height == 72);
+Check("hover timer begins after the full counter", GroupManagementLayout.TimerOffset(72) + 32 == 54);
+Check("panel timer clears the three pixel top inset", GroupManagementLayout.TimerOffset(69) + 32 == 51);
+Check("minimum panel fits a timed summon", GroupManagementLayout.BodyHeight(GroupManagementLayout.MinHeight) >= timedRow.Height);
+Check("no clipped caption at scroll edge", GroupManagementLayout.EndRow(timedRows, 0, 125) == 1);
+Check("exact height accepts two rows", GroupManagementLayout.EndRow(timedRows, 0, 126) == 2);
+Check("scroll to timed row at minimum height", GroupManagementLayout.EndRow(timedRows, 1, 84) == 2);
+Check("last page includes both rows", GroupManagementLayout.MaxFirstRow(timedRows, 126) == 1);
+Check("last page excludes clipped timer", GroupManagementLayout.MaxFirstRow(timedRows, 125) == 2);
+foreach (int pitch in new[] {38, 54, 72})
+{
+    bool bounded = true;
+    foreach (int width in new[] {320, 640, 1280, 1920})
+    foreach (int height in new[] {240, 540, 720, 1080})
+    foreach (int y in new[] {5, height / 2, height - 38})
+    foreach (int members in new[] {1, 11, 12, 44, 99, 200})
+    {
+        if (!GroupTooltipLayout.TryPlan(width, height, width - 32, y, y + 32, 52, members, out var box, pitch))
+        {
+            bounded &= GroupTooltipLayout.Space(height, y, y + 32) < 52 + GroupTooltipLayout.VerticalPadding + GroupTooltipLayout.Gap + pitch;
+            continue;
+        }
+        int visibleRows = (box.Count + box.Columns - 1) / box.Columns;
+        bounded &= box.X >= 0 && box.Y >= 0 && box.X + box.Width <= width && box.Y + box.Height <= height &&
+            box.Count > 0 && box.Count <= members && box.Height >= 52 + visibleRows * pitch + GroupTooltipLayout.VerticalPadding + GroupTooltipLayout.Gap;
+    }
+    Check($"bounded member rows {pitch}px across viewport sizes", bounded);
+}
+if (passed != 13) throw new Exception("Timer layout regression");
+Console.WriteLine($"Buff timers: {passed}/13 PASS");

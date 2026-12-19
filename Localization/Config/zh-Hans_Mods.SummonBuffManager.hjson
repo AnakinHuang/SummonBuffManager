@@ -414,7 +414,7 @@ Configs: {
 
 		ShowUsageHints: {
 			Label: 显示使用提示
-			Tooltip: 在合集悬停信息底部显示使用提示，默认开启。
+			Tooltip: 悬停时显示合集操作和单个 Buff 的右键提示。默认开启。
 		}
 
 		ExcludedBuffs: {
@@ -865,6 +865,8 @@ Hud: {
 		'''
 	CompactReadOnlyHint: 悬停查看成员，点击暂不执行操作。
 	CompactManageHint: 悬停查看成员，右键打开或关闭合集。
+	TimeLeft: 剩余时间
+	CancelHint: 右键取消
 	ManagementCancelHint: 右键点击可取消的 Buff，将其取消。
 	ManagementBanner: 旗帜
 	ManagementUnknown: 其他 Buff

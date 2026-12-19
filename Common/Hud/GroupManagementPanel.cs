@@ -270,6 +270,11 @@ internal sealed class GroupManagementPanel
             var filtered = string.IsNullOrWhiteSpace(query) ? group.Children :
                 group.Children.Where(member => Matches(member, query)).ToArray();
             rows = GroupManagementLayout.Rows(filtered, columns, GroupManagementLayout.ShouldUseOwnerSections(group));
+            for (int i = 0; i < rows.Length; i++)
+            {
+                int step = BuffDuration.RowStep(rows[i].Members, key.Kind == GroupKind.Summon, GroupManagementLayout.RowHeight);
+                if (step > GroupManagementLayout.RowHeight) rows[i] = rows[i] with { TimedSummon = true };
+            }
             cachedMembers = (BuffEntry[])group.Children.Clone();
             cachedColumns = columns;
             cachedQuery = query;
@@ -471,9 +476,11 @@ internal sealed class GroupManagementPanel
                         NativeGroupRenderer.DrawMarks(batch, cell, RulePresentation.NormalizeMark(member.Mark, member.Problems), Math.Min(1f, opacity * 1.2f));
                     if (RemovalPreviewPresentation.ShowMember(config, member, removal))
                         RemovalPreviewPresentation.Draw(batch, cell, opacity);
-                    if (member.Kind == BuffKind.Summon || group.Key.Kind == GroupKind.Summon)
+                    bool summon = member.Kind == BuffKind.Summon || group.Key.Kind == GroupKind.Summon;
+                    if (summon)
                         NativeGroupRenderer.DrawSummonCounter(batch, SummonRosterCounts.Label(Main.LocalPlayer, member.Type, counts),
-                            cell, Color.White, 1f, GroupManagementLayout.Pitch, GroupManagementLayout.RowHeight, 0.45f);
+                            cell, Color.White, 1f, GroupManagementLayout.Pitch, GroupManagementLayout.RowHeight - 3, 0.45f);
+                    NativeGroupRenderer.DrawDuration(batch, member, cell, summon, GroupManagementLayout.Pitch, row.Height - 3);
                 }
             }
             y += row.Height;
@@ -490,7 +497,7 @@ internal sealed class GroupManagementPanel
             panel.Width - 2 * GroupManagementLayout.Margin, 1), gold * background);
         Text(batch, L(status ? "StatusReadOnlyHint" : "ManagementCancelHint"), x, panel.Bottom - 25, panel.Width - 2 * GroupManagementLayout.Margin, Color.White, 1f);
         if (hovered is BuffEntry entry)
-            BuffHudPreviewState.ShowBuffTooltip(Main.LocalPlayer, entry, compact: true);
+            BuffHudPreviewState.ShowBuffTooltip(Main.LocalPlayer, entry, compact: true, interactive: allowInteraction);
         return request && !searchFocused ? hovered : null;
     }
 }

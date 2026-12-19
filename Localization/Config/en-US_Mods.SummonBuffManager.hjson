@@ -419,8 +419,8 @@ Configs: {
 			Label: Show usage hints
 			Tooltip:
 				'''
-				Show usage hints at the bottom of group hover information,
-				default on.
+				Show group controls and right-click hints for individual buffs.
+				On by default.
 				'''
 		}
 
@@ -883,6 +883,8 @@ Hud: {
 		'''
 	CompactReadOnlyHint: Hover for details. Clicking has no effect.
 	CompactManageHint: Hover for details. Right-click to toggle the group.
+	TimeLeft: Time left
+	CancelHint: Right-click to cancel.
 	ManagementCancelHint: Right-click a removable Buff to cancel it.
 	ManagementBanner: Banners
 	ManagementUnknown: Other Buffs

@@ -1,4 +1,4 @@
-# Summon & Buff Manager v5.0.0 - Lighter Buff Groups and Smart Removal
+# Summon & Buff Manager v5.0.1 - Buff Timers and Right-Click Hints
 
 **Your summons. Your buffs. Your control.**
 
@@ -6,13 +6,13 @@
 
 ## ✨ What's new
 
-- SBM uses less temporary memory when grouping buffs, especially when you have lots of separate icons.
-- Smart removal now reuses its workspace while choosing which minions to dismiss. Your priorities and tie-break order stay the same.
+- Hover over a group or open it to see how long each timed buff has left.
+- Hover over an individual buff for its remaining time and a right-click hint when you can cancel it. Turn off Show usage hints to hide the hint and keep the timer.
 
 ## 🇨🇳 中文更新日志
 
-- Buff 分组时会少占用一些临时内存，单独显示的图标越多，改善越明显。
-- 需要腾出召唤栏位时，智能移除会减少重复分配。原有优先级和同级召唤物的移除顺序保持不变。
+- 现在把鼠标移到合集上，或右键打开合集，就能看到限时 Buff 还剩多久。
+- 悬停在单个 Buff 上也能看到剩余时间。可取消的 Buff 会提示右键取消。关掉「显示使用提示」后，倒计时照常显示。
 
 ## 🛠️ Stability & Compatibility / 稳定性与兼容性
 

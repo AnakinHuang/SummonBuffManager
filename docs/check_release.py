@@ -315,7 +315,7 @@ require(all(token in tooltip_layout for token in ("PreferredWidth = 480", "Space
 require("RuleProblem Problems" in grouping and "RuleUnresolvedShort" in grouping and "RuleBothProblemsBody" in grouping and "RuleUnresolved" in grouping and "RulePresentation.Text(mark, problems, L)" in hud_state and "group.Problems" in render_state and "entry.Problems" in hud_state, "Independent problem status and combined heading")
 require("group.Key.Kind == GroupKind.Individual) return group.IsDebuff ? 103 : 102" in grouping, "All groups before independent entries")
 require("new UIPanel { IgnoresMouseInteraction = true }" in renderer and "panelSkin.BorderColor = Gold * opacity" in renderer and 'CleanupPolicy.Attempt(NativeGroupRenderer.ClearPanel, CleanupWarning, "native panel");' in hud_preview, "Native rounded passive skin")
-require("SummonRosterCounts.Label" in render_state and "rowStep = summon ? 54" in render_state and "limited ? Limited(layout.Count)" in render_state and "TrySummonRosterLink" in read("Common/Hud/SummonRosterCounts.cs"), "Summon-only counters with explicit uncertainty and truncated roster notice")
+require("SummonRosterCounts.Label" in render_state and "rowStep = BuffDuration.RowStep(group.Children, summon," in render_state and "limited ? Limited(layout.Count)" in render_state and "TrySummonRosterLink" in read("Common/Hud/SummonRosterCounts.cs"), "Summon-only counters with explicit uncertainty and truncated roster notice")
 require(all(f"public bool Custom{suffix}Enabled {{ get; set; }}" in hud_config and f"List<BuffDefinition> Custom{suffix}Buffs" in hud_config and f"BuffDefinition Custom{suffix}GroupIcon" in hud_config for suffix in ("", "2", "3")), "Three independent opt-in custom groups")
 require("EnabledCustomMask" in grouping and "CustomGroupPolicy.OverridesRule" in grouping and "RulePresentation.ResolveEntry(entry, options)" in snapshot and "a.Key.Type.CompareTo(b.Key.Type)" in grouping and "new GroupKey(GroupKind.Custom, \"\", custom, -1)" in grouping, "Deterministic first enabled custom precedence and numbered identity")
 require("custom.TryGetValue(groups[i].Key" in visibility and "customId = groups[i].Key.Type" in snapshot, "Per-custom visible metadata isolation")
@@ -350,7 +350,7 @@ require("observed.Slots, capacity, !complete" in roster_counts and "SummonCountP
 group_icons = read("Common/Hud/GroupIcons.cs")
 require(all(token in group_icons for token in ("ItemID.LargeDiamond", "ItemID.LargeSapphire", "ItemID.LargeTopaz", "ItemID.LargeEmerald", "ItemID.LargeAmber", "ItemID.LargeAmethyst", "ItemID.LargeRuby", "UI/Bestiary/Icon_Tags_Shadow", "UI/Bestiary/Icon_Locked", "ModContent.RequestIfExists", "Buff(group.CustomIcon)", "Mod.PlaceholderModIcon")), "Native preset icon mapping and configured custom override")
 require("GroupIcons.TryResolve" in renderer and "GroupIcons.TryResolve" in compact and "GroupIcons.TryResolve" in hud_state and "GroupIcons.Load" in hud_preview and 'CleanupPolicy.Attempt(GroupIcons.Clear, CleanupWarning, "group icons");' in hud_preview, "Shared icon selection and precommit asset validation")
-require("position + Vector2.One" in renderer and "DrawSummonCounter(batch, count, cell, Color.White" in render_state and "0.90f, GroupTooltipLayout.Step, rowStep, 0.45f" in render_state, "Thin bounded summon counters only")
+require("position + Vector2.One" in renderer and "DrawSummonCounter(batch, count, cell, Color.White" in render_state and "0.90f, GroupTooltipLayout.Step, GroupManagementLayout.RowHeight, 0.45f" in render_state, "Thin bounded summon counters only")
 require("GroupIcons.Draw" in renderer and "GroupIcons.Draw" in group_icons and "GroupIconElement(resolved, group.Key.Kind != GroupKind.Individual)" in hud_state and "new Color(23, 34, 56) * opacity" in group_icons and "RoundedIconGeometry.NextBand" in group_icons, "Shared rounded group backing and independent individual alpha")
 require("unknown = Native(\"UI/Bestiary/Icon_Locked\", warn);" in group_icons and 'Native("Buff_Icon"' not in group_icons, "Bestiary Unknown last-resort fallback; explicit native icon wins")
 require("0.80f, stepX, stepY" in renderer and "Color.Black * shadowOpacity" in renderer, "Bounded larger occupancy and lighter member shadow")
@@ -493,6 +493,21 @@ for lang in ("en-US", "zh-Hans"):
     loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
     require(all(f"Custom{suffix}GroupColor:" in loc for suffix in ("", "2", "3")), f"{lang}: custom title palettes")
 cancellation = read("Common/Hud/NativeBuffCancellation.cs")
+duration = read("Common/Hud/BuffDuration.cs")
+require("Main.TryGetBuffTime(entry.Slot, out ticks) && ticks > 2" in duration and
+        "OwnStatusPolicy.LiveSlot" in duration and "Language.ActiveCulture" in duration and
+        "BuffDuration.TryRead(player, entry" in hud_state and
+        all("NativeGroupRenderer.DrawDuration" in s and "BuffDuration.RowStep" in s for s in [render_state, management]),
+        "Live native durations on both member grids and individual tooltips")
+require("interactive && hud.ShowUsageHints && NativeBuffCancellation.CanOfferCancel" in hud_state and
+        "interactive: management != null" in compact and "interactive: allowInteraction" in management and
+        "Resolve(player, entry.Type) == entry.Slot" in cancellation and
+        "BuffID.LeafCrystal" in cancellation and "BuffID.SoulDrain" in cancellation and
+        "BuffLoader.RightClick(" not in cancellation.split("internal static void Request(")[0],
+        "Read-only cancel hint respects native exclusions, interaction and unique live slot")
+for lang in ("en-US", "zh-Hans"):
+    loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
+    require(all(loc.count("\n\t" + key + ":") == 1 for key in ("TimeLeft", "CancelHint")), f"{lang}: member timer and cancellation hints")
 require(all(token in cancellation for token in ("BuffLoader.RightClick(type, slot)", "Main.TryRemovingBuff(slot, type)", "Resolve(player, type) != slot", "Main.debuff[type]", "config.NativeIntegration", "NativeCompactPolicy.AutomaticScope", "native-dispatched", "native-veto")), "Native local cancellation authority and callback revalidation")
 require(cancellation.index("BuffLoader.RightClick(type, slot)") < cancellation.index("Resolve(player, type) != slot") < cancellation.index("Main.TryRemovingBuff(slot, type)"), "Native veto and fresh slot precede removal")
 require("NativeBuffCancellation.Request(target, equipmentMode, log)" in compact and "pendingCancellation = PresentHover" in compact and "CanDispatchCancellation(management != null" in compact and "CanDispatchCancellation(true, true, allowInteraction && !searchFocused, right)" in management and "return request && !searchFocused ? hovered : null;" in management and "schema=III-B.3b scope=" in hud_preview, "Committed right-click request only")
@@ -803,7 +818,7 @@ require("NativeHudLayoutPlanner.SummonFootprint(p.X, p.Y, equipmentMode)" in com
     "SummonFootprint(x, y, equipment)" in shadow and
     "Unexpected review counter footprint cases: {passed}/10" in read("docs/native_hud_layout_tests.cs.txt"), "Shared centered summon visual footprint without enlarged input")
 tooltip_source = read("Common/Hud/HudTooltipText.cs")
-require("try { return PresentBuffTooltip(player, entry, compact); }" in hud_state and
+require("try { return PresentBuffTooltip(player, entry, compact, interactive); }" in hud_state and
     'HudTooltipText.ReportFailure("buff", ex);' in hud_state and
     "try { PresentGroupTooltip(batch, group, config, anchor, hintKey, textOnly); }" in render_state and
     'HudTooltipText.ReportFailure("group", ex);' in render_state and
@@ -872,7 +887,7 @@ for rel, expected_blob in {
 require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
 from publication_contract import audit_publication
 publication_raw = (root / "docs/publication_contract.py").read_bytes()
-require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "0a730527cc6a37a6e429e17a05bf723da05a134b", "Canonical publication contract")
+require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "bbba94853afcb1c7ef4e7ce4798b7c12b30e025f", "Canonical publication contract")
 errors.extend(audit_publication(root, "SummonBuffManager"))
 for error in errors:
     print("ERROR:", error)

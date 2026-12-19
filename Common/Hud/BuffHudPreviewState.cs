@@ -321,9 +321,9 @@ internal sealed class BuffHudPreviewState : UIState
         return "[c/E3C989:" + L("Owner") + "] " + title.Replace('[', '［').Replace(']', '］');
     }
 
-    internal static bool ShowBuffTooltip(Player player, BuffEntry entry, bool compact = false)
+    internal static bool ShowBuffTooltip(Player player, BuffEntry entry, bool compact = false, bool interactive = false)
     {
-        try { return PresentBuffTooltip(player, entry, compact); }
+        try { return PresentBuffTooltip(player, entry, compact, interactive); }
         catch (Exception ex)
         {
             HudTooltipText.ReportFailure("buff", ex);
@@ -333,7 +333,7 @@ internal sealed class BuffHudPreviewState : UIState
         }
     }
 
-    private static bool PresentBuffTooltip(Player player, BuffEntry entry, bool compact)
+    private static bool PresentBuffTooltip(Player player, BuffEntry entry, bool compact, bool interactive)
     {
         int id = entry.Type, slot = entry.Slot;
         if (slot < 0 || slot >= player.buffType.Length || player.buffType[slot] != id ||
@@ -370,11 +370,20 @@ internal sealed class BuffHudPreviewState : UIState
             int rare = Main.meleeBuff[id] ? -10 : 0;
             BuffLoader.ModifyBuffText(id, ref name, ref description, ref rare);
         }
+        var hud = ModContent.GetInstance<BuffHudConfig>();
+        string remaining = "";
+        if (BuffDuration.TryRead(player, entry, out int ticks))
+        {
+            string time = Lang.LocalizedDuration(TimeSpan.FromSeconds(ticks / 60), false, true);
+            remaining = "[c/E3C989:" + L("TimeLeft") + "] " + time;
+        }
+        string cancel = interactive && hud.ShowUsageHints && NativeBuffCancellation.CanOfferCancel(player, entry)
+            ? "[c/AAAAAA:" + L("CancelHint") + "]" : "";
         string identity = id < Terraria.ID.BuffID.Count ? Terraria.ID.BuffID.Search.GetName(id) : ModContent.GetModBuff(id)?.Name;
         string footer = string.Join("\n", new[] {
+            remaining, cancel,
             string.IsNullOrEmpty(identity) ? "" : "[c/E3C989:" + L("ContentIdentity") + "] " + identity,
             OwnerLine(entry.Owner) }.Where(value => !string.IsNullOrEmpty(value)));
-        var hud = ModContent.GetInstance<BuffHudConfig>();
         var removal = RemovalPreviewPresentation.Current(player);
         if (RemovalPreviewPresentation.ShowMember(hud, entry, removal) && removal.TryFreed(id, out double freed))
         {

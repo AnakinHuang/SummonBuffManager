@@ -32,6 +32,12 @@ internal static class NativeBuffCancellation
             registered, registered && Main.debuff[type]);
     }
 
+    // Hover must never invoke a mod's right-click hook. It can have side effects.
+    // Terraria also protects these two buffs in Main.TryRemovingBuff.
+    internal static bool CanOfferCancel(Player player, BuffEntry entry) =>
+        !entry.StatusBuff && entry.Type != BuffID.LeafCrystal && entry.Type != BuffID.SoulDrain &&
+        !StatusBuffRegistry.Contains(entry.Type) && entry.Slot >= 0 && Resolve(player, entry.Type) == entry.Slot;
+
     internal static void Request(BuffEntry entry, bool equipment, Action<string> log)
     {
         var player = Main.LocalPlayer;

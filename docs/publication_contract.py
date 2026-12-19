@@ -15,7 +15,7 @@ VERSIONS = {
     "MovementSpeedLimiter": ("4.4.0", "5.0.0"),
     "LiveModConfig": ("4.3.1", "5.0.0"),
     "OpacityTransparencyController": ("4.3.2", "5.0.0"),
-    "SummonBuffManager": ("4.3.1", "5.0.0"),
+    "SummonBuffManager": ("5.0.0", "5.0.1"),
     "EquipmentVanitySwitch": ("4.3.3", "5.0.0"),
 }
 PREVIOUS_VERSION = {owner: pair[0] for owner, pair in VERSIONS.items()}
@@ -73,7 +73,7 @@ def audit_publication(root, owner):
     build = dict(line.split(" = ", 1) for line in read("build.txt").splitlines() if " = " in line)
     check("version-v" + build.get("version", "") + "-" in readme, "README badge matches tracked build version")
     check("v" + target_version(owner) in readme, "Current release target documented")
-    if target_version(owner) == "5.0.0":
+    if target_version(owner).startswith("5."):
         catalog = read("docs/api_statistics_v2.md")
         counts = {"MSL": 81, "LMC": 24, "OTC": 46, "SBM": 15, "EVS": 47}
         total = sum(counts.values())

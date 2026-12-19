@@ -9,7 +9,7 @@
 **你的召唤物，你的 Buff，由你掌控。**  
 *Keep what matters, see what matters.*
 
-![Source version](https://img.shields.io/badge/version-v5.0.0-F0A66E) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
+![Source version](https://img.shields.io/badge/version-v5.0.1-F0A66E) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 
 <img src="icon_workshop.png" width="360" alt="Summon & Buff Manager artwork">
 
@@ -35,7 +35,7 @@ You can change the total number of buff and debuff slots separately. Moving icon
 - **Minion priority** - Choose what happens when you use a summon staff or lose minion slots. Pick FILO (default), Smart FILO, FIFO or Smart FIFO. Order the Drop first and Drop last lists or exclude minions. The server controls whether local priority rules are allowed.
 - **Minion roster** - See how many slots each minion uses, including fractional costs. When you have free slots, individual badges can show which minions might go next. At or above the limit, the badge appears on the group. The preview is an estimate.
 - **Buff collections** - Group regular buffs by source or across mods. You can also group summons, armor and accessories, buff stations, companions and debuffs. Give each of three custom groups a name, colored text, an RGB title color, an icon and members.
-- **Buff bar** - Automatic grouping starts on for Regular and Equipment pages. Hover to inspect a group, search it or cancel individual buffs. Choose icons, adjust three opacity settings and select which rule badges appear.
+- **Buff bar** - Automatic grouping starts on for Regular and Equipment pages. Hover over a group to see the timers. Right-click it to search for a buff or cancel one. Choose icons, adjust three opacity settings and select which rule badges appear.
 - **HUD compatibility** - Choose Safe, Default or Experimental. SBM checks a maintained list of mods that change the Buff bar and keeps the game's layout when it can't safely use its own. The HUD whitelist now has 93 entries. I checked eight new Workshop items, and community players tested them in game too: Fargo's Enemy Modifiers, Fargo's Music Mod, Fargo's Soul Mod Extras, Calamity - Fargo's Souls DLC, the Thorium & More Add-ons translation patch, Spirit Classic, Spirit Reforged and Spirit Music Mod. Fargo's Souls and Thorium were already on the list. The list only covers SBM's own Buff bar; see the [compatibility guide](docs/compatibility.md) for details. SBM also supports some [Quality of Terraria](https://github.com/487666123/ImproveGame) HUD options.
 - **SBM Status Buff** - On by default. Right-click to switch between the native Buff bar and HUD grouping, even without LMC. Hover to see the HUD setting and Buff and summon slots.
 - **Stats and integrations** - View 15 stats in a movable window. Right-click supported Status Buffs from other mods to open searchable, read-only panels. LMC can also show SBM's stats; right-click LMC's own Status Buff to open its editor. Install SBM on the server and every client. English and Simplified Chinese are supported. No other mods required.
@@ -100,7 +100,7 @@ Buff 和 Debuff 的总容量可以单独调。把图标归到一组只会腾出�
 - **召唤物优先级** - 可以选新召唤时、召唤栏减少时、两种情况都用或关闭。支持后召先移（FILO，默认）、智能后召先移、先召先移（FIFO）和智能先召先移。优先移除和最后移除名单都能排序，还能单独排除。服务端决定是否允许使用本地优先级规则。
 - **召唤物列表** - 每只占几格都能看到，小数也会显示。有空位时，单只召唤物旁可以显示预测角标。满栏或超出上限时，合集图标上会显示预测。实际被移除的召唤物可能不同。
 - **Buff 合集** - 普通 Buff 可以按来源分组，也可以跨模组合并。召唤物、盔甲与饰品、增益站、随从和 Debuff 都可以单独分组。另有三个自定义合集，可以改名称、富文本、RGB 标题颜色、图标和成员。
-- **Buff 栏** - 常规页和装备页默认自动整理。悬停查看，右键管理，可以搜索和取消单个 Buff。图标样式、三项不透明度和规则角标都能调整。
+- **Buff 栏** - 常规页和装备页默认自动整理。悬停查看组内 Buff 的剩余时间，右键打开合集就能搜索或取消单个 Buff。图标样式、三项不透明度和规则角标都能调整。
 - **HUD 兼容性** - 可选安全、默认和实验性三种模式。SBM 会检查 HUD 白名单；不适合使用自己的布局时，就保留游戏原来的 Buff 栏。白名单现有 93 项。这次新增的八项我都亲自核对过，也有社区玩家实机测试：Fargo's Enemy Modifiers、Fargo's Music Mod、Fargo's Soul Mod Extras、Calamity - Fargo's Souls DLC、瑟银&更多附属汉化补丁(繁体暂时停更)、Spirit Classic、Spirit Reforged 和 Spirit Music Mod。Fargo's Souls 和 Thorium 原本就在名单里。白名单只用于 SBM 自己的 Buff 栏，不代表名单中模组的所有功能都已适配。具体名单见[兼容说明](docs/compatibility.md)。SBM 也支持 [Quality of Terraria](https://github.com/487666123/ImproveGame) 的部分界面操作。
 - **SBM 状态 Buff** - 默认开启，右键在原生 Buff 栏与 HUD 整理模式之间切换，无需 LMC。悬停查看 HUD 开关、Buff 栏位和召唤栏位。
 - **统计与联动** - 独立窗口可以移动，提供 15 项统计。右键其他模组支持联动的状态 Buff，可以打开可搜索的只读面板。也能在 LMC 查看 SBM 的统计；右键 LMC 自己的状态 Buff 仍会打开实时配置。联机双方都要装 SBM，支持中英双语，无需其他前置模组。
