@@ -25,9 +25,9 @@
 
 ### 💡 Why I made this mod
 
-I'd summon one more minion and lose the one I wanted to keep. In a boss fight, I also wanted a quicker way to find a buff among all those icons. SBM lets you set a dismissal order and group the buffs on your screen.
+I used a summon staff one more time and lost the minion I wanted to keep. Then I had to hunt through several rows of buffs to find out which one was gone.
 
-You can change the total number of buff and debuff slots separately. Moving icons into groups won't free up slots or change how long buffs last.
+SBM lets you pick a removal order and preview the likely result. The grouped Buff bar also shows how long each timed effect has left. The server sets the slot limit separately.
 
 ### ✨ Features
 
@@ -36,13 +36,15 @@ You can change the total number of buff and debuff slots separately. Moving icon
 - **Minion roster** - See how many slots each minion uses, including fractional costs. When you have free slots, individual badges can show which minions might go next. At or above the limit, the badge appears on the group. The preview is an estimate.
 - **Buff collections** - Group regular buffs by source or across mods. You can also group summons, armor and accessories, buff stations, companions and debuffs. Give each of three custom groups a name, colored text, an RGB title color, an icon and members.
 - **Buff bar** - Automatic grouping starts on for Regular and Equipment pages. Hover over a group to see the timers. Right-click it to search for a buff or cancel one. Choose icons, adjust three opacity settings and select which rule badges appear.
-- **HUD compatibility** - Choose Safe, Default or Experimental. SBM checks a maintained list of mods that change the Buff bar and keeps the game's layout when it can't safely use its own. The HUD whitelist now has 93 entries. I checked eight new Workshop items, and community players tested them in game too: Fargo's Enemy Modifiers, Fargo's Music Mod, Fargo's Soul Mod Extras, Calamity - Fargo's Souls DLC, the Thorium & More Add-ons translation patch, Spirit Classic, Spirit Reforged and Spirit Music Mod. Fargo's Souls and Thorium were already on the list. The list only covers SBM's own Buff bar; see the [compatibility guide](docs/compatibility.md) for details. SBM also supports some [Quality of Terraria](https://github.com/487666123/ImproveGame) HUD options.
-- **SBM Status Buff** - On by default. Right-click to switch between the native Buff bar and HUD grouping, even without LMC. Hover to see the HUD setting and Buff and summon slots.
-- **Stats and integrations** - View 15 stats in a movable window. Right-click supported Status Buffs from other mods to open searchable, read-only panels. LMC can also show SBM's stats; right-click LMC's own Status Buff to open its editor. Install SBM on the server and every client. English and Simplified Chinese are supported. No other mods required.
+- **HUD compatibility** - Choose Safe, Default or Experimental. SBM checks a maintained list of mods that change the Buff bar and keeps the game's layout when it can't safely use its own. The HUD whitelist now has 93 entries. Community members have also tested these eight entries in game - [Fargo's Enemy Modifiers](https://steamcommunity.com/sharedfiles/filedetails/?id=2567580488), [Fargo's Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2782337219), [Fargo's Soul Mod Extras](https://steamcommunity.com/sharedfiles/filedetails/?id=2906451681), [Calamity - Fargo's Souls DLC](https://steamcommunity.com/sharedfiles/filedetails/?id=3044249615), [the Thorium & More Add-ons translation patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3055383223), [Spirit Classic](https://steamcommunity.com/sharedfiles/filedetails/?id=2982372319), [Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) and [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200). [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735) and [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) were already on the list. The list only covers SBM's own Buff bar; see the [compatibility guide](docs/compatibility.md) for details. SBM also supports some [Quality of Terraria](https://github.com/487666123/ImproveGame) HUD options.
+- **SBM Status Buff** - On by default. Right-click to switch between the native Buff bar and HUD grouping, even without [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384). Hover to see the HUD setting and Buff and summon slots.
+- **Stats and integrations** - View 15 stats in a movable window. Right-click supported Status Buffs from other mods to open searchable, read-only panels. [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) can also show SBM's stats; right-click LMC's own Status Buff to open its editor. Install SBM on the server and every client. English and Simplified Chinese are supported. No other mods required.
 
 - **Grouping options** - Group regular buffs by source (default), group only vanilla or only modded buffs, combine them all or show each one individually. Equipment buffs start ungrouped. Combine them or split armor from accessories. Companions start together. You can separate mounts from pets or show each one individually.
 
 ### 🎮 Getting started
+
+**Checking a timer** - Hover over a group for a quick look. Right-click to open it, then point at an icon for the full time left. Right-click that icon to cancel the buff if the game allows it.
 
 Open Mod Configuration. SBM has four pages.
 
@@ -59,7 +61,7 @@ Hover over a group to see what's active. Right-click to open or close its manage
 
 SBM checks Drop first, then unlisted minions, then Drop last. Exclusions take priority. If a minion appears twice, the first entry wins. Within a group, FILO dismisses newer minions first and FIFO dismisses older ones first. Smart modes compare a limited number of options to free as few extra slots as possible, then remove as few minions as possible. Spawn order breaks ties. Even a minion in Drop last may have to go.
 
-Right-click a supported Status Buff to open the mod's read-only panel. LMC's buff toggles its editor instead. Right-click SBM's own Status Buff to toggle and save the HUD setting. Each mod manages its own Status Buff. Bind SBM's stats shortcuts in Controls or use the commands below.
+Right-click a supported Status Buff to open the mod's read-only panel. [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384)'s buff toggles its editor instead. Right-click SBM's own Status Buff to toggle and save the HUD setting. Each mod manages its own Status Buff. Bind SBM's stats shortcuts in Controls or use the commands below.
 
 | Command | Purpose |
 | --- | --- |
@@ -70,7 +72,7 @@ Right-click a supported Status Buff to open the mod's read-only panel. LMC's buf
 | `/sbmhud native status` | Inspect actual native integration state |
 | `/sbmhud stop` / `/sbmhud native retry` | Pause integration / request retry (automatic organization must be enabled) |
 
-LMC can change supported local and server settings when permitted. Use the original config menu for capacity changes that require a reload and for complex lists.
+[LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) can change supported local and server settings when permitted. Use the original config menu for capacity changes that require a reload and for complex lists.
 
 ### 🛠️ Stability & Compatibility
 
@@ -90,9 +92,9 @@ LMC can change supported local and server settings when permitted. Use the origi
 
 ### 💡 开发初衷
 
-新召了一只，偏偏把最想留的那只挤掉了。打 Boss 时想看药水还剩多久，又得在好几排 Buff 里找图标。我做 SBM 是想自己定先换掉哪只召唤物，顺手也把 Buff 栏理一理。
+多挥了一下召唤杖，偏偏把最想留的那只换掉了。想看看少了谁，还得在好几排 Buff 里挨个找。
 
-Buff 和 Debuff 的总容量可以单独调。把图标归到一组只会腾出屏幕上的位置，不会空出实际栏位，也不改变 Buff 的持续时间。
+用 SBM 可以先选移除顺序，再看角标预测会换掉哪只。想知道药水还剩多久，把鼠标移到合集上就行。整理图标不改变实际栏位数，上限由服务端另设。
 
 ### ✨ 主要功能
 
@@ -101,13 +103,15 @@ Buff 和 Debuff 的总容量可以单独调。把图标归到一组只会腾出�
 - **召唤物列表** - 每只占几格都能看到，小数也会显示。有空位时，单只召唤物旁可以显示预测角标。满栏或超出上限时，合集图标上会显示预测。实际被移除的召唤物可能不同。
 - **Buff 合集** - 普通 Buff 可以按来源分组，也可以跨模组合并。召唤物、盔甲与饰品、增益站、随从和 Debuff 都可以单独分组。另有三个自定义合集，可以改名称、富文本、RGB 标题颜色、图标和成员。
 - **Buff 栏** - 常规页和装备页默认自动整理。悬停查看组内 Buff 的剩余时间，右键打开合集就能搜索或取消单个 Buff。图标样式、三项不透明度和规则角标都能调整。
-- **HUD 兼容性** - 可选安全、默认和实验性三种模式。SBM 会检查 HUD 白名单；不适合使用自己的布局时，就保留游戏原来的 Buff 栏。白名单现有 93 项。这次新增的八项我都亲自核对过，也有社区玩家实机测试：Fargo's Enemy Modifiers、Fargo's Music Mod、Fargo's Soul Mod Extras、Calamity - Fargo's Souls DLC、瑟银&更多附属汉化补丁(繁体暂时停更)、Spirit Classic、Spirit Reforged 和 Spirit Music Mod。Fargo's Souls 和 Thorium 原本就在名单里。白名单只用于 SBM 自己的 Buff 栏，不代表名单中模组的所有功能都已适配。具体名单见[兼容说明](docs/compatibility.md)。SBM 也支持 [Quality of Terraria](https://github.com/487666123/ImproveGame) 的部分界面操作。
-- **SBM 状态 Buff** - 默认开启，右键在原生 Buff 栏与 HUD 整理模式之间切换，无需 LMC。悬停查看 HUD 开关、Buff 栏位和召唤栏位。
-- **统计与联动** - 独立窗口可以移动，提供 15 项统计。右键其他模组支持联动的状态 Buff，可以打开可搜索的只读面板。也能在 LMC 查看 SBM 的统计；右键 LMC 自己的状态 Buff 仍会打开实时配置。联机双方都要装 SBM，支持中英双语，无需其他前置模组。
+- **HUD 兼容性** - 可选安全、默认和实验性三种模式。SBM 会检查 HUD 白名单；不适合使用自己的布局时，就保留游戏原来的 Buff 栏。白名单现有 93 项。其中这八项也有社区玩家实测记录。[Fargo's Enemy Modifiers](https://steamcommunity.com/sharedfiles/filedetails/?id=2567580488)、[Fargo's Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2782337219)、[Fargo's Soul Mod Extras](https://steamcommunity.com/sharedfiles/filedetails/?id=2906451681)、[Calamity - Fargo's Souls DLC](https://steamcommunity.com/sharedfiles/filedetails/?id=3044249615)、[瑟银&更多附属汉化补丁(繁体暂时停更)](https://steamcommunity.com/sharedfiles/filedetails/?id=3055383223)、[Spirit Classic](https://steamcommunity.com/sharedfiles/filedetails/?id=2982372319)、[Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) 和 [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200)。[Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735) 和 [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) 原本就在名单里。白名单只用于 SBM 自己的 Buff 栏，不代表名单中模组的所有功能都已适配。具体名单见[兼容说明](docs/compatibility.md)。SBM 也支持 [Quality of Terraria](https://github.com/487666123/ImproveGame) 的部分界面操作。
+- **SBM 状态 Buff** - 默认开启，右键在原生 Buff 栏与 HUD 整理模式之间切换，无需 [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384)。悬停查看 HUD 开关、Buff 栏位和召唤栏位。
+- **统计与联动** - 独立窗口可以移动，提供 15 项统计。右键其他模组支持联动的状态 Buff，可以打开可搜索的只读面板。也能在 [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) 查看 SBM 的统计；右键 LMC 自己的状态 Buff 仍会打开实时配置。联机双方都要装 SBM，支持中英双语，无需其他前置模组。
 
 - **分组方式** - 普通 Buff 默认按来源分组，也可以只分原版、只分模组、全部合并或不分组。装备默认不分组，可以合并，也能把盔甲和饰品分开。随从默认合并，可以让坐骑单独显示，也可以都不分组。
 
 ### 🎮 使用方式
+
+**看时间、取消 Buff** - 悬停合集看倒计时，右键打开合集，指向单个图标就能看完整剩余时间。能取消的 Buff 会显示右键提示。
 
 打开模组配置，SBM 有四个设置页。
 
@@ -124,7 +128,7 @@ Buff 和 Debuff 的总容量可以单独调。把图标归到一组只会腾出�
 
 先看排除名单，再按「优先移除 -> 未列出 -> 最后移除」处理。同一种召唤物出现多次时，以第一次出现的位置为准。同一档里，FILO 先换掉新召的，FIFO 先换掉最早召的。智能模式会比较有限数量的方案，先尽量少浪费栏位，再尽量少移除召唤物。两项都相同时，再看召唤顺序。放进「最后移除」也可能被换掉。
 
-右键支持联动的状态 Buff 可以打开对应模组的只读面板。LMC 的状态 Buff 仍然开关实时配置。右键 SBM 自己的状态 Buff 可以开关 HUD 整理，自动保存。状态 Buff 由各模组自行管理。想看 SBM 自己的统计，可以在控制设置里绑定切换和输出快捷键，也可以用下面的命令。
+右键支持联动的状态 Buff 可以打开对应模组的只读面板。[LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) 的状态 Buff 仍然开关实时配置。右键 SBM 自己的状态 Buff 可以开关 HUD 整理，自动保存。状态 Buff 由各模组自行管理。想看 SBM 自己的统计，可以在控制设置里绑定切换和输出快捷键，也可以用下面的命令。
 
 | 命令 | 用途 |
 | --- | --- |
@@ -135,7 +139,7 @@ Buff 和 Debuff 的总容量可以单独调。把图标归到一组只会腾出�
 | `/sbmhud native status` | 查看 SBM 能否接管当前 Buff 栏 |
 | `/sbmhud stop` / `/sbmhud native retry` | 暂停集成 / 请求重试（需开启自动整理） |
 
-权限允许时，可用 LMC 修改支持实时调整的本地和服务端设置。容量需要重载，和复杂列表一样，请在原配置页里改。
+权限允许时，可用 [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) 修改支持实时调整的本地和服务端设置。容量需要重载，和复杂列表一样，请在原配置页里改。
 
 ### 🛠️ 稳定性与兼容性
 
@@ -150,33 +154,43 @@ Buff 和 Debuff 的总容量可以单独调。把图标归到一组只会腾出�
 
 ## 📸 Screenshots / 游戏截图
 
-> Screenshots span several versions. Some icons and setting names have changed. New screenshots have only been cropped. / 截图来自不同版本，部分旧图中的图标和设置名称与当前版本有出入。新增截图只做了裁切。
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/v5/update/dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/v5/update/light.svg">
+    <img src="docs/screenshots/v5/update/light.svg" width="756" alt="HUGE UPDATE! / 重大更新！ v5.0.1">
+  </picture>
+</div>
 
-Removal badges show which minions might go next. / 移除角标提示接下来可能被换掉的召唤物。
+Compare the two Buff bars, check a timer and see which minion might go next. Grouping leaves the actual slot count alone.
 
-### Summon roster and removal prediction / 召唤物合集与移除预测
+先看整理前后的 Buff 栏，再看倒计时和移除预测。分组只改变显示，实际占用的栏位数不变。
 
-| English | 简体中文 |
-| --- | --- |
-| <img src="docs/screenshots/screenshot_summon_prediction_v420_en.png" width="420" alt="Summon roster and removal prediction"> | <img src="docs/screenshots/screenshot_summon_prediction_v420_zh.png" width="420" alt="召唤物合集与移除预测"> |
+[**All v5 screenshots / 完整图册**](docs/screenshots/README.md) / [Earlier versions / 历史截图](docs/screenshots/v4/README.md)
 
-### Buff group hover / Buff 合集悬停查看
-
-| English | 简体中文 |
-| --- | --- |
-| <img src="docs/screenshots/screenshot_hud_regular_en.png" width="420" alt="Buff group hover"> | <img src="docs/screenshots/screenshot_hud_regular_zh.png" width="420" alt="Buff 合集悬停查看"> |
-
-### Group membership and management / 合集成员与搜索管理
+### The original Buff bar / 整理前的原生 Buff 栏
 
 | English | 简体中文 |
 | --- | --- |
-| <img src="docs/screenshots/screenshot_group_management_en.png" width="420" alt="Group membership and management"> | <img src="docs/screenshots/screenshot_group_management_zh.png" width="420" alt="合集成员与搜索管理"> |
+| <img src="docs/screenshots/v5/screenshot_native_buffs_en.png" width="420" alt="The original Buff bar"> | <img src="docs/screenshots/v5/screenshot_native_buffs_zh.png" width="420" alt="整理前的原生 Buff 栏"> |
 
-### Cross-mod read-only Status Panel / 跨模组状态面板
+### Grouped Buffs and minion slots / 整理后的召唤物合集与栏位统计
 
 | English | 简体中文 |
 | --- | --- |
-| <img src="docs/screenshots/screenshot_status_panel_en.png" width="420" alt="Cross-mod read-only Status Panel"> | <img src="docs/screenshots/screenshot_status_panel_zh.png" width="420" alt="跨模组状态面板"> |
+| <img src="docs/screenshots/v5/screenshot_summon_group_en.png" width="420" alt="Grouped Buffs and minion slots"> | <img src="docs/screenshots/v5/screenshot_summon_group_zh.png" width="420" alt="整理后的召唤物合集与栏位统计"> |
+
+### Remaining time and right-click hint / 剩余时间与右键取消提示
+
+| English | 简体中文 |
+| --- | --- |
+| <img src="docs/screenshots/v5/screenshot_buff_timers_en.png" width="420" alt="Remaining time and right-click hint"> | <img src="docs/screenshots/v5/screenshot_buff_timers_zh.png" width="420" alt="剩余时间与右键取消提示"> |
+
+### Predicted removal / 召唤物移除预测
+
+| English | 简体中文 |
+| --- | --- |
+| <img src="docs/screenshots/v5/screenshot_removal_prediction_en.png" width="420" alt="Predicted removal"> | <img src="docs/screenshots/v5/screenshot_removal_prediction_zh.png" width="420" alt="召唤物移除预测"> |
 
 ## 📦 Installation / 安装
 
@@ -249,7 +263,7 @@ Integrations are optional. / 联动功能按需使用。
 
 ## 💬 Feedback & credits / 反馈与致谢
 
-[GitHub Issues](https://github.com/AnakinHuang/SummonBuffManager/issues). Thanks to the tModLoader community and the authors of [Lan's Unlimited Buff Slots](https://github.com/Lanboost/TModLoader_LansUnlimitedBuffSlots), [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions), [Enhanced Buff Display](https://steamcommunity.com/sharedfiles/filedetails/?id=2863092349), [Quality of Terraria](https://github.com/487666123/ImproveGame) and other reviewed mods for inspiration and compatibility research. SBM is independently implemented; no third-party mod source or game artwork is bundled. / 感谢 tModLoader 社区及上述模组作者带来的启发与兼容性研究参考。SBM 独立实现，不打包第三方模组源码或游戏美术资源。See [references](docs/references.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) / 详见参考来源及第三方声明。
+[GitHub Issues](https://github.com/AnakinHuang/SummonBuffManager/issues). Thanks to the tModLoader community and the authors of [Lan's Unlimited Buff Slots](https://github.com/Lanboost/TModLoader_LansUnlimitedBuffSlots), [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions), [Enhanced Buff Display](https://steamcommunity.com/sharedfiles/filedetails/?id=2863092349), [Quality of Terraria](https://github.com/487666123/ImproveGame) and other reviewed mods for inspiration and compatibility research. I wrote SBM independently. It bundles no other mod source or game artwork. / 感谢 tModLoader 社区及上述模组作者带来的启发与兼容性研究参考。SBM 独立实现，不打包第三方模组源码或游戏美术资源。 See [references](docs/references.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) / 详见参考来源及第三方声明。
 
 ## 📜 License / 授权说明
 

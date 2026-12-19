@@ -20,4 +20,4 @@
 
 ## Repository About / 仓库简介
 
-Choose which minions to dismiss first, group your buffs and set the buff limit separately. / 自己定先换掉哪只召唤物，给 Buff 分组，单独调整 Buff 数量上限。
+Choose which minions go first. Group buffs, check timers and cancel removable effects from the HUD. / 自己选先换掉哪只召唤物。Buff 分组后照样能看倒计时、右键取消。

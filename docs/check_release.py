@@ -415,31 +415,9 @@ for collection_rel, collection_blob in {
     collection_raw = collection_path.read_bytes() if collection_path.is_file() else b""
     require(hashlib.sha1(b"blob " + str(len(collection_raw)).encode() + b"\0" + collection_raw).hexdigest() == collection_blob, "Collection artwork bytes: " + collection_rel)
 require(not (root / "assets/collection").exists() and not (root / "screenshots").exists(), "Collection/screenshot paths under docs")
-expected = {
-    "screenshot_summon_prediction_v420_en.png": "bf1896fee557edac4a146230205c6318bc94863e3de3bd175bd1ac060e707bb9",
-    "screenshot_summon_prediction_v420_zh.png": "8ebe82154a9aba89aaf89ac8d760bf0e2eb858cc8f787313bf9ed5b9867f7cb4",
-    "screenshot_hud_regular_en.png": "6cda0584121152f7b6716837d25d5502770bfe8afaa80566db7b0978cbe7b7ae",
-    "screenshot_hud_regular_zh.png": "ddf2e842818f6ca70bbee0b9a2680b8aa1bea3b5a2236be4155a8fbcee5cf2c3",
-    "screenshot_group_management_en.png": "1e4cb28e5bf544b4f392acc1963157654409cafa4ac863a56e2aa6079cd4aecf",
-    "screenshot_group_management_zh.png": "a91e6369829f6480dca85d8d75488e6e66dc29fcfd221d7537829efe29b5c736",
-    "screenshot_status_panel_en.png": "be42bc2681b55e7cfab9718bc116bcb626204fe695a3187f3bacb5b9ec6851d8",
-    "screenshot_status_panel_zh.png": "4039eeb8a8668c566e9e901ea3aefaa9396d6aef5b97a00208a12a32c1f8818f",
-}
-positions = []
-seen = set()
-for name, expected_digest in expected.items():
-    rel = "docs/screenshots/" + name
-    p = root / rel
-    raw = p.read_bytes() if p.is_file() else b""
-    digest = hashlib.sha256(raw).hexdigest()
-    require(raw[:8] == b"\x89PNG\r\n\x1a\n" and len(raw) >= 24 and
-            digest == expected_digest and digest not in seen and readme.count(rel) == 1,
-            "Selected screenshot bytes/reference " + rel)
-    seen.add(digest)
-    if rel in readme:
-        positions.append(readme.index(rel))
-require(len(positions) == len(expected) and positions == sorted(positions),
-        "Selected screenshot order (EN then ZH)")
+# Pin the gallery index, archive and both languages to the reviewed crops.
+require(hashlib.sha256((root / "docs/screenshots/manifest.json").read_bytes()).hexdigest() ==
+        "21a8265f9aac7881e72b6560a9bb257d8989a931b880eb1247e39e5a3bb27f91", "Reviewed screenshot manifest")
 workshop_text = read("description_workshop.txt")
 workshop_path = root / "description_workshop.txt"
 workshop_bytes = max(workshop_path.stat().st_size if workshop_path.is_file() else 0,
@@ -887,7 +865,7 @@ for rel, expected_blob in {
 require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
 from publication_contract import audit_publication
 publication_raw = (root / "docs/publication_contract.py").read_bytes()
-require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "bbba94853afcb1c7ef4e7ce4798b7c12b30e025f", "Canonical publication contract")
+require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "f3d8a41a26397fab9aaba490d71470d6d5102aa8", "Canonical publication contract")
 errors.extend(audit_publication(root, "SummonBuffManager"))
 for error in errors:
     print("ERROR:", error)
