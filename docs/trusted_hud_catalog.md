@@ -30,7 +30,7 @@ Sources:
 - https://steamcommunity.com/app/1281930/workshop/?l=english&language=czech
 - https://steamcommunity.com/workshop/browse/?appid=1281930&section=readytouseitems&requiredtags%5B%5D=Developer%27s+Choice (unavailable during audit)
 - https://steamcommunity.com/sharedfiles/filedetails/?id=2670628346
-- Each numeric ID above resolves via https://steamcommunity.com/sharedfiles/filedetails/?id=ID.
+- [Open the 93 Workshop entries / 查看 93 个创意工坊条目](compatibility.md#hud-whitelist)
 
 Runtime source of truth: NativeCompactPolicy.TrustedCatalog. The same string supplies TooltipArgs and exact catalog lookup. When the complete category inventory is obtained, update the catalog and pure tests/source provenance together. Never automatically trust new remote tags or infer internal names from display names. Local Workshop IDs are resolved from tML's reviewed WorkshopHelper.GetPublishIdLocal metadata API (internal reflection, fail closed); direct reviewed Mod names remain supported. Only audited outer target admission is widened, not arbitrary drawing callbacks. Verify on the target runtime; no blanket compatibility guarantee.
 
@@ -118,7 +118,7 @@ I checked eight more Workshop items myself, and community players tested them in
 
 Fargo's Souls and Thorium were already on the list. SBM matches entries by Workshop ID, not by display name. The whitelist only covers HUD changes SBM has checked; it doesn't mean every feature of these mods or every AQoL combination is supported.
 
-这次我亲自核对了八个新增 Workshop 条目，也有社区玩家帮忙实机测试。加上原有的 85 项，白名单现在共有 93 个唯一 Workshop ID。Fargo's Souls 和 Thorium 原本就在名单里。
+这次我亲自核对了八个新增 Workshop 条目，也有社区玩家帮忙实机测试。加上原有的 85 项，白名单现在共有 93 个唯一 Workshop ID。Fargo 魂灵和瑟银原本就在名单里。
 
 | 新增条目 | Workshop ID |
 | --- | ---: |
@@ -131,4 +131,4 @@ Fargo's Souls and Thorium were already on the list. SBM matches entries by Works
 | [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200) | 3449149200 |
 | [Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) | 3449158983 |
 
-Fargo's Souls 和 Thorium 原本就在名单里。SBM 按 Workshop ID 识别名单项目，不会只凭显示名称判断。白名单只涉及 SBM 已检查过的 HUD 改动，不代表这些模组的所有功能或所有 AQoL 组合都受支持。
+SBM 按 Workshop ID 识别名单项目，不会只凭显示名称判断。白名单只涉及 SBM 已检查过的 HUD 改动，不代表这些模组的所有功能或所有 AQoL 组合都受支持。
