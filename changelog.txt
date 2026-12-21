@@ -1,3 +1,17 @@
+v5.0.2 - Project Zenith on the Buff Bar
+
+- Project Zenith joins the 94-entry HUD whitelist. Run /sbmhud trusted 8 to find it. Both local and Workshop copies are recognized.
+- The five Zenith armor indicators now follow armor grouping. Splitting armor from accessories keeps them together. Grouping leaves your set bonuses and right-click rules intact.
+
+v5.0.2 - 天顶套的五个状态图标
+
+- 天顶计划成为 HUD 白名单第 94 项，本地版和工坊版均可识别。输入 /sbmhud trusted 8 即可查看。
+- 天顶套的五个状态图标现在跟随盔甲分组。将盔甲与饰品拆分后，五个图标仍归在一起。分组不改变套装效果和右键取消规则。
+
+Compatibility / 模组兼容 https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/compatibility.md
+Artwork / 美术设计 https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/artwork.md
+Project Zenith / 天顶计划 https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726
+
 v5.0.1 - Buff Timers and Right-Click Hints
 
 - Hover over a group or open it to see how long each timed buff has left.

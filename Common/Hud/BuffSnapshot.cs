@@ -174,6 +174,13 @@ internal static class BuffSnapshot
         foreach (ModBuff buff in ModContent.GetContent<ModBuff>())
         {
             string identity = buff.GetType().FullName;
+            // ZenithStatus.Refresh maintains precisely these five armor indicators.
+            // Keep the HUD whitelist independent of classification and cancellation.
+            if (buff.Mod.Name == "ProjectZenith" && BuffClassification.ZenithArmorStatus(identity))
+            {
+                reviewed[buff.Type] = BuffKind.Armor;
+                continue;
+            }
             if (buff.Mod.Name == "StarsAbove")
             {
                 if (StarsSummons.Contains(identity)) reviewed[buff.Type] = BuffKind.Summon;

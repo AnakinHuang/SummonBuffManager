@@ -417,7 +417,7 @@ for collection_rel, collection_blob in {
 require(not (root / "assets/collection").exists() and not (root / "screenshots").exists(), "Collection/screenshot paths under docs")
 # Pin the gallery index, archive and both languages to the reviewed crops.
 require(hashlib.sha256((root / "docs/screenshots/manifest.json").read_bytes()).hexdigest() ==
-        "21a8265f9aac7881e72b6560a9bb257d8989a931b880eb1247e39e5a3bb27f91", "Reviewed screenshot manifest")
+        "a2fb969f3a9c2cd81821ac68c4ac5aedb9f020307ca40650c22f9cdd4bd16fc9", "Reviewed screenshot manifest")
 workshop_text = read("description_workshop.txt")
 workshop_path = root / "description_workshop.txt"
 workshop_bytes = max(workshop_path.stat().st_size if workshop_path.is_file() else 0,
@@ -598,30 +598,36 @@ require("capacityCheckedConfig = config;" in system and "capacityCheckedRevision
         "E.4-r1 independent capacity observation")
 catalog_text = compact_policy.split("internal const string TrustedCatalog =", 1)[1].split("internal const string TrustedCatalogCommand", 1)[0]
 catalog_ids = re.findall(r"\((\d+)(?:\|[^)]*)?\)", catalog_text)
-require(len(catalog_ids) == len(set(catalog_ids)) == 93 and
+require(len(catalog_ids) == len(set(catalog_ids)) == 94 and
         set(["2567580488","2782337219","2906451681","2982372319","3044249615","3055383223","3449149200","3449158983"]).issubset(catalog_ids),
         "E.4-r1 approved catalog exact unique Workshop identities")
 require("Unexpected E.4-r1 hardening cases: {passed}/31" in read("docs/native_hud_layout_tests.cs.txt") and
         "Unexpected capacity observation cases: {passed}/9" in read("docs/minion_policy_tests.cs.txt"),
         "E.4-r1 regression fixtures")
+require(catalog_text.count("(3860534726|ProjectZenith)") == 1 and
+        '3860534726UL => "ProjectZenith"' in read("Common/UI/TooltipCatalogPager.cs"),
+        "PZ Workshop ID and exact local alias in catalog and rich captions")
+require('buff.Mod.Name == "ProjectZenith" && BuffClassification.ZenithArmorStatus(identity)' in read("Common/Hud/BuffSnapshot.cs")
+        and 'Unexpected Project Zenith cases: {passed}/6' in read("docs/native_hud_layout_tests.cs.txt"),
+        "Scoped Zenith armor display classification and tests")
 catalog_doc = read("docs/trusted_hud_catalog.md")
 compat_doc = read("docs/compatibility.md")
-require("93-entry" in catalog_doc and "93 unique Workshop IDs" in catalog_doc and
+require("94-entry" in catalog_doc and "94 unique Workshop IDs" in catalog_doc and
         all(token in catalog_doc for token in ("2567580488", "2782337219", "2906451681", "2982372319",
             "3044249615", "3055383223", "3449149200", "3449158983")),
         "E.4-r1 current catalog history and eight added Workshop IDs")
-require("93 entries" in compat_doc and "All 93 entries" in compat_doc and
+require("94 entries" in compat_doc and "All 94 entries" in compat_doc and
         "I've checked all ten of these Workshop items myself" in compat_doc and
         all(name in readme for name in ("Fargo's Enemy Modifiers", "Fargo's Music Mod",
             "Fargo's Soul Mod Extras", "Calamity - Fargo's Souls DLC", "the Thorium & More Add-ons translation patch",
             "瑟银&更多附属汉化补丁(繁体暂时停更)", "Spirit Classic", "Spirit Reforged", "Spirit Music Mod")),
         "E.4-r1 bilingual compatibility scope and README summary")
-require("93 entries" in read("description.txt") and "93-entry list" in read("description_workshop.txt") and
-        "93-entry HUD whitelist" in read("RELEASE_NOTES.md"),
+require("94 entries" in read("description.txt") and "94-entry list" in read("description_workshop.txt") and
+        "94-entry HUD whitelist" in read("RELEASE_NOTES.md"),
         "E.4-r1 in-game and Workshop description count alignment")
 require("only covers SBM's own Buff bar" in read("description_workshop.txt") and
         "只用于 SBM 自己的 Buff 栏" in read("description_workshop.txt"),
-        "Workshop description limits the 93-entry list to SBM HUD integration")
+        "Workshop description limits the 94-entry list to SBM HUD integration")
 # SBM's own presentation-only status Buff uses the existing native action path.
 own_status = read("Common/Status/SummonManagerStatusSystem.cs")
 own_buff = read("Common/Status/SummonManagerStatusBuff.cs")
@@ -865,7 +871,7 @@ for rel, expected_blob in {
 require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
 from publication_contract import audit_publication
 publication_raw = (root / "docs/publication_contract.py").read_bytes()
-require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "bf2950c9a9d8a89f8aee82e9b5fee786c597b09a", "Canonical publication contract")
+require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "8669cd97eba78b44ba661fcae95836d95f88257d", "Canonical publication contract")
 errors.extend(audit_publication(root, "SummonBuffManager"))
 for error in errors:
     print("ERROR:", error)

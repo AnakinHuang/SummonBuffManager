@@ -303,6 +303,11 @@ internal readonly record struct BuffDecision(BuffKind Kind, string Reason, RuleM
 
 internal static class BuffClassification
 {
+    internal static bool ZenithArmorStatus(string identity) => identity is
+        "ProjectZenith.Buffs.ZenithWard" or "ProjectZenith.Buffs.ZenithDodge" or
+        "ProjectZenith.Buffs.ZenithGrace" or "ProjectZenith.Buffs.ZenithApparition" or
+        "ProjectZenith.Buffs.RiftCooldown";
+
     // An explicit subtype replaces the generic request, not competing explicit rules.
     internal static (int Count, BuffKind Kind) ManualCategory(bool positive, bool summon,
         bool equipment, bool mount, bool armor, bool accessory, bool placeable)

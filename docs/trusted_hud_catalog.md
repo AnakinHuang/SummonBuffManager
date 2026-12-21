@@ -1,10 +1,16 @@
 # Trusted HUD catalog / HUD 兼容白名单
 
-Use `/sbmhud trusted [page]` to browse the current **93-entry HUD whitelist** (12 entries per page). It includes [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072), [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) and [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368). The sections below record how the list grew; older counts remain historical. See the [compatibility guide](compatibility.md) and [HUD settings](../README.md) for current details.
+Use `/sbmhud trusted [page]` to browse the current **94-entry HUD whitelist** (12 entries per page). It includes [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072), [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) and [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368). The sections below record how the list grew; older counts remain historical. See the [compatibility guide](compatibility.md) and [HUD settings](../README.md) for current details.
 
 Safe mode never switches to SBM's layout automatically. Default mode only switches when the whitelist is on and every relevant HUD change SBM detects comes from a listed mod. Experimental mode lets you try SBM's layout with other mods manually. Some mods draw icons in ways SBM can't detect, so overlaps can still happen even with the whitelist on.
 
-用 `/sbmhud trusted [页码]` 查看当前 **93 项 HUD 白名单**，每页 12 项。名单包含 [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)、[Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) 和 [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368)。下方保留历次扩展记录，旧数量均对应当时的版本。详见[兼容说明](compatibility.md)及[HUD 设置](../README.md)。安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且 SBM 检测到的相关 HUD 改动都来自名单内的模组时，才会自动切换。实验性模式可以手动尝试其他模组。部分模组会用 SBM 无法识别的方式绘制图标，因此即使开启白名单，也可能出现重叠。
+用 `/sbmhud trusted [页码]` 查看当前 **94 项 HUD 白名单**，每页 12 项。名单包含 [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)、[Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) 和 [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368)。下方保留历次扩展记录，旧数量均对应当时的版本。详见[兼容说明](compatibility.md)及[HUD 设置](../README.md)。安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且 SBM 检测到的相关 HUD 改动都来自名单内的模组时，才会自动切换。实验性模式可以手动尝试其他模组。部分模组会用 SBM 无法识别的方式绘制图标，因此即使开启白名单，也可能出现重叠。
+
+## v5.0.2 / Project Zenith 天顶计划
+
+[Project Zenith](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726) joins the 93 previous entries on page 8 of `/sbmhud trusted 8`. The same row covers Workshop ID `3860534726` and the local mod name `ProjectZenith`. The full list contains 94 unique Workshop IDs. A matching display name alone has no effect.
+
+[天顶计划](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726) 是第 94 项。在游戏中输入 `/sbmhud trusted 8` 即可查看。工坊 ID `3860534726` 与内部名 `ProjectZenith` 共用一项。仅显示名称相同的模组不会自动加入。
 
 ## First review / 首次核对 (2026-12-07)
 

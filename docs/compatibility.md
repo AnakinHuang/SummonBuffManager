@@ -35,7 +35,7 @@ I've tested the five QoL tools with [Fargo's Souls](https://steamcommunity.com/s
 
 ### 🛠️ Specific integrations
 
-- **Project Zenith** - Change supported values with LMC. To use EVS invisibility settings while phased, opt in under Project Zenith local settings. If a status icon disappears, check the equipment group in SBM and any hide rules in Quality of Terraria.
+- **[Project Zenith](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726)** - Change supported values with LMC. To use EVS invisibility settings while phased, opt in under Project Zenith local settings. If a status icon disappears, check the equipment group in SBM and any hide rules in Quality of Terraria.
 
 - **Which preset is active?** Check the Status Buff. [MSL](https://steamcommunity.com/sharedfiles/filedetails/?id=3849511589) counts recyclers in your inventory, Void Vault (even when closed) and enabled accessory and vanity accessory slots on your current loadout. A spare in any of those slots brings you back to Default. Items inside [AccBag](https://steamcommunity.com/sharedfiles/filedetails/?id=3631557282), in other loadouts or on your cursor don't count.
 - **Editing in [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384)** - Choose the preset to edit, then carry its recycler to try it. Resetting in LMC resets the visible controls for the selected preset. The native reset clears all five presets on that page.
@@ -45,6 +45,7 @@ I've tested the five QoL tools with [Fargo's Souls](https://steamcommunity.com/s
 
 - [Quality of Terraria](https://steamcommunity.com/sharedfiles/filedetails/?id=2797518634): [SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) supports the Hide option and automatic switching between the regular and equipment Buff pages.
 - [Wing Slot Extra](https://steamcommunity.com/sharedfiles/filedetails/?id=2597324266) and [Shoe Slot](https://github.com/stormytuna/ShoeSlot). Both work with [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) visibility controls. With Wing Slot Extra 1.4.9, EVS may skip vanity accessory bonuses in Standard Mode. The combination of **Enable full functionality mode** and **Allow extra modded equipment effects** uses a different path. Read the warnings before changing either setting.
+- **Super Armor Pocket icons** show the toggle state of the stored leggings. This includes the flying carpet on Auric Tesla Cuisses, the Catalyst upgrade and the movement toggle on [Zenith Greaves](https://github.com/AnakinHuang/ProjectZenith).
 - **Vortex stealth** works in a complete set, including a Super Armor Pocket. If you bind the [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072) armor set key and want to keep double-tapping, enable the double-tap option in Calamity instead of leaving it on Auto. Your own character can stay visible while stealthed.
 - [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136): [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) avoids double-applying bonuses it can verify Antisocial already handles.
 - With [Multiple Armor Sets Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166) 1.2.1, turn on both vanity set bonuses and extra modded equipment effects in [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368), even for vanilla sets. If [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136) 1.7 handles vanity armor, its own switch is enough. Armor bags keep their stacking rules.
@@ -84,7 +85,7 @@ I've tested the five QoL tools with [Fargo's Souls](https://steamcommunity.com/s
 
 ### 🛠️ 已有的适配
 
-- **天顶计划** - 可用 LMC 调整支持的数值。想让星璇虚化沿用 EVS 的隐身透明度，可在天顶计划的本地设置里开启联动。找不到套装状态图标时，先查看 SBM 的装备合集与 QoT 的隐藏规则。
+- **[天顶计划](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726)** - 可用 LMC 调整支持的数值。想让星璇虚化沿用 EVS 的隐身透明度，可在天顶计划的本地设置里开启联动。找不到套装状态图标时，先查看 SBM 的装备合集与 QoT 的隐藏规则。
 
 - **怎么又回到默认预设了？** 先看状态 Buff，再检查背包、虚空袋和当前配装里可用的饰品栏、时装饰品栏。回收器只留一个，关着的虚空袋也算。放在 [AccBag](https://steamcommunity.com/sharedfiles/filedetails/?id=3631557282) 里、其他配装上或拿在鼠标上的都不算。
 - **用 [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) 调预设** - 先选要编辑的预设，带上对应的回收器就能试手感。LMC 恢复默认值时会重置可见选项，预设只重置正在编辑的那套。原生配置整页重置会把这一页的五套预设一起还原。
@@ -94,6 +95,7 @@ I've tested the five QoL tools with [Fargo's Souls](https://steamcommunity.com/s
 
 - [Quality of Terraria（更好的体验）](https://steamcommunity.com/sharedfiles/filedetails/?id=2797518634)：[SBM](https://steamcommunity.com/sharedfiles/filedetails/?id=3854022157) 支持它的隐藏选项，并可在常规页和装备页之间自动切换。
 - [Wing Slot Extra（翅膀栏）](https://steamcommunity.com/sharedfiles/filedetails/?id=2597324266) 和 [Shoe Slot（鞋靴栏）](https://github.com/stormytuna/ShoeSlot) 均可配合 [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) 控制外观。安装翅膀栏 1.4.9 时，EVS 标准模式下的时装饰品加成可能不生效。同时开启「启用完整功能模式」和「允许模组装备特殊效果」时不受这项检查限制。更改前请先看两项设置的风险提示。
+- **超级盔甲袋图标**会显示袋内护腿的实际开关状态，包括古圣金源与金源+腿甲的飞毯，以及[天顶护胫](https://github.com/AnakinHuang/ProjectZenith)的移动开关。
 - **星璇潜行**也能在超级盔甲袋里生效，三件要放在同一个袋里。已绑定[灾厄](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)套装键，还想用双击？把灾厄的套装双击选项从自动改为开启。潜行时能看见自己，可能是因为设了隐身时的自身不透明度。
 - [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136)：[EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) 会避开已确认由它处理的加成，不重复计算。
 - 装了 [Multiple Armor Sets Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3721245166) 1.2.1 后，用 [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) 管时装盔甲时，请同时开启「启用时装盔甲套装奖励」和「允许模组装备特殊效果」，原版套装也一样。交给 [Antisocial](https://steamcommunity.com/sharedfiles/filedetails/?id=2564872136) 1.7 时，只需打开它的「时装栏盔甲」。盔甲包仍按自己的设置叠加。
@@ -116,18 +118,22 @@ I've tested the five QoL tools with [Fargo's Souls](https://steamcommunity.com/s
 
 ## 🛡️ SBM HUD whitelist / HUD 兼容白名单
 
-SBM's HUD whitelist currently has **93 entries**. SBM uses it to decide when it can use its grouped Buff bar layout. The list only covers SBM's HUD handling; it doesn't mean every feature of the listed mods works with every AQoL mod. None of the listed mods are required. Safe mode never switches to SBM's layout automatically. In Default mode, automatic switching is allowed only when the whitelist is on and every relevant HUD change SBM detects comes from a listed mod. You can try other mods manually in Experimental mode.
+SBM's HUD whitelist currently has **94 entries**. SBM uses it to decide when it can use its grouped Buff bar layout. The list only covers SBM's HUD handling; it doesn't mean every feature of the listed mods works with every AQoL mod. None of the listed mods are required. Safe mode never switches to SBM's layout automatically. In Default mode, automatic switching is allowed only when the whitelist is on and every relevant HUD change SBM detects comes from a listed mod. You can try other mods manually in Experimental mode.
 
-SBM 的 HUD 白名单现有 **93 项**，用于判断什么时候可以使用自己的 Buff 分组布局。它只涉及 SBM 自己的 HUD 兼容处理，不代表名单中模组的所有功能都与 AQoL 全系列适配。名单里的模组都不是前置，按需安装即可。安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且 SBM 检测到的相关 HUD 改动都来自名单内的模组时，才会自动切换。实验性模式可以手动尝试其他模组。
+SBM 的 HUD 白名单现有 **94 项**，用于判断什么时候可以使用自己的 Buff 分组布局。它只涉及 SBM 自己的 HUD 兼容处理，不代表名单中模组的所有功能都与 AQoL 全系列适配。名单里的模组都不是前置，按需安装即可。安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且 SBM 检测到的相关 HUD 改动都来自名单内的模组时，才会自动切换。实验性模式可以手动尝试其他模组。
 
-I've checked all ten of these Workshop items myself, and community players have tested them in game too: [Fargo's Souls Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Fargo's Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2782337219), [Fargo's Soul Mod Extras](https://steamcommunity.com/sharedfiles/filedetails/?id=2906451681), [Fargo's Enemy Modifiers](https://steamcommunity.com/sharedfiles/filedetails/?id=2567580488), [Calamity - Fargo's Souls DLC](https://steamcommunity.com/sharedfiles/filedetails/?id=3044249615), [Thorium Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416), [the Thorium & More Add-ons translation patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3055383223), [Spirit Classic](https://steamcommunity.com/sharedfiles/filedetails/?id=2982372319), [Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) and [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200). Fargo's Souls and Thorium were already on the list; the other eight bring it from 85 to 93 entries.
+I've checked all ten of these Workshop items myself, and community players have tested them in game too: [Fargo's Souls Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Fargo's Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2782337219), [Fargo's Soul Mod Extras](https://steamcommunity.com/sharedfiles/filedetails/?id=2906451681), [Fargo's Enemy Modifiers](https://steamcommunity.com/sharedfiles/filedetails/?id=2567580488), [Calamity - Fargo's Souls DLC](https://steamcommunity.com/sharedfiles/filedetails/?id=3044249615), [Thorium Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416), [the Thorium & More Add-ons translation patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3055383223), [Spirit Classic](https://steamcommunity.com/sharedfiles/filedetails/?id=2982372319), [Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) and [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200). Fargo's Souls and Thorium were already listed. The other eight brought the count to 93.
 
-这十项我都亲自核对过，也有社区玩家帮忙实机测试：[Fargo 魂灵](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Fargo's Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2782337219)、[Fargo's Soul Mod Extras](https://steamcommunity.com/sharedfiles/filedetails/?id=2906451681)、[Fargo's Enemy Modifiers](https://steamcommunity.com/sharedfiles/filedetails/?id=2567580488)、[Calamity - Fargo's Souls DLC](https://steamcommunity.com/sharedfiles/filedetails/?id=3044249615)、[Thorium Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416)、[瑟银&更多附属汉化补丁(繁体暂时停更)](https://steamcommunity.com/sharedfiles/filedetails/?id=3055383223)、[Spirit Classic](https://steamcommunity.com/sharedfiles/filedetails/?id=2982372319)、[Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) 和 [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200)。Fargo's Souls 和 Thorium 原本就在名单里，另外八项是这次新增的，白名单也从 85 项增加到 93 项。
+这十项我都亲自核对过，也有社区玩家帮忙实机测试：[Fargo 魂灵](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Fargo's Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2782337219)、[Fargo's Soul Mod Extras](https://steamcommunity.com/sharedfiles/filedetails/?id=2906451681)、[Fargo's Enemy Modifiers](https://steamcommunity.com/sharedfiles/filedetails/?id=2567580488)、[Calamity - Fargo's Souls DLC](https://steamcommunity.com/sharedfiles/filedetails/?id=3044249615)、[Thorium Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416)、[瑟银&更多附属汉化补丁(繁体暂时停更)](https://steamcommunity.com/sharedfiles/filedetails/?id=3055383223)、[Spirit Classic](https://steamcommunity.com/sharedfiles/filedetails/?id=2982372319)、[Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) 和 [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200)。Fargo's Souls 和 Thorium 原本就在名单里，另外八项加入后，白名单从 85 项增至 93 项。
+
+[Project Zenith](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726) is entry 94. SBM 5.0.2 recognizes the Workshop ID and the exact local mod name `ProjectZenith`. The five armor indicators follow your armor grouping settings. The whitelist controls HUD compatibility separately.
+
+[天顶计划](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726) 是第 94 项。SBM 5.0.2 可按工坊 ID 或本地模组内部名 `ProjectZenith` 识别。天顶套的五个状态图标按盔甲分组设置显示。白名单开关单独决定 HUD 兼容处理。
 
 Use `/sbmhud trusted [page]` in game to browse the list, 12 entries per page. / 游戏内输入 `/sbmhud trusted [页码]` 查看名单，每页 12 项。
 
 <details>
-<summary>📋 All 93 entries / 展开完整白名单（93 项）</summary>
+<summary>📋 All 94 entries / 展开完整白名单（94 项）</summary>
 
 | # | Mod / 模组 | Workshop ID |
 | ---: | --- | ---: |
@@ -224,6 +230,7 @@ Use `/sbmhud trusted [page]` in game to browse the list, 12 entries per page. / 
 | 91 | [Opacity & Transparency Controller](https://steamcommunity.com/sharedfiles/filedetails/?id=3850014669) | 3850014669 |
 | 92 | [Live Mod Config 模组实时配置器](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) | 3850561384 |
 | 93 | [Equipment & Vanity Switch 装备与时装切换器](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) | 3854015368 |
+| 94 | [Project Zenith 天顶计划](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726) | 3860534726 |
 
 </details>
 
