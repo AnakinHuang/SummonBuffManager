@@ -871,7 +871,7 @@ for rel, expected_blob in {
 require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
 from publication_contract import audit_publication
 publication_raw = (root / "docs/publication_contract.py").read_bytes()
-require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "8669cd97eba78b44ba661fcae95836d95f88257d", "Canonical publication contract")
+require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "f2171468bc2e1ea73d55b32aad58642fa540db26", "Canonical publication contract")
 errors.extend(audit_publication(root, "SummonBuffManager"))
 for error in errors:
     print("ERROR:", error)
