@@ -19,16 +19,16 @@ Ever summoned one more minion and lost your favorite? Pick which one goes first,
 [/list]
 
 [h2]🎮 Getting Started[/h2]
-Right-click a group, search for a buff, then right-click its icon to cancel it if allowed. Turning off Show usage hints leaves timers visible. Check /sbmhud stats, /bsmstatus or /sbmhud trusted. FILO is the default removal order.
+Right-click a group, search for a buff, then right-click its icon to cancel it if allowed. Turning off Show usage hints leaves timers visible. Check /sbmhud stats, /bsmstatus or /sbmhud trusted 10 for the last page. FILO is the default removal order.
 
-The five Zenith status icons follow armor grouping.
+The five Zenith icons follow armor grouping. Split Thorium armor and accessory buffs. Fargo's Prime Staff goes with summons and the King Slime medallion with accessories.
 
 [h2]🛠️ Stability & Compatibility[/h2]
 Match versions on clients and server. Host protection starts on. Special, unknown and excluded summons keep normal behavior. If installed, [url=https://github.com/tieeeeen1994/tModLoader-FIFO-Minions]FIFO Minions[/url] handles staff replacements. SBM adds no minion slots and leaves AI and damage unchanged; grouping only changes display.
 
 Back up characters and worlds before lowering capacity. Experimental exact capacity starts on. Reload and match active limits on clients and server. Unsupported loaders may fail to load. With exact capacity off, other mods can set a higher limit or remove buffs.
 
-Safe never switches automatically. Default switches only if the whitelist is on and covers all detected HUD changes. Experimental lets you try other mods manually. Unsupported layouts stay native. The 94-entry list only covers SBM's own Buff bar. No dependencies.
+Safe never switches automatically. Default needs an enabled whitelist covering all detected HUD changes. Experimental is manual. Unsupported layouts stay native. The 118-entry list only covers SBM's own Buff bar. No dependencies.
 [hr][/hr]
 [h1]🇨🇳 召唤与Buff管理器[/h1]
 [b]你的召唤物，你的 Buff，由你掌控。[/b]
@@ -51,22 +51,20 @@ Safe never switches automatically. Default switches only if the whitelist is on 
 [/list]
 
 [h2]🎮 使用方式[/h2]
-右键打开合集，搜到想取消的 Buff，再右键它的图标。关掉「显示使用提示」仍能看倒计时。用 /sbmhud stats 看统计，/bsmstatus 查容量，/sbmhud trusted 看白名单。默认后召先移。
+右键打开合集，搜到想取消的 Buff，再右键它的图标。关掉「显示使用提示」仍能看倒计时。用 /sbmhud stats 看统计，/bsmstatus 查容量，/sbmhud trusted 10 查末页。默认后召先移。
 
-天顶套的五个状态图标归入盔甲组。
+天顶套的五个状态归盔甲组。瑟银的套装和饰品状态可以分开看。法狗的机械骷髅王法杖归召唤组，史莱姆王勋章归饰品组。
 
 [h2]🛠️ 稳定性与兼容性[/h2]
-联机双方要装相同版本，房主保护默认开启。特殊、无法识别和已排除的召唤物照常处理。装了 [url=https://github.com/tieeeeen1994/tModLoader-FIFO-Minions]FIFO Minions[/url] 后，用召唤杖换掉哪只由它决定。SBM 不增加召唤栏，不改 AI 和伤害；分组只改变显示。
+联机双方要装相同版本，房主保护默认开启。特殊、无法识别和已排除的召唤物照常处理。装了 [url=https://github.com/tieeeeen1994/tModLoader-FIFO-Minions]FIFO Minions[/url] 后，用召唤杖换掉哪只由它决定。SBM 不增加召唤栏，AI 和伤害照旧，分组只改显示。
 
 调低容量前请备份角色和世界。强制容量默认开启，改完要重载并确认联机双方实际容量一致。版本不兼容时可能加载失败。关闭强制容量后会保留其他模组要求的更高上限；其他模组仍可能自行移除 Buff。
 
-安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且检测到的相关 HUD 扩展都在名单里时，才会自动切换。实验性模式可手动尝试其他模组；不支持的布局仍保留游戏原样。94 项白名单只用于 SBM 自己的 Buff 栏，完整名单见下方链接。无需前置模组。
+安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且检测到的相关 HUD 扩展都在名单里时，才会自动切换。实验性模式可手动尝试其他模组；不支持的布局仍保留游戏原样。118 项白名单只用于 SBM 自己的 Buff 栏，完整名单见 GitHub 兼容说明。无需前置模组。
 [hr][/hr]
 [b]HUD whitelist / HUD 白名单[/b]: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735]Fargo's Souls[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072]Calamity（灾厄）[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416]Thorium（瑟银）[/url].
 
-[h2]💬 Project Links / 项目链接[/h2]
-💻 [url=https://github.com/AnakinHuang/SummonBuffManager]GitHub / 源码[/url]
-🧩 [url=https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/compatibility.md]Compatibility / 兼容[/url] / 🎨 [url=https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/artwork.md]Artwork / 美术[/url]
+💬 [url=https://github.com/AnakinHuang/SummonBuffManager]GitHub - Guides & Feedback / 指南与反馈[/url]
 
 [h2]🧩 Anakin's QoL Collection / 同系列模组[/h2]
 🔗 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850056975]Collection / 创意工坊合集[/url]

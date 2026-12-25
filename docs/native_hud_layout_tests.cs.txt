@@ -532,9 +532,9 @@ if (passed != 8) throw new Exception($"Unexpected Semantic and gem icon policy c
 Console.WriteLine($"Semantic and gem icon policy: {passed}/8 PASS");
 
 passed = 0;
-Check("HUD catalog has 94 unique Workshop IDs including EVS and PZ", NativeCompactPolicy.TrustedCatalog.Split('\n').Length == 94 &&
+Check("HUD catalog has 118 unique Workshop IDs including EVS and PZ", NativeCompactPolicy.TrustedCatalog.Split('\n').Length == 118 &&
     NativeCompactPolicy.TrustedCatalog.Split('\n').Select(line => line.Substring(line.LastIndexOf('(') + 1).TrimEnd(')').Split('|')[0])
-        .Where(key => ulong.TryParse(key, out _)).Distinct().Count() == 94 &&
+        .Where(key => ulong.TryParse(key, out _)).Distinct().Count() == 118 &&
     NativeCompactPolicy.TrustedCatalogOwner("EquipmentVanitySwitch", 0) && NativeCompactPolicy.TrustedCatalogOwner("EVS", 3854015368UL));
 Check("approved installed and additional choice IDs", NativeCompactPolicy.TrustedCatalogOwner("CalamityMod", 2824688072UL) && NativeCompactPolicy.TrustedCatalogOwner("FargowiltasSouls", 2815540735UL) && NativeCompactPolicy.TrustedCatalogOwner("ThoriumMod", 2909886416UL) && NativeCompactPolicy.TrustedCatalogOwner("DialogueTweak", 2563815443UL) && NativeCompactPolicy.TrustedCatalogOwner("ExampleMod", 2615761271UL));
 Check("canonical reviewed aliases retain numeric identity", NativeCompactPolicy.TrustedCatalogOwner("ImproveGame", 0) && NativeCompactPolicy.TrustedCatalogOwner("QoT", 2797518634UL) && NativeCompactPolicy.TrustedCatalogOwner("ZenithArmor", 0) && NativeCompactPolicy.TrustedCatalogOwner("HighFPSSupport", 0));
@@ -567,7 +567,7 @@ Check("Zenith display names and lookalikes are not aliases",
     new[] { "Project Zenith", "天顶计划", "ProjectZenithExtra", "projectzenith", "3860534726" }
         .All(name => !NativeCompactPolicy.TrustedCatalogOwner(name, 0)));
 Check("Zenith last chat page", NativeCompactPolicy.TrustedCatalog.Split('\n')
-    .Skip(7 * NativeCompactPolicy.TrustedPageSize).Last() == zenithRow);
+    .Skip(9 * NativeCompactPolicy.TrustedPageSize).Take(NativeCompactPolicy.TrustedPageSize).Last() == zenithRow);
 Check("Zenith rich text preserves numeric and local identity",
     TooltipCatalogPage.Decorate(zenithRow, "[c/83E5E5:Project] [c/E3C989:Zenith]").EndsWith(" (3860534726|ProjectZenith)"));
 Check("Five Zenith armor status identities", new[] { "ZenithWard", "ZenithDodge", "ZenithGrace", "ZenithApparition", "RiftCooldown" }
@@ -578,20 +578,76 @@ Check("No blanket Zenith or third-party classification",
 if (passed != 6) throw new Exception($"Unexpected Project Zenith cases: {passed}/6.");
 Console.WriteLine($"Project Zenith HUD and equipment: {passed}/6 PASS");
 
+
+passed = 0;
+var verifiedBuilds = new (string Mod, string Version, Guid Module, ulong Id)[]
+{
+    ("AdvancedWorldGen", "3.1.7.10", new Guid("8ae1a443-504c-44b4-8ed1-26384c0a8361"), 2562968836UL),
+    ("CheatExtensions", "0.1.7.6", new Guid("9cf41fe3-77b2-43b4-9dd5-197142af282f"), 2564381975UL),
+    ("Fargowiltas", "3.4.0.4", new Guid("b82e5ef0-16f1-4f79-a438-3427b3c678cc"), 2570931073UL),
+    ("FargoSeeds", "1.0.2", new Guid("26c89317-e0cc-4eee-99d5-73bb22ddc17f"), 2802867430UL),
+    ("FargowiltasSouls", "2.0.0.9", new Guid("83211c96-6118-402b-82c3-554a0aaea9ed"), 2815540735UL),
+    ("CalamityMod", "2.2.4", new Guid("7614607c-68d0-4303-b15c-f81f41595072"), 2824688072UL),
+    ("CatalystMod", "1.1.8", new Guid("70aa8ca8-f99b-4523-b1da-9dfa750d00b5"), 2838015851UL),
+    ("FasterUI", "1.0.1", new Guid("86a35064-aab3-490f-aee4-f4184497ad59"), 2890863160UL),
+    ("ThoriumMod", "1.7.3.0", new Guid("b0517a20-b0d8-44ed-9b3f-201a0acccf3a"), 2909886416UL),
+    ("ConciseModList", "1.4.3.3", new Guid("3345b458-8f44-48f7-8eee-0eb3912970b4"), 3001692619UL),
+    ("BInfoAcc", "1.2.2.17", new Guid("6308f43f-7482-4dda-bbd8-534f6f5e8268"), 3026604494UL),
+    ("FargowiltasCrossmod", "1.3", new Guid("c5a125de-7be7-4269-b099-6bece24f1e3a"), 3044249615UL),
+    ("TepigCore", "1.0.2", new Guid("9da94cac-3d07-4bfb-b5f1-d8d084a6169b"), 3175563903UL),
+    ("Terratweaks", "1.6.6.5", new Guid("6e9e8cac-839d-4249-8d97-a179df5a15e6"), 3175569149UL),
+    ("Luminance", "1.0.14", new Guid("bc59d7c8-7225-4673-8112-a2654cdc9f3f"), 3222493606UL),
+    ("ModFolder", "0.7.3.2", new Guid("927ac661-cbe5-4ad6-9584-f1be304f0f06"), 3299699015UL),
+    ("fgpt", "0.99", new Guid("17455aac-1a53-4d96-aa4a-586177df6cd0"), 3349758108UL),
+    ("AutoReforge", "1.0.9", new Guid("0b00617b-e6fb-44a1-b02c-fb78a85f5301"), 3443694510UL),
+    ("WeaponOutLite", "2.0.2", new Guid("b32f6ac0-5eff-4955-bac1-9e9e52c34811"), 3455924006UL),
+    ("Daybreak", "2.4.1", new Guid("bb5aaef1-e0dd-4d8e-bd26-7370d1bace50"), 3478363753UL),
+    ("WeaponOutLiteCN", "1.2.1.1", new Guid("b1db4e5a-99de-463a-b741-0dae8f79f969"), 3488801006UL),
+    ("CharCreationPreset", "0.1.1.2", new Guid("a3a554b8-a88e-42fe-8299-17b2a5e50f27"), 3493069544UL),
+    ("AccBag", "1.161", new Guid("d3ade7b6-bb10-4fa2-ad86-3bd107c3989a"), 3631557282UL),
+    ("MagicStorageModListTweaks", "1.0.1", new Guid("c4c98d90-ed1f-4701-9738-589daa9816b2"), 3732711988UL),
+    ("SettingsOverhaul", "1.1.0", new Guid("eaa6fd55-d622-4768-aa96-aa437b2d1cc6"), 3751487992UL),
+    ("MagicStorageEnhanced", "1.0.0", new Guid("e958a69f-5496-4f70-b0fd-d0646fdf3a5a"), 3767720306UL),
+    ("tOptimization", "0.41.1", new Guid("c47fbe28-f3de-439d-be0b-1253b925bd90"), 3785078221UL),
+    ("TerraPlayerBot", "1.0.11", new Guid("57046482-f1b2-437c-875d-3c9e9a42ef30"), 3817076614UL),
+    ("BossFocus", "1.1.2", new Guid("45f308cc-672a-4637-aa23-4f294baf0a60"), 3858586480UL),
+};
+foreach (var copy in verifiedBuilds)
+{
+    Check("Published identity " + copy.Mod, NativeCompactPolicy.TrustedCatalogOwner(copy.Mod, copy.Id));
+    Check("Verified local release " + copy.Mod, ReviewedHudCopies.Resolve(0, copy.Mod, copy.Version, copy.Module) == copy.Id);
+    Check("Reject missing local metadata " + copy.Mod, !NativeCompactPolicy.TrustedCatalogOwner(copy.Mod, 0) &&
+        ReviewedHudCopies.Resolve(0, copy.Mod, copy.Version, Guid.Empty) == 0 &&
+        ReviewedHudCopies.Resolve(0, copy.Mod, "0", copy.Module) == 0 &&
+        ReviewedHudCopies.Resolve(0, copy.Mod+"X", copy.Version, copy.Module) == 0);
+    Check("Keep conflicting publication " + copy.Mod, ReviewedHudCopies.Resolve(9999999999UL, copy.Mod, copy.Version, copy.Module) == 9999999999UL);
+}
+Check("Crossover default preserves mixed gate", !NativeCompactPolicy.TryExtensionScope(HudCompatibilityMode.Default, false, false));
+Check("Crossover safe never elevates", !NativeCompactPolicy.TryExtensionScope(HudCompatibilityMode.Conservative, true, false));
+Check("Crossover reviewed scope admitted", NativeCompactPolicy.TryExtensionScope(HudCompatibilityMode.Default, true, false));
+Check("Do not reclassify a Thorium debuff", BuffClassification.CrossoverStatus("ThoriumMod", "1.7.3.0", "ThoriumMod.Buffs.Corporeal") == null);
+Check("Do not reclassify another owner", BuffClassification.CrossoverStatus("Other", "1.7.3.0", "ThoriumMod.Buffs.DepthDiverAura") == null);
+Check("Do not trust future builds", BuffClassification.CrossoverStatus("ThoriumMod", "1.7.4", "ThoriumMod.Buffs.DepthDiverAura") == null);
+Check("Thorium armor set", BuffClassification.CrossoverStatus("ThoriumMod", "1.7.3.0", "ThoriumMod.Buffs.DepthDiverAura") == BuffKind.Armor);
+Check("Fargo Prime minion", BuffClassification.CrossoverStatus("FargowiltasSouls", "2.0.0.9",
+    "FargowiltasSouls.Content.Patreon.Purified.PrimeMinionBuff") == BuffKind.Summon);
+if (passed != 124) throw new Exception($"Unexpected crossover HUD coverage: {passed}/124.");
+Console.WriteLine($"Crossover HUD coverage: {passed}/124 PASS");
+
 passed = 0;
 var r8Catalog = NativeCompactPolicy.TrustedCatalog.Split('\n');
 var r8Page = new TooltipCatalogPage(r8Catalog);
-Check("catalog first page and dynamic count", r8Page.Page == 1 && r8Page.Count == 94 && r8Page.PageCount == 24 && r8Page.Text.Contains(r8Catalog[0]) && r8Page.Text.Contains(r8Catalog[3]) && !r8Page.Text.Contains(r8Catalog[4]));
+Check("catalog first page and dynamic count", r8Page.Page == 1 && r8Page.Count == 118 && r8Page.PageCount == 30 && r8Page.Text.Contains(r8Catalog[0]) && r8Page.Text.Contains(r8Catalog[3]) && !r8Page.Text.Contains(r8Catalog[4]));
 r8Page.Move(-1);
 Check("catalog clamps first page", r8Page.Page == 1);
 for (int i = 0; i < 30; i++) r8Page.Move(1);
-Check("catalog clamps last partial page", r8Page.Page == 24 && r8Page.Text.Contains(r8Catalog[92]) && r8Page.Text.Contains(r8Catalog[93]) && !r8Page.Text.Contains(r8Catalog[91]));
+Check("catalog clamps last partial page", r8Page.Page == 30 && r8Page.Text.Contains(r8Catalog[116]) && r8Page.Text.Contains(r8Catalog[117]) && !r8Page.Text.Contains(r8Catalog[115]));
 r8Page.Move(-1);
-Check("catalog previous page", r8Page.Page == 23 && r8Page.Text.Contains(r8Catalog[88]));
+Check("catalog previous page", r8Page.Page == 29 && r8Page.Text.Contains(r8Catalog[112]));
 r8Page.Resize(2);
-Check("catalog constrained viewport preserves anchor", r8Page.PageCount == 47 && r8Page.Page == 45 && r8Page.Text.Contains(r8Catalog[88]));
+Check("catalog constrained viewport preserves anchor", r8Page.PageCount == 59 && r8Page.Page == 57 && r8Page.Text.Contains(r8Catalog[112]));
 r8Page.Resize(1);
-Check("catalog single entry pagination", r8Page.PageCount == 94 && r8Page.Page == 89 && r8Page.Text.Contains(r8Catalog[88]));
+Check("catalog single entry pagination", r8Page.PageCount == 118 && r8Page.Page == 113 && r8Page.Text.Contains(r8Catalog[112]));
 Check("catalog metadata rejects empty and markup", !TooltipCatalogPage.Valid(Array.Empty<string>()) && !TooltipCatalogPage.Valid(new[] { "[i:1]" }) && !TooltipCatalogPage.Valid(new[] { "a\nb" }));
 var r8Mutable = new[] { "original", "second" };
 var r8Isolated = new TooltipCatalogPage(r8Mutable);

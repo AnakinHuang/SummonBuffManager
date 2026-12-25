@@ -1,5 +1,19 @@
 # 📋 Changelog
 
+## 5.1.0 - A Shared Buff Bar
+
+- The HUD whitelist grows from 94 to 118 entries. The 24 additions include DAYBREAK, Luminance, Fargo's Best of Both Worlds and Hide Projectiles & Effects. Use /sbmhud trusted 10 to see the last page.
+- Local copies of reviewed builds can match their Workshop entries even without Workshop metadata. Unknown builds keep the existing fallback.
+- Three Thorium armor effects and three accessory effects now follow their equipment groups. Fargo's Prime Staff follows summons, while the Fallen King's medallion follows accessories. Slot costs and right-click rules stay the same.
+
+### 🇨🇳 中文更新日志
+
+- HUD 白名单从 94 项扩至 118 项，新增 DAYBREAK、Luminance、Fargo's Best of Both Worlds、Hide Projectiles & Effects 等 24 项。输入 /sbmhud trusted 10 可查看最后一页。
+- 本地副本缺少工坊信息时，SBM 可按已核对的构建识别来源。未识别的版本沿用原有回退规则。
+- 瑟银的三种套装状态和三种饰品状态分别归入盔甲组与饰品组。法狗的机械骷髅王召唤状态归入召唤组，史莱姆王勋章效果归入饰品组。召唤栏位消耗和右键取消规则保持不变。
+
+[🧩 Compatibility / 模组兼容](https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/compatibility.md) / [🎨 Artwork / 美术设计](https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/artwork.md) / [🎮 Project Zenith / 天顶计划](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726)
+
 ## 5.0.2 - Project Zenith on the Buff Bar
 
 - Project Zenith joins the 94-entry HUD whitelist. Run /sbmhud trusted 8 to find it. Both local and Workshop copies are recognized.

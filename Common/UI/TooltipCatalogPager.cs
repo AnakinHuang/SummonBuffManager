@@ -72,7 +72,8 @@ internal sealed class TooltipCatalogPager
         var ids = new Dictionary<string, ulong>(StringComparer.Ordinal);
         foreach (Mod mod in ModLoader.Mods)
         {
-            ulong id = PublishId(mod);
+            ulong id = SummonBuffManager.Common.Hud.ReviewedHudCopies.Resolve(PublishId(mod),
+                mod.Name, mod.Version.ToString(), mod.Code?.ManifestModule.ModuleVersionId ?? Guid.Empty);
             ids[mod.Name] = id;
             if (id == 0) continue;
             if (!local.TryAdd(id, mod)) ambiguous.Add(id);

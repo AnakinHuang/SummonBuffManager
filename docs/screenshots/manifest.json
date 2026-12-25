@@ -85,7 +85,25 @@
     "v5/screenshot_summon_group_zh.png": "61ef7700bbef060c504d280083d8151ef8483e8f5555c4277391b04d3a4ccfd3",
     "v5/screenshot_summon_priority_en.png": "3a43635fe9b106dd37b9da5a5ca81cb152fa555d0ccbfa60fefd062ebdb9890c",
     "v5/screenshot_summon_priority_zh.png": "de64420fa6ac03d66ab7d3da5b522b7a698fe5629deffc73a26fd32139200054",
-    "v5/update/dark.svg": "63362cd19ae5063bbf321a1fab26152e507b5cc1948bf1276e97cbe98e59ac89",
-    "v5/update/light.svg": "87f30cdc9e564b4ae5a6e1083ed73d5ce539683c06568d923c9fdc4886ebdc72"
-  }
+    "v5/update/dark.svg": "65c775e3f6e9d4af1698bb1c386873af65ea18fcd4da1b49dbd12e4ebd47759f",
+    "v5/update/light.svg": "fe2bd2ae144c1cd0b986e20adc3bf83a1bd34f81bbb2b43d2a5d346e53f93d58",
+    "v5_1/screenshot_timers_en_01.png": "537a5ae78461181c82836b97986ed7ecab667254042bf1f461794f96f54b7910",
+    "v5_1/screenshot_timers_zh_01.png": "910851180fb73f47d1d2a2700eee3b13a14ea637fa1208b3cb0652b337d74916",
+    "v5_1/screenshot_whitelist_en_02.png": "bc662e14523bc1d873ef9697e0ec32dcf5493d40cf8fff4e19a33ea84ec2cc1c",
+    "v5_1/screenshot_whitelist_zh_02.png": "04af78b7e0b560ae3d9c0e244acaba805439124b21e6fb215702ecaf900bef39",
+    "v5_1/screenshot_statistics_en_03.png": "393711d3d25537f7b11dcf4d1801c1915bc59d5bb4a06226fb7beb94e0a1d9e2",
+    "v5_1/screenshot_statistics_zh_03.png": "824d3f95f2bc9fd117cb3e4d09137a54a236aef29a0b0cca6ef87e9c5a543db0",
+    "v5_1/screenshot_hud_en_04.png": "2b7eb4039111e844cbdc4ff3120c3dabd3ce235a5e4100f59880f981f58df608",
+    "v5_1/screenshot_hud_zh_04.png": "f777e90b018ff4d24db56fb2beb11b145f463889ada596ce48edd2ed7092b255"
+  },
+  "v5_1": [
+    "screenshot_timers_en_01.png",
+    "screenshot_timers_zh_01.png",
+    "screenshot_whitelist_en_02.png",
+    "screenshot_whitelist_zh_02.png",
+    "screenshot_statistics_en_03.png",
+    "screenshot_statistics_zh_03.png",
+    "screenshot_hud_en_04.png",
+    "screenshot_hud_zh_04.png"
+  ]
 }

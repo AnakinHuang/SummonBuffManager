@@ -26,6 +26,7 @@ with tempfile.TemporaryDirectory(prefix="sbm_native_hud_layout_tests_") as direc
     shutil.copyfile(root / "Common/Hud/NativeHudLayoutPlanner.cs", p / "NativeHudLayoutPlanner.cs")
     shutil.copyfile(root / "Common/Hud/NativeVisibilityPlanner.cs", p / "NativeVisibilityPlanner.cs")
     shutil.copyfile(root / "Common/Hud/NativeCompactPolicy.cs", p / "NativeCompactPolicy.cs")
+    shutil.copyfile(root / "Common/Hud/ReviewedHudCopies.cs", p / "ReviewedHudCopies.cs")
     shutil.copyfile(root / "Common/Hud/GroupTooltipLayout.cs", p / "GroupTooltipLayout.cs")
     shutil.copyfile(root / "Common/Hud/GroupManagementLayout.cs", p / "GroupManagementLayout.cs")
     shutil.copyfile(root / "Common/Hud/StatusBuffPolicy.cs", p / "StatusBuffPolicy.cs")

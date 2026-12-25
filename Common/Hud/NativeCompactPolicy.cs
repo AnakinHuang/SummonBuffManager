@@ -201,10 +201,12 @@ internal static class NativeCompactPolicy
     internal const string TrustedCatalog =
         "• Summoners' Association (2561619075)\n" +
         "• Better Zoom (2562953970)\n" +
+        "• Advanced World Generation (2562968836)\n" +
         "• Magic Storage (2563309347)\n" +
         "• Cheat Sheet (2563784437)\n" +
         "• Dialogue Panel Rework (2563815443)\n" +
         "• The Stars Above (2563862309)\n" +
+        "• Cheat Extensions for Hero's/Cheat Sheet (2564381975)\n" +
         "• HP Awareness (2564503881)\n" +
         "• HERO's Mod (2564645933)\n" +
         "• Antisocial (2564872136)\n" +
@@ -230,6 +232,7 @@ internal static class NativeCompactPolicy
         "• Colored Damage Types (2793782057)\n" +
         "• Gravitation Don't Flip the Screen (2793971101)\n" +
         "• Quality of Terraria / 更好的体验 (2797518634|ImproveGame)\n" +
+        "• Fargo's Best of Both Worlds (2802867430)\n" +
         "• Equipment Modifiers & Reforging (2805399398)\n" +
         "• Player Swap (2806899404)\n" +
         "• Shared World Map (2815010161)\n" +
@@ -249,11 +252,13 @@ internal static class NativeCompactPolicy
         "• Aimbot (2831179995)\n" +
         "• Wikithis (2832487441)\n" +
         "• Exotic Life Fruits (2836321449)\n" +
+        "• Catalyst Mod (2838015851)\n" +
         "• Basic Automated (Vein) Mining (2838188064)\n" +
         "• WorldGen Previewer (2843258712)\n" +
         "• Chinese Patch for Fargo's Mutant Mod & Fargo's Souls Mod (2847120725)\n" +
         "• Snatcher from AlchemistNPC (2859362196)\n" +
         "• Smarter Cursor (2877850919)\n" +
+        "• Faster UI (2890863160)\n" +
         "• Fargo's Soul Mod Extras (2906451681)\n" +
         "• absoluteAquarian Utilities (2908170107)\n" +
         "• Thorium Mod (2909886416)\n" +
@@ -263,11 +268,13 @@ internal static class NativeCompactPolicy
         "• Spirit Classic (2982372319)\n" +
         "• Extra Accessory Slot (2984386500)\n" +
         "• In-game Translate (3001536716)\n" +
+        "• Concise Mods List (3001692619)\n" +
         "• Disable Meteor Dropping (3009011436)\n" +
         "• Bank Buttons (3010989007)\n" +
         "• True Tooltips (3014421997)\n" +
         "• Magic Builder (3024322683)\n" +
         "• Magic Storage Pinyin Search (3025497808)\n" +
+        "• Block's Info Accessories (3026604494)\n" +
         "• Zenith Armor (3036601662|ZenithArmor)\n" +
         "• Calamity - Fargo's Souls DLC (3044249615)\n" +
         "• Cursor Indicator (3045309304)\n" +
@@ -278,20 +285,37 @@ internal static class NativeCompactPolicy
         "• Generated Housing (3141716573)\n" +
         "• InfraSonic (3148310222)\n" +
         "• Ultimate Potions-汉化 (3170319792)\n" +
+        "• Lurrae's Core Mod (3175563903)\n" +
+        "• Terratweaks (3175569149)\n" +
         "• MooMoo's MegaMap (3213525145)\n" +
+        "• Luminance (3222493606)\n" +
         "• Armor Pockets (3241704749)\n" +
         "• Off Hand Slot (3293218222)\n" +
+        "• Mod Folder System (3299699015)\n" +
+        "• 环境瓶 (3349758108)\n" +
         "• SilkyUI (3403460014)\n" +
         "• BetterChatBox (3429640606)\n" +
         "• Surge Protector 电涌保护器 (3434540432)\n" +
+        "• Auto Reforge Plus (3443694510)\n" +
         "• Spirit Music Mod (3449149200)\n" +
         "• Spirit Reforged (3449158983)\n" +
+        "• WeaponOut Lite (3455924006)\n" +
+        "• DAYBREAK (3478363753)\n" +
+        "• WeaponOutLite-个人汉化 (3488801006)\n" +
+        "• 角色创建预设CharCreationPreset (3493069544)\n" +
         "• ExoticFruits汉化 (3542415511)\n" +
         "• Liquid Slopes Patch (3567964103)\n" +
-        "• Movement Speed Limiter 移动速度限制器 (3849511589)\n" +
-        "• Projectile Summon & Effect Opacity Controller (3850014669)\n" +
-        "• Live Mod Config 模组实时配置器 (3850561384)\n" +
+        "• ACCBag饰品包 (3631557282)\n" +
+        "• Magic Storage - Mod List Tweaks (3732711988)\n" +
+        "• Settings Overhaul (3751487992)\n" +
+        "• Magic Storage Enhanced (3767720306)\n" +
+        "• tOptimization (3785078221)\n" +
+        "• TerraPlayerBot (3817076614)\n" +
+        "• Movement Speed Limiter 移动速度限制器 (3849511589|MovementSpeedLimiter)\n" +
+        "• Opacity & Transparency Controller 透明度控制器 (3850014669|ProjectileEffectOpacity)\n" +
+        "• Live Mod Config 模组实时配置器 (3850561384|LiveModConfig)\n" +
         "• Equipment & Vanity Switch 装备与时装切换器 (3854015368|EquipmentVanitySwitch)\n" +
+        "• Hide Projectiles & Effects (Client-Side Lag Reducer) (3858586480)\n" +
         "• Project Zenith 天顶计划 (3860534726|ProjectZenith)";
 
     internal const string TrustedCatalogCommand = "/sbmhud trusted [page]";

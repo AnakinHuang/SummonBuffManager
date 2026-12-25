@@ -226,7 +226,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     }
 
     // Local tML metadata only, once per owner per installation. No Steam
-    // request or reflection into third-party code; missing metadata fails closed.
+    // request or third-party callbacks. Unknown local modules stay unlisted.
     private static bool TrustedOuterOwner(NativeHookIdentity identity, Dictionary<string, bool> cache, Action<string> log)
     {
         if (!identity.AssemblyMatches || string.IsNullOrEmpty(identity.Mod)) return false;
@@ -246,11 +246,13 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                     if (method.Invoke(null, args) is true && args[1] is ulong id)
                     {
                         workshopId = id;
-                        trusted = NativeCompactPolicy.TrustedCatalogOwner(identity.Mod, id);
                     }
                 }
             }
-            catch (Exception) { trusted = false; }
+            catch (Exception) { workshopId = 0; }
+            workshopId = ReviewedHudCopies.Resolve(workshopId, owner.Name, owner.Version.ToString(),
+                owner.Code?.ManifestModule.ModuleVersionId ?? Guid.Empty);
+            trusted = NativeCompactPolicy.TrustedCatalogOwner(identity.Mod, workshopId);
         }
         cache[identity.Mod] = trusted;
         log($"[SBM][HUD][COMPACT] catalog-owner={identity.Mod} workshopId={workshopId} trusted={trusted}");

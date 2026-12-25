@@ -417,7 +417,7 @@ for collection_rel, collection_blob in {
 require(not (root / "assets/collection").exists() and not (root / "screenshots").exists(), "Collection/screenshot paths under docs")
 # Pin the gallery index, archive and both languages to the reviewed crops.
 require(hashlib.sha256((root / "docs/screenshots/manifest.json").read_bytes()).hexdigest() ==
-        "a2fb969f3a9c2cd81821ac68c4ac5aedb9f020307ca40650c22f9cdd4bd16fc9", "Reviewed screenshot manifest")
+        "d2028702201a414ce6d71f679c7b0e5a1dbedfd4f0638ce12f33e398988cd683", "Reviewed screenshot manifest")
 workshop_text = read("description_workshop.txt")
 workshop_path = root / "description_workshop.txt"
 workshop_bytes = max(workshop_path.stat().st_size if workshop_path.is_file() else 0,
@@ -598,7 +598,18 @@ require("capacityCheckedConfig = config;" in system and "capacityCheckedRevision
         "E.4-r1 independent capacity observation")
 catalog_text = compact_policy.split("internal const string TrustedCatalog =", 1)[1].split("internal const string TrustedCatalogCommand", 1)[0]
 catalog_ids = re.findall(r"\((\d+)(?:\|[^)]*)?\)", catalog_text)
-require(len(catalog_ids) == len(set(catalog_ids)) == 94 and
+# Compare the runtime keys against the linked additions and the published build pins.
+addition_rows = re.findall(r"(?m)^\| [^\n]+? \| `([^|`]+)` \| ([0-9.]+) \| \[(\d+)\]\(https://steamcommunity\.com/sharedfiles/filedetails/\?id=(\d+)\) \|$",
+                           read("docs/trusted_hud_catalog.md"))
+reviewed = read("Common/Hud/ReviewedHudCopies.cs")
+require(len(addition_rows) == len({row[2] for row in addition_rows}) == 24 and
+        all(wid == linked and wid in catalog_ids and
+            re.search(r'\("' + re.escape(name) + r'", "' + re.escape(ver) + r'", "[a-f0-9-]{36}"\) => ' + wid + r'UL,', reviewed)
+            for name, ver, wid, linked in addition_rows),
+        "All 24 additional Workshop IDs, versions and exact local identities")
+require("ReviewedHudCopies.Resolve(" in compact and "ReviewedHudCopies.Resolve(" in read("Common/UI/TooltipCatalogPager.cs"),
+        "Runtime owner and native tooltip use the same local identity resolver")
+require(len(catalog_ids) == len(set(catalog_ids)) == 118 and
         set(["2567580488","2782337219","2906451681","2982372319","3044249615","3055383223","3449149200","3449158983"]).issubset(catalog_ids),
         "E.4-r1 approved catalog exact unique Workshop identities")
 require("Unexpected E.4-r1 hardening cases: {passed}/31" in read("docs/native_hud_layout_tests.cs.txt") and
@@ -612,22 +623,22 @@ require('buff.Mod.Name == "ProjectZenith" && BuffClassification.ZenithArmorStatu
         "Scoped Zenith armor display classification and tests")
 catalog_doc = read("docs/trusted_hud_catalog.md")
 compat_doc = read("docs/compatibility.md")
-require("94-entry" in catalog_doc and "94 unique Workshop IDs" in catalog_doc and
+require("118-entry" in catalog_doc and "118 unique Workshop IDs" in catalog_doc and
         all(token in catalog_doc for token in ("2567580488", "2782337219", "2906451681", "2982372319",
             "3044249615", "3055383223", "3449149200", "3449158983")),
         "E.4-r1 current catalog history and eight added Workshop IDs")
-require("94 entries" in compat_doc and "All 94 entries" in compat_doc and
+require("118 entries" in compat_doc and "All 118 entries" in compat_doc and
         "I've checked all ten of these Workshop items myself" in compat_doc and
         all(name in readme for name in ("Fargo's Enemy Modifiers", "Fargo's Music Mod",
             "Fargo's Soul Mod Extras", "Calamity - Fargo's Souls DLC", "the Thorium & More Add-ons translation patch",
             "瑟银&更多附属汉化补丁(繁体暂时停更)", "Spirit Classic", "Spirit Reforged", "Spirit Music Mod")),
         "E.4-r1 bilingual compatibility scope and README summary")
-require("94 entries" in read("description.txt") and "94-entry list" in read("description_workshop.txt") and
-        "94-entry HUD whitelist" in read("RELEASE_NOTES.md"),
+require("118 entries" in read("description.txt") and "118-entry list" in read("description_workshop.txt") and
+        "118-entry HUD whitelist" in read("RELEASE_NOTES.md"),
         "E.4-r1 in-game and Workshop description count alignment")
 require("only covers SBM's own Buff bar" in read("description_workshop.txt") and
         "只用于 SBM 自己的 Buff 栏" in read("description_workshop.txt"),
-        "Workshop description limits the 94-entry list to SBM HUD integration")
+        "Workshop description limits the 118-entry list to SBM HUD integration")
 # SBM's own presentation-only status Buff uses the existing native action path.
 own_status = read("Common/Status/SummonManagerStatusSystem.cs")
 own_buff = read("Common/Status/SummonManagerStatusBuff.cs")
@@ -871,7 +882,7 @@ for rel, expected_blob in {
 require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
 from publication_contract import audit_publication
 publication_raw = (root / "docs/publication_contract.py").read_bytes()
-require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "4b5c59ac1e3cb8d0ee1e06f2478cbce6ff7a005d", "Canonical publication contract")
+require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "c62d58f20e6afc7c8d3266c45edb6ffda6cc040d", "Canonical publication contract")
 errors.extend(audit_publication(root, "SummonBuffManager"))
 for error in errors:
     print("ERROR:", error)

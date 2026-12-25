@@ -1,14 +1,62 @@
 # Trusted HUD catalog / HUD 兼容白名单
 
-Use `/sbmhud trusted [page]` to browse the current **94-entry HUD whitelist** (12 entries per page). It includes [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072), [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) and [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368). The sections below record how the list grew; older counts remain historical. See the [compatibility guide](compatibility.md) and [HUD settings](../README.md) for current details.
+Use `/sbmhud trusted [page]` to browse the current **118-entry HUD whitelist** (12 entries per page). It includes [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072), [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) and [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368). The sections below record how the list grew; older counts remain historical. See the [compatibility guide](compatibility.md) and [HUD settings](../README.md) for current details.
 
 Safe mode never switches to SBM's layout automatically. Default mode only switches when the whitelist is on and every relevant HUD change SBM detects comes from a listed mod. Experimental mode lets you try SBM's layout with other mods manually. Some mods draw icons in ways SBM can't detect, so overlaps can still happen even with the whitelist on.
 
-用 `/sbmhud trusted [页码]` 查看当前 **94 项 HUD 白名单**，每页 12 项。名单包含 [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)、[Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) 和 [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368)。下方保留历次扩展记录，旧数量均对应当时的版本。详见[兼容说明](compatibility.md)及[HUD 设置](../README.md)。安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且 SBM 检测到的相关 HUD 改动都来自名单内的模组时，才会自动切换。实验性模式可以手动尝试其他模组。部分模组会用 SBM 无法识别的方式绘制图标，因此即使开启白名单，也可能出现重叠。
+用 `/sbmhud trusted [页码]` 查看当前 **118 项 HUD 白名单**，每页 12 项。名单包含 [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)、[Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) 和 [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368)。下方保留历次扩展记录，旧数量均对应当时的版本。详见[兼容说明](compatibility.md)及[HUD 设置](../README.md)。安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且 SBM 检测到的相关 HUD 改动都来自名单内的模组时，才会自动切换。实验性模式可以手动尝试其他模组。部分模组会用 SBM 无法识别的方式绘制图标，因此即使开启白名单，也可能出现重叠。
 
-## v5.0.2 / Project Zenith 天顶计划
+## v5.1.0 / 扩展兼容
 
-[Project Zenith](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726) joins the 93 previous entries on page 8 of `/sbmhud trusted 8`. The same row covers Workshop ID `3860534726` and the local mod name `ProjectZenith`. The full list contains 94 unique Workshop IDs. A matching display name alone has no effect.
+[测试范围、组合限制与上机验收 / Test coverage, limitations and acceptance](validation_v5.1.0.md)
+
+The catalog has 118 unique Workshop IDs across 10 chat pages. Run `/sbmhud trusted 10` for the last page. Native settings and Live Mod Config use the same rows and resize the tooltip pages for the available space.
+
+当前共 118 个工坊 ID，聊天列表分 10 页。输入 `/sbmhud trusted 10` 可查看最后一页。原生设置和 LMC 读取同一份名单，按显示空间分页。
+
+The table records the 24 additions and the builds reviewed. For copies without Workshop metadata, SBM checks the exact internal name, version and assembly module ID. A published ID takes precedence. A match permits the existing HUD checks to proceed. It never enables a mod, cancels a buff or authorizes a summon replacement.
+
+下表列出本次新增的 24 项和核对版本。缺少工坊信息的本地副本按内部名、版本和程序集模块 ID 三项匹配，已有工坊 ID 时优先使用。名单只用于 HUD 检查，玩家的启用列表、Buff 取消权限和召唤替换规则保持原样。
+
+| Mod / 模组 | Internal name / 内部名 | Version / 版本 | Workshop ID |
+| --- | --- | --- | --- |
+| Advanced World Generation | `AdvancedWorldGen` | 3.1.7.10 | [2562968836](https://steamcommunity.com/sharedfiles/filedetails/?id=2562968836) |
+| Cheat Extensions for Hero's/Cheat Sheet | `CheatExtensions` | 0.1.7.6 | [2564381975](https://steamcommunity.com/sharedfiles/filedetails/?id=2564381975) |
+| Fargo's Best of Both Worlds | `FargoSeeds` | 1.0.2 | [2802867430](https://steamcommunity.com/sharedfiles/filedetails/?id=2802867430) |
+| Catalyst Mod | `CatalystMod` | 1.1.8 | [2838015851](https://steamcommunity.com/sharedfiles/filedetails/?id=2838015851) |
+| Faster UI | `FasterUI` | 1.0.1 | [2890863160](https://steamcommunity.com/sharedfiles/filedetails/?id=2890863160) |
+| Concise Mods List | `ConciseModList` | 1.4.3.3 | [3001692619](https://steamcommunity.com/sharedfiles/filedetails/?id=3001692619) |
+| Block's Info Accessories | `BInfoAcc` | 1.2.2.17 | [3026604494](https://steamcommunity.com/sharedfiles/filedetails/?id=3026604494) |
+| Lurrae's Core Mod | `TepigCore` | 1.0.2 | [3175563903](https://steamcommunity.com/sharedfiles/filedetails/?id=3175563903) |
+| Terratweaks | `Terratweaks` | 1.6.6.5 | [3175569149](https://steamcommunity.com/sharedfiles/filedetails/?id=3175569149) |
+| Luminance | `Luminance` | 1.0.14 | [3222493606](https://steamcommunity.com/sharedfiles/filedetails/?id=3222493606) |
+| Mod Folder System | `ModFolder` | 0.7.3.2 | [3299699015](https://steamcommunity.com/sharedfiles/filedetails/?id=3299699015) |
+| 环境瓶 | `fgpt` | 0.99 | [3349758108](https://steamcommunity.com/sharedfiles/filedetails/?id=3349758108) |
+| Auto Reforge Plus | `AutoReforge` | 1.0.9 | [3443694510](https://steamcommunity.com/sharedfiles/filedetails/?id=3443694510) |
+| WeaponOut Lite | `WeaponOutLite` | 2.0.2 | [3455924006](https://steamcommunity.com/sharedfiles/filedetails/?id=3455924006) |
+| DAYBREAK | `Daybreak` | 2.4.1 | [3478363753](https://steamcommunity.com/sharedfiles/filedetails/?id=3478363753) |
+| WeaponOutLite-个人汉化 | `WeaponOutLiteCN` | 1.2.1.1 | [3488801006](https://steamcommunity.com/sharedfiles/filedetails/?id=3488801006) |
+| 角色创建预设CharCreationPreset | `CharCreationPreset` | 0.1.1.2 | [3493069544](https://steamcommunity.com/sharedfiles/filedetails/?id=3493069544) |
+| ACCBag饰品包 | `AccBag` | 1.161 | [3631557282](https://steamcommunity.com/sharedfiles/filedetails/?id=3631557282) |
+| Magic Storage - Mod List Tweaks | `MagicStorageModListTweaks` | 1.0.1 | [3732711988](https://steamcommunity.com/sharedfiles/filedetails/?id=3732711988) |
+| Settings Overhaul | `SettingsOverhaul` | 1.1.0 | [3751487992](https://steamcommunity.com/sharedfiles/filedetails/?id=3751487992) |
+| Magic Storage Enhanced | `MagicStorageEnhanced` | 1.0.0 | [3767720306](https://steamcommunity.com/sharedfiles/filedetails/?id=3767720306) |
+| tOptimization | `tOptimization` | 0.41.1 | [3785078221](https://steamcommunity.com/sharedfiles/filedetails/?id=3785078221) |
+| TerraPlayerBot | `TerraPlayerBot` | 1.0.11 | [3817076614](https://steamcommunity.com/sharedfiles/filedetails/?id=3817076614) |
+| Hide Projectiles & Effects (Client-Side Lag Reducer) | `BossFocus` | 1.1.2 | [3858586480](https://steamcommunity.com/sharedfiles/filedetails/?id=3858586480) |
+
+| Source / 来源 | Display group / 显示分组 | Buffs / 状态 |
+| --- | --- | --- |
+| Thorium 1.7.3.0 | Armor / 盔甲 | ValadiumSetBuff, DepthDiverAura, TemplarSetBuff |
+| Thorium 1.7.3.0 | Accessories / 饰品 | AquaticAptitude, ProtectiveEnergy, TerrariumDefenderBuff |
+| Fargo's Souls 2.0.0.9 | Accessories / 饰品 | KingSlimeMinionBuff |
+| Fargo's Souls 2.0.0.9 | Summons / 召唤 | PrimeMinionBuff |
+
+These display rules check native flags and exact types. The Prime Staff's primary projectile has zero template slots. SBM leaves unverified remaining capacity unknown. / 以上分类检查原生标记和完整类型。机械骷髅王主弹幕的模板占栏为 0，无法核实的剩余召唤容量仍显示未知。
+
+## v5.0.2 / Project Zenith 天顶计划 (historical / 历史记录)
+
+[Project Zenith](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726) joins the 93 previous entries on page 8 of `/sbmhud trusted 8`. The same row covers Workshop ID `3860534726` and the local mod name `ProjectZenith`. That release contained 94 unique Workshop IDs. A matching display name alone has no effect.
 
 [天顶计划](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726) 是第 94 项。在游戏中输入 `/sbmhud trusted 8` 即可查看。工坊 ID `3860534726` 与内部名 `ProjectZenith` 共用一项。仅显示名称相同的模组不会自动加入。
 
@@ -36,7 +84,7 @@ Sources:
 - https://steamcommunity.com/app/1281930/workshop/?l=english&language=czech
 - https://steamcommunity.com/workshop/browse/?appid=1281930&section=readytouseitems&requiredtags%5B%5D=Developer%27s+Choice (unavailable during audit)
 - https://steamcommunity.com/sharedfiles/filedetails/?id=2670628346
-- [Open the 93 Workshop entries / 查看 93 个创意工坊条目](compatibility.md#hud-whitelist)
+- [Open the current Workshop entries / 查看当前创意工坊条目](compatibility.md#hud-whitelist)
 
 Runtime source of truth: NativeCompactPolicy.TrustedCatalog. The same string supplies TooltipArgs and exact catalog lookup. When the complete category inventory is obtained, update the catalog and pure tests/source provenance together. Never automatically trust new remote tags or infer internal names from display names. Local Workshop IDs are resolved from tML's reviewed WorkshopHelper.GetPublishIdLocal metadata API (internal reflection, fail closed); direct reviewed Mod names remain supported. Only audited outer target admission is widened, not arbitrary drawing callbacks. Verify on the target runtime; no blanket compatibility guarantee.
 

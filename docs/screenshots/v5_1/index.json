@@ -1,0 +1,101 @@
+{
+  "version": "5.1.0",
+  "screens": [
+    {
+      "path": "screenshot_timers_en_01.png",
+      "sha256": "537a5ae78461181c82836b97986ed7ecab667254042bf1f461794f96f54b7910",
+      "source_sha256": "7171be02273e2b36593f4577d032ae86ea670a3e069f8ed383b08b9d6ca479ec",
+      "caption": "Buff details",
+      "crop_whxy": [
+        900,
+        586,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "screenshot_timers_zh_01.png",
+      "sha256": "910851180fb73f47d1d2a2700eee3b13a14ea637fa1208b3cb0652b337d74916",
+      "source_sha256": "427bc153cf41eebb9d57efa28a8e05eda3fdd32e91775180361130a7f05d02f3",
+      "caption": "增益详情",
+      "crop_whxy": [
+        900,
+        586,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "screenshot_whitelist_en_02.png",
+      "sha256": "bc662e14523bc1d873ef9697e0ec32dcf5493d40cf8fff4e19a33ea84ec2cc1c",
+      "source_sha256": "cf26a6789d1c0e35a97b43387541a73a2549fea9927eb1d2e4c3ae099aaa73da",
+      "caption": "Daybreak setting",
+      "crop_whxy": [
+        840,
+        630,
+        540,
+        213
+      ]
+    },
+    {
+      "path": "screenshot_whitelist_zh_02.png",
+      "sha256": "04af78b7e0b560ae3d9c0e244acaba805439124b21e6fb215702ecaf900bef39",
+      "source_sha256": "beb3b9c4eecec16749634640a5d833e66d22f8d18f22aed44c1287d7d4b749f7",
+      "caption": "破晓增益选项",
+      "crop_whxy": [
+        840,
+        630,
+        540,
+        213
+      ]
+    },
+    {
+      "path": "screenshot_statistics_en_03.png",
+      "sha256": "393711d3d25537f7b11dcf4d1801c1915bc59d5bb4a06226fb7beb94e0a1d9e2",
+      "source_sha256": "398b707317ca47c9f140b54876c8135c60f5fd0c67d1587f52a8772ee01dd0cc",
+      "caption": "Capacity statistics",
+      "crop_whxy": [
+        960,
+        660,
+        960,
+        0
+      ]
+    },
+    {
+      "path": "screenshot_statistics_zh_03.png",
+      "sha256": "824d3f95f2bc9fd117cb3e4d09137a54a236aef29a0b0cca6ef87e9c5a543db0",
+      "source_sha256": "42e7d4ad4fc1b04c8e8da6e7e1fe31026facdc4da1055097daa79f8597dc4b01",
+      "caption": "容量统计",
+      "crop_whxy": [
+        960,
+        660,
+        960,
+        0
+      ]
+    },
+    {
+      "path": "screenshot_hud_en_04.png",
+      "sha256": "2b7eb4039111e844cbdc4ff3120c3dabd3ce235a5e4100f59880f981f58df608",
+      "source_sha256": "ce5e8aeae96ab07cd9076b456a83d7059d88afa08decd1def163641c766a175c",
+      "caption": "Buff groups",
+      "crop_whxy": [
+        1740,
+        600,
+        0,
+        0
+      ]
+    },
+    {
+      "path": "screenshot_hud_zh_04.png",
+      "sha256": "f777e90b018ff4d24db56fb2beb11b145f463889ada596ce48edd2ed7092b255",
+      "source_sha256": "0ef271b3b953b418d20447d8cbb3b2fd554c97309c2065498560fb80c319d4bf",
+      "caption": "增益分组",
+      "crop_whxy": [
+        1740,
+        600,
+        0,
+        0
+      ]
+    }
+  ]
+}

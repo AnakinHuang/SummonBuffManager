@@ -308,6 +308,27 @@ internal static class BuffClassification
         "ProjectZenith.Buffs.ZenithGrace" or "ProjectZenith.Buffs.ZenithApparition" or
         "ProjectZenith.Buffs.RiftCooldown";
 
+    // Only exact, reviewed producer identities. The native flags are checked
+    // separately, before caching these display hints in BuffSnapshot.
+    internal static BuffKind? CrossoverStatus(string mod, string version, string identity) =>
+        (mod, version, identity) switch
+        {
+            ("ThoriumMod", "1.7.3.0", "ThoriumMod.Buffs.ValadiumSetBuff" or
+                "ThoriumMod.Buffs.DepthDiverAura" or
+                "ThoriumMod.Buffs.Healer.TemplarSetBuff") => BuffKind.Armor,
+            ("ThoriumMod", "1.7.3.0", "ThoriumMod.Buffs.AquaticAptitude" or
+                "ThoriumMod.Buffs.TerrariumDefenderBuff" or
+                "ThoriumMod.Buffs.Healer.ProtectiveEnergy") => BuffKind.Accessory,
+            // The medallion grants this companion without a summon staff.
+            ("FargowiltasSouls", "2.0.0.9",
+                "FargowiltasSouls.Content.Patreon.Catsounds.KingSlimeMinionBuff") => BuffKind.Accessory,
+            // PrimeStaff declares a zero-slot primary projectile. Do not infer
+            // slot cost or dismissal authority from this presentation rule.
+            ("FargowiltasSouls", "2.0.0.9",
+                "FargowiltasSouls.Content.Patreon.Purified.PrimeMinionBuff") => BuffKind.Summon,
+            _ => null
+        };
+
     // An explicit subtype replaces the generic request, not competing explicit rules.
     internal static (int Count, BuffKind Kind) ManualCategory(bool positive, bool summon,
         bool equipment, bool mount, bool armor, bool accessory, bool placeable)

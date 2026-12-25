@@ -181,6 +181,16 @@ internal static class BuffSnapshot
                 reviewed[buff.Type] = BuffKind.Armor;
                 continue;
             }
+            if (buff.Mod.Name is "ThoriumMod" or "FargowiltasSouls")
+            {
+                int id = buff.Type;
+                if (buff.Mod.Code == buff.GetType().Assembly && !mounts.Contains(id) &&
+                    !Has(Main.debuff, id) && !Has(Main.vanityPet, id) && !Has(Main.lightPet, id) &&
+                    Has(Main.buffNoSave, id) && Has(Main.buffNoTimeDisplay, id) &&
+                    BuffClassification.CrossoverStatus(buff.Mod.Name, buff.Mod.Version.ToString(), identity) is { } kind)
+                    reviewed[id] = kind;
+                continue;
+            }
             if (buff.Mod.Name == "StarsAbove")
             {
                 if (StarsSummons.Contains(identity)) reviewed[buff.Type] = BuffKind.Summon;

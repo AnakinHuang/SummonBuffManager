@@ -1,0 +1,139 @@
+// Compile as a separate BuffCoverage mod. Use only in a disposable -server -nosteam profile.
+// sortAfter = SummonBuffManager, ProjectZenith, FargowiltasCrossmod, ThoriumMod
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+
+namespace BuffCoverage;
+public sealed class Checks : ModSystem
+{
+    private const BindingFlags All = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+    private int checks;
+    private StreamWriter trace;
+    private void Check(bool ok, string name)
+    {
+        if (!ok) throw new Exception(name);
+        checks++;
+    }
+
+    private Type Hud(string name) => ModLoader.GetMod("SummonBuffManager").Code.GetType("SummonBuffManager.Common.Hud." + name, true);
+    private static object Get(object obj,string key) => obj.GetType().GetProperty(key,All).GetValue(obj);
+    private void TestOwners()
+    {
+        Type policy = Hud("NativeCompactPolicy"), buffer = Hud("NativeCompactDrawBuffer");
+        string[] rows = ((string)policy.GetField("TrustedCatalog",All).GetRawConstantValue()).Split('\n');
+        Check(rows.Length == 118 && rows.Distinct().Count() == rows.Length,"catalog size");
+        var admitted = policy.GetMethod("TrustedCatalogOwner",All);
+        foreach (var row in rows) {
+            ulong id = ulong.Parse(row.Substring(row.LastIndexOf('(')+1).TrimEnd(')').Split('|')[0]);
+            Check((bool)admitted.Invoke(null,new object[]{"",id}),row);
+        }
+        var cache = new Dictionary<string,bool>();
+        Action<string> log = x=>trace.WriteLine(x);
+        foreach (Mod mod in ModLoader.Mods) {
+            if (mod.Name is "ModLoader" or "SummonBuffManager" or "LabSandboxPath" or "BuffCoverage" or "AQoLFargoProbe" or "PZMenuProbe") continue;
+            var frame = mod.Code.GetTypes().Where(x=>x.IsClass)
+                .SelectMany(x=>x.GetMethods(All|BindingFlags.DeclaredOnly)).FirstOrDefault(x=>!x.IsAbstract && x.GetMethodBody()!=null);
+            if (frame == null) continue;
+            var identity=buffer.GetMethod("HookIdentity",All).Invoke(null,new object[]{frame,false,mod.Name});
+            bool found=(bool)buffer.GetMethod("TrustedOuterOwner",All).Invoke(null,new object[]{identity,cache,log});
+            Check(found==(mod.Name!="AQoLUnreviewedHook"),"owner "+mod.Name+" "+found);
+        }
+        foreach(bool enabled in new[]{true,false}) {
+            object[] args={enabled,cache,log,false,false};
+            var reason=buffer.GetMethod("GlobalGate",All).Invoke(null,args);
+            trace.WriteLine($"global enabled={enabled} seen={args[3]} other={args[4]} first={reason}");
+            Check(enabled ? !(bool)args[4] : !(bool)args[3],"unresolved or falsely trusted globals");
+        }
+        Console.WriteLine("[COVER] owner cache "+cache.Count);
+    }
+
+    private void TestBuffs()
+    {
+        var p = new Player { whoAmI=2, active=true };
+        var config = Activator.CreateInstance(Hud("BuffHudConfig"));
+        void Set(string field, object value) {
+            var f=config.GetType().GetField(field);
+            f.SetValue(config,f.FieldType.IsEnum?Enum.ToObject(f.FieldType,value):value);
+        }
+        Set("EquipmentGrouping",1);
+        Set("GroupSummons",true);
+        Set("GroupDebuffs",true);
+        var expected = new Dictionary<int,string>();
+        void Add(string owner,string name,string kind) {
+            if(!ModLoader.HasMod(owner))return;
+            var m=ModContent.Find<ModBuff>(owner,name);
+            expected.Add(m.Type,kind);
+        }
+        foreach (string name in new[]{"ZenithApparition","ZenithWard","ZenithGrace","ZenithDodge","RiftCooldown"})
+            Add("ProjectZenith",name,"Armor");
+        Add("ProjectZenith","ZenithPressure","Debuff");
+        foreach (string name in new[]{"DepthDiverAura","TemplarSetBuff","ValadiumSetBuff"})
+            Add("ThoriumMod",name,"Armor");
+        foreach (string name in new[]{"AquaticAptitude","ProtectiveEnergy","TerrariumDefenderBuff"})
+            Add("ThoriumMod",name,"Accessory");
+        Add("ThoriumMod","Corporeal","Debuff");
+        Add("ThoriumMod","DarkEffigyBuff","Debuff");
+        Add("FargowiltasSouls","KingSlimeMinionBuff","Accessory");
+        Add("FargowiltasSouls","PrimeMinionBuff","Summon");
+        Add("CalamityMod","CosmicViperEngineBuff","Summon");
+        Add("CalamityMod","PoleWarperBuff","Summon");
+        expected.Add(BuffID.Regeneration,"Ordinary");
+        expected.Add(BuffID.Poisoned,"Debuff");
+        int linked=0;
+        foreach(var item in ContentSamples.ItemsByType.Values) {
+            if (item.ModItem?.Mod.Name is not ("FargowiltasSouls" or "ThoriumMod" or "CatalystMod")) continue;
+            if (item.buffType<=0 || item.sentry || item.shoot<=0 || Main.debuff[item.buffType] ||
+                Main.vanityPet[item.buffType] || Main.lightPet[item.buffType]) continue;
+            if (!ContentSamples.ProjectilesByType.TryGetValue(item.shoot,out var proj) || !proj.minion || proj.sentry || proj.minionSlots<=0)continue;
+            p.ownedProjectileCounts[item.shoot]=1;
+            if(expected.TryAdd(item.buffType,"Summon"))linked++;
+        }
+        Check(p.buffType.Length>=expected.Count && p.buffType.Length==Player.MaxBuffs,"capacity");
+        int slot=0;
+        foreach(var entry in expected) {
+            p.buffType[slot]=entry.Key;
+            p.buffTime[slot++]=600;
+        }
+        int[] original=(int[])p.buffType.Clone(), timers=(int[])p.buffTime.Clone();
+        var snapshot=Hud("BuffSnapshot");
+        var capture=snapshot.GetMethod("CaptureLive",All);
+        foreach(int grouping in new[]{1,0,2}) {
+            Set("EquipmentGrouping",grouping);
+            var seen = new HashSet<int>();
+            var groups=(IEnumerable)capture.Invoke(null,new object[]{p,config});
+            foreach(object g in groups) {
+                string group = Get(Get(g,"Key"),"Kind").ToString();
+                foreach (object entry in (IEnumerable)Get(g,"Children")) {
+                    int id=(int)Get(entry,"Type");
+                    string name=ModContent.GetModBuff(id)?.FullName??id.ToString();
+                    string kind=Get(entry,"Kind").ToString();
+                    Check(seen.Add(id), "duplicate "+name);
+                    Check(expected[id]==kind, $"{name} expect={expected[id]} actual={kind}");
+                    if (kind=="Armor" || kind=="Accessory")
+                        Check(group==(grouping==1?kind:grouping==0?"Equipment":"Individual"),name+" group "+group);
+                    if(kind=="Summon") Check(group=="Summon",name+" summon group "+group);
+                }
+            }
+            Check(expected.Count==seen.Count && original.SequenceEqual(p.buffType) && timers.SequenceEqual(p.buffTime),"lost or mutated buff");
+            snapshot.GetMethod("ClearContentIndex",All).Invoke(null,null);
+        }
+        Console.WriteLine($"[COVER] entries={expected.Count} declared summons={linked} capacity={Player.MaxBuffs}");
+    }
+
+    public override void PostAddRecipes()
+    {
+        if(!Main.dedServ)return;
+        using var file = new StreamWriter(Path.Combine(Main.SavePath,"BuffCoverage.txt"));
+        trace=file;
+        try { TestOwners(); TestBuffs(); Console.WriteLine($"[COVER] PASS {checks}"); }
+        catch(Exception ex){Console.WriteLine("[COVER] FAIL "+ex);}
+        finally {trace=null;}
+    }
+}
