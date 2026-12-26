@@ -29,6 +29,7 @@ internal static class BuffDuration
         int step = minimum;
         foreach (var entry in members)
         {
+            if (entry.SentryBody) return GroupManagementLayout.RowHeight + GroupManagementLayout.TimerHeight;
             if (!Timed(entry)) continue;
             if (summon || entry.Kind == BuffKind.Summon)
                 return GroupManagementLayout.RowHeight + GroupManagementLayout.TimerHeight;
@@ -47,6 +48,7 @@ internal static class BuffDuration
 
     internal static string Label(Player player, BuffEntry entry)
     {
+        if (entry.SentryBody) return SentryRoster.Duration(entry.Type, true);
         if (!TryRead(player, entry, out int ticks)) return null;
         int seconds = ticks / 60;
         if (culture != Language.ActiveCulture || labels.Length != player.buffType.Length)

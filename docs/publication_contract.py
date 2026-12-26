@@ -16,7 +16,7 @@ VERSIONS = {
     "MovementSpeedLimiter": ("5.0.2", "5.1.0"),
     "LiveModConfig": ("5.0.2", "5.1.0"),
     "OpacityTransparencyController": ("5.0.2", "5.1.0"),
-    "SummonBuffManager": ("5.0.2", "5.1.0"),
+    "SummonBuffManager": ("5.1.0", "5.2.0"),
     "EquipmentVanitySwitch": ("5.0.2", "5.1.0"),
 }
 PREVIOUS_VERSION = {owner: pair[0] for owner, pair in VERSIONS.items()}
@@ -76,7 +76,7 @@ def audit_publication(root, owner):
     check("v" + target_version(owner) in readme, "Current release target documented")
     if target_version(owner).startswith("5."):
         catalog = read("docs/api_statistics_v2.md")
-        counts = {"MSL": 81, "LMC": 24, "OTC": 46, "SBM": 15, "EVS": 47}
+        counts = {"MSL": 81, "LMC": 24, "OTC": 46, "SBM": 25, "EVS": 47}
         total = sum(counts.values())
         check(all(catalog.count(f"| {name} | {size} |") == 1 for name, size in counts.items())
               and f"{total} entries" in catalog and f"{total} 项" in catalog,
@@ -424,14 +424,17 @@ def audit_compatibility_artwork(root, owner):
     ids = re.findall(r"(?m)^\| \d+ \| \[[^\n]+?\]\(https://steamcommunity\.com/sharedfiles/filedetails/\?id=(\d+)\) \| (\d+) \|$", guide)
     new_ids = {"2567580488", "2782337219", "2906451681", "2982372319", "3044249615", "3055383223", "3449149200", "3449158983"}
     ordered_ids = [a for a, b in ids]
-    check(len(ids) == 118 and len(set(ordered_ids)) == 118 and all(a == b for a, b in ids)
+    expected_ids = 119 if owner == "SummonBuffManager" else 118
+    check(len(ids) == expected_ids and len(set(ordered_ids)) == expected_ids and all(a == b for a, b in ids)
           and ordered_ids == sorted(ordered_ids),
-          "Complete linked HUD whitelist (118 unique sorted IDs)")
+          f"Complete linked HUD whitelist ({expected_ids} unique sorted IDs)")
     check(ordered_ids.count(SIBLINGS["ProjectZenith"][1]) == 1 and
           "[Project Zenith 天顶计划](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726) | 3860534726 |" in guide,
           "Project Zenith Workshop identity on the HUD list")
     check(new_ids.issubset(set(ordered_ids)), "All eight newly reviewed Workshop IDs are listed")
     if owner == "SummonBuffManager":
+        check(ordered_ids.count("3863511478") == 1 and "StarsAboveCNUltra" in guide,
+              "Stars Above CN Ultra Workshop identity and local name")
         source = read("Common/Hud/NativeCompactPolicy.cs")
         catalog = source.partition("internal const string TrustedCatalog =")[2].partition("internal const string TrustedCatalogCommand")[0]
         runtime = re.findall(r'"• [^\n"]+? \((\d+)(?:\|[^)]*)?\)(?:\\n)?"', catalog)

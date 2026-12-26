@@ -343,7 +343,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             foreach (var group in groups)
                 foreach (var entry in group.Children)
                 {
-                    if (entry.Kind != BuffKind.Summon && group.Key.Kind != GroupKind.Summon) continue;
+                    if (entry.Kind != BuffKind.Summon) continue;
                     if (rosterLines >= 256) continue;
                     rosterLines++;
                     var reading = SummonRosterCounts.Read(player, entry.Type, counts);
@@ -353,6 +353,9 @@ internal sealed class BuffHudPreviewSystem : ModSystem
                         ModContent.GetModProjectile(reading.Projectile)?.FullName;
                     Mod.Logger.Info($"[SBM][HUD][ROSTER] session={session} buff={buff} type={entry.Type} projectile={projectile} projectileType={reading.Projectile} source={reading.Source} cache={reading.Cached} live={reading.Live} label={reading.Label} budgetReliable={counts.BudgetReliable} components={SummonRosterCounts.Describe(entry.Type, reading, counts)}");
                 }
+            var sentries = ModContent.GetInstance<SentryPrioritySystem>();
+            var sentryPlan = sentries.Current(player);
+            Mod.Logger.Info($"[SBM][HUD][SENTRIES] session={session} slots={sentries.Used}/{player.maxTurrets} types={sentries.Entries.Length} mode={sentryPlan?.Mode} victims={sentryPlan?.Victims}");
             string removal = ModContent.GetInstance<MinionPrioritySystem>().DescribeRemovalPreview(player);
             Mod.Logger.Info($"[SBM][HUD][REMOVAL] session={session} schema=III-B.4c-removal-v1 {removal}");
             if (includeAccounting)

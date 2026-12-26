@@ -11,7 +11,7 @@ def nested(first, second):
 class NativeSectionTests(unittest.TestCase):
     def test_registry(self):
         self.assertEqual(sum(len(pages) for pages in PAGES.values()), 10)
-        self.assertEqual(sum(len(rows) for pages in PAGES.values() for _, rows in pages), 54)
+        self.assertEqual(sum(len(rows) for pages in PAGES.values() for _, rows in pages), 55)
         for pages in PAGES.values():
             for _, rows in pages:
                 self.assertEqual(len(rows), len({icon for _, icon in rows}))

@@ -1,0 +1,342 @@
+// Test-only. Copy to SentryProbe.cs in an isolated throwaway ModSources
+// tree. Run tML with -server -nosteam, separate saves and a separate mod
+// directory. Stop at world selection. Never include this file in a build
+// for players. This simulates a local player without a graphics device.
+using System;
+using System.Linq;
+using Newtonsoft.Json;
+using SummonBuffManager.Common.Minions;
+using SummonBuffManager.Common.Hud;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+using Terraria.ModLoader.Config;
+using Terraria.GameContent.Events;
+
+namespace SummonBuffManager.Tests;
+
+public sealed class SentryProbe : ModSystem
+{
+    int assertions;
+    void Check(bool ok, string message)
+    {
+        if (!ok) throw new Exception(message);
+        assertions++;
+    }
+    public override void PostSetupRecipes()
+    {
+        if(!Main.dedServ) return;
+        var system = ModContent.GetInstance<SentryPrioritySystem>();
+        var settings = ModContent.GetInstance<MinionPriorityConfig>();
+        var hud = ModContent.GetInstance<BuffHudConfig>();
+        var server = ModContent.GetInstance<MinionAuthorityConfig>();
+        bool previousFocus=Main.hasFocus;
+        uint originalTick=Main.GameUpdateCount;
+        var clock=typeof(Main).GetField("_gameUpdateCount",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Public);
+        try
+        {
+            Main.gameMenu=false; Main.myPlayer=0; Main.netMode=0; Main.hasFocus=true;
+            var player=Main.player[0]=new Player {whoAmI=0,active=true, maxTurrets=2, maxMinions=7, slotsMinions=3.5f};
+            Main.dedServ=false;
+            system.Load();
+            const int A=ProjectileID.FrostHydra,B=ProjectileID.HoundiusShootius;
+            int serial=0;
+            Projectile Place(int index,int type,bool tracked=true)
+            {
+                var p=Main.projectile[index]=new Projectile();
+                p.SetDefaults(type);
+                p.whoAmI=index; p.identity=++serial; p.owner=0; p.active=true; p.timeLeft=3000+serial;
+                if(tracked)ModContent.GetInstance<MinionSpawnTracker>().OnSpawn(p,null);
+                return p;
+            }
+            void Reset()
+            {
+                system.OnWorldUnload();
+                for (int i=0;i<Main.maxProjectiles;i++)
+                    if (Main.projectile[i].active || Main.projectile[i].sentry)
+                        Main.projectile[i]=new Projectile {whoAmI=i};
+                player.maxTurrets=2; player.active=true; player.dead=false;
+                settings.SentryApplicationScope=MinionPriorityScope.Both;
+                settings.SentryRemovalMode=MinionRemovalMode.FILO;
+                settings.SentryDropFirst.Clear();settings.SentryDropLast.Clear();settings.SentryNativeOnly.Clear();settings.OnChanged();
+                server.AllowSentryPriority=true;
+                hud.Enabled=true;hud.SummonGrouping=SummonGroupingMode.Combined;
+                hud.SentryRemovalBadges=RemovalBadgeMode.Both;
+                player.HeldItem.sentry=true;
+            }
+            void Frame(Action afterPlayer=null)
+            {
+                system.PostUpdatePlayers();
+                clock.SetValue(null,unchecked(Main.GameUpdateCount+1u));
+                afterPlayer?.Invoke();
+                system.PostUpdateEverything();
+            }
+            // Exercise both the six-tick boundary and the native uint rollover.
+            clock.SetValue(null, uint.MaxValue-29u);
+            foreach (bool merged in new[]{false,true})
+            foreach (bool full in new[]{false,true})
+            {
+                Reset();
+                player.maxMinions=90;player.slotsMinions=66;
+                hud.SummonGrouping=merged?SummonGroupingMode.Combined:SummonGroupingMode.Separate;
+                player.maxTurrets=full?4:37;
+                Place(4,A);Place(5,B);Place(6,B);Place(7,B);
+                player.UpdateMaxTurrets();
+                int missing=0,changes=0, memberMiss=0,outerMiss=0;bool? last=null;
+                var child=new BuffEntry(0,BuffID.ImpMinion,"Terraria",BuffKind.Summon);
+                var plain=BuffGrouping.Build(new[]{child},hud.Options);
+                for(int f=0;f<600;f++)
+                {
+                    Frame();
+                    var groups=SentryRoster.Present(plain,hud);
+                    var group=groups[merged?0:1];
+                    var member=group.Children.Single(k=>k.Type==-B);
+                    var snap=system.Current(player);
+                    bool has=snap!=null && RemovalPreviewPresentation.TryGroupSlots(group,snap,out var amount) && amount==1;
+                    if(!has)missing++;
+                    if(last!=null && last.Value!=has)changes++;
+                    last=has;
+                    if(!RemovalPreviewPresentation.ShowMember(hud,member,null))memberMiss++;
+                    if(RemovalPreviewPresentation.ShowOuter(hud,group,null)!=full)outerMiss++;
+                    if(system.Current(player)!=snap || system.Used!=4 || system.Count(B)!=3)throw new Exception("snapshot mismatch");
+                }
+                Console.WriteLine($"[SENTRY] clock merged={merged} full={full} ticks=600 noText={missing} shifts={changes} memberErrors={memberMiss} outerErrors={outerMiss}");
+                Check(missing==0 && changes==0 && memberMiss==0 && outerMiss==0, "gap in predictions or badges");
+                Check(SentryRoster.Ratio(player,GroupKind.Summon)=="66/90" &&
+                    SentryRoster.Ratio(player,GroupKind.Sentries)==(full?"4/4":"4/37"),"compact counts");
+                player.slotsMinions=0;
+                Check(SentryRoster.Ratio(player,GroupKind.Summon)==(full?"4/4":"4/37"),"only sentries");
+                var order=system.Entries;
+                Frame(()=>{Main.projectile[4].Kill();Place(9,A);});
+                Check(ReferenceEquals(system.Entries,order) && system.Current(player)?.TryFreed(-A,out _)==true,
+                    "same types, different slots, updated newest target");
+                Frame(()=>{Main.projectile[9].Kill();});
+                Check(system.Count(A)==0 && system.Used==3 && system.Current(player)?.TryFreed(-B,out _)==true,
+                    "late disappearance updates the same tick");
+            }
+            player.slotsMinions=3.5f;player.maxMinions=7;
+            Reset();
+            foreach(var (text,expected) in new[]{
+                ("{}",SummonGroupingMode.Off),("{GroupSummons:true}",SummonGroupingMode.Combined),
+                ("{GroupSummons:false}",SummonGroupingMode.Off),
+                ("{SummonGrouping:1,GroupSummons:false}",SummonGroupingMode.Separate),
+                ("{GroupSummons:true,SummonGrouping:2}",SummonGroupingMode.Off)})
+                Check(JsonConvert.DeserializeObject<BuffHudConfig>(text).SummonGrouping==expected,"legacy "+text);
+            foreach(var mode in Enum.GetValues<MinionRemovalMode>())
+            {
+                settings.SentryRemovalMode = mode;
+                settings.RemovalMode = MinionRemovalMode.SmartFIFO;
+                var roundTrip = JsonConvert.DeserializeObject<MinionPriorityConfig>(JsonConvert.SerializeObject(settings));
+                Check(roundTrip.SentryRemovalMode==mode && roundTrip.RemovalMode==MinionRemovalMode.SmartFIFO,"mode json "+mode);
+            }
+            foreach(var mode in Enum.GetValues<MinionRemovalMode>())
+            {
+                Reset(); settings.SentryRemovalMode=mode;settings.OnChanged();
+                var oldest=Place(4,A);player.UpdateMaxTurrets();
+                var newer=Place(2,B);player.UpdateMaxTurrets();
+                Check(oldest.sentry && newer.sentry,"defaults");
+                Frame();
+                bool fifo=mode==MinionRemovalMode.FIFO || mode==MinionRemovalMode.SmartFIFO;
+                var prediction=system.Current(player);
+                Check(prediction!=null && prediction.FullCapacity && !prediction.Reference && prediction.TryFreed(fifo?-A:-B,out var freed) && freed==1,"prediction "+mode);
+                var single=SentryRoster.Present(Array.Empty<BuffGroup>(),hud);
+                Check(BuffStatistics.GetRowsV2().Length == 25 && PublicApiPolicy.ValidRows(BuffStatistics.GetRows()), "statistics");
+                Check(BuffStatistics.GetRowsV2().Select(r=>r[0]).Distinct().Count()==25, "unique rows");
+                Check(!string.IsNullOrEmpty(SentryRoster.Duration(-A,true)) && system.Remaining(A)==oldest.timeLeft/oldest.MaxUpdates,"duration");
+                Check(SentryRoster.Footer(player,GroupKind.Summon).Split('\n').Length==2 &&
+                    !SentryRoster.Footer(player,GroupKind.Minions).Contains("2 / 2"),"footer");
+                Check(single.Length==1 && single[0].Key.Kind==GroupKind.Summon && single[0].Children.Length==2,"sentry only");
+                Check(RemovalPreviewPresentation.ShowOuter(hud,single[0],null),"outer enabled");
+                Check(SentryRoster.Ratio(player,GroupKind.Summon)==3.5f.ToString("0.##")+"/7","ratio");
+                var buff=new BuffEntry(0,BuffID.ImpMinion,"Terraria",BuffKind.Summon);
+                BuffGroup[] Build() => SentryRoster.Present(BuffGrouping.Build(new[]{buff},hud.Options),hud);
+                var combined=Build();
+                Check(combined.Length==1 && combined[0].Children.Length==3,"combined");
+                hud.SummonGrouping=SummonGroupingMode.Separate;
+                var split=Build();
+                Check(split.Length==2 && split[0].Key.Kind==GroupKind.Minions && split[1].Key.Kind==GroupKind.Sentries,"split");
+                Check(!RemovalPreviewPresentation.ShowOuter(hud,split[0],null) && RemovalPreviewPresentation.ShowOuter(hud,split[1],null),"separate badge");
+                Check(split[0].Children.Length==1 && split[1].Children.Length==2 && player.buffType.All(id=>id==0),"no new slots");
+                Check(SentryRoster.Ratio(player,GroupKind.Sentries)=="2/2" && SentryRoster.Ratio(player,GroupKind.Minions).EndsWith("/7"),"isolated counters");
+                hud.SummonGrouping=SummonGroupingMode.Off;
+                Check(Build().Single().Key.Kind==GroupKind.Individual,"disabled");
+                hud.SummonGrouping=SummonGroupingMode.Separate;
+                hud.SentryRemovalBadges=RemovalBadgeMode.Off;
+                Check(!RemovalPreviewPresentation.ShowOuter(hud,split[1],null),"badge off");
+                hud.SentryRemovalBadges=RemovalBadgeMode.Both;
+                var newest=Place(1,A);
+                Check(system.Current(player)==null,"invalidate");
+                player.UpdateMaxTurrets();
+                Check(oldest.active==!fifo && newer.active==fifo && newest.active,"placement "+mode);
+                player.maxTurrets=1;
+                player.UpdateMaxTurrets();
+                Check(newest.active==fifo && new[]{oldest,newer,newest}.Count(x=>x.active)==1,"capacity "+mode);
+            }
+            Reset();
+            var a=Place(0,A);var b=Place(1,B);player.UpdateMaxTurrets();
+            settings.SentryDropFirst.Add(new ProjectileDefinition(A));
+            settings.SentryDropLast.Add(new ProjectileDefinition(A));
+            settings.OnChanged();
+            var c=Place(2,B);player.UpdateMaxTurrets();
+            Check(!a.active && b.active && c.active,"drop first precedence");
+            system.Refresh(player);
+            Check(system.Count(B)==2 && system.Entries.Length==1 && SentryRoster.Counter(player,-B)=="2/0","repeated type");
+            system.Dismiss(player,B);
+            Check(!c.active && b.active,"dismiss one");
+            Reset();a=Place(0,A);b=Place(1,B);player.UpdateMaxTurrets();
+            settings.SentryNativeOnly.Add(new ProjectileDefinition(B));settings.OnChanged();
+            system.Refresh(player);
+            Check(system.Current(player).TryFreed(-A,out _) && !system.CanDismiss(B),"native-only");
+            system.Dismiss(player,B);Check(b.active,"native dismiss");
+            server.AllowSentryPriority=false;
+            Check(system.Current(player)==null,"server veto");
+            c=Place(2,B);player.UpdateMaxTurrets();Check(!a.active&&b.active&&c.active,"native fallback");
+            Reset(); a=Place(0,A);b=Place(1,B);player.UpdateMaxTurrets();
+            settings.SentryApplicationScope=MinionPriorityScope.CapacityDrop;
+            c=Place(2,B);player.UpdateMaxTurrets(); Check(!a.active && b.active && c.active,"placement disabled");
+            player.maxTurrets=1;player.UpdateMaxTurrets();Check(!c.active && b.active,"capacity enabled");
+            Reset();a=Place(0,A);b=Place(1,B);player.UpdateMaxTurrets();
+            settings.SentryApplicationScope=MinionPriorityScope.NewSummons;
+            player.maxTurrets=1;player.UpdateMaxTurrets();Check(!a.active && b.active,"capacity disabled");
+            Reset();a=Place(0,A);player.UpdateMaxTurrets();
+            DD2Event.Ongoing=true;
+            var eventBody=Place(1,ProjectileID.DD2ExplosiveTrapT1);
+            Place(2,ProjectileID.HoundiusShootiusFireball);
+            Place(3,B).owner=1;
+            Place(4,266).minion=true;
+            system.Refresh(player);
+            Check(eventBody.sentry && system.Used==1,"protected event/shot/remote/minion");
+            Check(system.Current(player)?.Reference==true && !RemovalPreviewPresentation.ShowOuter(hud,SentryRoster.Present(Array.Empty<BuffGroup>(),hud)[0],null),"spare capacity");
+            player.altFunctionUse=2;Check(system.Current(player)==null,"alternate use");
+            player.altFunctionUse=0;
+            DD2Event.Ongoing=false;
+            system.Refresh(player);Check(system.Used==2,"event finished");
+            Reset();
+            a=Place(0,A);b=Place(1,B);player.UpdateMaxTurrets();
+            Frame();
+            player.maxTurrets=1;Frame();
+            Check(a.active&&!b.active && system.Used==1,"equipment loss without staff");
+            Reset();
+            a=Place(0,A);b=Place(1,B);
+            settings.SentryDropLast.Add(new ProjectileDefinition(B));settings.OnChanged();
+            player.UpdateMaxTurrets();
+            c=Place(2,A);player.UpdateMaxTurrets();
+            Check(!a.active && b.active && c.active, "drop last");
+            Reset();
+            int Spawn(int type)
+            {
+                var pos = new Microsoft.Xna.Framework.Vector2(1000, 1000);
+                int slot = Projectile.NewProjectile(player.GetSource_ItemUse(player.HeldItem), pos, Microsoft.Xna.Framework.Vector2.Zero, type, 1, 0f, 0);
+                player.UpdateMaxTurrets();
+                return slot;
+            }
+            int one=Spawn(A),two=Spawn(B);
+            Frame();
+            Check(system.Current(player)?.TryFreed(-B,out _)==true,"native OnSpawn preview");
+            int three=Spawn(A);
+            Check(Main.projectile[one].active && !Main.projectile[two].active && Main.projectile[three].active,"native spawn + kill");
+            Main.projectile[one].Kill();
+            Main.projectile[three].Kill();
+            Frame();
+            Check(system.Used==0 && system.Entries.Length==0 && system.Current(player)==null,"all gone");
+            var modded=ContentSamples.ProjectilesByType.Values.FirstOrDefault(p=>p.ModProjectile?.Mod.Name=="CalamityMod" && p.sentry && !ProjectileID.Sets.SentryShot[p.type]);
+            if(modded!=null)
+            {
+                Reset();
+                one=Spawn(A);two=Spawn(modded.type);Frame();
+                a=Main.projectile[one]; b=Main.projectile[two];
+                Check(system.Used==2 && system.Current(player).TryFreed(-modded.type,out _),"modded");
+                three=Spawn(B);c=Main.projectile[three];
+                Check(!b.active && c.active && a.active,"modded dismissal");
+                Console.WriteLine("[SENTRY] modded "+modded.ModProjectile.FullName);
+            }
+            if (ModLoader.HasMod("CalamityMod"))
+            {
+                var pb=ModContent.Find<ModBuff>("CalamityMod","PerditionBuff");
+                var pp=ModContent.Find<ModProjectile>("CalamityMod","PerditionBeacon");
+                var weapon=new Item(ModContent.Find<ModItem>("CalamityMod","Perdition").Type);
+                // Probe the real weapon gate only here. The simulated player has no
+                // world update to maintain ownedProjectileCounts between placements.
+                bool CanUseBeacon()
+                {
+                    int owned=0;
+                    foreach (var projectile in Main.ActiveProjectiles)
+                        if (projectile.owner==player.whoAmI && projectile.type==pp.Type) owned++;
+                    player.ownedProjectileCounts[pp.Type]=owned;
+                    return weapon.ModItem.CanUseItem(player);
+                }
+                Reset();
+                player.maxMinions=90; player.slotsMinions=66; player.maxTurrets=37;
+                hud.RemovalBadges=hud.SentryRemovalBadges=RemovalBadgeMode.Both;
+                player.buffType[0]=BuffID.ImpMinion; player.buffTime[0]=3600;
+                player.buffType[1]=pb.Type; player.buffTime[1]=3600;
+                Check(weapon.sentry && weapon.shoot==pp.Type && CanUseBeacon(),"Perdition first placement");
+                int older=Spawn(pp.Type);
+                Frame();
+                var beacon=Main.projectile[older];
+                Check(beacon.sentry && !beacon.minion && beacon.minionSlots==0f,"Perdition body flags");
+                Check(system.Count(pp.Type)==1 && system.Used==1 && !CanUseBeacon(),"Perdition blocks another beacon");
+                int[] otherSlots=new int[21];
+                for (int i=0;i<otherSlots.Length;i++) otherSlots[i]=Spawn(A);
+                Frame();
+                Check(system.Count(A)==21 && system.Used==22,"Perdition and ordinary sentries occupy 22/37");
+                Console.WriteLine($"[SENTRY] {pb.Mod.Version} gate={CanUseBeacon()} beacon={SentryRoster.Counter(player,-pp.Type)} other={SentryRoster.Counter(player,-A)} all={SentryRoster.Ratio(player,GroupKind.Sentries)}");
+                foreach (var mode in new[]{SummonGroupingMode.Separate,SummonGroupingMode.Combined})
+                {
+                    hud.SummonGrouping=mode;
+                    var raw=BuffSnapshot.Capture(player,hud);
+                    var groups=SentryRoster.Present(raw,hud);
+                    var native=raw.SelectMany(g=>g.Children).Single(m=>m.Type==pb.Type);
+                    Check(native.Slot==1 && native.Kind==BuffKind.Sentry,"Perdition keeps native buff slot");
+                    var shown=groups.SelectMany(g=>g.Children).ToArray();
+                    Check(shown.Length==3 && shown.Count(m=>m.Type==BuffID.ImpMinion && m.Kind==BuffKind.Summon)==1,
+                        "only real minion remains alongside beacon "+mode);
+                    var parent=groups.Single(g=>g.Key.Kind==(mode==SummonGroupingMode.Separate?GroupKind.Sentries:GroupKind.Summon));
+                    var row=parent.Children.Single(m=>m.SentryBody && m.Type==-pp.Type);
+                    Check(SentryRoster.Counter(player,row.Type)=="1/0" && system.Remaining(pp.Type)>2,
+                        "Perdition counter and timer "+mode);
+                    var ordinary=parent.Children.Single(m=>m.Type==-A);
+                    Check(SentryRoster.Counter(player,ordinary.Type)=="21/15" &&
+                        SentryRoster.Ratio(player,GroupKind.Sentries)=="22/37","other sentries keep shared free slots "+mode);
+                    Check(RemovalPreviewPresentation.ShowMember(hud,ordinary,null) &&
+                        !RemovalPreviewPresentation.ShowOuter(hud,parent,null),"Perdition spare badge "+mode);
+                    Check(!shown.Any(m=>m.Type==pb.Type) && player.buffType[1]==pb.Type && player.buffTime[1]==3600,
+                        "Perdition native untouched "+mode);
+                    Console.WriteLine($"[SENTRY] {pb.Mod.Version} {mode} {string.Join(",",groups.Select(g=>g.Key.Kind+"="+string.Join("/",g.Children.Select(e=>e.Type))))}");
+                }
+                foreach (int slot in otherSlots) Main.projectile[slot].Kill();
+                Frame();
+                Check(system.Used==1 && SentryRoster.Counter(player,-pp.Type)=="1/0" &&
+                    system.Current(player)?.TryFreed(-pp.Type,out _)==true,"single beacon with 36 slots free");
+                BuffSnapshot.ClearContentIndex();
+                Check(SentryRoster.Counter(player,-pp.Type)=="1/0","Perdition after content cache reset");
+                hud.SummonGrouping=SummonGroupingMode.Off;
+                var off=BuffSnapshot.Capture(player,hud);
+                Check(SentryRoster.Present(off,hud).SelectMany(g=>g.Children).Count(m=>m.Type==pb.Type)==1 &&
+                    !off.SelectMany(g=>g.Children).Any(m=>m.SentryBody),"Perdition ungrouped uses native buff");
+                hud.SummonGrouping=SummonGroupingMode.Separate;
+                player.buffType[0]=pb.Type; player.buffTime[0]=3600;
+                player.buffType[1]=player.buffTime[1]=0;
+                player.slotsMinions=0; player.maxTurrets=1; Frame();
+                var only=SentryRoster.Present(BuffSnapshot.Capture(player,hud),hud).Single();
+                Check(only.Key.Kind==GroupKind.Sentries && only.Children.Single().Type==-pp.Type &&
+                    SentryRoster.Counter(player,-pp.Type)=="1/0" && RemovalPreviewPresentation.ShowOuter(hud,only,null),"Perdition only, full");
+                NativeBuffCancellation.Request(only.Children.Single(),false,msg=>Console.WriteLine("[SENTRY] "+msg)); Frame();
+                Check(!Main.projectile[older].active && system.Count(pp.Type)==0 && CanUseBeacon(),
+                    "Perdition allows placement again after dismissal");
+                Check(system.Used==0 && SentryRoster.Present(BuffSnapshot.Capture(player,hud),hud).Single().Children.Single().Type==pb.Type,
+                    "no matching sentry keeps the real buff");
+                int unlinked=Spawn(A); Frame();
+                var other=SentryRoster.Present(BuffSnapshot.Capture(player,hud),hud).Single();
+                Check(other.Children.Length==2 && other.Children.Any(m=>m.Type==pb.Type) &&
+                    other.Children.Any(m=>m.Type==-A),"unrelated sentry cannot hide a real buff");
+                Main.projectile[unlinked].Kill(); Frame();
+                player.buffType[0]=player.buffTime[0]=0;
+                Check(SentryRoster.Present(BuffSnapshot.Capture(player,hud),hud).Length==0,"Perdition gone");
+            }
+            Console.WriteLine("[SENTRY] PASS "+assertions);
+        }
+        catch(Exception e) {Console.WriteLine("[SENTRY] FAIL "+assertions+" "+e);}
+        finally {clock?.SetValue(null,originalTick); DD2Event.Ongoing=false; Main.gameMenu=true; Main.netMode=2;Main.myPlayer=255;Main.hasFocus=previousFocus; Main.dedServ=true;}
+    }
+}

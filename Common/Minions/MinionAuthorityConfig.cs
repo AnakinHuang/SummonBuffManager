@@ -22,6 +22,10 @@ public sealed class MinionAuthorityConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     public bool AllowPriority = true;
 
+    [DefaultValue(true)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public bool AllowSentryPriority = true;
+
     public override bool AcceptClientChanges(ModConfig pendingConfig, int whoAmI, ref NetworkText message)
     {
         if (pendingConfig is MinionAuthorityConfig pending &&

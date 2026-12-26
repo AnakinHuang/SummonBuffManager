@@ -81,8 +81,20 @@ internal static class NativeHudLayoutPlanner
         return true;
     }
 
-    // DrawSmallCounter centers the under-icon text within the native pitch,
-    // including its one-pixel shadow. Reserve that complete visual footprint
+    // The native mouse font includes blank line spacing. Fit the visible
+    // digits instead. Allow one pixel for the outline and another at
+    // each side for bearings. Long ratios compress horizontally first.
+    internal static (float X, float Y) RatioScale(int pitch, int strip, float width, int inkHeight)
+    {
+        if (pitch <= 4 || strip <= 2 || !float.IsFinite(width) || width <= 0 || inkHeight <= 0)
+            return default;
+        float y = Math.Min(1f, (strip - 2f) / inkHeight);
+        float x = Math.Min(y, (pitch - 4f) / width);
+        return (x, Math.Min(y, x * 1.4f));
+    }
+
+    // The centered slot ratio and its one-pixel outline remain within
+    // the native pitch. Reserve that complete visual footprint
     // without changing the existing interactive icon/lower-counter rectangle.
     internal static NativeHudReservation SummonFootprint(int x, int y, bool equipment)
     {
@@ -158,7 +170,7 @@ internal static class NativeHudLayoutPlanner
         {
             int x = equipment ? x0 - (int)(i / down) * sx : x0 + (int)(i % across) * sx;
             int y = equipment ? y0 + (int)(i % down) * sy : y0 + (int)(i / across) * sy;
-            var cell = groups[result.Count].Key.Kind == GroupKind.Summon
+            var cell = groups[result.Count].IsSummon
                 ? SummonFootprint(x, y, equipment)
                 : new NativeHudReservation(x - (equipment ? 7 : 0), y, sx, sy);
             bool free = cell.FitsViewport(viewportWidth, viewportHeight);

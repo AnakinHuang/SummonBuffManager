@@ -25,10 +25,15 @@ internal static class RemovalPreviewPresentation
         ModContent.GetInstance<MinionPrioritySystem>().CurrentRemovalPreview(player);
 
     internal static bool ShowMember(BuffHudConfig config, BuffEntry entry, RemovalPreviewSnapshot snapshot) =>
-        config.ShowSummonRemovalBadges && !entry.StatusBuff && snapshot != null && snapshot.TryFreed(entry.Type, out _);
+        entry.SentryBody
+            ? config.ShowSentryRemovalBadges && ModContent.GetInstance<SentryPrioritySystem>().Current(Main.LocalPlayer)?.TryFreed(entry.Type, out _) == true
+            : config.ShowSummonRemovalBadges && !entry.StatusBuff && snapshot != null && snapshot.TryFreed(entry.Type, out _);
 
     internal static bool ShowOuter(BuffHudConfig config, BuffGroup group, RemovalPreviewSnapshot snapshot)
     {
+        if (group.IsSummon && config.ShowSentryGroupRemovalBadges &&
+            ModContent.GetInstance<SentryPrioritySystem>().Current(Main.LocalPlayer) is { FullCapacity: true } sentry &&
+            TryGroupSlots(group, sentry, out _)) return true;
         if (snapshot == null || group.Key.Kind == GroupKind.Status) return false;
         if (group.Key.Kind == GroupKind.Individual)
             return group.Children.Length == 1 && ShowMember(config, group.Children[0], snapshot);
@@ -57,7 +62,7 @@ internal static class RemovalPreviewPresentation
     internal static string AppendHeading(string previous, bool predicted) => !predicted ? previous :
         (string.IsNullOrEmpty(previous) ? "" : previous + "\n") + "[c/FF6E6E:" + Heading + "]";
 
-    internal static string Body(RemovalPreviewSnapshot snapshot, double freed, bool group)
+    internal static string Body(RemovalPreviewSnapshot snapshot, double freed, bool group, bool sentry = false)
     {
         string mode = snapshot.Mode switch
         {
@@ -65,7 +70,7 @@ internal static class RemovalPreviewPresentation
             MinionRemovalMode.SmartFIFO => "SM FIFO",
             _ => snapshot.Mode.ToString()
         };
-        string text = L(group ? "RemovalPreviewGroupBody" : "RemovalPreviewBody") + "\n" +
+        string text = L(sentry ? group ? "SentryPreviewGroupBody" : "SentryPreviewBody" : group ? "RemovalPreviewGroupBody" : "RemovalPreviewBody") + "\n" +
             Language.GetTextValue("Mods.SummonBuffManager.Hud.RemovalPreviewMode", mode) + "\n" +
             Language.GetTextValue("Mods.SummonBuffManager.Hud.RemovalPreviewFreed", freed.ToString("0.######"));
         return snapshot.Reference ? text + "\n" + L("RemovalPreviewReference") : text;
@@ -106,7 +111,9 @@ internal static class RemovalPreviewPresentation
         {
             var config = ModContent.GetInstance<BuffHudConfig>();
             var snapshot = Current(Main.LocalPlayer);
-            bool show = inner ? config.ShowSummonRemovalBadges && snapshot != null && snapshot.TryFreed(buffId, out _) :
+            bool show = inner && buffId < 0
+                ? config.ShowSentryRemovalBadges && ModContent.GetInstance<SentryPrioritySystem>().Current(Main.LocalPlayer)?.TryFreed(buffId, out _) == true
+                : inner ? config.ShowSummonRemovalBadges && snapshot != null && snapshot.TryFreed(buffId, out _) :
                 group != null && ShowOuter(config, group, snapshot);
             if (show)
             {

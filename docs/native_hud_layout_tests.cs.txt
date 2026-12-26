@@ -532,9 +532,9 @@ if (passed != 8) throw new Exception($"Unexpected Semantic and gem icon policy c
 Console.WriteLine($"Semantic and gem icon policy: {passed}/8 PASS");
 
 passed = 0;
-Check("HUD catalog has 118 unique Workshop IDs including EVS and PZ", NativeCompactPolicy.TrustedCatalog.Split('\n').Length == 118 &&
+Check("HUD catalog has 119 unique Workshop IDs including EVS, PZ and StarsAboveCNUltra", NativeCompactPolicy.TrustedCatalog.Split('\n').Length == 119 &&
     NativeCompactPolicy.TrustedCatalog.Split('\n').Select(line => line.Substring(line.LastIndexOf('(') + 1).TrimEnd(')').Split('|')[0])
-        .Where(key => ulong.TryParse(key, out _)).Distinct().Count() == 118 &&
+        .Where(key => ulong.TryParse(key, out _)).Distinct().Count() == 119 &&
     NativeCompactPolicy.TrustedCatalogOwner("EquipmentVanitySwitch", 0) && NativeCompactPolicy.TrustedCatalogOwner("EVS", 3854015368UL));
 Check("approved installed and additional choice IDs", NativeCompactPolicy.TrustedCatalogOwner("CalamityMod", 2824688072UL) && NativeCompactPolicy.TrustedCatalogOwner("FargowiltasSouls", 2815540735UL) && NativeCompactPolicy.TrustedCatalogOwner("ThoriumMod", 2909886416UL) && NativeCompactPolicy.TrustedCatalogOwner("DialogueTweak", 2563815443UL) && NativeCompactPolicy.TrustedCatalogOwner("ExampleMod", 2615761271UL));
 Check("canonical reviewed aliases retain numeric identity", NativeCompactPolicy.TrustedCatalogOwner("ImproveGame", 0) && NativeCompactPolicy.TrustedCatalogOwner("QoT", 2797518634UL) && NativeCompactPolicy.TrustedCatalogOwner("ZenithArmor", 0) && NativeCompactPolicy.TrustedCatalogOwner("HighFPSSupport", 0));
@@ -560,6 +560,20 @@ if (passed != 13) throw new Exception($"Unexpected Ordered native achievement fa
 Console.WriteLine($"Ordered native achievement fallback: {passed}/13 PASS");
 
 passed = 0;
+Check("sentry collection uses Hero of Etheria",
+    GroupIconPolicy.FirstAvailable(GroupIconPolicy.Semantic(GroupKind.Sentries, false),
+        key => key, key => key == "DEFEAT_OLD_ONES_ARMY_TIER3") == "DEFEAT_OLD_ONES_ARMY_TIER3");
+Check("combined and minion icons keep You and What Army",
+    new[] { GroupKind.Summon, GroupKind.Minions }.All(kind =>
+        GroupIconPolicy.FirstAvailable(GroupIconPolicy.Semantic(kind, false),
+            key => key, key => true) == "YOU_AND_WHAT_ARMY"));
+Check("missing Hero of Etheria or explicit gem theme falls back",
+    GroupIconPolicy.FirstAvailable(SemanticGroupIcon.Sentries, key => key, key => false) == null &&
+    GroupIconPolicy.Semantic(GroupKind.Sentries, true) == SemanticGroupIcon.None);
+if (passed != 3) throw new Exception($"Unexpected sentry icon cases: {passed}/3.");
+Console.WriteLine($"Sentry collection icon: {passed}/3 PASS");
+
+passed = 0;
 const string zenithRow = "• Project Zenith 天顶计划 (3860534726|ProjectZenith)";
 Check("Zenith Workshop and local identities", NativeCompactPolicy.TrustedCatalogOwner("ProjectZenith", 0) &&
     NativeCompactPolicy.TrustedCatalogOwner("", 3860534726UL));
@@ -567,7 +581,7 @@ Check("Zenith display names and lookalikes are not aliases",
     new[] { "Project Zenith", "天顶计划", "ProjectZenithExtra", "projectzenith", "3860534726" }
         .All(name => !NativeCompactPolicy.TrustedCatalogOwner(name, 0)));
 Check("Zenith last chat page", NativeCompactPolicy.TrustedCatalog.Split('\n')
-    .Skip(9 * NativeCompactPolicy.TrustedPageSize).Take(NativeCompactPolicy.TrustedPageSize).Last() == zenithRow);
+    .Skip(9 * NativeCompactPolicy.TrustedPageSize).Take(NativeCompactPolicy.TrustedPageSize).Contains(zenithRow));
 Check("Zenith rich text preserves numeric and local identity",
     TooltipCatalogPage.Decorate(zenithRow, "[c/83E5E5:Project] [c/E3C989:Zenith]").EndsWith(" (3860534726|ProjectZenith)"));
 Check("Five Zenith armor status identities", new[] { "ZenithWard", "ZenithDodge", "ZenithGrace", "ZenithApparition", "RiftCooldown" }
@@ -578,6 +592,61 @@ Check("No blanket Zenith or third-party classification",
 if (passed != 6) throw new Exception($"Unexpected Project Zenith cases: {passed}/6.");
 Console.WriteLine($"Project Zenith HUD and equipment: {passed}/6 PASS");
 
+
+passed = 0;
+const string cnRow = "• 星海苍穹 · 个人深度汉化 The Stars Above · Unofficial CN Ultra (3863511478|StarsAboveCNUltra)";
+var finalChatPage = NativeCompactPolicy.TrustedCatalog.Split('\n').Skip(9 * NativeCompactPolicy.TrustedPageSize).ToArray();
+Check("CN Ultra and Zenith end page ten in ID order",
+    finalChatPage.Length == 11 && finalChatPage[^2] == zenithRow && finalChatPage[^1] == cnRow);
+Check("CN Ultra Workshop and local builds", NativeCompactPolicy.TrustedCatalogOwner("", 3863511478UL) &&
+    NativeCompactPolicy.TrustedCatalogOwner("StarsAboveCNUltra", 0));
+Check("CN Ultra local alias excludes lookalikes and base mod",
+    new[] { "StarsAbove", "starsabovecnultra", "StarsAboveCNUltraExtra", "星海苍穹", "The Stars Above", "3863511478" }
+        .All(name => !NativeCompactPolicy.TrustedCatalogOwner(name, 0)));
+Check("Stars Above base Workshop ID unchanged", NativeCompactPolicy.TrustedCatalogOwner("StarsAbove", 2563862309UL) &&
+    NativeCompactPolicy.TrustedCatalog.Contains("• The Stars Above (2563862309)\n"));
+Check("CN Ultra rich caption keeps separate identity",
+    TooltipCatalogPage.TryIdentity(cnRow, out var cnId, out var cnName) && cnId == 3863511478UL && cnName == "StarsAboveCNUltra" &&
+    TooltipCatalogPage.Decorate(cnRow, "[c/FA70CC:星海苍穹] · [c/82EFED:个人深度汉化] The Stars Above · Unofficial CN Ultra")
+        .EndsWith(" (3863511478|StarsAboveCNUltra)"));
+if (passed != 5) throw new Exception($"Unexpected CN Ultra cases: {passed}/5.");
+Console.WriteLine($"CN Ultra HUD identity: {passed}/5 PASS");
+
+passed = 0;
+Check("combined favors one minion ratio", SummonCountPolicy.SlotRatio(GroupKind.Summon, 66f, 90, 4, 37) == "66/90");
+Check("only sentries in combined mode", SummonCountPolicy.SlotRatio(GroupKind.Summon, 0f, 90, 4, 37) == "4/37");
+Check("empty slots stay on minion scale", SummonCountPolicy.SlotRatio(GroupKind.Summon, 0f, 90, 0, 37) == "0/90");
+Check("fractional minion slots keep priority", SummonCountPolicy.SlotRatio(GroupKind.Summon, 0.25f, 90, 37, 37) ==
+    0.25f.ToString("0.##") + "/90");
+Check("minion collection never borrows sentry slots", SummonCountPolicy.SlotRatio(GroupKind.Minions, 0, 90, 4, 37) == "0/90");
+Check("sentry collection stays independent", SummonCountPolicy.SlotRatio(GroupKind.Sentries, 66, 90, 4, 37) == "4/37");
+Check("no slot label on unrelated groups", SummonCountPolicy.SlotRatio(GroupKind.Status, 66, 90, 4, 37) == null);
+// Native Mouse_Text measurements at 100% UI. The 92 px pair formerly
+// shrank the whole line to 36/92, including its unused line spacing.
+var slotMinionScale = NativeHudLayoutPlanner.RatioScale(38, 18, 49, 18);
+var slotSentryScale = NativeHudLayoutPlanner.RatioScale(38, 18, 36, 18);
+Check("66/90 stays legible", slotMinionScale.X > 0.68f && slotMinionScale.Y > 0.87f);
+Check("4/37 uses full height", slotSentryScale.X > 0.87f && slotSentryScale.Y == slotMinionScale.Y);
+bool FitsOuterSlot(int pitch, int strip)
+{
+    foreach (int ink in new[] { 12, 16, 18, 24, 29 })
+    foreach (int width in new[] { 18, 36, 49, 58, 59, 70, 92, 120 })
+    {
+        var (sx, sy) = NativeHudLayoutPlanner.RatioScale(pitch, strip, width, ink);
+        float left = MathF.Round((pitch - width * sx) / 2f);
+        float top = MathF.Round((strip - ink * sy) / 2f);
+        if (sx <= 0 || sy <= 0 || sx > 1 || sy > 1 ||
+            left < 1 || left + width * sx + 1 > pitch + 0.001f ||
+            top < 1 || top + ink * sy + 1 > strip + 0.001f) return false;
+    }
+    return true;
+}
+Check("regular slot outline stays inside pitch", FitsOuterSlot(38, 18));
+Check("equipment slot outline stays inside pitch", FitsOuterSlot(46, 14));
+Check("invalid slot measurements do not draw", NativeHudLayoutPlanner.RatioScale(38, 18, float.NaN, 18) == default &&
+    NativeHudLayoutPlanner.RatioScale(38, 2, 49, 18) == default && NativeHudLayoutPlanner.RatioScale(38, 18, 49, 0) == default);
+if (passed != 12) throw new Exception($"Unexpected HUD slot ratio cases: {passed}/12.");
+Console.WriteLine($"HUD slot ratios: {passed}/12 PASS");
 
 passed = 0;
 var verifiedBuilds = new (string Mod, string Version, Guid Module, ulong Id)[]
@@ -637,17 +706,17 @@ Console.WriteLine($"Crossover HUD coverage: {passed}/124 PASS");
 passed = 0;
 var r8Catalog = NativeCompactPolicy.TrustedCatalog.Split('\n');
 var r8Page = new TooltipCatalogPage(r8Catalog);
-Check("catalog first page and dynamic count", r8Page.Page == 1 && r8Page.Count == 118 && r8Page.PageCount == 30 && r8Page.Text.Contains(r8Catalog[0]) && r8Page.Text.Contains(r8Catalog[3]) && !r8Page.Text.Contains(r8Catalog[4]));
+Check("catalog first page and dynamic count", r8Page.Page == 1 && r8Page.Count == 119 && r8Page.PageCount == 30 && r8Page.Text.Contains(r8Catalog[0]) && r8Page.Text.Contains(r8Catalog[3]) && !r8Page.Text.Contains(r8Catalog[4]));
 r8Page.Move(-1);
 Check("catalog clamps first page", r8Page.Page == 1);
 for (int i = 0; i < 30; i++) r8Page.Move(1);
-Check("catalog clamps last partial page", r8Page.Page == 30 && r8Page.Text.Contains(r8Catalog[116]) && r8Page.Text.Contains(r8Catalog[117]) && !r8Page.Text.Contains(r8Catalog[115]));
+Check("catalog clamps last partial page", r8Page.Page == 30 && r8Page.Text.Contains(r8Catalog[116]) && r8Page.Text.Contains(r8Catalog[117]) && r8Page.Text.Contains(r8Catalog[118]) && !r8Page.Text.Contains(r8Catalog[115]));
 r8Page.Move(-1);
 Check("catalog previous page", r8Page.Page == 29 && r8Page.Text.Contains(r8Catalog[112]));
 r8Page.Resize(2);
-Check("catalog constrained viewport preserves anchor", r8Page.PageCount == 59 && r8Page.Page == 57 && r8Page.Text.Contains(r8Catalog[112]));
+Check("catalog constrained viewport preserves anchor", r8Page.PageCount == 60 && r8Page.Page == 57 && r8Page.Text.Contains(r8Catalog[112]));
 r8Page.Resize(1);
-Check("catalog single entry pagination", r8Page.PageCount == 118 && r8Page.Page == 113 && r8Page.Text.Contains(r8Catalog[112]));
+Check("catalog single entry pagination", r8Page.PageCount == 119 && r8Page.Page == 113 && r8Page.Text.Contains(r8Catalog[112]));
 Check("catalog metadata rejects empty and markup", !TooltipCatalogPage.Valid(Array.Empty<string>()) && !TooltipCatalogPage.Valid(new[] { "[i:1]" }) && !TooltipCatalogPage.Valid(new[] { "a\nb" }));
 var r8Mutable = new[] { "original", "second" };
 var r8Isolated = new TooltipCatalogPage(r8Mutable);

@@ -20,6 +20,11 @@ internal static class NativeGroupRenderer
 
     internal static void DrawIcon(SpriteBatch batch, int type, Rectangle bounds, float opacity)
     {
+        if (type < 0)
+        {
+            SentryRoster.Icon(type).Draw(batch, bounds, Color.White * opacity);
+            return;
+        }
         if (type <= 0 || type >= BuffLoader.BuffCount || type >= TextureAssets.Buff.Length ||
             TextureAssets.Buff[type] == null)
             return;
@@ -100,6 +105,42 @@ internal static class NativeGroupRenderer
         batch.DrawString(font, text, position, color, 0f, Vector2.Zero, size, SpriteEffects.None, 0f);
     }
 
+    // Only the outer HUD ratio uses the narrow strip under a collection.
+    // Roster members and timers keep their own independent layout.
+    private static void DrawSlotRatio(SpriteBatch batch, string text, Rectangle cell, Color color,
+        int stepX, int stepY)
+    {
+        var font = FontAssets.MouseText.Value;
+        int top = int.MaxValue, bottom = int.MinValue;
+        // Use the same baseline across both icons and changing slot counts.
+        foreach (char ch in "0123456789/.,")
+        {
+            if (!font.SpriteCharacters.TryGetValue(ch, out var glyph)) continue;
+            top = Math.Min(top, glyph.Padding.Y);
+            bottom = Math.Max(bottom, glyph.Padding.Y + glyph.Glyph.Height);
+        }
+        if (bottom <= top)
+        {
+            DrawSmallCounter(batch, text, cell, color, 0.8f, stepX, stepY);
+            return;
+        }
+        float width = font.MeasureString(text).X;
+        int strip = stepY - cell.Height;
+        var (sx, sy) = NativeHudLayoutPlanner.RatioScale(stepX, strip, width, bottom - top);
+        if (sx <= 0f || sy <= 0f) return;
+        var scale = new Vector2(sx, sy);
+        var position = new Vector2(MathF.Round(cell.Center.X - width * sx / 2f),
+            cell.Bottom + MathF.Round((strip - (bottom - top) * sy) / 2f) - top * sy);
+        Color edge = Color.Black * 0.85f;
+        void Paint(Vector2 at, Color tint) =>
+            batch.DrawString(font, text, at, tint, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+        Paint(position - Vector2.UnitX, edge);
+        Paint(position + Vector2.UnitX, edge);
+        Paint(position - Vector2.UnitY, edge);
+        Paint(position + Vector2.UnitY, edge);
+        Paint(position, color);
+    }
+
     private static Rectangle Inset(Rectangle r, int pixels) =>
         new(r.X + pixels, r.Y + pixels, r.Width - 2 * pixels, r.Height - 2 * pixels);
 
@@ -136,9 +177,9 @@ internal static class NativeGroupRenderer
                 batch.DrawString(font, countText, position, count,
                     0f, Vector2.Zero, countScale, SpriteEffects.None, 0f);
             }
-            if (group.Key.Kind == GroupKind.Summon && !string.IsNullOrEmpty(summonSlots))
+            if (group.IsSummon && !string.IsNullOrEmpty(summonSlots))
             {
-                DrawSmallCounter(batch, summonSlots, bounds, count, 0.80f, stepX, stepY);
+                DrawSlotRatio(batch, summonSlots, bounds, count, stepX, stepY);
             }
         }
         if (showBadges)

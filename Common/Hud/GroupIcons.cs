@@ -29,7 +29,8 @@ internal static class GroupIcons
         GroupKind.Accessory => ItemID.LargeSapphire,
         GroupKind.Placeable => ItemID.LargeTopaz,
         GroupKind.Companions or GroupKind.Pets => ItemID.LargeEmerald,
-        GroupKind.Summon => ItemID.LargeAmber,
+        GroupKind.Summon or GroupKind.Minions => ItemID.LargeAmber,
+        GroupKind.Sentries => ItemID.DD2ElderCrystal,
         GroupKind.Ordinary => ItemID.LargeAmethyst,
         GroupKind.Debuff => ItemID.LargeRuby,
         _ => 0
@@ -246,7 +247,7 @@ internal static class GroupIcons
         // Missing native preset/owner asset: keep a genuine registered member.
         foreach (var entry in group.Children)
         {
-            icon = Buff(entry.Type);
+            icon = entry.SentryBody ? SentryRoster.Icon(entry.Type) : Buff(entry.Type);
             if (icon.Valid) return true;
         }
         return false;

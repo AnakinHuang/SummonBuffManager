@@ -9,13 +9,14 @@ Ever summoned one more minion and lost your favorite? Pick which one goes first,
 
 [h2]✨ Features[/h2]
 [list]
-[*][b]Check timers at a glance.[/b] Hover over a group or open it. Point at a buff to see its full remaining time. Cancellable buffs show a right-click hint.
+[*][b]Check timers.[/b] Hover for remaining time. Right-click removable buffs to cancel them.
 [*][b]Choose who goes first.[/b] Pick FILO, Smart FILO, FIFO or Smart FIFO. Apply it to new summons, lost slots, both or neither. Set priorities or exclusions.
-[*][b]Preview replacements.[/b] Check fractional slot costs and see which minions might go next. Badges are estimates.
-[*][b]Group your buffs.[/b] Use five layouts for regular buffs, three each for equipment and companions, or name and color three custom groups. Choose icons and members.
-[*][b]Switch layouts.[/b] Automatic grouping starts on for the regular and equipment pages. Right-click the SBM Status Buff to switch back. Hover to see slot counts.
+[*][b]Plan sentry replacements.[/b] Set a separate order. Hover over the shared icon to see both slot counts, or split the collections.
+[*][b]Preview replacements.[/b] Check minion slot costs and estimated targets.
+[*][b]Group buffs.[/b] Organize by source or type. Customize three collections with names, colors and icons.
+[*][b]Switch layouts.[/b] Right-click the SBM Status Buff to toggle grouping on either page.
 [*][b]Buff Capacity[/b] sets a shared limit of 44-200 buffs and debuffs. The server default is 99. Reload after changing it.
-[*][b]View 15 stats[/b] or open other mods' Status Panels. [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384]LMC[/url] is optional.
+[*][b]View 25 stats[/b] or open other mods' Status Panels. [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384]LMC[/url] is optional.
 [/list]
 
 [h2]🎮 Getting Started[/h2]
@@ -24,11 +25,11 @@ Right-click a group, search for a buff, then right-click its icon to cancel it i
 The five Zenith icons follow armor grouping. Split Thorium armor and accessory buffs. Fargo's Prime Staff goes with summons and the King Slime medallion with accessories.
 
 [h2]🛠️ Stability & Compatibility[/h2]
-Match versions on clients and server. Host protection starts on. Special, unknown and excluded summons keep normal behavior. If installed, [url=https://github.com/tieeeeen1994/tModLoader-FIFO-Minions]FIFO Minions[/url] handles staff replacements. SBM adds no minion slots and leaves AI and damage unchanged; grouping only changes display.
+Match versions on clients and server. Host protection starts on. Special, unknown and excluded summons keep normal behavior. If installed, [url=https://github.com/tieeeeen1994/tModLoader-FIFO-Minions]FIFO Minions[/url] handles minion staff replacements. SBM adds no minion slots and leaves AI and damage unchanged; grouping only changes display.
 
 Back up characters and worlds before lowering capacity. Experimental exact capacity starts on. Reload and match active limits on clients and server. Unsupported loaders may fail to load. With exact capacity off, other mods can set a higher limit or remove buffs.
 
-Safe never switches automatically. Default needs an enabled whitelist covering all detected HUD changes. Experimental is manual. Unsupported layouts stay native. The 118-entry list only covers SBM's own Buff bar. No dependencies.
+Safe never switches automatically. Default needs an enabled whitelist covering all detected HUD changes. Experimental is manual. Unsupported layouts stay native. The 119-entry list only covers SBM's own Buff bar. No dependencies.
 [hr][/hr]
 [h1]🇨🇳 召唤与Buff管理器[/h1]
 [b]你的召唤物，你的 Buff，由你掌控。[/b]
@@ -43,11 +44,12 @@ Safe never switches automatically. Default needs an enabled whitelist covering a
 [list]
 [*][b]药水还能撑多久？[/b]悬停合集或打开管理面板就能看倒计时。指向单个 Buff 看完整剩余时间，能取消的还会提示右键取消。
 [*][b]自己选先换掉哪只。[/b]可以先召先移、后召先移，或选各自的智能模式。新召唤和栏位减少时可分别启用，也能指定优先移除、最后移除和排除名单。
+[*][b]哨兵独立设置移除顺序。[/b]放置前可预览替换目标。合并时悬停可查看两种栏位，拆分后各自显示。
 [*][b]看清栏位占用。[/b]小数也能显示，角标会预测可能被替换的召唤物。
-[*][b]给 Buff 分组。[/b]普通 Buff 有五种分法，装备和随从各三种。三个自定义合集都能改名称、颜色、图标和成员。
+[*][b]整理 Buff。[/b]按来源或类型分组，也能自定义三个合集的名称、颜色、图标和成员。
 [*][b]切换布局。[/b]常规页和装备页默认自动整理。右键 SBM 状态 Buff 切回原生布局，悬停看栏位统计。
 [*][b]Buff 栏容量[/b]由服务端设置。Buff 和 Debuff 合计 44-200 格，默认 99 格，修改后重载。
-[*][b]查看 15 项统计。[/b]还能打开其他模组的状态面板，可搭配 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384]LMC[/url]。
+[*][b]查看 25 项统计。[/b]还能打开其他模组的状态面板，可搭配 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384]LMC[/url]。
 [/list]
 
 [h2]🎮 使用方式[/h2]
@@ -56,11 +58,11 @@ Safe never switches automatically. Default needs an enabled whitelist covering a
 天顶套的五个状态归盔甲组。瑟银的套装和饰品状态可以分开看。法狗的机械骷髅王法杖归召唤组，史莱姆王勋章归饰品组。
 
 [h2]🛠️ 稳定性与兼容性[/h2]
-联机双方要装相同版本，房主保护默认开启。特殊、无法识别和已排除的召唤物照常处理。装了 [url=https://github.com/tieeeeen1994/tModLoader-FIFO-Minions]FIFO Minions[/url] 后，用召唤杖换掉哪只由它决定。SBM 不增加召唤栏，AI 和伤害照旧，分组只改显示。
+联机双方要装相同版本，房主保护默认开启。特殊、无法识别和已排除的召唤物照常处理。装了 [url=https://github.com/tieeeeen1994/tModLoader-FIFO-Minions]FIFO Minions[/url] 后，仆从的召唤替换由它决定。SBM 不增加召唤栏，AI 和伤害照旧，分组只改显示。
 
 调低容量前请备份角色和世界。强制容量默认开启，改完要重载并确认联机双方实际容量一致。版本不兼容时可能加载失败。关闭强制容量后会保留其他模组要求的更高上限；其他模组仍可能自行移除 Buff。
 
-安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且检测到的相关 HUD 扩展都在名单里时，才会自动切换。实验性模式可手动尝试其他模组；不支持的布局仍保留游戏原样。118 项白名单只用于 SBM 自己的 Buff 栏，完整名单见 GitHub 兼容说明。无需前置模组。
+安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且检测到的相关 HUD 扩展都在名单里时，才会自动切换。实验性模式可手动尝试其他模组；不支持的布局仍保留游戏原样。119 项白名单只用于 SBM 自己的 Buff 栏，完整名单见 GitHub 兼容说明。无需前置模组。
 [hr][/hr]
 [b]HUD whitelist / HUD 白名单[/b]: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735]Fargo's Souls[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072]Calamity（灾厄）[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416]Thorium（瑟银）[/url].
 

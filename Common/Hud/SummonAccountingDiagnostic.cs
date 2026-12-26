@@ -55,7 +55,7 @@ internal static class SummonAccountingDiagnostic
         // Existing dump has already warmed the content index. Do not include
         // diagnostic logging or the roster evidence scan in the measurements.
         Profile("snapshot", () => { BuffSnapshot.Capture(player, config); }, log);
-        var buffs = groups.SelectMany(g => g.Children.Where(e => e.Kind == BuffKind.Summon || g.Key.Kind == GroupKind.Summon))
+        var buffs = groups.SelectMany(g => g.Children.Where(e => e.Kind == BuffKind.Summon))
             .Select(e => e.Type).Take(RowLimit).ToArray();
         Profile("roster", () =>
         {

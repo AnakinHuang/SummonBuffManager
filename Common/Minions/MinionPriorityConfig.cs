@@ -61,6 +61,25 @@ public sealed class MinionPriorityConfig : ModConfig
     [BackgroundColor(101, 70, 50, 224)]
     public List<ProjectileDefinition> NativeOnly = new();
 
+    [Header("Sentries")]
+    [DefaultValue(MinionPriorityScope.Both)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public MinionPriorityScope SentryApplicationScope = MinionPriorityScope.Both;
+
+    [DefaultValue(MinionRemovalMode.FILO)]
+    [JsonConverter(typeof(MinionRemovalModeJsonConverter))]
+    [BackgroundColor(101, 70, 50, 224)]
+    public MinionRemovalMode SentryRemovalMode = MinionRemovalMode.FILO;
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public List<ProjectileDefinition> SentryDropFirst = new();
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public List<ProjectileDefinition> SentryDropLast = new();
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public List<ProjectileDefinition> SentryNativeOnly = new();
+
     [Header("Diagnostics")]
     [DefaultValue(false)]
     [BackgroundColor(101, 70, 50, 224)]

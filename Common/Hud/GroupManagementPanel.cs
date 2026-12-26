@@ -114,6 +114,10 @@ internal sealed class GroupManagementPanel
 
     private static bool Matches(BuffEntry entry, string query)
     {
+        if (entry.SentryBody)
+            return GroupManagementLayout.MatchesSearch(query, SentryRoster.Name(entry.Type),
+                -entry.Type < ProjectileID.Count ? ProjectileID.Search.GetName(-entry.Type) : ModContent.GetModProjectile(-entry.Type)?.Name,
+                (entry.Owner ?? "") + " " + BuffHudPreviewState.OwnerSectionName(entry.Owner));
         string identity = entry.Type < BuffID.Count ? BuffID.Search.GetName(entry.Type) : ModContent.GetModBuff(entry.Type)?.Name;
         return GroupManagementLayout.MatchesSearch(query, Lang.GetBuffName(entry.Type), identity,
             (entry.Owner ?? "") + " " + BuffHudPreviewState.OwnerSectionName(entry.Owner));
@@ -229,6 +233,8 @@ internal sealed class GroupManagementPanel
 
     private static string Section(BuffKind kind) => L(kind switch
     {
+        BuffKind.Summon => "Minions",
+        BuffKind.Sentry => "Sentries",
         BuffKind.Banner => "ManagementBanner",
         BuffKind.Unknown => "ManagementUnknown",
         _ => kind.ToString()
@@ -272,7 +278,7 @@ internal sealed class GroupManagementPanel
             rows = GroupManagementLayout.Rows(filtered, columns, GroupManagementLayout.ShouldUseOwnerSections(group));
             for (int i = 0; i < rows.Length; i++)
             {
-                int step = BuffDuration.RowStep(rows[i].Members, key.Kind == GroupKind.Summon, GroupManagementLayout.RowHeight);
+                int step = BuffDuration.RowStep(rows[i].Members, group.IsSummon, GroupManagementLayout.RowHeight);
                 if (step > GroupManagementLayout.RowHeight) rows[i] = rows[i] with { TimedSummon = true };
             }
             cachedMembers = (BuffEntry[])group.Children.Clone();
@@ -407,7 +413,7 @@ internal sealed class GroupManagementPanel
         int y = bodyY;
         BuffEntry? hovered = null;
         var removal = status ? null : RemovalPreviewPresentation.Current(Main.LocalPlayer);
-        var counts = !status && (group.Key.Kind == GroupKind.Summon || group.Children.Any(member => member.Kind == BuffKind.Summon))
+        var counts = !status && group.Children.Any(member => member.Kind == BuffKind.Summon)
             ? new SummonRosterCounts.Counts(Main.LocalPlayer) : null;
         if (status)
         {
@@ -476,9 +482,10 @@ internal sealed class GroupManagementPanel
                         NativeGroupRenderer.DrawMarks(batch, cell, RulePresentation.NormalizeMark(member.Mark, member.Problems), Math.Min(1f, opacity * 1.2f));
                     if (RemovalPreviewPresentation.ShowMember(config, member, removal))
                         RemovalPreviewPresentation.Draw(batch, cell, opacity);
-                    bool summon = member.Kind == BuffKind.Summon || group.Key.Kind == GroupKind.Summon;
+                    bool summon = member.Kind == BuffKind.Summon || member.SentryBody;
                     if (summon)
-                        NativeGroupRenderer.DrawSummonCounter(batch, SummonRosterCounts.Label(Main.LocalPlayer, member.Type, counts),
+                        NativeGroupRenderer.DrawSummonCounter(batch, member.SentryBody
+                            ? SentryRoster.Counter(Main.LocalPlayer, member.Type) : SummonRosterCounts.Label(Main.LocalPlayer, member.Type, counts),
                             cell, Color.White, 1f, GroupManagementLayout.Pitch, GroupManagementLayout.RowHeight - 3, 0.45f);
                     NativeGroupRenderer.DrawDuration(batch, member, cell, summon, GroupManagementLayout.Pitch, row.Height - 3);
                 }

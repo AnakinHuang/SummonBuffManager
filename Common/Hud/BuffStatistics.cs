@@ -43,7 +43,7 @@ internal static class BuffStatistics
         for (int i = 0; i < Math.Min(2, targets.Length); i++)
         {
             int buffId = (int)targets[i][0];
-            string name = Lang.GetBuffName(buffId);
+            string name = buffId < 0 ? SentryRoster.Name(buffId) : Lang.GetBuffName(buffId);
             names.Add(StatisticsWindowPolicy.PlainName(name, buffId));
         }
         string result = string.Join(" / ", names);
@@ -117,6 +117,31 @@ internal static class BuffStatistics
             preview == null ? unavailable : TargetSummary(preview), StatisticsRows.Available(preview != null));
         Add("Priority.Prediction", "StatisticsPriority", "StatisticsPrediction",
             preview == null ? unavailable : L(preview.Reference ? "StatisticsReference" : "StatisticsActualPrediction"), StatisticsRows.Available(preview != null));
+        var sentries = ModContent.GetInstance<SentryPrioritySystem>();
+        var prediction = sentries.Current(player);
+        Add("Sentries.Slots", "Sentries", "SentrySlots", sentries.Used + " / " + player.maxTurrets);
+        Add("Sentries.Count", "Sentries", "SentryCount", sentries.Used.ToString(culture));
+        Add("Sentries.Free", "Sentries", "SentryFree", Math.Max(0, player.maxTurrets - sentries.Used).ToString(culture));
+        double? sentryUtilization = StatisticsWindowPolicy.Utilization(sentries.Used, player.maxTurrets);
+        Add("Sentries.Utilization", "Sentries", "SentryUtilization",
+            sentryUtilization is double ratio ? ratio.ToString("0.#", culture) + "%" : unavailable,
+            StatisticsRows.Available(sentryUtilization.HasValue));
+        bool sentryPriority = sentries.StaffEffective || sentries.CapacityEffective;
+        Add("Sentries.Enabled", "SentryPriority", "StatisticsPriorityEnabled", Flag(sentryPriority), StatisticsRows.Enabled(sentryPriority));
+        Add("Sentries.Mode", "SentryPriority", "StatisticsRemovalMode", settings.SentryRemovalMode switch
+        {
+            MinionRemovalMode.SmartFILO => "SM FILO",
+            MinionRemovalMode.SmartFIFO => "SM FIFO",
+            _ => settings.SentryRemovalMode.ToString()
+        });
+        Add("Sentries.Staff", "SentryPriority", "SentryStaff",
+            Flag(sentries.StaffEffective), StatisticsRows.Enabled(sentries.StaffEffective));
+        Add("Sentries.Capacity", "SentryPriority", "SentryCapacityDrop",
+            Flag(sentries.CapacityEffective), StatisticsRows.Enabled(sentries.CapacityEffective));
+        Add("Sentries.Targets", "SentryPriority", "SentryTargets",
+            prediction == null ? unavailable : TargetSummary(prediction), StatisticsRows.Available(prediction != null));
+        Add("Sentries.Prediction", "SentryPriority", "StatisticsPrediction",
+            prediction == null ? unavailable : L(prediction.Reference ? "StatisticsReference" : "StatisticsActualPrediction"), StatisticsRows.Available(prediction != null));
         return rows.ToArray();
     }
 }

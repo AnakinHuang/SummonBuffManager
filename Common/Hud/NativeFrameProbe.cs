@@ -258,6 +258,8 @@ internal sealed class NativeFrameProbe : IDisposable
                     string reason = "invalid-frame";
                     if (!config.Enabled || (automaticMode && !config.NativeIntegration)) reason = "master-disabled";
                     else if (automaticMode && !Eligible()) reason = "context-changed";
+                    else if (!invalid && visibility.Count == 0 && SessionContextBlock() == null &&
+                        !Array.Exists(Main.LocalPlayer.buffType, t => t > 0) && SentryRoster.Visible(config)) reason = null;
                     else if (!invalid && SessionContextBlock() == null && NativeVisibilityPlanner.TryPlan(true, visibility,
                         BuffSnapshot.CaptureLive(Main.LocalPlayer, config), config.Options, out _, out _, out reason,
                         compact.EquipmentLayoutCompatibility, compact.ExperimentalEquipmentLayout,

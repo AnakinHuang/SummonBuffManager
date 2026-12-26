@@ -1,6 +1,6 @@
 # Releases / 发行记录
 
-[v5.1.0 Release Notes / 发行说明](../../RELEASE_NOTES.md)
+[v5.2.0 Release Notes / 发行说明](../../RELEASE_NOTES.md)
 
 | Version | Title | Notes |
 | --- | --- | --- |
@@ -16,7 +16,8 @@
 | v5.0.0 | Summon & Buff Manager v5.0.0 - Lighter Buff Groups and Smart Removal | [Archived notes](v5.0.0.md) |
 | v5.0.1 | Summon & Buff Manager v5.0.1 - Buff Timers and Right-Click Hints | [Archived notes](v5.0.1.md) |
 | v5.0.2 | Summon & Buff Manager v5.0.2 - Project Zenith on the Buff Bar | [Archived notes](v5.0.2.md) |
-| v5.1.0 | Summon & Buff Manager v5.1.0 - A Shared Buff Bar | [Current notes](../../RELEASE_NOTES.md) |
+| v5.1.0 | Summon & Buff Manager v5.1.0 - A Shared Buff Bar | [Archived notes](v5.1.0.md) |
+| v5.2.0 | Summon & Buff Manager v5.2.0 - Room for Sentries | [Current notes](../../RELEASE_NOTES.md) |
 
 [Original v4.2.0 notes / v4.2.0 初版说明](https://github.com/AnakinHuang/SummonBuffManager/blob/72024bdcdccda364f5730fcc5b7c6d9d4417061e/RELEASE_NOTES.md)
 

@@ -6,6 +6,17 @@ namespace SummonBuffManager.Common.Hud;
 // Pure production formatter and narrowly bounded metadata pattern check.
 internal static class SummonCountPolicy
 {
+    // One stable readout per icon. Both slot budgets still have their
+    // own labeled lines on the combined tooltip, including at zero.
+    internal static string SlotRatio(GroupKind kind, float usedMinions, int maxMinions,
+        int usedSentries, int maxSentries) => kind switch
+    {
+        GroupKind.Sentries => usedSentries + "/" + maxSentries,
+        GroupKind.Summon when usedMinions == 0f && usedSentries > 0 => usedSentries + "/" + maxSentries,
+        GroupKind.Summon or GroupKind.Minions => usedMinions.ToString("0.##") + "/" + maxMinions,
+        _ => null
+    };
+
     internal static string Format(double? count, int? capacity, bool approximate)
     {
         if (!count.HasValue || !double.IsFinite(count.Value) || count.Value < 0) return "?/?";

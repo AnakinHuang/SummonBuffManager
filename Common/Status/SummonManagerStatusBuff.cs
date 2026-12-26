@@ -36,7 +36,9 @@ public sealed class SummonManagerStatusBuff : ModBuff
             : BuffStatistics.L("StatisticsUnavailable"), slotsKnown ? "F0A66E" : "AAAAAA");
         // Same summary + localized gray description structure as LMC.
         // Read only native counters, without building the statistics window rows.
-        tip = hud + "\n" + buffs + "\n" + summons +
+        string sentries = Line(BuffStatistics.L("SentrySlots"),
+            ModContent.GetInstance<Minions.SentryPrioritySystem>().Used.ToString(culture) + " / " + player.maxTurrets.ToString(culture));
+        tip = hud + "\n" + buffs + "\n" + summons + "\n" + sentries +
             (string.IsNullOrEmpty(tip) ? "" : "\n" + tip);
     }
 

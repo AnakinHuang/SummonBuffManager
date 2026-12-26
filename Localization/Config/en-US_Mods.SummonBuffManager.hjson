@@ -54,12 +54,12 @@ Configs: {
 
 		AllowPriority: {
 			Label: Allow minion priority
-			Tooltip:
-				'''
-				Allow players to apply their own summon removal priorities.
-				When off, all players use native removal behavior.
-				Server authority; defaults to on.
-				'''
+			Tooltip: Players can choose which minions to dismiss. Turning this off restores native minion removal. Enabled by default.
+		}
+
+		AllowSentryPriority: {
+			Label: Allow sentry priority
+			Tooltip: Players can choose how sentries make room and dismiss a sentry from its collection. Enabled by default.
 		}
 	}
 
@@ -67,14 +67,15 @@ Configs: {
 		DisplayName: Summon Priority (Local)
 
 		Headers: {
-			Policy: "[i:1309] Summon Policy"
+			Policy: "[i:1309] Minion Policy"
 			Priority: "[i:753] Removal Priority"
 			Compatibility: "[i:398] Compatibility"
+			Sentries: "[i:1572] Sentry priority"
 			Diagnostics: "[i:3123] Debug Mode"
 		}
 
 		ApplicationScope: {
-			Label: When to apply summon priority
+			Label: When to apply minion priority
 			Tooltip:
 				'''
 				Choose when to make room using your lists and removal order.
@@ -84,7 +85,7 @@ Configs: {
 		}
 
 		RemovalMode: {
-			Label: Removal order
+			Label: Minion removal order
 			Tooltip:
 				'''
 				Default: newest first (FILO).
@@ -113,13 +114,38 @@ Configs: {
 		}
 
 		NativeOnly: {
-			Label: Excluded summons
+			Label: Excluded minions
 			Tooltip:
 				'''
 				Keep these minion types out of SBM's own removal decisions.
 				Useful for linked, stacked or special modded summons.
 				The game may still dismiss them when necessary.
 				'''
+		}
+
+		SentryApplicationScope: {
+			Label: When to apply sentry priority
+			Tooltip: Choose placement, a drop in sentry slots, both or neither. Requires server permission. Event sentries protected by Terraria are excluded.
+		}
+
+		SentryRemovalMode: {
+			Label: Sentry removal order
+			Tooltip: Newest first by default. A new placement replaces an existing sentry. Each sentry takes one slot, so smart and regular orders usually agree.
+		}
+
+		SentryDropFirst: {
+			Label: Dismiss first
+			Tooltip: Choose sentry bodies in order, before unlisted sentries. The first list wins if both contain the same type.
+		}
+
+		SentryDropLast: {
+			Label: Dismiss last
+			Tooltip: Consider these sentry bodies after all unlisted sentries, from top to bottom.
+		}
+
+		SentryNativeOnly: {
+			Label: Leave to Terraria
+			Tooltip: These still use slots. SBM skips them for prediction and removal. Terraria can still remove them.
 		}
 
 		DebugMode: {
@@ -140,8 +166,8 @@ Configs: {
 			Label: Both situations
 			Tooltip:
 				'''
-				Apply when summoning needs room or when minion slots decrease.
-				FIFO Minions takes over new-summon replacement if installed.
+				Apply when summoning needs room or when slots decrease.
+				FIFO Minions only takes over minion replacement.
 				'''
 		}
 
@@ -150,12 +176,12 @@ Configs: {
 			Tooltip:
 				'''
 				Apply when a summoning weapon needs room.
-				FIFO Minions takes over this case if installed.
+				FIFO Minions only takes over minion replacement.
 				'''
 		}
 
 		CapacityDrop: {
-			Label: Only when minion slots decrease
+			Label: Only when slots decrease
 			Tooltip:
 				'''
 				Applies when you lose slots, for example after a gear change or
@@ -175,29 +201,29 @@ Configs: {
 
 		FILO: {
 			Label: Newest first (FILO)
-			Tooltip: Dismiss newer minions first within each priority rank.
+			Tooltip: Dismiss newer summons first within each priority rank.
 		}
 
 		SmartFILO: {
 			Label: Smart newest first
 			Tooltip:
 				'''
-				Try to free just enough slots, then remove fewer minions.
-				Prefer newer minions when those results tie.
+				Try to free just enough slots, then remove fewer summons.
+				Prefer newer summons when those results tie.
 				'''
 		}
 
 		FIFO: {
 			Label: Oldest first (FIFO)
-			Tooltip: Dismiss older minions first within each priority rank.
+			Tooltip: Dismiss older summons first within each priority rank.
 		}
 
 		SmartFIFO: {
 			Label: Smart oldest first
 			Tooltip:
 				'''
-				Try to free just enough slots, then remove fewer minions.
-				Prefer older minions when those results tie.
+				Try to free just enough slots, then remove fewer summons.
+				Prefer older summons when those results tie.
 				'''
 		}
 	}
@@ -290,13 +316,9 @@ Configs: {
 				'''
 		}
 
-		GroupSummons: {
-			Label: Enable summon grouping
-			Tooltip:
-				'''
-				Default off.
-				Group recognized summon buffs across mods.
-				'''
+		SummonGrouping: {
+			Label: Summon collections
+			Tooltip: Group minions and sentries together or split them into two collections with separate slot counts. Off by default.
 		}
 
 		EquipmentGrouping: {
@@ -396,14 +418,13 @@ Configs: {
 		}
 
 		RemovalBadges: {
-			Label: Summon removal hints
-			Tooltip:
-				'''
-				Choose where to mark minions that might be dismissed.
-				Default: both summons and collections; collection hints only
-				appear when slots are full or over capacity. Individual minion
-				hints also appear inside collections, even with free slots.
-				'''
+			Label: Minion removal hints
+			Tooltip: Mark predicted minions, collections or both. Collection badges only appear when minion slots are full.
+		}
+
+		SentryRemovalBadges: {
+			Label: Sentry removal hints
+			Tooltip: Mark predicted sentry types, collections or both. Collection badges only appear when sentry slots are full. Requires summon collections.
 		}
 
 		ColorCountersByRule: {
@@ -436,13 +457,18 @@ Configs: {
 		}
 
 		SummonBuffs: {
-			Label: Summon buff rules
+			Label: Minion buff rules
 			Tooltip:
 				'''
-				Assign verified summon effects to the summon category.
+				Assign verified minion effects to the minion collection.
 				Conflicting rules revert to automatic classification.
 				Unloaded definitions are retained. Display only.
 				'''
+		}
+
+		SentryBuffs: {
+			Label: Sentry buff rules
+			Tooltip: Group extra sentry buffs from other mods here. This changes display only. Sentry bodies are tracked automatically and counted separately.
 		}
 
 		EquipmentBuffs: {
@@ -730,6 +756,25 @@ Configs: {
 		}
 	}
 
+	SummonGroupingMode: {
+		Tooltip: ""
+
+		Combined: {
+			Label: Summon collection
+			Tooltip: Show minion slots below the icon, or sentry slots if only sentries are active. Hover to see both.
+		}
+
+		Separate: {
+			Label: Separate minions and sentries
+			Tooltip: Each collection shows its own members and slots.
+		}
+
+		Off: {
+			Label: Off
+			Tooltip: Keep native minion buffs separate and hide extra sentry rows.
+		}
+	}
+
 	EquipmentGroupingMode: {
 		Tooltip: ""
 
@@ -885,7 +930,7 @@ Hud: {
 	CompactManageHint: Hover for details. Right-click to toggle the group.
 	TimeLeft: Time left
 	CancelHint: Right-click to cancel.
-	ManagementCancelHint: Right-click a removable Buff to cancel it.
+	ManagementCancelHint: Right-click to cancel a buff or dismiss one sentry.
 	ManagementBanner: Banners
 	ManagementUnknown: Other Buffs
 	ManagementSearch: Search Buffs
@@ -933,7 +978,7 @@ Hud: {
 	StatisticsBuffs: Buffs
 	StatisticsCapacity: Occupied Buff slots
 	StatisticsCapacityTip: Buff slots used / total, including debuffs.
-	StatisticsSummons: Summons
+	StatisticsSummons: Minions
 	StatisticsSlots: Minion slots (used / max)
 	StatisticsSlotsTip: Minion slots used / total. One summon can use several slots.
 	StatisticsCount: Minion count
@@ -1001,6 +1046,28 @@ Hud: {
 	CatalogUnavailable: Owner or page unavailable; see client.log for any registered totals.
 	Debuff: Debuffs
 	Terraria: Terraria
+	Minions: Minions
+	Sentries: Sentries
+	MinionSlots: Minion slots
+	NextSentryExpiry: Next expiry
+	SentryCount: Sentry count
+	SentryCountTip: Each active sentry that uses a slot counts once.
+	SentryUtilization: Sentry slot usage
+	SentryUtilizationTip: The share of sentry slots in use.
+	SentryPriority: Sentry priority
+	SentryStaff: New placements
+	SentryStaffTip: Whether SBM chooses which existing sentry to replace.
+	SentryCapacityDrop: Sentry slot loss
+	SentryCapacityDropTip: Whether SBM chooses which sentries to dismiss when capacity drops.
+	SentryTargets: Predicted sentry removals
+	SentryTargetsTip: Up to two sentry types in the preview.
+	SentrySlots: Sentry slots
+	SentrySlotsTip: Active sentries / maximum. Protected event sentries and their shots are excluded.
+	SentryFree: Free sentry slots
+	SentryFreeTip: Additional sentries you can place without replacing any.
+	SentryCancelHint: Right-click to dismiss one sentry of this type.
+	SentryPreviewBody: A sentry of this type may be replaced.
+	SentryPreviewGroupBody: Sentries in this collection may be replaced.
 	Summon: Summons
 	Equipment: Equipment
 	Armor: Armor
@@ -1025,11 +1092,11 @@ Hud: {
 		* partial count, - unknown, blank if unrecognized
 		'''
 	RemovalPreviewHeading: Predicted Removal
-	RemovalPreviewBody: Some or all of these minions may be removed to free slots. Preview only.
-	RemovalPreviewGroupBody: Minions in this group may be removed to free slots. Preview only.
+	RemovalPreviewBody: One or more of these minions may be removed.
+	RemovalPreviewGroupBody: Minions in this collection may be removed.
 	RemovalPreviewMode: Removal Mode: {0}
 	RemovalPreviewFreed: Predicted Freed Slots: {0}
-	RemovalPreviewReference: Assumes you need to free one slot, even if you have space.
+	RemovalPreviewReference: Assumes you must free one slot, even with room left.
 	RuleCorrected: Rule Resolved
 	RuleCorrectedBody: A manual display rule was applied or resolved.
 	BannerNativeTooltip: Hover over the original banner icon to view all active monster banner details.

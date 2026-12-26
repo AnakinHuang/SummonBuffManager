@@ -52,13 +52,13 @@ Configs: {
 		}
 
 		AllowPriority: {
-			Label: 允许使用召唤物优先级
-			Tooltip:
-				'''
-				允许玩家使用各自的召唤物移除优先级。
-				关闭后所有玩家均使用原生移除行为。
-				服务端控制，默认开启。
-				'''
+			Label: 允许使用仆从优先级
+			Tooltip: 允许玩家自行选择仆从的移除顺序。关闭后，仆从由游戏原有机制处理。默认开启。
+		}
+
+		AllowSentryPriority: {
+			Label: 允许使用哨兵优先级
+			Tooltip: 允许玩家自行选择哨兵的移除顺序，并在合集内手动撤下一座哨兵。默认开启。
 		}
 	}
 
@@ -66,28 +66,29 @@ Configs: {
 		DisplayName: 召唤物优先级（本地）
 
 		Headers: {
-			Policy: "[i:1309] 召唤物策略"
+			Policy: "[i:1309] 仆从策略"
 			Priority: "[i:753] 移除优先级"
 			Compatibility: "[i:398] 兼容性"
+			Sentries: "[i:1572] 哨兵优先级"
 			Diagnostics: "[i:3123] 调试模式"
 		}
 
 		ApplicationScope: {
-			Label: 何时应用召唤物优先级
+			Label: 何时应用仆从优先级
 			Tooltip:
 				'''
-				决定何时按下方名单和移除顺序腾出召唤栏。
+				决定何时按下方名单和移除顺序腾出仆从栏。
 				默认始终应用，需要服务端允许。
 				关闭后恢复游戏原有的移除方式，名单不会丢失。
 				'''
 		}
 
 		RemovalMode: {
-			Label: 移除顺序
+			Label: 仆从移除顺序
 			Tooltip:
 				'''
-				默认后召先移（FILO），优先移除最后召唤的召唤物。
-				智能模式尽量只腾出需要的召唤栏，再尽量少移除召唤物。
+				默认后召先移（FILO），优先移除最后召唤的仆从。
+				智能模式尽量只腾出需要的仆从栏，再尽量少移除仆从。
 				下方名单与排除规则始终优先。
 				'''
 		}
@@ -96,8 +97,8 @@ Configs: {
 			Label: 优先移除
 			Tooltip:
 				'''
-				按从上到下的顺序选择最先移除的召唤物类型。
-				未列出的普通召唤物会在这份名单之后处理。
+				按从上到下的顺序选择最先移除的仆从类型。
+				未列出的普通仆从会在这份名单之后处理。
 				'''
 		}
 
@@ -105,20 +106,45 @@ Configs: {
 			Label: 最后移除
 			Tooltip:
 				'''
-				优先移除名单和普通召唤物处理后，才轮到这里。
+				优先移除名单和普通仆从处理后，才轮到这里。
 				按从上到下的顺序处理，不代表永久保护。
 				同一类型出现在两份名单时，以优先移除为准。
 				'''
 		}
 
 		NativeOnly: {
-			Label: 排除召唤物
+			Label: 排除仆从
 			Tooltip:
 				'''
-				不让 SBM 主动移除这些召唤物类型。
-				适合特殊、叠加或相互关联的模组召唤物。
+				不让 SBM 主动移除这些仆从类型。
+				适合特殊、叠加或相互关联的模组仆从。
 				必要时游戏自身仍可能移除它们。
 				'''
+		}
+
+		SentryApplicationScope: {
+			Label: 何时应用哨兵优先级
+			Tooltip: 可在放置哨兵、哨兵栏减少或两种情况下应用，也可关闭。需要服务端允许。撒旦军队事件中受保护的哨兵不计入。
+		}
+
+		SentryRemovalMode: {
+			Label: 哨兵移除顺序
+			Tooltip: 默认后放先移。新放置的哨兵会保留，优先从原有哨兵里挑选。每座占一栏，智能模式与对应的普通模式通常结果相同。
+		}
+
+		SentryDropFirst: {
+			Label: 优先移除哨兵
+			Tooltip: 按从上到下的顺序，优先撤下这些哨兵。请选择哨兵本体。同一类型出现在两份名单时，以本名单为准。
+		}
+
+		SentryDropLast: {
+			Label: 最后移除哨兵
+			Tooltip: 其他哨兵都已撤下后，再按从上到下的顺序处理这些哨兵。
+		}
+
+		SentryNativeOnly: {
+			Label: 交由原版处理的哨兵
+			Tooltip: 这些哨兵仍占用栏位。SBM 不会将它们选为预计移除或手动撤下的目标，游戏仍可按原有机制移除。
 		}
 
 		DebugMode: {
@@ -139,22 +165,22 @@ Configs: {
 			Label: 始终应用
 			Tooltip:
 				'''
-				召唤新召唤物需要腾位，或召唤栏减少时应用。
-				安装 FIFO Minions 时，由该模组处理新召唤物替换。
+				召唤仆从、放置哨兵需要腾位或对应栏位减少时应用。
+				安装 FIFO Minions 时，仅仆从替换交由它处理。
 				'''
 		}
 
 		NewSummons: {
-			Label: 仅在召唤新召唤物时
+			Label: 仅在召唤或放置时
 			Tooltip:
 				'''
 				召唤武器需要腾出栏位时应用。
-				安装 FIFO Minions 时，由该模组处理这一情况。
+				安装 FIFO Minions 时，仅仆从替换交由它处理。
 				'''
 		}
 
 		CapacityDrop: {
-			Label: 仅在召唤栏减少时
+			Label: 仅在栏位减少时
 			Tooltip:
 				'''
 				更换装备、召唤药水失效等导致召唤栏不足时应用。
@@ -180,7 +206,7 @@ Configs: {
 			Label: 智能后召先移
 			Tooltip:
 				'''
-				尽量只腾出需要的召唤栏，再尽量少移除召唤物。
+				尽量只腾出需要的栏位，再尽量少移除召唤物。
 				其他条件相同时，优先移除后召唤的召唤物。
 				'''
 		}
@@ -194,7 +220,7 @@ Configs: {
 			Label: 智能先召先移
 			Tooltip:
 				'''
-				尽量只腾出需要的召唤栏，再尽量少移除召唤物。
+				尽量只腾出需要的栏位，再尽量少移除召唤物。
 				其他条件相同时，优先移除先召唤的召唤物。
 				'''
 		}
@@ -289,13 +315,9 @@ Configs: {
 				'''
 		}
 
-		GroupSummons: {
-			Label: 启用召唤物分组
-			Tooltip:
-				'''
-				默认关闭。
-				将识别出的召唤物 Buff 跨模组分组。
-				'''
+		SummonGrouping: {
+			Label: 召唤物分组
+			Tooltip: 可将仆从与哨兵合为一组，或拆成两个合集分别显示栏位。默认不分组。
 		}
 
 		EquipmentGrouping: {
@@ -394,13 +416,13 @@ Configs: {
 		}
 
 		RemovalBadges: {
-			Label: 移除提示显示范围
-			Tooltip:
-				'''
-				选择在哪里标记可能被移除的召唤物。
-				默认同时提示召唤物与合集；合集仅在召唤栏已满或超出时提示。
-				单个召唤物的提示也包括合集内成员，即使仍有空余栏位。
-				'''
+			Label: 仆从移除提示范围
+			Tooltip: 选择在仆从、合集或两处显示预计移除角标。合集仅在仆从栏已满或超出时提示。
+		}
+
+		SentryRemovalBadges: {
+			Label: 哨兵移除提示范围
+			Tooltip: 选择在哨兵、合集或两处显示预计移除角标。合集仅在哨兵栏已满或超出时提示。需启用召唤物分组。
 		}
 
 		ColorCountersByRule: {
@@ -429,13 +451,18 @@ Configs: {
 		}
 
 		SummonBuffs: {
-			Label: 召唤物 Buff 规则
+			Label: 仆从 Buff 规则
 			Tooltip:
 				'''
-				手动指定已确认的召唤物效果。
+				手动指定已确认的仆从效果。
 				冲突规则回归自动分类，保留未加载的定义。
 				仅改变显示分类。
 				'''
+		}
+
+		SentryBuffs: {
+			Label: 哨兵 Buff 规则
+			Tooltip: 将模组额外提供的哨兵 Buff 归入哨兵组。只改变显示分类，不增加栏位占用。哨兵本体自动识别，无需添加。
 		}
 
 		EquipmentBuffs: {
@@ -712,6 +739,25 @@ Configs: {
 		}
 	}
 
+	SummonGroupingMode: {
+		Tooltip: ""
+
+		Combined: {
+			Label: 召唤物合集
+			Tooltip: 图标下方优先显示仆从栏，只有哨兵时显示哨兵栏。悬停可查看两种栏位。
+		}
+
+		Separate: {
+			Label: 仆从与哨兵分开
+			Tooltip: 仆从合集、哨兵合集各自显示成员和栏位。
+		}
+
+		Off: {
+			Label: 不分组
+			Tooltip: 单独显示原有的仆从 Buff，隐藏额外的哨兵条目。
+		}
+	}
+
 	EquipmentGroupingMode: {
 		Tooltip: ""
 
@@ -867,7 +913,7 @@ Hud: {
 	CompactManageHint: 悬停查看成员，右键打开或关闭合集。
 	TimeLeft: 剩余时间
 	CancelHint: 右键取消
-	ManagementCancelHint: 右键点击可取消的 Buff，将其取消。
+	ManagementCancelHint: 右键取消可移除的 Buff，或撤下一座哨兵。
 	ManagementBanner: 旗帜
 	ManagementUnknown: 其他 Buff
 	ManagementSearch: 搜索 Buff
@@ -915,29 +961,29 @@ Hud: {
 	StatisticsBuffs: Buff
 	StatisticsCapacity: 已占用 Buff 栏位
 	StatisticsCapacityTip: 已用 Buff 栏位 / 总栏位，包含 Debuff。
-	StatisticsSummons: 召唤物
-	StatisticsSlots: 召唤栏位（已用 / 最大）
-	StatisticsSlotsTip: 已用召唤栏位 / 总栏位。一只召唤物可能占好几格。
-	StatisticsCount: 召唤物数量
+	StatisticsSummons: 仆从
+	StatisticsSlots: 仆从栏位（已用 / 最大）
+	StatisticsSlotsTip: 已用仆从栏位 / 总栏位。一只召唤物可能占好几格。
+	StatisticsCount: 仆从数量
 	StatisticsCountTip: 游戏记录的召唤物数量。部分召唤物有自己的数量上限，SBM 不一定能读到。
 	StatisticsBuffFree: 剩余 Buff 栏位
 	StatisticsBuffFreeTip: Buff 总栏位减去已登记的 Buff 和 Debuff 占用的栏位。
-	StatisticsSummonFree: 剩余召唤栏位
+	StatisticsSummonFree: 剩余仆从栏位
 	StatisticsSummonFreeTip: 还能召几只，取决于剩余栏位、每只占几格和该召唤物的数量上限。
-	StatisticsUtilization: 召唤栏使用率
+	StatisticsUtilization: 仆从栏使用率
 	StatisticsUtilizationTip: 已用召唤栏位占总栏位的比例。栏位减少时可能超过 100%。
-	StatisticsPriority: 召唤物优先级
+	StatisticsPriority: 仆从优先级
 	StatisticsPriorityEnabled: 优先级系统
 	StatisticsPriorityEnabledTip: 你是否开启了召唤优先级，以及服务端是否允许使用。
 	StatisticsRemovalMode: 移除模式
 	StatisticsRemovalModeTip: 你选的移除顺序。能否生效由服务端决定。
-	StatisticsStaff: 处理新增召唤
+	StatisticsStaff: 处理新增仆从
 	StatisticsStaffTip:
 		'''
 		显示召唤时由谁决定换掉哪只召唤物。
 		这取决于服务端权限、游戏支持情况和 FIFO Minions。
 		'''
-	StatisticsCapacityDrop: 召唤栏位减少处理
+	StatisticsCapacityDrop: 处理仆从栏减少
 	StatisticsCapacityDropTip: 召唤栏位减少时，SBM 会怎样处理你的召唤物。
 	StatisticsTargets: 预计移除目标
 	StatisticsTargetsTip:
@@ -979,6 +1025,28 @@ Hud: {
 	CatalogUnavailable: 所属模组或页码不可用，请查看 client.log 中的注册数量。
 	Debuff: 负面效果
 	Terraria: 泰拉瑞亚
+	Minions: 仆从
+	Sentries: 哨兵
+	MinionSlots: 仆从栏
+	NextSentryExpiry: 最近一座到期还需
+	SentryCount: 哨兵数量
+	SentryCountTip: 每座占用栏位的哨兵计一次。
+	SentryUtilization: 哨兵栏使用率
+	SentryUtilizationTip: 已用哨兵栏占总栏位的比例。
+	SentryPriority: 哨兵优先级
+	SentryStaff: 处理新增哨兵
+	SentryStaffTip: 放置新哨兵时，是否由 SBM 选择要撤下的旧哨兵。
+	SentryCapacityDrop: 处理哨兵栏减少
+	SentryCapacityDropTip: 减少哨兵栏位时，是否由 SBM 选择撤下哪些哨兵。
+	SentryTargets: 预计移除的哨兵
+	SentryTargetsTip: 显示预测中的哨兵类型，最多列出两种。
+	SentrySlots: 哨兵栏
+	SentrySlotsTip: 已用哨兵栏 / 上限。仅统计占栏的哨兵本体。
+	SentryFree: 剩余哨兵栏
+	SentryFreeTip: 无需撤下现有哨兵还能放置的数量。
+	SentryCancelHint: 右键撤下一座此类哨兵。
+	SentryPreviewBody: 需要腾出哨兵栏时，可能会撤下这类哨兵。
+	SentryPreviewGroupBody: 需要腾出哨兵栏时，可能会撤下本合集中的哨兵。
 	Summon: 召唤物
 	Equipment: 装备
 	Armor: 盔甲
@@ -1003,8 +1071,8 @@ Hud: {
 		* 仅统计部分栏位，- 未知，空白表示无法识别
 		'''
 	RemovalPreviewHeading: 预计移除
-	RemovalPreviewBody: 需要腾出栏位时，可能会移除这类召唤物中的一部分或全部。仅供参考。
-	RemovalPreviewGroupBody: 需要腾出栏位时，可能会移除此合集里的召唤物。仅供参考。
+	RemovalPreviewBody: 需要腾出仆从栏时，可能会移除这类仆从。
+	RemovalPreviewGroupBody: 需要腾出仆从栏时，可能会移除本合集中的仆从。
 	RemovalPreviewMode: 移除模式：{0}
 	RemovalPreviewFreed: 预计释放栏位：{0}
 	RemovalPreviewReference: 假设需要腾出一栏，即使当前还有空位。

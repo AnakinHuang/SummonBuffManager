@@ -316,7 +316,8 @@ internal static class NativeCompactPolicy
         "• Live Mod Config 模组实时配置器 (3850561384|LiveModConfig)\n" +
         "• Equipment & Vanity Switch 装备与时装切换器 (3854015368|EquipmentVanitySwitch)\n" +
         "• Hide Projectiles & Effects (Client-Side Lag Reducer) (3858586480)\n" +
-        "• Project Zenith 天顶计划 (3860534726|ProjectZenith)";
+        "• Project Zenith 天顶计划 (3860534726|ProjectZenith)\n" +
+        "• 星海苍穹 · 个人深度汉化 The Stars Above · Unofficial CN Ultra (3863511478|StarsAboveCNUltra)";
 
     internal const string TrustedCatalogCommand = "/sbmhud trusted [page]";
     internal const int TrustedPageSize = 12;

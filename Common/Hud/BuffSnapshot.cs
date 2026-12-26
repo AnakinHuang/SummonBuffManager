@@ -102,6 +102,7 @@ internal static class BuffSnapshot
     private static Dictionary<int, HashSet<int>> summonItems;
     private static Dictionary<int, int> uniqueSummonLinks, reviewedSummonLinks;
     private static HashSet<int> directGetterLinks;
+    private static int perditionBeacon;
     // CalamityModPublic 1a8cebd, Buffs/Summon/<name>.cs: declared
     // MinionProjectileType. Primary projectile proxy, not logical summon count.
     private static readonly Dictionary<string, string> CalamityPrimaryLinks = new(StringComparer.Ordinal)
@@ -136,6 +137,7 @@ internal static class BuffSnapshot
         summonItems = null;
         uniqueSummonLinks = reviewedSummonLinks = null;
         directGetterLinks = null;
+        perditionBeacon = 0;
         reviewedDisplay = null;
     }
 
@@ -247,6 +249,30 @@ internal static class BuffSnapshot
                 directGetterLinks.Add(id);
             }
         }
+        // Some Calamity sentries (Perdition Beacon) inherit the minion base
+        // classes solely to maintain a Buff. Require an exact primary link
+        // and a sentry-only projectile before overriding that display hint.
+        foreach (var link in reviewedSummonLinks)
+        {
+            if (reviewed.ContainsKey(link.Key) || summons.ContainsKey(link.Key) ||
+                !ContentSamples.ProjectilesByType.TryGetValue(link.Value, out var body) ||
+                !body.sentry || body.minion || body.minionSlots != 0f ||
+                ProjectileID.Sets.SentryShot[link.Value]) continue;
+            reviewed[link.Key] = BuffKind.Sentry;
+            calamity.Remove(link.Key);
+
+            // Perdition.CanUseItem requires ownedProjectileCounts[Item.shoot] < 1.
+            // Only the per-type counter is capped. Keep shared sentry slots intact.
+            if (body.ModProjectile?.GetType().FullName == "CalamityMod.Projectiles.Summon.PerditionBeacon" &&
+                ModContent.TryFind<ModItem>("CalamityMod", "Perdition", out var weapon) &&
+                ContentSamples.ItemsByType.TryGetValue(weapon.Type, out var staff) &&
+                staff.sentry && staff.shoot == link.Value && staff.buffType == link.Key)
+            {
+                string version = weapon.Mod.Version.ToString();
+                if (SummonCountPolicy.CalamityVersion(version) || version == "22.22.22.22")
+                    perditionBeacon = link.Value;
+            }
+        }
         calamitySummons = calamity;
         registeredMounts = mounts;
     }
@@ -280,6 +306,19 @@ internal static class BuffSnapshot
             // Optional metadata discovery is not a gameplay dependency.
             return false;
         }
+    }
+
+    internal static bool IsSingleSentry(int type)
+    {
+        EnsureContentIndex();
+        return type > 0 && type == perditionBeacon;
+    }
+
+    internal static bool TrySentryBody(int buff, out int projectile)
+    {
+        EnsureContentIndex();
+        projectile = 0;
+        return Reviewed(buff) == BuffKind.Sentry && reviewedSummonLinks.TryGetValue(buff, out projectile);
     }
 
     internal static bool TrySummonRosterLink(int buff, out int projectile, out string source)
@@ -340,7 +379,7 @@ internal static class BuffSnapshot
     // evidence. A typed rule supersedes the generic rule for that identity.
     private sealed class ManualRules
     {
-        private readonly HashSet<int> positive, summon, equipment, mounts, armor, accessories, placeables;
+        private readonly HashSet<int> positive, summon, sentry, equipment, mounts, armor, accessories, placeables;
         internal readonly HashSet<int> Excluded;
         private readonly HashSet<int>[] custom;
         internal ManualRules(BuffHudConfig config)
@@ -349,6 +388,7 @@ internal static class BuffSnapshot
             custom = new[] { Resolve(config.CustomBuffs), Resolve(config.Custom2Buffs), Resolve(config.Custom3Buffs) };
             positive = Resolve(config.PositiveBuffs);
             summon = Resolve(config.SummonBuffs);
+            sentry = Resolve(config.SentryBuffs);
             equipment = Resolve(config.EquipmentBuffs);
             mounts = Resolve(config.MountBuffs);
             armor = Resolve(config.ArmorBuffs);
@@ -357,13 +397,13 @@ internal static class BuffSnapshot
         }
         internal int CustomMask(int id) => (custom[0].Contains(id) ? 1 : 0) |
             (custom[1].Contains(id) ? 2 : 0) | (custom[2].Contains(id) ? 4 : 0);
-        internal IEnumerable<int> ManualIds => positive.Concat(summon).Concat(equipment).Concat(mounts)
+        internal IEnumerable<int> ManualIds => positive.Concat(summon).Concat(sentry).Concat(equipment).Concat(mounts)
             .Concat(armor).Concat(accessories).Concat(placeables).Distinct().OrderBy(id => id);
         internal bool HasEquipment(int id) => equipment.Contains(id) || armor.Contains(id) || accessories.Contains(id);
         internal (int Count, BuffKind Kind) Category(int id) =>
             BuffClassification.ManualCategory(positive.Contains(id), summon.Contains(id),
                 equipment.Contains(id), mounts.Contains(id), armor.Contains(id),
-                accessories.Contains(id), placeables.Contains(id));
+                accessories.Contains(id), placeables.Contains(id), sentry.Contains(id));
     }
 
     private static bool RegistryMount(int id) => registeredMounts.Contains(id) ||

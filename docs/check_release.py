@@ -50,6 +50,12 @@ system = read("Common/Minions/MinionPrioritySystem.cs")
 tracker = read("Common/Minions/MinionSpawnTracker.cs")
 authority = read("Common/Minions/MinionAuthorityConfig.cs")
 priority = read("Common/Minions/MinionPriorityConfig.cs")
+sentries = read("Common/Minions/SentryPrioritySystem.cs")
+require(all(key in priority for key in ("SentryApplicationScope", "SentryRemovalMode", "SentryDropFirst", "SentryDropLast", "SentryNativeOnly"))
+        and "AllowSentryPriority" in authority, "Independent sentry priority and authority")
+require(all(key in sentries for key in ("p.WipableTurret", "ProjectileID.Sets.SentryShot", "spawn.Order > settled",
+        "On_Player.UpdateMaxTurrets", "MinionPlanner.Select", "plan.Select", "MinionPrioritySystem.Owns(player)")),
+        "Sentry preview, owner and placement safeguards")
 require("ConfigScope.ServerSide" in authority and "countsAsHostForGameplay" in authority and "public bool AllowPriority = true" in authority, "Server policy authority")
 require('[Header("ServerSettings")]' in authority and '[Header("Policy")]' in authority and '[Header("General")]' not in authority, "Server Settings is the first authority section")
 require("ConfigScope.ClientSide" in priority and "public MinionPriorityScope ApplicationScope = MinionPriorityScope.Both;" in priority and "[DefaultValue(MinionPriorityScope.Both)]" in priority and "MinionPriorityScopePolicy.Resolve(ApplicationScope" in priority and "DefaultValueHandling.Include" in priority and all(f'JsonProperty("{name}",' in priority for name in ("Enabled", "HandleNewSummons", "HandleCapacityDrop")) and all(f"Settings.{name}" in system for name in ("PriorityEnabled", "AppliesToNewSummons", "AppliesToCapacityDrop")), "Local application scope defaults and legacy migration")
@@ -130,7 +136,7 @@ def keys(data):
             # tML emits an empty enum-type tooltip in its default language
             # and a commented placeholder in a translated language.
             # Never exempt an enum member tooltip or nonempty translation.
-            if path in {f"Configs.{mode}.Tooltip" for mode in ("HudCompatibilityMode", "MinionPriorityScope", "MinionRemovalMode", "OrdinaryGroupingMode", "EquipmentGroupingMode", "CompanionGroupingMode", "RuleBadgeMode", "RemovalBadgeMode")} and value.strip() == '""':
+            if path in {f"Configs.{mode}.Tooltip" for mode in ("HudCompatibilityMode", "MinionPriorityScope", "MinionRemovalMode", "OrdinaryGroupingMode", "SummonGroupingMode", "EquipmentGroupingMode", "CompanionGroupingMode", "RuleBadgeMode", "RemovalBadgeMode")} and value.strip() == '""':
                 empty_enum_tooltips.add(path)
             if key.startswith("Headers."):
                 dotted_headers.append(path)
@@ -190,7 +196,7 @@ for lang, warning in (("en-US", "Use at your own risk"), ("zh-Hans", "后果自�
             rejection_match is not None and rejection_match.group(1).strip().strip('"') == rejection,
             f"{lang}: shared Server Settings protection wording")
     priority_header = "Configs.MinionPriorityConfig.Headers"
-    priority_paths = {priority_header + "." + name for name in ("Policy", "Priority", "Compatibility", "Diagnostics")}
+    priority_paths = {priority_header + "." + name for name in ("Policy", "Priority", "Compatibility", "Sentries", "Diagnostics")}
     require(set(dotted_headers) == single_headers and len(dotted_headers) == len(single_headers),
             f"{lang}: native single-child dotted Headers")
     require("Configs.BuffHudConfig.Headers" in paths and all("Configs.BuffHudConfig.Headers." + name in paths for name in ("General", "Grouping", "Appearance", "Rules", "Custom", "StatusDisplay", "Diagnostics")), f"{lang}: HUD native sections")
@@ -257,7 +263,7 @@ render_state = read("Common/Hud/NativeGroupRenderState.cs")
 require("public int GroupOpacity = 75;" in hud_config and "public bool ShowUsageHints = true;" in hud_config, "Native render appearance defaults")
 require(all(token in renderer for token in ("IconSize = 32", "StepX = 38", "StepY = 50", "RuleBadge.DrawAt", "TextureAssets.Buff", "GroupKind.Individual")), "Native pixel renderer and shared badges")
 require("ToggleRender()" in hud_preview and "new NativeGroupRenderState" in hud_preview and '"render"' in read("Common/Hud/BuffHudPreviewCommand.cs"), "Explicit additive native renderer test")
-require("HudTooltipText.ShowWithHeadings(nativeTitle" in render_state and "OwnerLine(owner)" in render_state and "player.slotsMinions" in render_state and "config.ShowUsageHints" in render_state, "Render roster tooltip and native summon slots")
+require("HudTooltipText.ShowWithHeadings(nativeTitle" in render_state and "OwnerLine(owner)" in render_state and "SentryRoster.Footer(player" in render_state and "player.slotsMinions" in read("Common/Hud/SentryRoster.cs") and "config.ShowUsageHints" in render_state, "Render roster tooltip and native summon slots")
 require(all(token not in renderer + render_state for token in ("TryRemovingBuff(", "DelBuff(", "new Hook(", "BuffLoader.RightClick(")), "Render preview cannot cancel or hook native buffs")
 
 require(all(token in hud_config for token in ("HudGroupingPolicy.ResolveOrdinary", "HudGroupingPolicy.ResolveEquipment", "HudGroupingPolicy.ResolveCompanion", "HudGroupingPolicy.ResolveRules", "HudGroupingPolicy.ResolveRemoval", "ShowOuterRuleBadges", "ShowInnerRuleBadges")), "Grouping selectors and independent badge scopes")
@@ -265,7 +271,17 @@ require("closePending" in hud_preview and "CloseNow()" in hud_preview and "HasPl
 require("opacity * 1.2f" in renderer and "summonSlots" in renderer, "Proportional badges and summon slot counter")
 
 require("public CompanionGroupingMode CompanionGrouping = CompanionGroupingMode.Combined;" in hud_config and all(f"BuffKind.{name} => Companion(entry.Kind)" in grouping for name in ("Pet", "LightPet", "Mount")) and "if (!o.Companions) return individual;" in grouping and "if (!o.SplitCompanions) return Group(GroupKind.Companions);" in grouping and "kind == BuffKind.Mount ? individual : Group(GroupKind.Pets)" in grouping and "bool SplitPets" not in grouping and 'JsonProperty("SplitPets",' in hud_config, "Three companion modes and legacy full-split migration")
-require("public bool ColorCountersByRule = true;" in hud_config and "config.ColorCountersByRule" in render_state and "!colorCounters ? Color.White" in renderer and "DrawSmallCounter(batch, summonSlots, bounds, count" in renderer, "Shared optional counter colors")
+require("public bool ColorCountersByRule = true;" in hud_config and "config.ColorCountersByRule" in render_state and "!colorCounters ? Color.White" in renderer and "DrawSlotRatio(batch, summonSlots, bounds, count" in renderer, "Shared optional counter colors")
+require("SummonCountPolicy.SlotRatio(" in read("Common/Hud/SentryRoster.cs") and
+        "NativeHudLayoutPlanner.RatioScale(" in renderer and "glyph.Padding.Y" in renderer and
+        "Unexpected HUD slot ratio cases: {passed}/12" in read("docs/native_hud_layout_tests.cs.txt"),
+        "Single readable outer slot ratio, independent of the two tooltip lines")
+sentry_update = sentries.partition("public override void PostUpdatePlayers()")[2]
+sentry_early, _, sentry_late = sentry_update.partition("public override void PostUpdateEverything()")
+require("player.UpdateMaxTurrets();" in sentry_early and "Refresh(player);" not in sentry_early and
+        "Refresh(player);" in sentry_late and "player.UpdateMaxTurrets();" not in sentry_late and
+        "system.PostUpdateEverything();" in read("docs/tests/SentryProbe.cs.txt"),
+        "Sentry HUD refresh after the native tick increment, separate from capacity cleanup")
 require("FunctionalRank" in grouping and "GroupKind.Terraria or GroupKind.Ordinary) return 0" in grouping and "GroupKind.Equipment => 1, GroupKind.Armor => 2, GroupKind.Accessory => 3" in grouping and "group.Children.All(e => e.Owner" not in grouping and "if (group.IsDebuff)" in grouping, "Fixed semantic bands and final debuffs")
 for lang in ("en-US", "zh-Hans"):
     loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
@@ -320,7 +336,7 @@ require(all(f"public bool Custom{suffix}Enabled {{ get; set; }}" in hud_config a
 require("EnabledCustomMask" in grouping and "CustomGroupPolicy.OverridesRule" in grouping and "RulePresentation.ResolveEntry(entry, options)" in snapshot and "a.Key.Type.CompareTo(b.Key.Type)" in grouping and "new GroupKey(GroupKind.Custom, \"\", custom, -1)" in grouping, "Deterministic first enabled custom precedence and numbered identity")
 require("custom.TryGetValue(groups[i].Key" in visibility and "customId = groups[i].Key.Type" in snapshot, "Per-custom visible metadata isolation")
 require("CustomGroupNames.Caption" in hud_state and "NameTokens.Replace" in grouping and all(color in grouping for color in ("6EA8FF", "85D68C", "F6D75B")), "Bounded native color names and localized defaults")
-require("string footer = summon ?" in render_state and 'L("StatisticsSlots")' in render_state and "slotLines" not in render_state and "int headLines = (parts.Length == 0 ? 0 : 1) + (removalHeading ? 1 : 0);" in render_state and "if (removalHeading) DrawLine(RemovalPreviewPresentation.Heading" in render_state and render_state.index("if (parts.Length != 0)") < render_state.index("if (removalHeading) DrawLine(RemovalPreviewPresentation.Heading") < render_state.index("foreach (string line in titleLines) DrawLine"), "Summon occupancy footer and independently measured rule/removal headings")
+require("string footer = summon ?" in render_state and all(key in read("Common/Hud/SentryRoster.cs") for key in ('L("MinionSlots")', 'L("SentrySlots")', 'player.maxTurrets')) and "slotLines" not in render_state and "int headLines = (parts.Length == 0 ? 0 : 1) + (removalHeading ? 1 : 0);" in render_state and "if (removalHeading) DrawLine(RemovalPreviewPresentation.Heading" in render_state and render_state.index("if (parts.Length != 0)") < render_state.index("if (removalHeading) DrawLine(RemovalPreviewPresentation.Heading") < render_state.index("foreach (string line in titleLines) DrawLine"), "Summon occupancy footer and independently measured rule/removal headings")
 
 require("NormalizeProblems(entry.Mark, entry.Problems)" in grouping and "RulePresentation.ResolveEntry(entry, options)" in grouping and "RulePresentation.NormalizeMark(entry.Mark, entry.Problems)" in render_state and "RulePresentation.NormalizeMark(group.Mark, group.Problems)" in renderer and "RulePresentation.ResolveEntry(entry, options)" in snapshot, "Single normalized rule presentation for child and aggregate")
 require('RuleProblem.Unresolved =>' in grouping and '("［" + localize("RuleUnresolved") + "］", red)' in grouping and '(" / " + localize("RuleUnresolvedShort") + "］", amber)' in grouping and "RulePresentation.HeadingParts(group.Mark, problems, L)" in render_state and "Utils.DrawBorderString(batch, part.Text" in render_state, "Explicit measured mixed heading paint segments")
@@ -353,7 +369,10 @@ require("GroupIcons.TryResolve" in renderer and "GroupIcons.TryResolve" in compa
 require("position + Vector2.One" in renderer and "DrawSummonCounter(batch, count, cell, Color.White" in render_state and "0.90f, GroupTooltipLayout.Step, GroupManagementLayout.RowHeight, 0.45f" in render_state, "Thin bounded summon counters only")
 require("GroupIcons.Draw" in renderer and "GroupIcons.Draw" in group_icons and "GroupIconElement(resolved, group.Key.Kind != GroupKind.Individual)" in hud_state and "new Color(23, 34, 56) * opacity" in group_icons and "RoundedIconGeometry.NextBand" in group_icons, "Shared rounded group backing and independent individual alpha")
 require("unknown = Native(\"UI/Bestiary/Icon_Locked\", warn);" in group_icons and 'Native("Buff_Icon"' not in group_icons, "Bestiary Unknown last-resort fallback; explicit native icon wins")
-require("0.80f, stepX, stepY" in renderer and "Color.Black * shadowOpacity" in renderer, "Bounded larger occupancy and lighter member shadow")
+require("RatioScale(stepX, strip, width, bottom - top)" in renderer and
+        all("Paint(position " + sign + " Vector2.Unit" + axis + ", edge);" in renderer
+            for sign in ("-", "+") for axis in ("X", "Y")) and
+        "Color.Black * shadowOpacity" in renderer, "Bounded outlined occupancy and lighter member shadow")
 require(all(token in compact for token in ("EquipmentHash", "IL_Main_DrawInventory", "EquipmentLayoutAccepted(samples, EquipmentLayoutCompatibility, ExperimentalEquipmentLayout)", "EquipmentCellFits", "EquipmentCounterHeight", "unreviewed-equipment-transform", "unreviewed-equipment-duration", "iconOpacity: individualOpacity")) and "NeedsPreflight" in frame and "equipmentPreflightEvents++ < 32" in frame and "StartFrameProbe(true, true)" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Independent equipment transaction and passive preflight")
 require(all(token in hud_config for token in ("public int GroupOpacity = 75;", "public int TooltipOpacity = 75;", "public int IndividualOpacity = 100;")) and "config.TooltipOpacity" in render_state and "config.IndividualOpacity" in render_state and "config.IndividualOpacity" in group_icons and "GroupTooltipLayout.TopPadding" in render_state and "VerticalPadding" in tooltip_layout, "Three alpha controls and optical top inset")
 require(all(token in compact for token in ("NativeCompactPolicy.ReviewedEquipmentHook(identity)", "mod.Code == assembly", "method.Module.ModuleVersionId", "method.MetadataToken", "SHA256.HashData(bytes)", "if (!NativeCompactPolicy.TryExtensionScope(mode, catalogPath, rejected == null))", "kind=detour reviewed=", "kind=il reviewed=")) and all(token in compact_policy for token in ("0.8.7.6", "0.6.6.5", "b3fdca8f-29bf-49f3-baef-2cd0311c2c49", "5b69f4ff-4cfc-4de5-ba85-ac28aab903c0", "0x0600023E", "0x0600002F", "h.AssemblyMatches", "chest >= -5")) and "equipmentMode && method == outer" in compact and "IsEquipmentCompact && !NativeCompactPolicy.EquipmentStorageClear(Main.LocalPlayer.chest)" in frame and "SessionContextBlock() == null" in frame, "Exact equipment hook allowlist, full diagnostics and storage isolation")
@@ -417,7 +436,7 @@ for collection_rel, collection_blob in {
 require(not (root / "assets/collection").exists() and not (root / "screenshots").exists(), "Collection/screenshot paths under docs")
 # Pin the gallery index, archive and both languages to the reviewed crops.
 require(hashlib.sha256((root / "docs/screenshots/manifest.json").read_bytes()).hexdigest() ==
-        "d2028702201a414ce6d71f679c7b0e5a1dbedfd4f0638ce12f33e398988cd683", "Reviewed screenshot manifest")
+        "62885c5a980083b800ab7744a5f3f23f08c49d4a0c940e46fdae4e3bebdf0f4b", "Reviewed screenshot manifest")
 workshop_text = read("description_workshop.txt")
 workshop_path = root / "description_workshop.txt"
 workshop_bytes = max(workshop_path.stat().st_size if workshop_path.is_file() else 0,
@@ -543,7 +562,7 @@ for lang in ("en-US", "zh-Hans"):
         "[c/FF9696:" not in safe + default,
         f"{lang}: mixed-risk parent heading and green/gold/red mode choices")
     excluded = loc.split("\t\tNativeOnly: {", 1)[1].split("\n\t\t}", 1)[0]
-    require(exact_label(excluded, "排除召唤物" if is_zh else "Excluded summons"),
+    require(exact_label(excluded, "排除仆从" if is_zh else "Excluded minions"),
         f"{lang}: exclusion label with stable NativeOnly identity")
 
 for lang in ("en-US", "zh-Hans"):
@@ -559,6 +578,9 @@ for lang in ("en-US", "zh-Hans"):
 require(mod.count('lmc.Call("RegisterTextPalette"') == 3 and "ConfigControlFrame.Draw" in name_editor and "Size = 22, Border = 2" in read("Common/UI/ConfigControlFrame.cs"), "Three optional linked palettes and rounded native control frame")
 require("TrustedPageSize = 12" in compact_policy and 'TrustedCatalogCommand = "/sbmhud trusted [page]"' in compact_policy and "NativeCompactPolicy.TrustedCatalog.Split" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Bounded paged catalog from the single admission source")
 require(all(token in icon_policy for token in ('"SLAYER_OF_WORLDS"', '"YOU_AND_WHAT_ARMY"', '"ALL_TOWN_SLIMES", "INTERDIMENSIONAL_RECYCLING", "PET_THE_PET"', '"INTERDIMENSIONAL_RECYCLING", "PET_THE_PET"', '"LUCKY_BREAK"', '"MATCHING_ATTIRE"', '"GET_TERRASPARK_BOOTS"')) and "candidate => candidate.Valid" in group_icons and "ItemID.JunimoPetItem" not in group_icons and "ItemID.SlimeStaff" not in group_icons and group_icons.index("semantic.TryGetValue") < group_icons.index("presets.TryGetValue(group.Key.Kind"), "Ordered validated achievement chains then corresponding gem")
+require('SemanticGroupIcon.Sentries => new[] { "DEFEAT_OLD_ONES_ARMY_TIER3" }' in icon_policy and
+        "Unexpected sentry icon cases: {passed}/3" in read("docs/native_hud_layout_tests.cs.txt"),
+        "Sentry preset resolves the registered Hero of Etheria achievement")
 require(name_editor.count("bounds.Center.X - size.X * scale / 2f") == 2 and name_editor.count("bounds.Center.Y - lineHeight * scale / 2f + NativeCustomEditorLayout.TextOpticalOffset") == 2, "Centered native raw and rich name input")
 require(all(token in read("Common/Hud/NativeCustomEditorLayout.cs") for token in ("HeaderTop = 14, LabelBandHeight = 22, BandGap = 4", "HeaderHeight = HeaderTop + LabelBandHeight + BandGap", "BottomInset = 4, TextInset = 2, TextOpticalOffset = 2", "InputBandHeight = 26, ChannelHeight = 66", "TextScale = 0.76f", "Math.Max(InputBandHeight")) and "input.RequiredHeight" in name_editor and "NativeCustomEditorLayout.RequiredNameHeight(lineHeight, ConfigControlFrame.Border)" in name_editor and name_editor.count("width / size.X : NativeCustomEditorLayout.TextScale;") == 2 and "NativeCustomEditorLayout.BottomInset" in name_editor and "NativeCustomEditorLayout.BottomInset" in color_editor and "NativeCustomEditorLayout.LabelBandHeight - SwatchSize" in color_editor, "Compact LMC-aligned owned native custom editor geometry")
 require("TooltipFunction = ()" in read("Common/Hud/TrustedCatalogElement.cs") and "NativeCompactPolicy.TrustedCatalog.Split" in read("Common/Hud/TrustedCatalogElement.cs") and 'lmc.Call("RegisterTooltipCatalog"' in mod and "Keys.PageUp" in read("Common/UI/TooltipCatalogPager.cs") and "Keys.PageDown" in read("Common/UI/TooltipCatalogPager.cs"), "Actual hover-only native and LMC catalog pagination")
@@ -609,7 +631,7 @@ require(len(addition_rows) == len({row[2] for row in addition_rows}) == 24 and
         "All 24 additional Workshop IDs, versions and exact local identities")
 require("ReviewedHudCopies.Resolve(" in compact and "ReviewedHudCopies.Resolve(" in read("Common/UI/TooltipCatalogPager.cs"),
         "Runtime owner and native tooltip use the same local identity resolver")
-require(len(catalog_ids) == len(set(catalog_ids)) == 118 and
+require(len(catalog_ids) == len(set(catalog_ids)) == 119 and
         set(["2567580488","2782337219","2906451681","2982372319","3044249615","3055383223","3449149200","3449158983"]).issubset(catalog_ids),
         "E.4-r1 approved catalog exact unique Workshop identities")
 require("Unexpected E.4-r1 hardening cases: {passed}/31" in read("docs/native_hud_layout_tests.cs.txt") and
@@ -618,27 +640,31 @@ require("Unexpected E.4-r1 hardening cases: {passed}/31" in read("docs/native_hu
 require(catalog_text.count("(3860534726|ProjectZenith)") == 1 and
         '3860534726UL => "ProjectZenith"' in read("Common/UI/TooltipCatalogPager.cs"),
         "PZ Workshop ID and exact local alias in catalog and rich captions")
+require(catalog_text.count("(3863511478|StarsAboveCNUltra)") == 1 and
+        '3863511478UL => "StarsAboveCNUltra"' in read("Common/UI/TooltipCatalogPager.cs") and
+        'Unexpected CN Ultra cases: {passed}/5' in read("docs/native_hud_layout_tests.cs.txt"),
+        "Stars Above CN Ultra catalog, rich captions and local identity tests")
 require('buff.Mod.Name == "ProjectZenith" && BuffClassification.ZenithArmorStatus(identity)' in read("Common/Hud/BuffSnapshot.cs")
         and 'Unexpected Project Zenith cases: {passed}/6' in read("docs/native_hud_layout_tests.cs.txt"),
         "Scoped Zenith armor display classification and tests")
 catalog_doc = read("docs/trusted_hud_catalog.md")
 compat_doc = read("docs/compatibility.md")
-require("118-entry" in catalog_doc and "118 unique Workshop IDs" in catalog_doc and
+require("119-entry" in catalog_doc and "119 unique Workshop IDs" in catalog_doc and
         all(token in catalog_doc for token in ("2567580488", "2782337219", "2906451681", "2982372319",
             "3044249615", "3055383223", "3449149200", "3449158983")),
         "E.4-r1 current catalog history and eight added Workshop IDs")
-require("118 entries" in compat_doc and "All 118 entries" in compat_doc and
+require("119 entries" in compat_doc and "All 119 entries" in compat_doc and
         "I've checked all ten of these Workshop items myself" in compat_doc and
         all(name in readme for name in ("Fargo's Enemy Modifiers", "Fargo's Music Mod",
             "Fargo's Soul Mod Extras", "Calamity - Fargo's Souls DLC", "the Thorium & More Add-ons translation patch",
             "瑟银&更多附属汉化补丁(繁体暂时停更)", "Spirit Classic", "Spirit Reforged", "Spirit Music Mod")),
         "E.4-r1 bilingual compatibility scope and README summary")
-require("118 entries" in read("description.txt") and "118-entry list" in read("description_workshop.txt") and
-        "118-entry HUD whitelist" in read("RELEASE_NOTES.md"),
+require("119 entries" in read("description.txt") and "119-entry list" in read("description_workshop.txt") and
+        "119-entry HUD whitelist" in read("RELEASE_NOTES.md"),
         "E.4-r1 in-game and Workshop description count alignment")
 require("only covers SBM's own Buff bar" in read("description_workshop.txt") and
         "只用于 SBM 自己的 Buff 栏" in read("description_workshop.txt"),
-        "Workshop description limits the 118-entry list to SBM HUD integration")
+        "Workshop description limits the 119-entry list to SBM HUD integration")
 # SBM's own presentation-only status Buff uses the existing native action path.
 own_status = read("Common/Status/SummonManagerStatusSystem.cs")
 own_buff = read("Common/Status/SummonManagerStatusBuff.cs")
@@ -850,7 +876,7 @@ for name, size in (("icon.png", 80), ("icon_small.png", 30), ("icon_workshop.png
     data = (root / name).read_bytes() if (root / name).is_file() else b""
     require(data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24 and int.from_bytes(data[16:20], "big") == size and int.from_bytes(data[20:24], "big") == size, "Native placeholder or final asset dimensions " + name)
 from native_section_contract import audit_native_sections
-require(hashlib.sha1(b"blob " + str(len((root / "docs/native_section_contract.py").read_bytes())).encode() + b"\0" + (root / "docs/native_section_contract.py").read_bytes()).hexdigest() == "47d67acd677d7478562d829e75b70b7d373bc0b3", "Canonical native section contract")
+require(hashlib.sha1(b"blob " + str(len((root / "docs/native_section_contract.py").read_bytes())).encode() + b"\0" + (root / "docs/native_section_contract.py").read_bytes()).hexdigest() == "c807a7755b6409a3aeeffe2d6e2bdbddbf866d52", "Canonical native section contract")
 errors.extend(audit_native_sections(root, "SummonBuffManager"))
 # Icon v3 publication assets: exact original bytes, including sibling documentation copies.
 for rel, expected_blob in {
@@ -882,7 +908,7 @@ for rel, expected_blob in {
 require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
 from publication_contract import audit_publication
 publication_raw = (root / "docs/publication_contract.py").read_bytes()
-require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "c62d58f20e6afc7c8d3266c45edb6ffda6cc040d", "Canonical publication contract")
+require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "044611a65a47c1acdaef94400a5f8132f52542e0", "Canonical publication contract")
 errors.extend(audit_publication(root, "SummonBuffManager"))
 for error in errors:
     print("ERROR:", error)

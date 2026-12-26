@@ -46,6 +46,12 @@ internal static class NativeBuffCancellation
         try
         {
             if (!ContextValid(player, equipment)) { Report("context-blocked"); return; }
+            if (entry.SentryBody)
+            {
+                if (ModContent.GetInstance<BuffHudConfig>().Options.Summon)
+                    ModContent.GetInstance<Minions.SentryPrioritySystem>().Dismiss(player, -type);
+                return;
+            }
             if (!StatusBuffPolicy.CanDispatchNative(entry.StatusBuff, StatusBuffRegistry.Contains(type),
                     entry.StatusBuff && StatusBuffRegistry.CanInvokeNativeAction(type)))
             { Report("status-action-ineligible"); return; }

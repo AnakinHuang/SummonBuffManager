@@ -18,6 +18,12 @@
 
 ## 🌐 English
 
+### Minions and sentries
+
+The server permits each priority policy separately. The local player picks an order and scope for each. Sentries use Terraria's sentry capacity and do not cost minion or buff slots. A new placement keeps the new sentry and makes room among existing ones. During the Old One's Army, protected turrets do not enter this count. Sentry shots and other players' sentries are excluded.
+
+The combined icon shows one slot count. Minion slots take priority. When no minion slots are in use and a sentry is active, it shows sentry slots. Hover to see both totals. In separate mode each group uses its own count, removal hints and targets. Each sentry entry shows how many you have, how many more of that type you can place without replacing another sentry, and the earliest expiry time. Calamity's Perdition Beacon is limited to one, so it reads `1/0` even if other sentries still fit. Right-click to dismiss one matching sentry. Native-only entries still use slots. Terraria may remove them when needed. Manual sentry buff rules affect display only.
+
 ### 🎮 Playing with other mods
 
 I've tested the five QoL tools with [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072) and [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416), and community players have tried them too. All six mods work independently. Project Zenith has its own test notes. The whitelist below covers changes to the Buff bar. It makes no guarantees about other features.
@@ -67,6 +73,12 @@ I've tested the five QoL tools with [Fargo's Souls](https://steamcommunity.com/s
 <a id="chinese"></a>
 
 ## 🇨🇳 简体中文
+
+### 仆从和哨兵
+
+服务端分别授权仆从和哨兵的优先级。每位玩家可以单独设置两种召唤物的移除时机和顺序。放置新哨兵时，先从已有的哨兵中腾位。只统计自己占用哨兵栏的本体，撒旦军队事件中受保护的哨兵、哨兵发射的弹幕和其他玩家的哨兵均不计入。
+
+合并时，图标下方优先显示仆从栏。仆从栏占用为零且已有哨兵时，改为显示哨兵栏。悬停可同时查看两种栏位。拆分后，各自显示占用、预计移除角标和目标。每种哨兵下方显示已有座数、无需撤下现有哨兵还能放置的同类座数，以及最早到期时间。灾厄的永劫信标同时只能放置一座，因此即使哨兵栏还有空位，也会显示 `1/0`。右键可撤下一座。交由原版处理的哨兵仍占用栏位，游戏仍可能在需要时将其移除。手动添加的哨兵 Buff 规则只影响分组。
 
 ### 🎮 和其他模组一起玩
 
@@ -118,9 +130,9 @@ I've tested the five QoL tools with [Fargo's Souls](https://steamcommunity.com/s
 
 ## 🛡️ SBM HUD whitelist / HUD 兼容白名单
 
-SBM's HUD whitelist currently has **118 entries**. SBM uses it to decide when it can use its grouped Buff bar layout. The list only covers SBM's HUD handling; it doesn't mean every feature of the listed mods works with every AQoL mod. None of the listed mods are required. Safe mode never switches to SBM's layout automatically. In Default mode, automatic switching is allowed only when the whitelist is on and every relevant HUD change SBM detects comes from a listed mod. You can try other mods manually in Experimental mode.
+SBM's HUD whitelist currently has **119 entries**. SBM uses it to decide when it can use its grouped Buff bar layout. The list only covers SBM's HUD handling; it doesn't mean every feature of the listed mods works with every AQoL mod. None of the listed mods are required. Safe mode never switches to SBM's layout automatically. In Default mode, automatic switching is allowed only when the whitelist is on and every relevant HUD change SBM detects comes from a listed mod. You can try other mods manually in Experimental mode.
 
-SBM 的 HUD 白名单现有 **118 项**，用于判断什么时候可以使用自己的 Buff 分组布局。它只涉及 SBM 自己的 HUD 兼容处理，不代表名单中模组的所有功能都与 AQoL 全系列适配。名单里的模组都不是前置，按需安装即可。安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且 SBM 检测到的相关 HUD 改动都来自名单内的模组时，才会自动切换。实验性模式可以手动尝试其他模组。
+SBM 的 HUD 白名单现有 **119 项**，用于判断什么时候可以使用自己的 Buff 分组布局。它只涉及 SBM 自己的 HUD 兼容处理，不代表名单中模组的所有功能都与 AQoL 全系列适配。名单里的模组都不是前置，按需安装即可。安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且 SBM 检测到的相关 HUD 改动都来自名单内的模组时，才会自动切换。实验性模式可以手动尝试其他模组。
 
 I've checked all ten of these Workshop items myself, and community players have tested them in game too: [Fargo's Souls Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Fargo's Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2782337219), [Fargo's Soul Mod Extras](https://steamcommunity.com/sharedfiles/filedetails/?id=2906451681), [Fargo's Enemy Modifiers](https://steamcommunity.com/sharedfiles/filedetails/?id=2567580488), [Calamity - Fargo's Souls DLC](https://steamcommunity.com/sharedfiles/filedetails/?id=3044249615), [Thorium Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416), [the Thorium & More Add-ons translation patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3055383223), [Spirit Classic](https://steamcommunity.com/sharedfiles/filedetails/?id=2982372319), [Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) and [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200). Fargo's Souls and Thorium were already listed. The other eight brought the count to 93.
 
@@ -130,6 +142,10 @@ I've checked all ten of these Workshop items myself, and community players have 
 
 [天顶计划](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726) 现位于第 10 页。SBM 可按工坊 ID 或本地模组内部名 `ProjectZenith` 识别。天顶套的五个状态图标按盔甲分组设置显示。白名单开关单独决定 HUD 兼容处理。
 
+[The Stars Above - Unofficial CN Ultra](https://steamcommunity.com/sharedfiles/filedetails/?id=3863511478) is entry 119 on page 10. SBM recognizes Workshop ID `3863511478` or the exact local mod name `StarsAboveCNUltra`. Its parent mod, The Stars Above, keeps its own entry.
+
+[星海苍穹个人深度汉化](https://steamcommunity.com/sharedfiles/filedetails/?id=3863511478) 是第 10 页的第 119 项。SBM 可通过工坊 ID `3863511478` 或本地模组内部名 `StarsAboveCNUltra` 识别。星海苍穹本体仍单独列出。
+
 SBM 5.1.0 adds 24 entries including DAYBREAK, Luminance, Fargo's Best of Both Worlds and Hide Projectiles & Effects. The [review record](trusted_hud_catalog.md) lists all additions. In equipment settings, choose Separate to put three Thorium set effects in Armor and three accessories in Accessories. The Prime Staff indicator joins Summons. The King Slime medallion effect follows Accessories.
 
 SBM 5.1.0 新增 24 项，包含 DAYBREAK、Luminance、Fargo's Best of Both Worlds 和 Hide Projectiles & Effects。完整增量见[核对记录](trusted_hud_catalog.md)。装备分组选择分开时，瑟银三种套装状态归入盔甲组，三种饰品状态归入饰品组。机械骷髅王召唤状态跟随召唤组，史莱姆王勋章效果跟随饰品组。
@@ -137,7 +153,7 @@ SBM 5.1.0 新增 24 项，包含 DAYBREAK、Luminance、Fargo's Best of Both Wor
 Use `/sbmhud trusted [page]` in game to browse the list, 12 entries per page. / 游戏内输入 `/sbmhud trusted [页码]` 查看名单，每页 12 项。
 
 <details>
-<summary>📋 All 118 entries / 展开完整白名单（118 项）</summary>
+<summary>📋 All 119 entries / 展开完整白名单（119 项）</summary>
 
 | # | Mod / 模组 | Workshop ID |
 | ---: | --- | ---: |
@@ -259,6 +275,7 @@ Use `/sbmhud trusted [page]` in game to browse the list, 12 entries per page. / 
 | 116 | [Equipment & Vanity Switch 装备与时装切换器](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368) | 3854015368 |
 | 117 | [Hide Projectiles & Effects (Client-Side Lag Reducer)](https://steamcommunity.com/sharedfiles/filedetails/?id=3858586480) | 3858586480 |
 | 118 | [Project Zenith 天顶计划](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726) | 3860534726 |
+| 119 | [星海苍穹个人深度汉化 The Stars Above - Unofficial CN Ultra](https://steamcommunity.com/sharedfiles/filedetails/?id=3863511478) | 3863511478 |
 
 </details>
 

@@ -178,6 +178,10 @@ PAGES = {
           398
         ],
         [
+          "Sentries",
+          1572
+        ],
+        [
           "Diagnostics",
           3123
         ]

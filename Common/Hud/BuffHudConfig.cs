@@ -85,6 +85,8 @@ public sealed class BuffHudConfig : ModConfig
         legacyCompatibility = legacyExperimental = null;
         Enabled = true;
         OrdinaryGrouping = HudGroupingPolicy.MissingOrdinary;
+        legacySummons = null;
+        SummonGrouping = HudGroupingPolicy.MissingSummon;
         EquipmentGrouping = HudGroupingPolicy.MissingEquipment;
         CompanionGrouping = HudGroupingPolicy.MissingCompanion;
         RuleBadges = HudGroupingPolicy.MissingRules;
@@ -101,6 +103,8 @@ public sealed class BuffHudConfig : ModConfig
         legacyCompatibility = legacyExperimental = null;
         Enabled = HudGroupingPolicy.HudEnabled(Enabled, legacyNative);
         OrdinaryGrouping = HudGroupingPolicy.ResolveOrdinary(OrdinaryGrouping, legacyTerraria, legacyMods, legacyAcross);
+        SummonGrouping = HudGroupingPolicy.ResolveSummon(SummonGrouping, legacySummons);
+        legacySummons = null;
         EquipmentGrouping = HudGroupingPolicy.ResolveEquipment(EquipmentGrouping, legacyEquipment, legacySplitEquipment);
         CompanionGrouping = HudGroupingPolicy.ResolveCompanion(CompanionGrouping, legacyCompanions, legacySplitCompanions, legacySplitPets);
         RuleBadges = HudGroupingPolicy.ResolveRules(RuleBadges, legacyOuterRules, legacyInnerRules);
@@ -119,9 +123,14 @@ public sealed class BuffHudConfig : ModConfig
     [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
     public OrdinaryGroupingMode OrdinaryGrouping = OrdinaryGroupingMode.BySource;
 
-    [DefaultValue(false)]
+    private bool? legacySummons;
+    [JsonProperty("GroupSummons", DefaultValueHandling = DefaultValueHandling.Include)]
+    private bool? LegacySummons { set => legacySummons = value; }
+
+    [DefaultValue(SummonGroupingMode.Off)]
     [BackgroundColor(101, 70, 50, 224)]
-    public bool GroupSummons;
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
+    public SummonGroupingMode SummonGrouping = SummonGroupingMode.Off;
 
     [DefaultValue(EquipmentGroupingMode.Off)]
     [BackgroundColor(101, 70, 50, 224)]
@@ -184,6 +193,13 @@ public sealed class BuffHudConfig : ModConfig
     [JsonProperty(DefaultValueHandling = DefaultValueHandling.Include)]
     public RemovalBadgeMode RemovalBadges = RemovalBadgeMode.Both;
 
+    [DefaultValue(RemovalBadgeMode.Both)]
+    [BackgroundColor(101, 70, 50, 224)]
+    public RemovalBadgeMode SentryRemovalBadges = RemovalBadgeMode.Both;
+
+    internal bool ShowSentryRemovalBadges => HudGroupingPolicy.SummonRemoval(SentryRemovalBadges);
+    internal bool ShowSentryGroupRemovalBadges => HudGroupingPolicy.GroupRemoval(SentryRemovalBadges);
+
     // Renderers consume independent effective flags, not additional settings.
     internal bool ShowOuterRuleBadges => HudGroupingPolicy.OuterRules(RuleBadges);
     internal bool ShowInnerRuleBadges => HudGroupingPolicy.InnerRules(RuleBadges);
@@ -204,6 +220,9 @@ public sealed class BuffHudConfig : ModConfig
 
     [BackgroundColor(101, 70, 50, 224)]
     public List<BuffDefinition> SummonBuffs = new();
+
+    [BackgroundColor(101, 70, 50, 224)]
+    public List<BuffDefinition> SentryBuffs = new();
 
     [BackgroundColor(101, 70, 50, 224)]
     public List<BuffDefinition> EquipmentBuffs = new();
@@ -331,7 +350,8 @@ public sealed class BuffHudConfig : ModConfig
 
     internal GroupOptions Options => new(Enabled,
         HudGroupingPolicy.Vanilla(OrdinaryGrouping), HudGroupingPolicy.Mods(OrdinaryGrouping),
-        GroupSummons, HudGroupingPolicy.Equipment(EquipmentGrouping), GroupDebuffs, NativeOrder,
+        SummonGrouping is SummonGroupingMode.Combined or SummonGroupingMode.Separate, HudGroupingPolicy.Equipment(EquipmentGrouping), GroupDebuffs, NativeOrder,
+        SplitSummons: SummonGrouping == SummonGroupingMode.Separate,
         SplitEquipment: EquipmentGrouping == EquipmentGroupingMode.Separate,
         Placeables: GroupPlaceables, CustomEnabled: CustomEnabled,
         OrdinaryAcrossMods: OrdinaryGrouping == OrdinaryGroupingMode.Combined,

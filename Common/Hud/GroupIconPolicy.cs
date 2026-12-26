@@ -1,7 +1,7 @@
 namespace SummonBuffManager.Common.Hud;
 
 // Pure display policy. No membership, input, or classification changes.
-internal enum SemanticGroupIcon { None, World, Equipment, Armor, Accessory, Companions, Pets, Debuff, Summon, Placeable }
+internal enum SemanticGroupIcon { None, World, Equipment, Armor, Accessory, Companions, Pets, Debuff, Summon, Placeable, Sentries }
 
 internal static class GroupIconPolicy
 {
@@ -14,7 +14,8 @@ internal static class GroupIconPolicy
         GroupKind.Companions => SemanticGroupIcon.Companions,
         GroupKind.Pets => SemanticGroupIcon.Pets,
         GroupKind.Debuff => SemanticGroupIcon.Debuff,
-        GroupKind.Summon => SemanticGroupIcon.Summon,
+        GroupKind.Summon or GroupKind.Minions => SemanticGroupIcon.Summon,
+        GroupKind.Sentries => SemanticGroupIcon.Sentries,
         GroupKind.Placeable => SemanticGroupIcon.Placeable,
         _ => SemanticGroupIcon.None
     };
@@ -28,6 +29,8 @@ internal static class GroupIconPolicy
         SemanticGroupIcon.Companions => new[] { "ALL_TOWN_SLIMES", "INTERDIMENSIONAL_RECYCLING", "PET_THE_PET" },
         SemanticGroupIcon.Pets => new[] { "INTERDIMENSIONAL_RECYCLING", "PET_THE_PET" },
         SemanticGroupIcon.Debuff => new[] { "LUCKY_BREAK" },
+        // Hero of Etheria is registered under the event's progression key.
+        SemanticGroupIcon.Sentries => new[] { "DEFEAT_OLD_ONES_ARMY_TIER3" },
         SemanticGroupIcon.Placeable => new[] { "BENCHED" },
         _ => System.Array.Empty<string>()
     };

@@ -1,18 +1,24 @@
 # Trusted HUD catalog / HUD 兼容白名单
 
-Use `/sbmhud trusted [page]` to browse the current **118-entry HUD whitelist** (12 entries per page). It includes [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072), [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) and [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368). The sections below record how the list grew; older counts remain historical. See the [compatibility guide](compatibility.md) and [HUD settings](../README.md) for current details.
+Use `/sbmhud trusted [page]` to browse the current **119-entry HUD whitelist** (12 entries per page). It includes [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735), [Calamity](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072), [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) and [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368). The sections below record how the list grew; older counts remain historical. See the [compatibility guide](compatibility.md) and [HUD settings](../README.md) for current details.
 
 Safe mode never switches to SBM's layout automatically. Default mode only switches when the whitelist is on and every relevant HUD change SBM detects comes from a listed mod. Experimental mode lets you try SBM's layout with other mods manually. Some mods draw icons in ways SBM can't detect, so overlaps can still happen even with the whitelist on.
 
-用 `/sbmhud trusted [页码]` 查看当前 **118 项 HUD 白名单**，每页 12 项。名单包含 [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)、[Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) 和 [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368)。下方保留历次扩展记录，旧数量均对应当时的版本。详见[兼容说明](compatibility.md)及[HUD 设置](../README.md)。安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且 SBM 检测到的相关 HUD 改动都来自名单内的模组时，才会自动切换。实验性模式可以手动尝试其他模组。部分模组会用 SBM 无法识别的方式绘制图标，因此即使开启白名单，也可能出现重叠。
+用 `/sbmhud trusted [页码]` 查看当前 **119 项 HUD 白名单**，每页 12 项。名单包含 [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)、[Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) 和 [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368)。下方保留历次扩展记录，旧数量均对应当时的版本。详见[兼容说明](compatibility.md)及[HUD 设置](../README.md)。安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且 SBM 检测到的相关 HUD 改动都来自名单内的模组时，才会自动切换。实验性模式可以手动尝试其他模组。部分模组会用 SBM 无法识别的方式绘制图标，因此即使开启白名单，也可能出现重叠。
+
+## v5.2.0 / The Stars Above - Unofficial CN Ultra
+
+The catalog has 119 unique Workshop IDs across 10 chat pages. Run `/sbmhud trusted 10` for the last page. Native settings and Live Mod Config use the same rows and resize the tooltip pages for the available space.
+
+当前共 119 个工坊 ID，聊天列表分 10 页。输入 `/sbmhud trusted 10` 可查看最后一页。原生设置和 LMC 读取同一份名单，按显示空间分页。
+
+[The Stars Above - Unofficial CN Ultra](https://steamcommunity.com/sharedfiles/filedetails/?id=3863511478) v1.0.0 is entry 119. SBM recognizes Workshop ID `3863511478` or the exact internal name `StarsAboveCNUltra`. The Stars Above stays listed separately under `2563862309`. Installing the client translation is optional.
+
+[星海苍穹个人深度汉化](https://steamcommunity.com/sharedfiles/filedetails/?id=3863511478) v1.0.0 为第 119 项。工坊版和本地开发版共用一行，分别按工坊 ID `3863511478` 和内部名 `StarsAboveCNUltra` 识别。星海苍穹本体的工坊 ID 仍为 `2563862309`。汉化补丁为可选的客户端模组。
 
 ## v5.1.0 / 扩展兼容
 
 [测试范围、组合限制与上机验收 / Test coverage, limitations and acceptance](validation_v5.1.0.md)
-
-The catalog has 118 unique Workshop IDs across 10 chat pages. Run `/sbmhud trusted 10` for the last page. Native settings and Live Mod Config use the same rows and resize the tooltip pages for the available space.
-
-当前共 118 个工坊 ID，聊天列表分 10 页。输入 `/sbmhud trusted 10` 可查看最后一页。原生设置和 LMC 读取同一份名单，按显示空间分页。
 
 The table records the 24 additions and the builds reviewed. For copies without Workshop metadata, SBM checks the exact internal name, version and assembly module ID. A published ID takes precedence. A match permits the existing HUD checks to proceed. It never enables a mod, cancels a buff or authorizes a summon replacement.
 

@@ -411,7 +411,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         {
             var config = ModContent.GetInstance<BuffHudConfig>();
             string reason = !config.Enabled ? "master-disabled" :
-                !Main.LocalPlayer.buffType.Any(type => type > 0) ? "no-active-buffs" : ActiveTypeGate();
+                !Main.LocalPlayer.buffType.Any(type => type > 0) && !SentryRoster.Visible(config) ? "no-active-buffs" : ActiveTypeGate();
             if (reason != null)
             {
                 CloseManagement(reason);
@@ -565,6 +565,9 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             if (!config.Enabled) reason = "master-disabled";
             else if (!contextValid) reason = "context-changed";
             else if (frameTypeRejection != null) reason = frameTypeRejection;
+            else if (valid && samples.Count == 0 && commands.Count == 0 &&
+                !Main.LocalPlayer.buffType.Any(type => type > 0) && SentryRoster.Visible(config))
+                reason = null;
             else if (valid && NativeVisibilityPlanner.TryPlan(true, samples,
                 BuffSnapshot.CaptureLive(Main.LocalPlayer, config), config.Options,
                 out groups, out positions, out reason, EquipmentLayoutCompatibility, ExperimentalEquipmentLayout,
@@ -596,6 +599,8 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                     reason = CheckAssets(groups, positions, reserved, out hovered, out anchor);
                 }
             }
+            if (reason == null && SentryRoster.Visible(config))
+                AddSentries(config, samples, ref groups, ref positions, ref hovered, ref anchor);
             if (NativeCompactPolicy.RetryNativeTransition(NativeFirstEnabled, hover,
                 samples.Any(s => s.Passthrough), reason))
                 reason = "native-first-membership-transition";
@@ -674,6 +679,72 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         finally { commands.Clear(); }
     }
 
+    private static readonly System.Reflection.FieldInfo minimapOffset = typeof(Main).GetField("mH",
+        System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+
+    // The native plan already passed its exact slot and draw checks.
+    // Try a spare cell, then one adjacent cell on the same native grid.
+    // Reject only the additional group if it would cover another HUD cell.
+    private void AddSentries(BuffHudConfig config, IReadOnlyList<NativeVisibilitySample> samples,
+        ref BuffGroup[] groups, ref NativeHudPosition[] positions, ref int hovered, ref Rectangle anchor)
+    {
+        var next = SentryRoster.Present(groups, config);
+        if (next.Length == groups.Length) { groups = next; return; }
+        var reserved = NativeHudLayoutPlanner.Reservations(samples, equipmentMode);
+        var trial = new NativeHudPosition[next.Length];
+        for (int i = 0; i < positions.Length; i++)
+            trial[i] = new(next[i].Key, positions[i].X, positions[i].Y);
+        var cells = new List<Point>(3);
+        if (samples.Count > positions.Length)
+        {
+            var occupied = new HashSet<Point>();
+            foreach (var pos in positions) occupied.Add(new Point(pos.X, pos.Y));
+            foreach (var sample in samples)
+            {
+                if (!sample.Allowed || sample.Passthrough) continue;
+                var point = new Point(sample.Native.X, sample.Native.Y);
+                if (!occupied.Add(point)) continue;
+                cells.Add(point);
+                if (cells.Count == 3) break;
+            }
+        }
+        if (positions.Length == 0)
+        {
+            // The native first cell when the player has no active Buffs.
+            if (samples.Count != 0) return;
+            if (!equipmentMode) cells.Add(new Point(32, 76));
+            else if (minimapOffset?.GetValue(null) is int offset) cells.Add(new Point(Main.screenWidth - 84, offset + 421));
+        }
+        else
+        {
+            var end = positions[^1];
+            var origin = positions[0];
+            if (equipmentMode)
+            {
+                if (end.Y + 92 <= Main.screenHeight) cells.Add(new Point(end.X, end.Y + 46));
+                cells.Add(new Point(end.X - 46, origin.Y));
+            }
+            else
+            {
+                if (end.X - origin.X < 10 * NativeGroupRenderer.StepX)
+                    cells.Add(new Point(end.X + NativeGroupRenderer.StepX, end.Y));
+                cells.Add(new Point(origin.X, end.Y + NativeGroupRenderer.StepY));
+            }
+        }
+        foreach (var cell in cells)
+        {
+            trial[^1] = new(next[^1].Key, cell.X, cell.Y);
+            if (!NativeHudLayoutPlanner.SummonFootprint(cell.X, cell.Y, equipmentMode)
+                .FitsViewport(Main.screenWidth, Main.screenHeight)) continue;
+            if (CheckAssets(next, trial, reserved, out int hit, out Rectangle bounds) != null) continue;
+            groups = next;
+            positions = trial;
+            hovered = hit;
+            anchor = bounds;
+            return;
+        }
+    }
+
     private string CheckAssets(BuffGroup[] groups, NativeHudPosition[] positions,
         IReadOnlyList<NativeHudReservation> reserved, out int hovered, out Rectangle anchor)
     {
@@ -717,7 +788,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 if (!GroupIcons.TryResolve(group, out _))
                     return "invalid-group-texture";
             }
-            bool hasLowerCounter = group.Key.Kind == GroupKind.Summon ||
+            bool hasLowerCounter = group.IsSummon ||
                 (group.Key.Kind == GroupKind.Individual &&
                  commands.Any(c => c.Slot == group.Children[0].Slot && !c.IsIcon));
             int extra = hasLowerCounter ? (equipmentMode ? NativeCompactPolicy.EquipmentCounterHeight : 18) : 0;
@@ -728,7 +799,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 (cell.X < 0 || cell.Y < 0 || cell.Right > Main.screenWidth || cell.Bottom > Main.screenHeight))
                 return "equipment-cell-out-of-bounds";
             var footprint = cell;
-            if (group.Key.Kind == GroupKind.Summon)
+            if (group.IsSummon)
             {
                 var counter = NativeHudLayoutPlanner.SummonFootprint(p.X, p.Y, equipmentMode);
                 if (!counter.FitsViewport(Main.screenWidth, Main.screenHeight))
@@ -752,7 +823,6 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         float opacity = Math.Clamp(config.GroupOpacity, 10, 100) / 100f;
         float individualOpacity = Math.Clamp(config.IndividualOpacity, 10, 100) / 100f;
         var player = Main.LocalPlayer;
-        string ratio = player.slotsMinions.ToString("0.##") + "/" + player.maxMinions;
         var removal = RemovalPreviewPresentation.Current(player);
         for (int i = 0; i < groups.Length; i++)
         {
@@ -784,7 +854,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             }
             else
                 NativeGroupRenderer.DrawGroup(Main.spriteBatch, group, bounds, opacity,
-                    config.ShowOuterRuleBadges, ratio, config.ColorCountersByRule,
+                    config.ShowOuterRuleBadges, group.IsSummon ? SentryRoster.Ratio(player, group.Key.Kind) : null, config.ColorCountersByRule,
                     equipmentMode ? NativeCompactPolicy.EquipmentStep : NativeGroupRenderer.StepX,
                     equipmentMode ? NativeCompactPolicy.EquipmentStep : NativeGroupRenderer.StepY);
             if (RemovalPreviewPresentation.ShowOuter(config, group, removal))

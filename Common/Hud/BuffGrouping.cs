@@ -6,13 +6,16 @@ using System.Text.RegularExpressions;
 namespace SummonBuffManager.Common.Hud;
 
 // No Terraria dependency. Slots are snapshot identities, not cancellation targets.
-internal enum BuffKind { Ordinary, Debuff, Summon, Equipment, Pet, LightPet, Mount, Banner, Unknown, Armor, Accessory, Placeable }
-internal enum GroupKind { Debuff, Terraria, Mod, Summon, Equipment, Companions, Individual, Armor, Accessory, Placeable, Custom, Ordinary, Pets, Status }
+internal enum BuffKind { Ordinary, Debuff, Summon, Equipment, Pet, LightPet, Mount, Banner, Unknown, Armor, Accessory, Placeable, Sentry }
+internal enum GroupKind { Debuff, Terraria, Mod, Summon, Equipment, Companions, Individual, Armor, Accessory, Placeable, Custom, Ordinary, Pets, Status, Minions, Sentries }
 [Flags]
 internal enum RuleMark { None = 0, Corrected = 1, Rejected = 2 }
 [Flags]
 internal enum RuleProblem { None = 0, NotApplied = 1, Unresolved = 2 }
-internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false, bool InvalidEquipmentRule = false, RuleMark Mark = RuleMark.None, int CustomMask = 0, RuleProblem Problems = RuleProblem.None, bool ManualCategoryResolved = false, bool StatusBuff = false, StatusPlacement Placement = default, string StatusName = "");
+internal readonly record struct BuffEntry(int Slot, int Type, string Owner, BuffKind Kind, bool Excluded = false, bool InvalidEquipmentRule = false, RuleMark Mark = RuleMark.None, int CustomMask = 0, RuleProblem Problems = RuleProblem.None, bool ManualCategoryResolved = false, bool StatusBuff = false, StatusPlacement Placement = default, string StatusName = "")
+{
+    internal bool SentryBody => Kind == BuffKind.Sentry && Type < 0;
+}
 // Optional positional arguments: missing/null index means no preference.
 internal readonly record struct StatusPlacement(bool PinToTop, int? PreferredIndex)
 {
@@ -44,6 +47,7 @@ internal readonly record struct StatusPlacement(bool PinToTop, int? PreferredInd
 }
 // Public native/LMC selectors; legacy Boolean combinations are migration inputs only.
 public enum OrdinaryGroupingMode { BySource = 0, VanillaOnly = 1, ModsOnly = 2, Combined = 3, Off = 4 }
+public enum SummonGroupingMode { Combined = 0, Separate = 1, Off = 2 }
 public enum EquipmentGroupingMode { Combined = 0, Separate = 1, Off = 2 }
 public enum CompanionGroupingMode { Combined = 0, Pets = 1, Off = 2 }
 
@@ -53,6 +57,11 @@ public enum RemovalBadgeMode { Both = 0, SummonsOnly = 1, GroupsOnly = 2, Off = 
 internal static class HudGroupingPolicy
 {
     internal const OrdinaryGroupingMode MissingOrdinary = (OrdinaryGroupingMode)int.MinValue;
+    internal const SummonGroupingMode MissingSummon = (SummonGroupingMode)int.MinValue;
+    internal static SummonGroupingMode ResolveSummon(SummonGroupingMode saved, bool? enabled) =>
+        saved == MissingSummon ? enabled == true ? SummonGroupingMode.Combined : SummonGroupingMode.Off :
+        saved is SummonGroupingMode.Combined or SummonGroupingMode.Separate ? saved : SummonGroupingMode.Off;
+
     internal const EquipmentGroupingMode MissingEquipment = (EquipmentGroupingMode)int.MinValue;
     internal const CompanionGroupingMode MissingCompanion = (CompanionGroupingMode)int.MinValue;
 
@@ -141,13 +150,14 @@ internal static class HudGroupingPolicy
 }
 
 internal readonly record struct GroupOptions(bool Enabled, bool Terraria, bool Mods, bool Summon,
-    bool Equipment, bool Debuff, bool NativeOrder, bool SplitEquipment = false, bool Placeables = false, bool CustomEnabled = false, bool OrdinaryAcrossMods = false, bool SplitCompanions = false, bool Companions = true, bool Custom2Enabled = false, bool Custom3Enabled = false)
+    bool Equipment, bool Debuff, bool NativeOrder, bool SplitEquipment = false, bool Placeables = false, bool CustomEnabled = false, bool OrdinaryAcrossMods = false, bool SplitCompanions = false, bool Companions = true, bool Custom2Enabled = false, bool Custom3Enabled = false, bool SplitSummons = false)
 {
     internal int EnabledCustomMask => (CustomEnabled ? 1 : 0) | (Custom2Enabled ? 2 : 0) | (Custom3Enabled ? 4 : 0);
 }
 internal readonly record struct GroupKey(GroupKind Kind, string Owner, int Type, int Slot);
 internal sealed record BuffGroup(GroupKey Key, BuffEntry[] Children, int Anchor, bool IsDebuff, RuleMark Mark = RuleMark.None, string CustomName = "", int CustomIcon = 0, string CustomColorHex = "")
 {
+    internal bool IsSummon => Key.Kind is GroupKind.Summon or GroupKind.Minions or GroupKind.Sentries;
     internal RuleProblem Problems
     {
         get
@@ -331,14 +341,14 @@ internal static class BuffClassification
 
     // An explicit subtype replaces the generic request, not competing explicit rules.
     internal static (int Count, BuffKind Kind) ManualCategory(bool positive, bool summon,
-        bool equipment, bool mount, bool armor, bool accessory, bool placeable)
+        bool equipment, bool mount, bool armor, bool accessory, bool placeable, bool sentry = false)
     {
         bool gear = equipment && !armor && !accessory;
         int count = (positive ? 1 : 0) + (summon ? 1 : 0) + (mount ? 1 : 0) +
-            (armor ? 1 : 0) + (accessory ? 1 : 0) + (placeable ? 1 : 0) + (gear ? 1 : 0);
+            (armor ? 1 : 0) + (accessory ? 1 : 0) + (placeable ? 1 : 0) + (gear ? 1 : 0) + (sentry ? 1 : 0);
         BuffKind kind = positive ? BuffKind.Ordinary : summon ? BuffKind.Summon :
             gear ? BuffKind.Equipment : mount ? BuffKind.Mount : armor ? BuffKind.Armor :
-            accessory ? BuffKind.Accessory : BuffKind.Placeable;
+            accessory ? BuffKind.Accessory : sentry ? BuffKind.Sentry : BuffKind.Placeable;
         return (count, kind);
     }
 
@@ -402,10 +412,10 @@ internal static class BuffClassification
                 // is not a contradiction. Raw native Debuff alone is not proof
                 // of semantic harm. Explicit rules remain display-only.
                 bool companion = e.Pet || e.LightPet;
-                bool reviewedSource = e.ReviewedDisplay is BuffKind.Armor or BuffKind.Accessory or BuffKind.Placeable or BuffKind.Summon or BuffKind.Mount or BuffKind.Pet or BuffKind.LightPet;
+                bool reviewedSource = e.ReviewedDisplay is BuffKind.Armor or BuffKind.Accessory or BuffKind.Placeable or BuffKind.Summon or BuffKind.Sentry or BuffKind.Mount or BuffKind.Pet or BuffKind.LightPet;
                 if (companion || (e.Mount && e.ManualKind != BuffKind.Mount) ||
                     (reviewedSource && e.ReviewedDisplay != e.ManualKind) ||
-                    (e.Summon && (e.ManualKind is BuffKind.Mount or BuffKind.Placeable)))
+                    (e.Summon && (e.ManualKind is BuffKind.Mount or BuffKind.Placeable or BuffKind.Sentry)))
                     return new(BuffKind.Unknown, "manual-source-mismatch");
             }
             return new(e.ManualKind, "manual-category");
@@ -549,7 +559,8 @@ internal static class BuffGrouping
         return entry.Kind switch
         {
             BuffKind.Debuff => o.Debuff ? Group(GroupKind.Debuff) : individual,
-            BuffKind.Summon => o.Summon ? Group(GroupKind.Summon) : individual,
+            BuffKind.Sentry => o.Summon ? Group(o.SplitSummons ? GroupKind.Sentries : GroupKind.Summon) : individual,
+            BuffKind.Summon => o.Summon ? Group(o.SplitSummons ? GroupKind.Minions : GroupKind.Summon) : individual,
             BuffKind.Equipment => individual, // Legacy sentinel is never a display category.
             BuffKind.Armor => o.Equipment ? Group(o.SplitEquipment ? GroupKind.Armor : GroupKind.Equipment) : individual,
             BuffKind.Accessory => o.Equipment ? Group(o.SplitEquipment ? GroupKind.Accessory : GroupKind.Equipment) : individual,
@@ -569,8 +580,8 @@ internal static class BuffGrouping
     private static int FunctionalRank(GroupKind kind) => kind switch
     {
         GroupKind.Equipment => 1, GroupKind.Armor => 2, GroupKind.Accessory => 3,
-        GroupKind.Summon => 4, GroupKind.Placeable => 5, GroupKind.Companions => 6,
-        GroupKind.Pets => 7, _ => -1
+        GroupKind.Summon or GroupKind.Minions => 4, GroupKind.Sentries => 5,
+        GroupKind.Placeable => 6, GroupKind.Companions => 7, GroupKind.Pets => 8, _ => -1
     };
 
     private static int Rank(BuffGroup group)
@@ -582,6 +593,24 @@ internal static class BuffGrouping
         int functional = FunctionalRank(group.Key.Kind);
         if (functional >= 0) return functional;
         return group.Key.Kind == GroupKind.Mod ? 20 : 70;
+    }
+
+    // Body-only sentries have no native Buff slot. Insert the collection
+    // after checking native visibility, preserving other groups and pins.
+    internal static BuffGroup[] AddSentryCollection(BuffGroup[] groups, BuffGroup added, GroupOptions options)
+    {
+        int index = Array.FindIndex(groups, g => g.Key.Kind == GroupKind.Minions);
+        if (index >= 0) index++;
+        else
+        {
+            index = Array.FindIndex(groups, g => g.Key.Kind != GroupKind.Status && Compare(added, g, options) < 0);
+            if (index < 0) index = groups.Length;
+        }
+        var result = new BuffGroup[groups.Length + 1];
+        Array.Copy(groups, result, index);
+        result[index] = added;
+        Array.Copy(groups, index, result, index + 1, groups.Length - index);
+        return ApplyStatusPlacement(result);
     }
 
     // Sort the original presentation first, then insert only the status bands.

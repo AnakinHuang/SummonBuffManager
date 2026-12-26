@@ -119,7 +119,7 @@ internal sealed class BuffHudPreviewState : UIState
         return color.Success && color.Length == match.Length ? color.Groups[1].Value : " ";
     }).Trim();
 
-    private static string Name(int id) => id > 0 && id < BuffLoader.BuffCount ?
+    private static string Name(int id) => id < 0 ? SentryRoster.Name(id) : id > 0 && id < BuffLoader.BuffCount ?
         Plain(Lang.GetBuffName(id)).Replace('\r', ' ').Replace('\n', ' ') : id.ToString();
 
     internal static string GroupName(BuffGroup group) => group.Key.Kind switch
@@ -145,6 +145,8 @@ internal sealed class BuffHudPreviewState : UIState
         UIElement icon = null;
         if (group != null && GroupIcons.TryResolve(group, out var resolved))
             icon = new GroupIconElement(resolved, group.Key.Kind != GroupKind.Individual);
+        else if (id < 0 && SentryRoster.Icon(id) is { Valid: true } sentry)
+            icon = new GroupIconElement(sentry, false);
         else if (id > 0 && id < TextureAssets.Buff.Length && TextureAssets.Buff[id] != null)
             icon = new GroupIconElement(new GroupIcons.Icon(TextureAssets.Buff[id]), false);
         if (icon != null)
@@ -204,7 +206,7 @@ internal sealed class BuffHudPreviewState : UIState
     private void Refresh(bool force = false)
     {
         var config = ModContent.GetInstance<BuffHudConfig>();
-        var next = BuffSnapshot.CaptureLive(Main.LocalPlayer, config);
+        var next = SentryRoster.Present(BuffSnapshot.CaptureLive(Main.LocalPlayer, config), config);
         force |= lastOuterBadges != config.ShowOuterRuleBadges || lastInnerBadges != config.ShowInnerRuleBadges ||
             lastGemIcons != config.UseGemGroupIcons;
         lastGemIcons = config.UseGemGroupIcons;
@@ -264,6 +266,8 @@ internal sealed class BuffHudPreviewState : UIState
         {
             int slot = child.Entry.Slot;
             string text = Name(child.Entry.Type);
+            if (child.Entry.SentryBody)
+                text += " " + SentryRoster.Counter(player, child.Entry.Type) + " " + SentryRoster.Duration(child.Entry.Type, true);
             if (slot >= 0 && slot < player.buffType.Length && slot < player.buffTime.Length &&
                 player.buffType[slot] == child.Entry.Type && Main.TryGetBuffTime(slot, out int ticks) && ticks > 2)
                 text += " / " + Lang.LocalizedDuration(TimeSpan.FromSeconds(ticks / 60), true, false);
@@ -335,6 +339,7 @@ internal sealed class BuffHudPreviewState : UIState
 
     private static bool PresentBuffTooltip(Player player, BuffEntry entry, bool compact, bool interactive)
     {
+        if (entry.SentryBody) return SentryRoster.Hover(player, entry, interactive);
         int id = entry.Type, slot = entry.Slot;
         if (slot < 0 || slot >= player.buffType.Length || player.buffType[slot] != id ||
             id <= 0 || id >= BuffLoader.BuffCount)

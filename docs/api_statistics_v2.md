@@ -4,19 +4,19 @@ Call the provider on the game thread. Check `GetStatisticsApiVersionV2` before r
 
 在游戏主线程调用，先查询版本，再读取统计行。V2 在 V1 的五个字符串字段后追加 `ValueState`，原有 V1 调用仍然可用。字段上限、颜色和数据归属见开发规范第 6.4 节。
 
-## v5.0.0 catalog / 统计项
+## v5.2.0 SBM catalog / 统计项
 
 | Provider / 模组 | Rows / 项数 | Provider ID / 内部名称 |
 | --- | ---: | --- |
 | MSL | 81 | `MovementSpeedLimiter` |
 | LMC | 24 | `LiveModConfig` |
 | OTC | 46 | `ProjectileEffectOpacity` |
-| SBM | 15 | `SummonBuffManager` |
+| SBM | 25 | `SummonBuffManager` |
 | EVS | 47 | `EquipmentVanitySwitch` |
 
-The five catalogs contain 213 entries. Match rows by ID and read the array the provider returns. A provider without a sample may return an empty array.
+The five catalogs contain 223 entries. Match rows by ID and read the array the provider returns. A provider without a sample may return an empty array.
 
-五个模组共 213 项。请按 ID 匹配实际返回的行。没有可用数据时，模组可能返回空数组。
+五个模组共 223 项。请按 ID 匹配实际返回的行。没有可用数据时，模组可能返回空数组。
 
 ## Reading rows / 读取统计
 
@@ -43,3 +43,7 @@ Each row contains `ID`, `Section`, `Label`, `Value`, `Tooltip` and `ValueState`,
 旧模组不认识版本查询时可能抛出异常，只在探测版本时捕获并尝试 V1。已声明支持 V2 却返回错误格式时，应拒绝这份结果。合法空数组表示暂无数据。MSL 旧版专用接口保留不可用提示行。MSL、OTC 和 EVS 仍通过 V1 注册，再单独协商状态行版本。LMC 的状态 Buff 打开编辑器，不发布面板行。联动不会改变权限。
 
 V2 shipped with the v4.1.1 series. The [Core Freeze receipt](https://github.com/AnakinHuang/SummonBuffManager/blob/5c032bc99497c95d462da96e9368b3db2d48c607/docs/core_freeze_v4.1.0_20261210.md) describes earlier Joint III-F validation. See the [current release notes](../RELEASE_NOTES.md) for this version.
+
+SBM 5.2 adds ten Sentries rows for occupied slots, count, free slots, utilization, authority, order, placements, capacity loss, targets and prediction type. Existing minion IDs and the V1 minion roster keep their meanings.
+
+SBM 5.2 增加十项哨兵统计，涵盖栏位、数量、空位、使用率、权限、移除模式、放置替换、上限下降、预计目标和预测类型。原有仆从统计 ID 和 V1 仆从列表的含义保持不变。

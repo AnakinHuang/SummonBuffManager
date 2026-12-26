@@ -80,10 +80,10 @@ internal sealed class StatisticsDiagnostics : ModSystem
         var rows = Mod.Call("GetStatisticsRowsV1") as string[][];
         var legacy = Mod.Call("GetBuffStatisticsRowsV1") as string[][];
         Check("statistics-alias", PublicApiPolicy.ValidRows(rows) && PublicApiPolicy.ValidRows(legacy) &&
-            rows.Length == 15 && rows.Length == legacy.Length && rows.Zip(legacy, (a,b) => a.SequenceEqual(b)).All(x => x));
+            rows.Length == 25 && rows.Length == legacy.Length && rows.Zip(legacy, (a,b) => a.SequenceEqual(b)).All(x => x));
         var typed = Mod.Call("GetStatisticsRowsV2") as string[][];
         Check("statistics-v2-version", Mod.Call("GetStatisticsApiVersionV2") is int v2 && v2 == 2 && Mod.Call("GetStatusBuffRowsApiVersionV2") is int statusV2 && statusV2 == 2);
-        Check("statistics-v2-projection", StatisticsRows.TryCopy(typed, 128, out _) && typed.Length == 15 && rows != null && rows.Length == typed.Length && rows.Zip(typed, (a,b) => a.SequenceEqual(b.Take(5))).All(x => x));
+        Check("statistics-v2-projection", StatisticsRows.TryCopy(typed, 128, out _) && typed.Length == 25 && rows != null && rows.Length == typed.Length && rows.Zip(typed, (a,b) => a.SequenceEqual(b.Take(5))).All(x => x));
         Check("statistics-copy", rows != null && legacy != null && !ReferenceEquals(rows, legacy) &&
             rows.Zip(legacy, (a,b) => !ReferenceEquals(a,b)).All(x => x));
         var capacity = Mod.Call("GetBuffCapacityV1") as object[];

@@ -30,7 +30,8 @@ internal sealed class NativeGroupRenderState : UIState
 
     private void Refresh()
     {
-        groups = BuffSnapshot.CaptureLive(Main.LocalPlayer, ModContent.GetInstance<BuffHudConfig>());
+        var config = ModContent.GetInstance<BuffHudConfig>();
+        groups = SentryRoster.Present(BuffSnapshot.CaptureLive(Main.LocalPlayer, config), config);
     }
 
     private void Layout(out int columns, out int visibleRows)
@@ -88,7 +89,7 @@ internal sealed class NativeGroupRenderState : UIState
         {
             var group = groups[start + i];
             var bounds = IconBounds(i, columns);
-            string slots = group.Key.Kind == GroupKind.Summon ? player.slotsMinions.ToString("0.##") + "/" + player.maxMinions : null;
+            string slots = group.IsSummon ? SentryRoster.Ratio(player, group.Key.Kind) : null;
             NativeGroupRenderer.DrawGroup(batch, group, bounds, group.Key.Kind == GroupKind.Individual ? Math.Clamp(config.IndividualOpacity, 10, 100) / 100f : opacity, config.ShowOuterRuleBadges, slots, config.ColorCountersByRule);
             if (RemovalPreviewPresentation.ShowOuter(config, group, removal))
                 RemovalPreviewPresentation.Draw(batch, bounds, group.Key.Kind == GroupKind.Individual ? Math.Clamp(config.IndividualOpacity, 10, 100) / 100f : opacity);
@@ -164,12 +165,11 @@ internal sealed class NativeGroupRenderState : UIState
         string owner = group.Key.Kind == GroupKind.Terraria ? "Terraria" : group.Key.Owner;
         string body = (hasOwner ? BuffHudPreviewState.OwnerTitle(owner) : BuffHudPreviewState.GroupName(group)) +
             " [" + group.Children.Length + "]";
-        bool summon = group.Key.Kind == GroupKind.Summon;
+        bool summon = group.IsSummon;
         int rowStep = BuffDuration.RowStep(group.Children, summon,
             summon ? GroupManagementLayout.RowHeight : GroupTooltipLayout.Step);
         var player = Main.LocalPlayer;
-        string footer = summon ? "[c/E3C989:" + L("StatisticsSlots") + ":] " +
-            player.slotsMinions.ToString("0.##") + " / " + player.maxMinions :
+        string footer = summon ? SentryRoster.Footer(player, group.Key.Kind) :
             hasOwner ? BuffHudPreviewState.OwnerLine(owner) : "";
         string hint = config.ShowUsageHints && !string.IsNullOrEmpty(hintKey) ? L(hintKey) : "";
         if (textOnly && group.Key.Kind == GroupKind.Custom && config.ShowUsageHints) hint = L("CustomHint");
@@ -184,6 +184,15 @@ internal sealed class NativeGroupRenderState : UIState
         if (removalHeading)
             explanation = explanation.TrimEnd() + (string.IsNullOrEmpty(explanation) ? "" : "\n") +
                 RemovalPreviewPresentation.Body(removal, groupFreed, group: true);
+        var sentryRemoval = ModContent.GetInstance<Minions.SentryPrioritySystem>().Current(player);
+        if (summon && sentryRemoval != null &&
+            ((config.ShowSentryGroupRemovalBadges && sentryRemoval.FullCapacity) || (!textOnly && config.ShowSentryRemovalBadges)) &&
+            RemovalPreviewPresentation.TryGroupSlots(group, sentryRemoval, out double sentryFreed))
+        {
+            removalHeading = true;
+            explanation = explanation.TrimEnd() + (string.IsNullOrEmpty(explanation) ? "" : "\n") +
+                RemovalPreviewPresentation.Body(sentryRemoval, sentryFreed, group: true, sentry: true);
+        }
         string captionHex = RulePresentation.GroupCaptionHex(group.IsDebuff);
         string surface = textOnly ? "list" : (hintKey == "CompactReadOnlyHint" || hintKey == "CompactManageHint") ? "compact" : "pixel";
         int headLines = (parts.Length == 0 ? 0 : 1) + (removalHeading ? 1 : 0);
@@ -231,7 +240,7 @@ internal sealed class NativeGroupRenderState : UIState
             if (roster)
             {
                 int rosterY = y;
-                var summonCounts = summon ? new SummonRosterCounts.Counts(player) : null;
+                var summonCounts = summon && Array.Exists(group.Children, e => e.Kind == BuffKind.Summon) ? new SummonRosterCounts.Counts(player) : null;
                 for (int i = 0; i < placement.Count; i++)
                 {
                     var entry = group.Children[i];
@@ -242,13 +251,15 @@ internal sealed class NativeGroupRenderState : UIState
                         NativeGroupRenderer.DrawMarks(batch, cell, RulePresentation.NormalizeMark(entry.Mark, entry.Problems), Math.Min(1f, memberOpacity * 1.2f));
                     if (RemovalPreviewPresentation.ShowMember(config, entry, removal))
                         RemovalPreviewPresentation.Draw(batch, cell, memberOpacity);
-                    if (summon)
+                    bool counter = summon && (entry.SentryBody || entry.Kind == BuffKind.Summon);
+                    if (counter)
                     {
-                        string count = SummonRosterCounts.Label(player, entry.Type, summonCounts);
+                        string count = entry.SentryBody ? SentryRoster.Counter(player, entry.Type) :
+                            SummonRosterCounts.Label(player, entry.Type, summonCounts);
                         NativeGroupRenderer.DrawSummonCounter(batch, count, cell, Color.White,
                             0.90f, GroupTooltipLayout.Step, GroupManagementLayout.RowHeight, 0.45f);
                     }
-                    NativeGroupRenderer.DrawDuration(batch, entry, cell, summon, GroupTooltipLayout.Step, rowStep);
+                    NativeGroupRenderer.DrawDuration(batch, entry, cell, counter, GroupTooltipLayout.Step, rowStep);
                 }
                 y = rosterY + ((placement.Count + placement.Columns - 1) / placement.Columns) * rowStep + GroupTooltipLayout.Gap;
             }

@@ -350,3 +350,25 @@ Check("invalid badge modes off", HudGroupingPolicy.ResolveRules((RuleBadgeMode)9
 const int badgeExpected = 18;
 if (passed != badgeExpected) throw new Exception($"Unexpected badge mode cases: {passed}/{badgeExpected}.");
 Console.WriteLine($"Badge modes: {passed}/{badgeExpected} PASS");
+
+passed = 0;
+Check("legacy summon group off by default", HudGroupingPolicy.ResolveSummon(HudGroupingPolicy.MissingSummon, null) == SummonGroupingMode.Off);
+Check("legacy enabled keeps combined", HudGroupingPolicy.ResolveSummon(HudGroupingPolicy.MissingSummon, true) == SummonGroupingMode.Combined);
+Check("explicit split wins", HudGroupingPolicy.ResolveSummon(SummonGroupingMode.Separate, false) == SummonGroupingMode.Separate);
+Check("invalid mode falls back to off", HudGroupingPolicy.ResolveSummon((SummonGroupingMode)99, true) == SummonGroupingMode.Off);
+Check("combined summon key", B(all, E(0, BuffKind.Summon)).Single().Key.Kind == GroupKind.Summon);
+Check("split minions retain native members", B(all with { SplitSummons = true }, E(0, BuffKind.Summon), E(1, BuffKind.Summon)).Single() is { Key.Kind: GroupKind.Minions, Children.Length: 2 });
+Check("disabled keeps ordinary icons", B(defaults with { SplitSummons = true }, E(0, BuffKind.Summon)).Single().Key.Kind == GroupKind.Individual);
+var minionAndSentry = new[] { E(0, BuffKind.Summon), E(1, BuffKind.Sentry) };
+Check("combined sentry effect", B(all, minionAndSentry).Single() is { Key.Kind: GroupKind.Summon, Children.Length: 2 });
+Check("separate sentry effect", B(all with { SplitSummons = true }, minionAndSentry).Select(g => g.Key.Kind).SequenceEqual(new[] {GroupKind.Minions,GroupKind.Sentries}));
+Check("real buff is not a sentry body", !E(1, BuffKind.Sentry).SentryBody);
+Check("manual minion and sentry conflict", BuffClassification.ManualCategory(false,true,false,false,false,false,false,true).Count == 2);
+var virtualSentry = new BuffGroup(new GroupKey(GroupKind.Sentries, "", 0, -1), new[] {new BuffEntry(-1,-308,"Terraria",BuffKind.Sentry)}, int.MaxValue, false);
+var withSentries = BuffGrouping.AddSentryCollection(B(all with {Placeables=true}, E(0, BuffKind.Placeable)), virtualSentry, all);
+Check("sentries respect functional rank", withSentries[0].Key.Kind == GroupKind.Sentries && withSentries[1].Key.Kind == GroupKind.Placeable);
+var splitOptions = all with { SplitSummons = true };
+var bands = BuffGrouping.AddSentryCollection(B(splitOptions, E(0, BuffKind.Summon), topStatus), virtualSentry, splitOptions);
+Check("pinned status and adjacent sentries", bands[0].Key.Kind == GroupKind.Status && bands[1].Key.Kind == GroupKind.Minions && bands[2].Key.Kind == GroupKind.Sentries);
+if (passed != 13) throw new Exception("Unexpected summon grouping test count");
+Console.WriteLine("Summon grouping: 13/13 PASS");

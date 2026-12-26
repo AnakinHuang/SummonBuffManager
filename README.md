@@ -9,7 +9,7 @@
 **你的召唤物，你的 Buff，由你掌控。**  
 *Keep what matters, see what matters.*
 
-![Source version](https://img.shields.io/badge/version-v5.1.0-F0A66E) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
+![Source version](https://img.shields.io/badge/version-v5.2.0-F0A66E) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 
 <img src="icon_workshop.png" width="360" alt="Summon & Buff Manager artwork">
 
@@ -33,12 +33,14 @@ SBM lets you pick a removal order and preview the likely result. The grouped Buf
 
 - **Buff capacity** - Choose 44-200 slots for buffs and debuffs combined. The server default is 99. Reload after changing it. Experimental exact capacity is on by default and forces the limit you set. Turn it off to let other mods request a higher limit.
 - **Minion priority** - Choose what happens when you use a summon staff or lose minion slots. Pick FILO (default), Smart FILO, FIFO or Smart FIFO. Order the Drop first and Drop last lists or exclude minions. The server controls whether local priority rules are allowed.
+- **Sentry priority** - Set the order, scope and lists separately for sentries. Newest first keeps the new sentry and replaces the most recent existing one. Each sentry uses one slot. Protected event sentries and sentry shots stay out of the count.
+- **Summon collections** - Choose Combined, Separate or Off in Buff HUD grouping. The combined icon shows minion slots, or sentry slots if only sentries are active. Hover to see both. Separate collections each show their own slots. Each member shows slots used and how many more fit. Right-click a sentry in the management panel to dismiss one. Your existing grouping setting carries over.
 - **Minion roster** - See how many slots each minion uses, including fractional costs. When you have free slots, individual badges can show which minions might go next. At or above the limit, the badge appears on the group. The preview is an estimate.
 - **Buff collections** - Group regular buffs by source or across mods. You can also group summons, armor and accessories, buff stations, companions and debuffs. Give each of three custom groups a name, colored text, an RGB title color, an icon and members.
 - **Buff bar** - Automatic grouping starts on for Regular and Equipment pages. Hover over a group to see the timers. Right-click it to search for a buff or cancel one. Choose icons, adjust three opacity settings and select which rule badges appear.
-- **HUD compatibility** - Choose Safe, Default or Experimental. SBM checks a maintained list of mods that change the Buff bar and keeps the game's layout when it can't safely use its own. The HUD whitelist now has 118 entries, including DAYBREAK, Luminance, Fargo's Best of Both Worlds and [Project Zenith](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726). Community members have also tested these eight entries in game - [Fargo's Enemy Modifiers](https://steamcommunity.com/sharedfiles/filedetails/?id=2567580488), [Fargo's Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2782337219), [Fargo's Soul Mod Extras](https://steamcommunity.com/sharedfiles/filedetails/?id=2906451681), [Calamity - Fargo's Souls DLC](https://steamcommunity.com/sharedfiles/filedetails/?id=3044249615), [the Thorium & More Add-ons translation patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3055383223), [Spirit Classic](https://steamcommunity.com/sharedfiles/filedetails/?id=2982372319), [Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) and [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200). [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735) and [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) were already on the list. The list only covers SBM's own Buff bar; see the [compatibility guide](docs/compatibility.md) for details. SBM also supports some [Quality of Terraria](https://github.com/487666123/ImproveGame) HUD options.
+- **HUD compatibility** - Choose Safe, Default or Experimental. SBM checks a maintained list of mods that change the Buff bar and keeps the game's layout when it can't safely use its own. The HUD whitelist now has 119 entries, including DAYBREAK, Luminance, Fargo's Best of Both Worlds, [Project Zenith](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726) and [The Stars Above - Unofficial CN Ultra](https://steamcommunity.com/sharedfiles/filedetails/?id=3863511478). Community members have also tested these eight entries in game - [Fargo's Enemy Modifiers](https://steamcommunity.com/sharedfiles/filedetails/?id=2567580488), [Fargo's Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2782337219), [Fargo's Soul Mod Extras](https://steamcommunity.com/sharedfiles/filedetails/?id=2906451681), [Calamity - Fargo's Souls DLC](https://steamcommunity.com/sharedfiles/filedetails/?id=3044249615), [the Thorium & More Add-ons translation patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3055383223), [Spirit Classic](https://steamcommunity.com/sharedfiles/filedetails/?id=2982372319), [Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) and [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200). [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735) and [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) were already on the list. The list only covers SBM's own Buff bar; see the [compatibility guide](docs/compatibility.md) for details. SBM also supports some [Quality of Terraria](https://github.com/487666123/ImproveGame) HUD options.
 - **SBM Status Buff** - On by default. Right-click to switch between the native Buff bar and HUD grouping, even without [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384). Hover to see the HUD setting and Buff and summon slots.
-- **Stats and integrations** - View 15 stats in a movable window. Right-click supported Status Buffs from other mods to open searchable, read-only panels. [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) can also show SBM's stats; right-click LMC's own Status Buff to open its editor. Install SBM on the server and every client. English and Simplified Chinese are supported. No other mods required.
+- **Stats and integrations** - View 25 stats in a movable window. Right-click supported Status Buffs from other mods to open searchable, read-only panels. [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) can also show SBM's stats; right-click LMC's own Status Buff to open its editor. Install SBM on the server and every client. English and Simplified Chinese are supported. No other mods required.
 
 - **Grouping options** - Group regular buffs by source (default), group only vanilla or only modded buffs, combine them all or show each one individually. Equipment buffs start ungrouped. Combine them or split armor from accessories. Companions start together. You can separate mounts from pets or show each one individually.
 
@@ -67,7 +69,7 @@ Right-click a supported Status Buff to open the mod's read-only panel. [LMC](htt
 | --- | --- |
 | `/bsmstatus` | Requested/actual capacity, active count and native array lengths |
 | `/sbmhud` | Toggle grouping preview |
-| `/sbmhud stats` | Print 15 statistics |
+| `/sbmhud stats` | Print 25 statistics |
 | `/sbmhud trusted [page]` | Browse maintained catalog (12 entries per chat page) |
 | `/sbmhud native status` | Inspect actual native integration state |
 | `/sbmhud stop` / `/sbmhud native retry` | Pause integration / request retry (automatic organization must be enabled) |
@@ -100,12 +102,14 @@ Right-click a supported Status Buff to open the mod's read-only panel. [LMC](htt
 
 - **Buff 容量** - Buff 和 Debuff 合计 44-200 格，服务端默认设为 99 格，修改后要重载。实验性的强制容量默认开启，会强制使用你设置的上限。关闭后，其他模组仍可要求更大的容量。
 - **召唤物优先级** - 可以选新召唤时、召唤栏减少时、两种情况都用或关闭。支持后召先移（FILO，默认）、智能后召先移、先召先移（FIFO）和智能先召先移。优先移除和最后移除名单都能排序，还能单独排除。服务端决定是否允许使用本地优先级规则。
-- **召唤物列表** - 每只占几格都能看到，小数也会显示。有空位时，单只召唤物旁可以显示预测角标。满栏或超出上限时，合集图标上会显示预测。实际被移除的召唤物可能不同。
+- **哨兵优先级** - 哨兵的移除顺序、适用时机和名单可以单独设置。默认保留新放置的哨兵，先替换原有哨兵中最后放下的那座。每座占一栏，哨兵射出的弹幕和事件中受保护的哨兵不计入。
+- **召唤物分组** - 在 Buff HUD 分组中选择合并、拆分或不分组。合并时，图标下方优先显示仆从栏，只有哨兵时显示哨兵栏。悬停可查看两种栏位。拆分后，两个合集各自显示栏位。成员下方显示已占栏位和还能召唤的数量。右键点击管理面板里的哨兵可撤下一座。旧配置会沿用原来的选择。
+- **仆从列表** - 每只占几格都能看到，小数也会显示。有空位时，单只召唤物旁可以显示预测角标。满栏或超出上限时，合集图标上会显示预测。实际被移除的召唤物可能不同。
 - **Buff 合集** - 普通 Buff 可以按来源分组，也可以跨模组合并。召唤物、盔甲与饰品、增益站、随从和 Debuff 都可以单独分组。另有三个自定义合集，可以改名称、富文本、RGB 标题颜色、图标和成员。
 - **Buff 栏** - 常规页和装备页默认自动整理。悬停查看组内 Buff 的剩余时间，右键打开合集就能搜索或取消单个 Buff。图标样式、三项不透明度和规则角标都能调整。
-- **HUD 兼容性** - 可选安全、默认和实验性三种模式。SBM 会检查 HUD 白名单；不适合使用自己的布局时，就保留游戏原来的 Buff 栏。白名单现有 118 项，包含 DAYBREAK、Luminance、Fargo's Best of Both Worlds 和[天顶计划](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726)。其中这八项也有社区玩家实测记录。[Fargo's Enemy Modifiers](https://steamcommunity.com/sharedfiles/filedetails/?id=2567580488)、[Fargo's Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2782337219)、[Fargo's Soul Mod Extras](https://steamcommunity.com/sharedfiles/filedetails/?id=2906451681)、[Calamity - Fargo's Souls DLC](https://steamcommunity.com/sharedfiles/filedetails/?id=3044249615)、[瑟银&更多附属汉化补丁(繁体暂时停更)](https://steamcommunity.com/sharedfiles/filedetails/?id=3055383223)、[Spirit Classic](https://steamcommunity.com/sharedfiles/filedetails/?id=2982372319)、[Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) 和 [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200)。[Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735) 和 [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) 原本就在名单里。白名单只用于 SBM 自己的 Buff 栏，不代表名单中模组的所有功能都已适配。具体名单见[兼容说明](docs/compatibility.md)。SBM 也支持 [Quality of Terraria](https://github.com/487666123/ImproveGame) 的部分界面操作。
+- **HUD 兼容性** - 可选安全、默认和实验性三种模式。SBM 会检查 HUD 白名单；不适合使用自己的布局时，就保留游戏原来的 Buff 栏。白名单现有 119 项，包含 DAYBREAK、Luminance、Fargo's Best of Both Worlds、[天顶计划](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726)和[星海苍穹个人深度汉化](https://steamcommunity.com/sharedfiles/filedetails/?id=3863511478)。其中这八项也有社区玩家实测记录。[Fargo's Enemy Modifiers](https://steamcommunity.com/sharedfiles/filedetails/?id=2567580488)、[Fargo's Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2782337219)、[Fargo's Soul Mod Extras](https://steamcommunity.com/sharedfiles/filedetails/?id=2906451681)、[Calamity - Fargo's Souls DLC](https://steamcommunity.com/sharedfiles/filedetails/?id=3044249615)、[瑟银&更多附属汉化补丁(繁体暂时停更)](https://steamcommunity.com/sharedfiles/filedetails/?id=3055383223)、[Spirit Classic](https://steamcommunity.com/sharedfiles/filedetails/?id=2982372319)、[Spirit Reforged](https://steamcommunity.com/sharedfiles/filedetails/?id=3449158983) 和 [Spirit Music Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3449149200)。[Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735) 和 [Thorium](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) 原本就在名单里。白名单只用于 SBM 自己的 Buff 栏，不代表名单中模组的所有功能都已适配。具体名单见[兼容说明](docs/compatibility.md)。SBM 也支持 [Quality of Terraria](https://github.com/487666123/ImproveGame) 的部分界面操作。
 - **SBM 状态 Buff** - 默认开启，右键在原生 Buff 栏与 HUD 整理模式之间切换，无需 [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384)。悬停查看 HUD 开关、Buff 栏位和召唤栏位。
-- **统计与联动** - 独立窗口可以移动，提供 15 项统计。右键其他模组支持联动的状态 Buff，可以打开可搜索的只读面板。也能在 [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) 查看 SBM 的统计；右键 LMC 自己的状态 Buff 仍会打开实时配置。联机双方都要装 SBM，支持中英双语，无需其他前置模组。
+- **统计与联动** - 独立窗口可以移动，提供 25 项统计。右键其他模组支持联动的状态 Buff，可以打开可搜索的只读面板。也能在 [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) 查看 SBM 的统计；右键 LMC 自己的状态 Buff 仍会打开实时配置。联机双方都要装 SBM，支持中英双语，无需其他前置模组。
 
 - **分组方式** - 普通 Buff 默认按来源分组，也可以只分原版、只分模组、全部合并或不分组。装备默认不分组，可以合并，也能把盔甲和饰品分开。随从默认合并，可以让坐骑单独显示，也可以都不分组。
 
@@ -134,7 +138,7 @@ Right-click a supported Status Buff to open the mod's read-only panel. [LMC](htt
 | --- | --- |
 | `/bsmstatus` | 查看设置上限、实际容量、生效数量和游戏分配的数组长度 |
 | `/sbmhud` | 切换分组预览 |
-| `/sbmhud stats` | 输出 15 项统计 |
+| `/sbmhud stats` | 输出 25 项统计 |
 | `/sbmhud trusted [page]` | 浏览持续维护的白名单（聊天每页 12 项） |
 | `/sbmhud native status` | 查看 SBM 能否接管当前 Buff 栏 |
 | `/sbmhud stop` / `/sbmhud native retry` | 暂停集成 / 请求重试（需开启自动整理） |
@@ -158,7 +162,7 @@ Right-click a supported Status Buff to open the mod's read-only panel. [LMC](htt
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/v5/update/dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/v5/update/light.svg">
-    <img src="docs/screenshots/v5/update/light.svg" width="756" alt="HUGE UPDATE! / 重大更新！ v5.1.0">
+    <img src="docs/screenshots/v5/update/light.svg" width="756" alt="HUGE UPDATE! / 重大更新！ v5.2.0">
   </picture>
 </div>
 

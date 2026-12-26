@@ -139,7 +139,7 @@ public sealed class MinionPrioritySystem : ModSystem
         }
     }
 
-    private static bool Owns(Player player) =>
+    internal static bool Owns(Player player) =>
         !Main.dedServ && Main.netMode != NetmodeID.Server && !Main.gameMenu &&
         player != null && player.active && !player.dead &&
         player.whoAmI == Main.myPlayer && Main.myPlayer >= 0 && Main.myPlayer < Main.maxPlayers;
@@ -198,7 +198,7 @@ public sealed class MinionPrioritySystem : ModSystem
         resolvedRevision = revision;
     }
 
-    private static void Resolve(List<ProjectileDefinition> definitions, List<int> destination)
+    internal static void Resolve(List<ProjectileDefinition> definitions, List<int> destination)
     {
         if (definitions == null)
             return;
