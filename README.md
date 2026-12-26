@@ -162,14 +162,6 @@ Right-click a supported Status Buff to open the mod's read-only panel. [LMC](htt
   </picture>
 </div>
 
-### [v5.1.0 / All 4 views / 全部 4 组实机截图](docs/screenshots/v5_1/README.md)
-
-| Buff details | 增益详情 |
-| :---: | :---: |
-| <a href="docs/screenshots/v5_1/screenshot_timers_en_01.png"><img src="docs/screenshots/v5_1/screenshot_timers_en_01.png" width="420" alt="Buff details"></a> | <a href="docs/screenshots/v5_1/screenshot_timers_zh_01.png"><img src="docs/screenshots/v5_1/screenshot_timers_zh_01.png" width="420" alt="增益详情"></a> |
-
-### More examples / 更多示例
-
 Compare the two Buff bars, check a timer and see which minion might go next. Grouping leaves the actual slot count alone.
 
 先看整理前后的 Buff 栏，再看倒计时和移除预测。分组只改变显示，实际占用的栏位数不变。
