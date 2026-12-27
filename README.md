@@ -275,6 +275,18 @@ Compare the two Buff bars, check a timer and see which minion might go next. Gro
   </li>
 </ul>
 
+## 🌐 Translations & Patches / 汉化与补丁
+
+<ul>
+  <li>
+    <img src="https://raw.githubusercontent.com/AnakinHuang/StarsAboveCNUltra/main/icon_small.png" width="30" height="30" alt="StarsAboveCNUltra icon">
+    <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AnakinHuang/StarsAboveCNUltra/main/docs/assets/stars_above_cn_ultra/title/zh/dark.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/AnakinHuang/StarsAboveCNUltra/main/docs/assets/stars_above_cn_ultra/title/zh/light.svg"><img src="https://raw.githubusercontent.com/AnakinHuang/StarsAboveCNUltra/main/docs/assets/stars_above_cn_ultra/title/zh/light.svg" width="186" alt="星海苍穹 &#183; 个人深度汉化"></picture>
+    <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AnakinHuang/StarsAboveCNUltra/main/docs/assets/stars_above_cn_ultra/title/en/dark.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/AnakinHuang/StarsAboveCNUltra/main/docs/assets/stars_above_cn_ultra/title/en/light.svg"><img src="https://raw.githubusercontent.com/AnakinHuang/StarsAboveCNUltra/main/docs/assets/stars_above_cn_ultra/title/en/light.svg" width="299" alt="The Stars Above &#183; Unofficial CN Ultra"></picture>
+    <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3863511478">🎮&nbsp;Workshop</a>&nbsp;/&nbsp;<a href="https://github.com/AnakinHuang/StarsAboveCNUltra">💻&nbsp;GitHub</a>
+    <br>Client-side Simplified Chinese translation for <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=2563862309">The Stars Above</a> / 需启用原模组，汉化只需安装在客户端。
+  </li>
+</ul>
+
 ## 💬 Feedback & credits / 反馈与致谢
 
 [GitHub Issues](https://github.com/AnakinHuang/SummonBuffManager/issues). Thanks to the tModLoader community and the authors of [Lan's Unlimited Buff Slots](https://github.com/Lanboost/TModLoader_LansUnlimitedBuffSlots), [FIFO Minions](https://github.com/tieeeeen1994/tModLoader-FIFO-Minions), [Enhanced Buff Display](https://steamcommunity.com/sharedfiles/filedetails/?id=2863092349), [Quality of Terraria](https://github.com/487666123/ImproveGame) and other reviewed mods for inspiration and compatibility research. I wrote SBM independently. It bundles no other mod source or game artwork. / 感谢 tModLoader 社区及上述模组作者带来的启发与兼容性研究参考。SBM 独立实现，不打包第三方模组源码或游戏美术资源。 See [references](docs/references.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) / 详见参考来源及第三方声明。
