@@ -163,14 +163,9 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 var manipulator = il.ManipulatorMethod;
                 bool qotIdentity = manipulator.DeclaringType?.FullName == "ImproveGame.Modules.InfiniteBuff.HideGlobalBuff";
                 var identity = HookIdentity(manipulator, false, qotIdentity ? "ImproveGame" : "HighFPSSupport");
-                bool reviewedOuter = method == outer && qotIdentity && identity.AssemblyMatches &&
-                    (manipulator.Name == (equipmentMode ? "IL_Main_DrawInventory" : "IL_Main_DrawInterface_Resources_Buffs") || manipulator.Name == "ClickBuff") &&
-                    ModLoader.TryGetMod("ImproveGame", out var qot) &&
-                    qot.Version.Major == 1 && qot.Version.Minor == 8 && qot.Version.Build == 3;
-                bool exactPairHook = NativeCompactPolicy.ReviewedQoTEquipmentHook(identity);
-                bool namedPairHook = namedTrust && NativeCompactPolicy.NamedOuterHook(identity, equipmentMode);
-                if (equipmentMode && method == outer && qotIdentity &&
-                    (reviewedOuter && exactPairHook || namedPairHook))
+                bool reviewedOuter = method == outer && NativeCompactPolicy.QoTOuter(identity, equipmentMode);
+                // Reuse cells only for a single matched layout/click pair on DrawInventory.
+                if (equipmentMode && method == outer && NativeCompactPolicy.ReviewedQoTEquipmentHook(identity))
                 {
                     if (manipulator.Name == "IL_Main_DrawInventory") qotLayout++;
                     else if (manipulator.Name == "ClickBuff") qotClick++;
@@ -216,10 +211,20 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 mod = ModLoader.Mods.FirstOrDefault(candidate => candidate.Code == assembly);
                 matches = mod != null && mod.Code == assembly;
             }
-            var bytes = method.GetMethodBody()?.GetILAsByteArray();
+            // Optional diagnostics must never decide whether the owner matches.
+            byte[] bytes = null;
+            int token = 0;
+            string module = null;
+            try
+            {
+                module = method.Module.ModuleVersionId.ToString("D");
+                token = method.MetadataToken;
+                bytes = method.GetMethodBody()?.GetILAsByteArray();
+            }
+            catch (Exception) { }
             return new NativeHookIdentity(detour, matches, matches ? mod.Name : assembly?.GetName().Name,
                 matches ? mod.Version.ToString() : null, method.DeclaringType?.FullName, method.Name,
-                method.Module.ModuleVersionId.ToString("D"), method.MetadataToken,
+                module, token,
                 bytes == null ? null : Convert.ToHexString(SHA256.HashData(bytes)));
         }
         catch (Exception) { return default; }
@@ -232,8 +237,8 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         if (!identity.AssemblyMatches || string.IsNullOrEmpty(identity.Mod)) return false;
         if (cache.TryGetValue(identity.Mod, out bool trusted)) return trusted;
         ulong workshopId = 0;
-        trusted = NativeCompactPolicy.TrustedCatalogOwner(identity.Mod, 0);
-        if (!trusted && ModLoader.TryGetMod(identity.Mod, out var owner))
+        trusted = false;
+        if (ModLoader.TryGetMod(identity.Mod, out var owner))
         {
             try
             {
@@ -250,8 +255,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 }
             }
             catch (Exception) { workshopId = 0; }
-            workshopId = ReviewedHudCopies.Resolve(workshopId, owner.Name, owner.Version.ToString(),
-                owner.Code?.ManifestModule.ModuleVersionId ?? Guid.Empty);
+            workshopId = ReviewedHudCopies.Resolve(workshopId, owner.Name);
             trusted = NativeCompactPolicy.TrustedCatalogOwner(identity.Mod, workshopId);
         }
         cache[identity.Mod] = trusted;
@@ -306,8 +310,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             // no extra drawing. Narrow candidate contract, not a binary proof.
             if (pre && !post && buff.Mod.Name == "ImproveGame" &&
                 type.FullName == "ImproveGame.Modules.InfiniteBuff.HideGlobalBuff" &&
-                buff.Mod.Code == type.Assembly &&
-                (namedTrust || (version.Major == 1 && version.Minor == 8 && version.Build == 3)))
+                buff.Mod.Code == type.Assembly)
                 continue;
             rejected ??= "unreviewed-global:" + buff.Mod.Name + "/" + type.FullName;
             log($"[SBM][HUD][COMPACT] global-draw owner={buff.Mod.Name} type={type.FullName} catalog={catalog} pre={pre} post={post}");

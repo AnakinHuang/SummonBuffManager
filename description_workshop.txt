@@ -29,7 +29,7 @@ Match versions on clients and server. Host protection starts on. Special, unknow
 
 Back up characters and worlds before lowering capacity. Experimental exact capacity starts on. Reload and match active limits on clients and server. Unsupported loaders may fail to load. With exact capacity off, other mods can set a higher limit or remove buffs.
 
-Safe never switches automatically. Default needs an enabled whitelist covering all detected HUD changes. Experimental is manual. Unsupported layouts stay native. The 119-entry list only covers SBM's own Buff bar. No dependencies.
+Safe never switches automatically. Default requires all HUD mods on the enabled 119-entry list. It only covers SBM's own Buff bar. Workshop IDs precede local names. Experimental is manual. Unsupported layouts stay native. No dependencies.
 [hr][/hr]
 [h1]🇨🇳 召唤与Buff管理器[/h1]
 [b]你的召唤物，你的 Buff，由你掌控。[/b]
@@ -62,7 +62,7 @@ Safe never switches automatically. Default needs an enabled whitelist covering a
 
 调低容量前请备份角色和世界。强制容量默认开启，改完要重载并确认联机双方实际容量一致。版本不兼容时可能加载失败。关闭强制容量后会保留其他模组要求的更高上限；其他模组仍可能自行移除 Buff。
 
-安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且检测到的相关 HUD 扩展都在名单里时，才会自动切换。实验性模式可手动尝试其他模组；不支持的布局仍保留游戏原样。119 项白名单只用于 SBM 自己的 Buff 栏，完整名单见 GitHub 兼容说明。无需前置模组。
+安全模式不自动切换布局。默认模式需开启白名单，且检测到的相关 HUD 扩展都在名单内。实验性模式可手动尝试，不支持的布局仍保留原样。119 项白名单只用于 SBM 自己的 Buff 栏。优先匹配工坊 ID，本地模组更新后仍可按内部名识别。完整名单见 GitHub，无需前置。
 [hr][/hr]
 [b]HUD whitelist / HUD 白名单[/b]: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735]Fargo's Souls[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072]Calamity（灾厄）[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416]Thorium（瑟银）[/url].
 

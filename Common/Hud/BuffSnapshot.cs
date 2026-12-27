@@ -189,7 +189,7 @@ internal static class BuffSnapshot
                 if (buff.Mod.Code == buff.GetType().Assembly && !mounts.Contains(id) &&
                     !Has(Main.debuff, id) && !Has(Main.vanityPet, id) && !Has(Main.lightPet, id) &&
                     Has(Main.buffNoSave, id) && Has(Main.buffNoTimeDisplay, id) &&
-                    BuffClassification.CrossoverStatus(buff.Mod.Name, buff.Mod.Version.ToString(), identity) is { } kind)
+                    BuffClassification.CrossoverStatus(buff.Mod.Name, identity) is { } kind)
                     reviewed[id] = kind;
                 continue;
             }
@@ -204,7 +204,7 @@ internal static class BuffSnapshot
             else if (CalamityPlaceables.Contains(identity)) reviewed[buff.Type] = BuffKind.Placeable;
             else if (CalamityPositive.Contains(identity)) reviewed[buff.Type] = BuffKind.Ordinary;
             else if (identity == "CalamityMod.Buffs.Summon.ExoskeletonCannons" &&
-                SummonCountPolicy.CalamityVersion(buff.Mod.Version.ToString())) reviewed[buff.Type] = BuffKind.Summon;
+                buff.Mod.Code == buff.GetType().Assembly) reviewed[buff.Type] = BuffKind.Summon;
             // Source-reviewed exact base class. Inspect CLR type metadata
             // only; no invocation of protected properties or mod methods.
             for (Type t = buff.GetType(); t != null; t = t.BaseType)
@@ -268,8 +268,8 @@ internal static class BuffSnapshot
                 ContentSamples.ItemsByType.TryGetValue(weapon.Type, out var staff) &&
                 staff.sentry && staff.shoot == link.Value && staff.buffType == link.Key)
             {
-                string version = weapon.Mod.Version.ToString();
-                if (SummonCountPolicy.CalamityVersion(version) || version == "22.22.22.22")
+                if (body.ModProjectile.Mod == weapon.Mod && weapon.Mod.Code == weapon.GetType().Assembly &&
+                    weapon.Mod.Code == body.ModProjectile.GetType().Assembly)
                     perditionBeacon = link.Value;
             }
         }

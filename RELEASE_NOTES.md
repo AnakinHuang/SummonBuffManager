@@ -1,4 +1,4 @@
-# Summon & Buff Manager v5.2.0 - Room for Sentries
+# Summon & Buff Manager v5.2.1 - Buffs Across Updates
 
 **Your summons. Your buffs. Your control.**
 
@@ -6,23 +6,15 @@
 
 ## ✨ What's new
 
-- Choose which sentry to replace when placing another one or losing slots. Sentries have their own removal order, priority lists, exclusions and server permission. Newest first is the default.
-- The combined icon shows minion slots, or sentry slots when only sentries are active. Hover to see both counts or split the collections to keep both visible. Your previous grouping choice carries over. Sentries need no extra buff slots.
-- Check the predicted replacement before placing a sentry. Right-click its entry to dismiss one. The status panel and statistics now include sentry slots and predictions.
-- Enlarged the slot counts below collection icons and added an outline. Fixed a flicker that made sentry predictions disappear briefly and shifted the tooltip.
-- The Sentries collection uses the Hero of Etheria achievement icon by default. Shorter removal tips keep the prediction and its conditions together.
-- Calamity's Perdition Beacon now appears only under sentries in both layouts. Its counter reads 1/0 while active because you can only place one at a time.
-- The HUD whitelist now includes The Stars Above - Unofficial CN Ultra. Use /sbmhud trusted 10 to find it on the last page.
+- SBM keeps recognizing supported local copies in the 119-entry HUD whitelist when their versions change. Workshop IDs take precedence over local aliases. Safe mode still respects your choice of layout.
+- Equipment and Buff bar compatibility now follows the active drawing methods and layout. An update to Quality of Terraria, High FPS Support or Zenith Armor can keep working without a matching SBM update.
+- Fargo's Souls and Thorium Buffs keep their groups when their types and flags match. Summon counts for Calamity and The Stars Above use the loaded projectiles and slot data, including Perdition Beacon and all nine Kifrosse tiers.
 
 ## 🇨🇳 中文更新日志
 
-- 放置新哨兵或哨兵栏减少时，可以自己决定先撤下哪一座。哨兵有独立的移除顺序、优先名单、排除名单和服务端权限，默认后放先移。
-- 召唤物合集优先显示仆从栏，只有哨兵时显示哨兵栏。悬停可查看两种栏位，拆分后各自常显。旧配置会沿用原来的分组选择，哨兵不额外占用 Buff 栏。
-- 放置前可查看预计替换的哨兵，在合集里右键点击可撤下一座。状态面板和统计窗口也增加了哨兵栏位和移除预测。
-- 放大合集图标下方的栏位数字并加上描边。修复哨兵移除预测间歇消失、悬浮提示来回跳动的问题。
-- 哨兵合集默认使用原版「埃特尼亚的英雄」成就图标。精简仆从移除提示，避免句号单独换行。
-- 灾厄的永劫信标在合并和拆分时都只显示在哨兵区。信标同时只能放置一座，已有信标时计数显示为 1/0。
-- HUD 白名单新增「星海苍穹个人深度汉化」。输入 /sbmhud trusted 10 即可在第 10 页查看。
+- HUD 白名单保留 119 项。已收录的本地副本更新后仍能识别，工坊 ID 优先于本地别名。安全模式仍保留原有布局。
+- 装备页和 Buff 栏会检查当前绘制方法与实际布局。更好的体验、高帧率支持或 Zenith Armor 更新后，只要绘制方式仍然兼容，原有适配就会继续生效。
+- 法狗魂灵和瑟银的 Buff 按实际类型和标记归组。灾厄和星海苍穹按当前弹幕与占栏关系计数，保留永劫信标的单座限制和九阶召唤物的识别。
 
 ## 🛠️ Stability & Compatibility / 稳定性与兼容性
 

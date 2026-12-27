@@ -700,7 +700,6 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         try
         {
             if (!ModLoader.TryGetMod("ImproveGame", out var mod)) return "not-loaded";
-            if (mod.Version.ToString() != "1.8.3") return "unreviewed-version";
             var type = mod.Code.GetType("ImproveGame.Common.Configs.UIConfigs");
             var instance = type?.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)?.GetValue(null);
             var field = type?.GetField("HideNoConsumeBuffs", BindingFlags.Public | BindingFlags.Instance);

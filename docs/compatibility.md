@@ -18,6 +18,8 @@
 
 ## 🌐 English
 
+Keep your content mods up to date. The HUD uses Workshop IDs or registered local aliases. Buff grouping and summon counts follow the loaded types and slot data. If icons overlap, try Safe mode or disable the affected HUD option.
+
 ### Minions and sentries
 
 The server permits each priority policy separately. The local player picks an order and scope for each. Sentries use Terraria's sentry capacity and do not cost minion or buff slots. A new placement keeps the new sentry and makes room among existing ones. During the Old One's Army, protected turrets do not enter this count. Sentry shots and other players' sentries are excluded.
@@ -73,6 +75,8 @@ I've tested the five QoL tools with [Fargo's Souls](https://steamcommunity.com/s
 <a id="chinese"></a>
 
 ## 🇨🇳 简体中文
+
+内容模组可以正常更新。HUD 白名单优先使用工坊 ID，本地副本按已收录的内部名识别。Buff 分类和召唤物计数另看实际类型与占栏。遇到图标重叠时，可以先切到安全模式，或关闭受影响的 HUD 选项。
 
 ### 仆从和哨兵
 

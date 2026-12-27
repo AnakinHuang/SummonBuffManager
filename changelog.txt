@@ -1,3 +1,18 @@
+v5.2.1 - Buffs Across Updates
+
+- SBM keeps recognizing supported local copies in the 119-entry HUD whitelist when their versions change. Workshop IDs take precedence over local aliases. Safe mode still respects your choice of layout.
+- Equipment and Buff bar compatibility now follows the active drawing methods and layout. An update to Quality of Terraria, High FPS Support or Zenith Armor can keep working without a matching SBM update.
+- Fargo's Souls and Thorium Buffs keep their groups when their types and flags match. Summon counts for Calamity and The Stars Above use the loaded projectiles and slot data, including Perdition Beacon and all nine Kifrosse tiers.
+
+v5.2.1 - Buff 栏联动兼容
+
+- HUD 白名单保留 119 项。已收录的本地副本更新后仍能识别，工坊 ID 优先于本地别名。安全模式仍保留原有布局。
+- 装备页和 Buff 栏会检查当前绘制方法与实际布局。更好的体验、高帧率支持或 Zenith Armor 更新后，只要绘制方式仍然兼容，原有适配就会继续生效。
+- 法狗魂灵和瑟银的 Buff 按实际类型和标记归组。灾厄和星海苍穹按当前弹幕与占栏关系计数，保留永劫信标的单座限制和九阶召唤物的识别。
+
+Compatibility / 模组兼容 https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/compatibility.md
+Artwork / 美术设计 https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/artwork.md
+
 v5.2.0 - Room for Sentries
 
 - Choose which sentry to replace when placing another one or losing slots. Sentries have their own removal order, priority lists, exclusions and server permission. Newest first is the default.

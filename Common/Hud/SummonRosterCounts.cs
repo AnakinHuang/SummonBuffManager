@@ -51,16 +51,11 @@ internal static class SummonRosterCounts
             sample.minion && !sample.sentry && sample.minionSlots == 1f)
             cost = 1f;
         else if (item.ModItem is ModItem modItem && modItem.Mod.Name == "CalamityMod" &&
-            SummonCountPolicy.CalamityVersion(modItem.Mod.Version.ToString()))
-        {
-            string identity = modItem.GetType().FullName;
-            string projectile = ModContent.GetModProjectile(item.shoot)?.GetType().FullName;
-            if ((identity == "CalamityMod.Items.Weapons.DraedonsArsenal.PoleWarper" &&
-                 projectile == "CalamityMod.Projectiles.DraedonsArsenal.PoleWarperSummon") ||
-                (identity == "CalamityMod.Items.Weapons.Summon.CosmicViperEngine" &&
-                 projectile == "CalamityMod.Projectiles.Summon.CosmicViperSummon"))
-                cost = 1f;
-        }
+            modItem.Mod.Code == modItem.GetType().Assembly &&
+            ModContent.GetModProjectile(item.shoot) is ModProjectile shot && shot.Mod == modItem.Mod &&
+            shot.GetType().Assembly == modItem.Mod.Code &&
+            SummonCountPolicy.KnownStaffPair(modItem.GetType().FullName, shot.GetType().FullName))
+            cost = 1f;
         return cost > 0 && ItemID.Sets.StaffMinionSlotsRequired[item.type] == cost;
     }
 
@@ -181,7 +176,7 @@ internal static class SummonRosterCounts
     private static int RegisteredProjectile(string mod, string name, string clr)
     {
         return ModContent.TryFind<ModProjectile>(mod, name, out var projectile) &&
-            projectile.GetType().FullName == clr ? projectile.Type : 0;
+            projectile.Mod.Code == projectile.GetType().Assembly && projectile.GetType().FullName == clr ? projectile.Type : 0;
     }
 
     private enum ComplexKind { Poles, Lilies, Fox, Arms, Mirror, Singleton, Fixed, Optic }
@@ -203,7 +198,7 @@ internal static class SummonRosterCounts
         {
             foreach (int type in link.Types) if (type <= 0) return;
             if (ModContent.TryFind<ModBuff>(mod, name, out var buff) &&
-                buff.GetType().FullName == clr) links[buff.Type] = link;
+                buff.Mod.Code == buff.GetType().Assembly && buff.GetType().FullName == clr) links[buff.Type] = link;
         }
         void Calamity(string buff, ComplexKind kind, string projectileNamespace, float cost, params string[] names)
         {
@@ -215,7 +210,7 @@ internal static class SummonRosterCounts
 
         links[BuffID.TwinEyesMinion] = new(ComplexKind.Optic,
             new int[] { ProjectileID.Retanimini, ProjectileID.Spazmamini }, 1f);
-        if (ModLoader.TryGetMod("CalamityMod", out var calamity) && SummonCountPolicy.CalamityVersion(calamity.Version.ToString()))
+        if (ModLoader.HasMod("CalamityMod"))
         {
             Calamity("PoleWarperBuff", ComplexKind.Poles, "CalamityMod.Projectiles.DraedonsArsenal", 1f, "PoleWarperSummon");
             Calamity("LiliesOfFinalityBuff", ComplexKind.Lilies, "CalamityMod.Projectiles.Summon", 2f, "LiliesOfFinalityElster", "LiliesOfFinalityAriane");
@@ -228,7 +223,7 @@ internal static class SummonRosterCounts
             Calamity("EndoCooperBuff", ComplexKind.Singleton, "CalamityMod.Projectiles.Summon", 10f, "EndoCooperBody", "EndoCooperLimbs");
             Calamity("CosmicViperEngineBuff", ComplexKind.Fixed, "CalamityMod.Projectiles.Summon", 1f, "CosmicViperSummon");
         }
-        if (ModLoader.TryGetMod("StarsAbove", out var stars) && stars.Version.ToString() == "2.1.8.4")
+        if (ModLoader.HasMod("StarsAbove"))
         {
             var types = new int[9];
             bool complete = true;

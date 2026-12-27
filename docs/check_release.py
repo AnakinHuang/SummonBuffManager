@@ -375,7 +375,7 @@ require("RatioScale(stepX, strip, width, bottom - top)" in renderer and
         "Color.Black * shadowOpacity" in renderer, "Bounded outlined occupancy and lighter member shadow")
 require(all(token in compact for token in ("EquipmentHash", "IL_Main_DrawInventory", "EquipmentLayoutAccepted(samples, EquipmentLayoutCompatibility, ExperimentalEquipmentLayout)", "EquipmentCellFits", "EquipmentCounterHeight", "unreviewed-equipment-transform", "unreviewed-equipment-duration", "iconOpacity: individualOpacity")) and "NeedsPreflight" in frame and "equipmentPreflightEvents++ < 32" in frame and "StartFrameProbe(true, true)" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Independent equipment transaction and passive preflight")
 require(all(token in hud_config for token in ("public int GroupOpacity = 75;", "public int TooltipOpacity = 75;", "public int IndividualOpacity = 100;")) and "config.TooltipOpacity" in render_state and "config.IndividualOpacity" in render_state and "config.IndividualOpacity" in group_icons and "GroupTooltipLayout.TopPadding" in render_state and "VerticalPadding" in tooltip_layout, "Three alpha controls and optical top inset")
-require(all(token in compact for token in ("NativeCompactPolicy.ReviewedEquipmentHook(identity)", "mod.Code == assembly", "method.Module.ModuleVersionId", "method.MetadataToken", "SHA256.HashData(bytes)", "if (!NativeCompactPolicy.TryExtensionScope(mode, catalogPath, rejected == null))", "kind=detour reviewed=", "kind=il reviewed=")) and all(token in compact_policy for token in ("0.8.7.6", "0.6.6.5", "b3fdca8f-29bf-49f3-baef-2cd0311c2c49", "5b69f4ff-4cfc-4de5-ba85-ac28aab903c0", "0x0600023E", "0x0600002F", "h.AssemblyMatches", "chest >= -5")) and "equipmentMode && method == outer" in compact and "IsEquipmentCompact && !NativeCompactPolicy.EquipmentStorageClear(Main.LocalPlayer.chest)" in frame and "SessionContextBlock() == null" in frame, "Exact equipment hook allowlist, full diagnostics and storage isolation")
+require(all(token in compact for token in ("NativeCompactPolicy.ReviewedEquipmentHook(identity)", "mod.Code == assembly", "method.Module.ModuleVersionId", "method.MetadataToken", "SHA256.HashData(bytes)", "if (!NativeCompactPolicy.TryExtensionScope(mode, catalogPath, rejected == null))", "kind=detour reviewed=", "kind=il reviewed=")) and all(token in compact_policy for token in ("On_Main_DrawInventory", "PatchDrawInventory", "h.AssemblyMatches", "chest >= -5")) and "equipmentMode && method == outer" in compact and "IsEquipmentCompact && !NativeCompactPolicy.EquipmentStorageClear(Main.LocalPlayer.chest)" in frame and "SessionContextBlock() == null" in frame, "Owner and method equipment allowlist, full diagnostics and storage isolation")
 require("?? CapacityPolicy.Default" in mod, "Config-null fallback matches fresh default")
 require("new Texture2D(" not in group_icons and ".Dispose(" not in group_icons, "No owned or copied native texture resources")
 
@@ -436,7 +436,7 @@ for collection_rel, collection_blob in {
 require(not (root / "assets/collection").exists() and not (root / "screenshots").exists(), "Collection/screenshot paths under docs")
 # Pin the gallery index, archive and both languages to the reviewed crops.
 require(hashlib.sha256((root / "docs/screenshots/manifest.json").read_bytes()).hexdigest() ==
-        "62885c5a980083b800ab7744a5f3f23f08c49d4a0c940e46fdae4e3bebdf0f4b", "Reviewed screenshot manifest")
+        "da85e376800e1807a70e86c1379e7210295682044e339f0e7e92511db9853b9b", "Reviewed screenshot manifest")
 workshop_text = read("description_workshop.txt")
 workshop_path = root / "description_workshop.txt"
 workshop_bytes = max(workshop_path.stat().st_size if workshop_path.is_file() else 0,
@@ -591,9 +591,9 @@ trace_analysis = read("docs/analyze_summon_trace.py")
 require(all(token in trace_analysis for token in ("ROW_LIMIT = 4096", "SAMPLE_LIMIT = 7200", "GAP = 2", "dropped rows", "missing initial baseline", "repeated-isolated", "conflicted", "no automatic mapping")), "Offline bounded candidate evidence from existing ENTRY trace; no gameplay authority")
 require("const int expected = 213;" in read("docs/buff_grouping_tests.cs.txt") and "if (passed != expected)" in read("docs/buff_grouping_tests.cs.txt"), "Exact grouping count gate")
 require("EmptyRuleSet" in snapshot and "AnyOwned(candidates, player.ownedProjectileCounts)" in snapshot and "source.OrderBy(e => e.Slot)" in grouping and "BuffGrouping.BuildOrdered(entries, options)" in snapshot and "return Build(source, options)" in grouping and ".GroupBy(" not in grouping, "Allocation reduction without cross-frame cache")
-require("ReviewedComplex" in roster_counts and "SummonCountPolicy.CalamityVersion(calamity.Version.ToString())" in roster_counts and "stars.Version.ToString() == \"2.1.8.4\"" in roster_counts and "SummonRosterCounts.ClearReviewedLinks()" in snapshot and "projectile.GetType().FullName == clr" in roster_counts and all(token in roster_counts for token in ("SummonCountPolicy.PolePairs", "SummonCountPolicy.LilyPair", "SummonCountPolicy.FoxTier", "projectile.minion && !projectile.sentry")), "Version-pinned read-only complex summon shape validation")
+require("ReviewedComplex" in roster_counts and 'ModLoader.HasMod("CalamityMod")' in roster_counts and 'ModLoader.HasMod("StarsAbove")' in roster_counts and "SummonRosterCounts.ClearReviewedLinks()" in snapshot and "projectile.GetType().FullName == clr" in roster_counts and all(token in roster_counts for token in ("SummonCountPolicy.PolePairs", "SummonCountPolicy.LilyPair", "SummonCountPolicy.FoxTier", "projectile.minion && !projectile.sentry")), "Registered type and read-only complex summon shape validation")
 require(all("DrawLabel = false;" in editor and "TextDisplayFunction()" in editor and "dimensions.Y + 12f" in editor for editor in (name_editor, color_editor)), "Scoped padded native labels, native panel and tooltip retained")
-require("SummonCountPolicy.Additional(player.maxMinions, player.slotsMinions" in roster_counts and "VerifiedAdditional" in roster_counts and "version is \"2.2.2\" or \"2.2.3\" or \"2.2.4\"" in read("Common/Hud/SummonCountPolicy.cs"), "Explicit hotfix allowlist and remaining free-slot units")
+require("SummonCountPolicy.Additional(player.maxMinions, player.slotsMinions" in roster_counts and "VerifiedAdditional" in roster_counts and "KnownStaffPair" in roster_counts and "StaffMinionSlotsRequired" in roster_counts, "Matched weapon and projectile pair and remaining free-slot units")
 require("command-status={status}" in hud_preview and "rejected seconds={seconds}" in hud_preview, "Opt-in profile command evidence")
 require("TooltipCatalogPage.Decorate" in read("Common/UI/TooltipCatalogPager.cs") and "GetPublishIdLocal" in read("Common/UI/TooltipCatalogPager.cs") and "mod.DisplayName" in read("Common/UI/TooltipCatalogPager.cs") and "page.Render(display)" in read("Common/UI/TooltipCatalogPager.cs"), "Identity-separated local rich catalog names")
 require('3854015368UL => "EquipmentVanitySwitch"' in read("Common/UI/TooltipCatalogPager.cs"), "Published EVS rich-text local alias")
@@ -626,11 +626,15 @@ addition_rows = re.findall(r"(?m)^\| [^\n]+? \| `([^|`]+)` \| ([0-9.]+) \| \[(\d
 reviewed = read("Common/Hud/ReviewedHudCopies.cs")
 require(len(addition_rows) == len({row[2] for row in addition_rows}) == 24 and
         all(wid == linked and wid in catalog_ids and
-            re.search(r'\("' + re.escape(name) + r'", "' + re.escape(ver) + r'", "[a-f0-9-]{36}"\) => ' + wid + r'UL,', reviewed)
+            ('"' + name + '" => ' + wid + 'UL,') in reviewed
             for name, ver, wid, linked in addition_rows),
-        "All 24 additional Workshop IDs, versions and exact local identities")
+        "All 24 additional Workshop IDs and exact internal names")
 require("ReviewedHudCopies.Resolve(" in compact and "ReviewedHudCopies.Resolve(" in read("Common/UI/TooltipCatalogPager.cs"),
         "Runtime owner and native tooltip use the same local identity resolver")
+require("if (published != 0) return published;" in reviewed and not any(token in reviewed for token in ("Guid", "version", "ToLower", "DisplayName")) and
+        not any(token in compact_policy for token in ("h.Version", "h.Token", "h.Hash", "h.Mvid", "hook.Version")) and
+        not any(token in snapshot + roster_counts + grouping for token in ("CalamityVersion(", ".Version.ToString()")),
+        "Published ID first, no third-party release or build fingerprints in local HUD and summon policy")
 require(len(catalog_ids) == len(set(catalog_ids)) == 119 and
         set(["2567580488","2782337219","2906451681","2982372319","3044249615","3055383223","3449149200","3449158983"]).issubset(catalog_ids),
         "E.4-r1 approved catalog exact unique Workshop identities")
@@ -908,7 +912,7 @@ for rel, expected_blob in {
 require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
 from publication_contract import audit_publication
 publication_raw = (root / "docs/publication_contract.py").read_bytes()
-require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "044611a65a47c1acdaef94400a5f8132f52542e0", "Canonical publication contract")
+require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "cf77214e9fdd99f2ced71be2f9dfe2a50db388fb", "Canonical publication contract")
 errors.extend(audit_publication(root, "SummonBuffManager"))
 for error in errors:
     print("ERROR:", error)

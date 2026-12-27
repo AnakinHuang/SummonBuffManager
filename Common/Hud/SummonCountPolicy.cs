@@ -31,10 +31,11 @@ internal static class SummonCountPolicy
     internal static string DisplayLabel(string raw) =>
         string.IsNullOrEmpty(raw) || raw == "?/?" ? "" : raw.Replace('?', '-');
 
-    // Explicitly reviewed 2.2.2 source plus the documented 2.2.3/2.2.4
-    // Providence-only hotfixes. This is not a range or a future-version grant.
-    internal static bool CalamityVersion(string version) =>
-        version is "2.2.2" or "2.2.3" or "2.2.4";
+    // The caller verifies the loaded owner and the staff's declared slot cost.
+    internal static bool KnownStaffPair(string staff, string projectile) =>
+        (staff, projectile) is
+            ("CalamityMod.Items.Weapons.DraedonsArsenal.PoleWarper", "CalamityMod.Projectiles.DraedonsArsenal.PoleWarperSummon") or
+            ("CalamityMod.Items.Weapons.Summon.CosmicViperEngine", "CalamityMod.Projectiles.Summon.CosmicViperSummon");
 
     // Additional whole units fitting in the current shared free slots,
     // not total theoretical capacity or permission to replace another minion.

@@ -100,7 +100,7 @@ internal static class NativeCompactPolicy
 
     internal static bool ExperimentalOuterHook(HudCompatibilityMode mode, NativeHookIdentity hook) =>
         OwnLayout(mode) && hook.AssemblyMatches &&
-        !string.IsNullOrEmpty(hook.Mod) && !string.IsNullOrEmpty(hook.Version);
+        !string.IsNullOrEmpty(hook.Mod) && !string.IsNullOrEmpty(hook.Method);
 
     internal static bool NativeFirst(HudCompatibilityMode mode) =>
         NormalizeMode(mode) == HudCompatibilityMode.NativeFirst;
@@ -148,55 +148,36 @@ internal static class NativeCompactPolicy
     internal static bool CanDispatchCancellation(bool automatic, bool committed, bool interaction, bool rightEdge) =>
         automatic && committed && interaction && rightEdge;
 
-    // Exact installed-binary identities, reviewed from the our team's IL export.
-    // No name-only or version-range admission; only the equipment outer may use this gate.
+    // The caller checks the actual detour target and the loaded owner assembly.
+    // A rebuild changes token and IL metadata even for equivalent methods.
     internal static bool ReviewedEquipmentHook(NativeHookIdentity h) => h.AssemblyMatches &&
-        (h.Detour && h.Mod == "ZenithArmor" && h.Version == "0.8.7.6" &&
-         h.Type == "ZenithArmor.Content.Items.BrokenHero.HeroArmorBag" && h.Method == "On_Main_DrawInventory" &&
-         h.Mvid == "b3fdca8f-29bf-49f3-baef-2cd0311c2c49" && h.Token == 0x0600023E &&
-         h.Hash == "F2CDC8C9FA7EB56E21E1E07C9CD05E39B0A8E5812C93263EE58F182418175DE0" ||
-         !h.Detour && h.Mod == "HighFPSSupport" && h.Version == "0.6.6.5" &&
-         h.Type == "HighFPSSupport.TickRateModifier" && h.Method == "PatchDrawInventory" &&
-         h.Mvid == "5b69f4ff-4cfc-4de5-ba85-ac28aab903c0" && h.Token == 0x0600002F &&
-         h.Hash == "1FE113EBE0120EBBB42BC01DF5B451C3CA6C0F9307CFF4D01E2780ABC5F0D530");
-
-    // Exact runtime identities recorded by the our team for ImproveGame
-    // 1.8.3; only the known equipment coordinate conflict may be relaxed.
-    internal static bool ReviewedQoTEquipmentHook(NativeHookIdentity h) =>
-        !h.Detour && h.AssemblyMatches && h.Mod == "ImproveGame" && h.Version == "1.8.3" &&
-        h.Type == "ImproveGame.Modules.InfiniteBuff.HideGlobalBuff" &&
-        h.Mvid == "e07f4050-1e91-4454-8d43-939c04a65a57" &&
-        (h.Method == "IL_Main_DrawInventory" && h.Token == 0x0600103B &&
-         h.Hash == "CF58AC76958D6E0952D3925D3521E1CB11A102ABAC9C820B1872E0C0416FFABF" ||
-         h.Method == "ClickBuff" && h.Token == 0x06001039 &&
-         h.Hash == "7ACEE6FF90A5ADBA0B63F25192BAE4B8F5A29EBE8813417A5F55C39DAFE99426");
-
-    // Explicit our team opt-in: allow only these loaded Mod.Code identities,
-    // on the audited outer method, not arbitrary hooks from a trusted mod.
-    // Version/fingerprint differences remain visible in the hook diagnostic.
-    internal static bool NamedOuterHook(NativeHookIdentity h, bool equipment) =>
-        h.AssemblyMatches && !string.IsNullOrEmpty(h.Version) &&
-        (equipment && h.Detour && h.Mod == "ZenithArmor" &&
+        (h.Detour && h.Mod == "ZenithArmor" &&
          h.Type == "ZenithArmor.Content.Items.BrokenHero.HeroArmorBag" && h.Method == "On_Main_DrawInventory" ||
-         equipment && !h.Detour && h.Mod == "HighFPSSupport" &&
-         h.Type == "HighFPSSupport.TickRateModifier" && h.Method == "PatchDrawInventory" ||
-         !h.Detour && h.Mod == "ImproveGame" &&
-         h.Type == "ImproveGame.Modules.InfiniteBuff.HideGlobalBuff" &&
-         (h.Method == (equipment ? "IL_Main_DrawInventory" : "IL_Main_DrawInterface_Resources_Buffs") ||
-          h.Method == "ClickBuff"));
+         !h.Detour && h.Mod == "HighFPSSupport" &&
+         h.Type == "HighFPSSupport.TickRateModifier" && h.Method == "PatchDrawInventory");
+
+    internal static bool ReviewedQoTEquipmentHook(NativeHookIdentity h) => QoTOuter(h, true);
+
+    internal static bool QoTOuter(NativeHookIdentity h, bool equipment) =>
+        !h.Detour && h.AssemblyMatches && h.Mod == "ImproveGame" &&
+        h.Type == "ImproveGame.Modules.InfiniteBuff.HideGlobalBuff" &&
+        (h.Method == (equipment ? "IL_Main_DrawInventory" : "IL_Main_DrawInterface_Resources_Buffs") ||
+         h.Method == "ClickBuff");
+
+    internal static bool NamedOuterHook(NativeHookIdentity h, bool equipment) =>
+        (equipment && ReviewedEquipmentHook(h)) || QoTOuter(h, equipment);
 
     // Reviewed sibling integration: only the actual EVS armor inventory
     // manipulators, only on DrawInventory's equipment outer, only when
     // catalog trust is enabled by the caller. Not a general EVS exemption.
     internal static bool NamedSeriesEquipmentHook(NativeHookIdentity h, bool equipment) =>
         equipment && !h.Detour && h.AssemblyMatches && h.Mod == "EquipmentVanitySwitch" &&
-        !string.IsNullOrEmpty(h.Version) && !string.IsNullOrEmpty(h.Hash) &&
         h.Type == "EquipmentVanitySwitch.Common.Vanity.ArmorVanityHooks" &&
         (h.Method == "EditInventory" || h.Method == "EditFunctionalInventory");
 
     // Single release-pinned catalog. Native, LMC and chat all derive pages
     // from this literal; admission derives keys from the same data. Published
-    // items use verified Workshop IDs. Reviewed local builds use exact aliases.
+    // items use verified Workshop IDs. Local copies use exact internal names.
     // No display-name matching or live tag query.
     internal const string TrustedCatalog =
         "• Summoners' Association (2561619075)\n" +
@@ -336,8 +317,8 @@ internal static class NativeCompactPolicy
     }
 
     internal static bool TrustedCatalogOwner(string modName, ulong workshopId) =>
-        (!string.IsNullOrEmpty(modName) && !ulong.TryParse(modName, out _) && CatalogKeys.Contains(modName)) ||
-        (workshopId != 0 && CatalogKeys.Contains(workshopId.ToString(CultureInfo.InvariantCulture)));
+        workshopId != 0 ? CatalogKeys.Contains(workshopId.ToString(CultureInfo.InvariantCulture)) :
+            !string.IsNullOrEmpty(modName) && !ulong.TryParse(modName, out _) && CatalogKeys.Contains(modName);
 
     internal static bool AdmitOuterHook(bool exactReviewed, bool namedTrust, NativeHookIdentity hook, bool equipment,
         bool trustedOwner = false) =>

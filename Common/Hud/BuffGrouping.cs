@@ -320,21 +320,21 @@ internal static class BuffClassification
 
     // Only exact, reviewed producer identities. The native flags are checked
     // separately, before caching these display hints in BuffSnapshot.
-    internal static BuffKind? CrossoverStatus(string mod, string version, string identity) =>
-        (mod, version, identity) switch
+    internal static BuffKind? CrossoverStatus(string mod, string identity) =>
+        (mod, identity) switch
         {
-            ("ThoriumMod", "1.7.3.0", "ThoriumMod.Buffs.ValadiumSetBuff" or
+            ("ThoriumMod", "ThoriumMod.Buffs.ValadiumSetBuff" or
                 "ThoriumMod.Buffs.DepthDiverAura" or
                 "ThoriumMod.Buffs.Healer.TemplarSetBuff") => BuffKind.Armor,
-            ("ThoriumMod", "1.7.3.0", "ThoriumMod.Buffs.AquaticAptitude" or
+            ("ThoriumMod", "ThoriumMod.Buffs.AquaticAptitude" or
                 "ThoriumMod.Buffs.TerrariumDefenderBuff" or
                 "ThoriumMod.Buffs.Healer.ProtectiveEnergy") => BuffKind.Accessory,
             // The medallion grants this companion without a summon staff.
-            ("FargowiltasSouls", "2.0.0.9",
+            ("FargowiltasSouls",
                 "FargowiltasSouls.Content.Patreon.Catsounds.KingSlimeMinionBuff") => BuffKind.Accessory,
             // PrimeStaff declares a zero-slot primary projectile. Do not infer
             // slot cost or dismissal authority from this presentation rule.
-            ("FargowiltasSouls", "2.0.0.9",
+            ("FargowiltasSouls",
                 "FargowiltasSouls.Content.Patreon.Purified.PrimeMinionBuff") => BuffKind.Summon,
             _ => null
         };

@@ -6,6 +6,13 @@ Safe mode never switches to SBM's layout automatically. Default mode only switch
 
 用 `/sbmhud trusted [页码]` 查看当前 **119 项 HUD 白名单**，每页 12 项。名单包含 [Fargo's Souls](https://steamcommunity.com/sharedfiles/filedetails/?id=2815540735)、[Calamity（灾厄）](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)、[Thorium（瑟银）](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416) 和 [EVS](https://steamcommunity.com/sharedfiles/filedetails/?id=3854015368)。下方保留历次扩展记录，旧数量均对应当时的版本。详见[兼容说明](compatibility.md)及[HUD 设置](../README.md)。安全模式不会自动切换到 SBM 的布局。默认模式只有在开启白名单、且 SBM 检测到的相关 HUD 改动都来自名单内的模组时，才会自动切换。实验性模式可以手动尝试其他模组。部分模组会用 SBM 无法识别的方式绘制图标，因此即使开启白名单，也可能出现重叠。
 
+## After an upstream update / 上游更新后
+
+- Match registered owners by Workshop ID first. A conflicting nonzero ID takes precedence over a local alias. Only copies without an ID can use a case-sensitive internal name. Display names, translated titles and partial matches never identify an owner.
+- Validate the loaded assembly, hook kind, target and method when a specific HUD adjustment needs them. The equipment layout still requires the relevant pair of hooks and a valid frame. Keep version, MVID and method hashes in diagnostics. Never use a test build as a runtime requirement.
+- 有工坊 ID 就先按 ID 判断。只有缺少 ID 的本地包才使用区分大小写的内部名，显示名和模糊匹配都不算。上游更新后，按实际绘制方法和画面布局检查。保留默认模式、安全模式、手动开关和原版回退。版本号、程序集标识和方法摘要留作排查。
+- 名单只影响 HUD。联动 Buff 的分类另查实际来源、类型和原生标记，召唤物计数另查武器、弹幕和占栏。名单不会赋予取消 Buff 的权限。
+
 ## v5.2.0 / The Stars Above - Unofficial CN Ultra
 
 The catalog has 119 unique Workshop IDs across 10 chat pages. Run `/sbmhud trusted 10` for the last page. Native settings and Live Mod Config use the same rows and resize the tooltip pages for the available space.
@@ -20,9 +27,9 @@ The catalog has 119 unique Workshop IDs across 10 chat pages. Run `/sbmhud trust
 
 [测试范围、组合限制与上机验收 / Test coverage, limitations and acceptance](validation_v5.1.0.md)
 
-The table records the 24 additions and the builds reviewed. For copies without Workshop metadata, SBM checks the exact internal name, version and assembly module ID. A published ID takes precedence. A match permits the existing HUD checks to proceed. It never enables a mod, cancels a buff or authorizes a summon replacement.
+The table records the 24 additions and the builds reviewed. The versions record test coverage. A published ID takes precedence. For local copies with no Workshop ID, SBM recognizes the exact internal names listed in its local catalog. A match permits the existing HUD checks to proceed. It never enables a mod, cancels a buff or authorizes a summon replacement.
 
-下表列出本次新增的 24 项和核对版本。缺少工坊信息的本地副本按内部名、版本和程序集模块 ID 三项匹配，已有工坊 ID 时优先使用。名单只用于 HUD 检查，玩家的启用列表、Buff 取消权限和召唤替换规则保持原样。
+下表列出本次新增的 24 项和核对版本。版本列记录测试环境。已有工坊 ID 时优先使用，缺少工坊信息的本地副本按本地名单中的完整内部名匹配。名单只用于 HUD 检查，玩家的启用列表、Buff 取消权限和召唤替换规则保持原样。
 
 | Mod / 模组 | Internal name / 内部名 | Version / 版本 | Workshop ID |
 | --- | --- | --- | --- |
