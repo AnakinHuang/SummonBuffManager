@@ -57,6 +57,36 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
     private ILHook hook;
     private bool buffering, failed, disposed;
     private string frameTypeRejection;
+    private readonly NativeBuffFrame liveFrame = new();
+    private int transitionCount, nativeExpiryCount;
+
+    internal void ObserveBuffList() => liveFrame.Capture(Main.LocalPlayer.buffType, Main.LocalPlayer.buffTime);
+
+    internal string VerifyTransition(string reason, IReadOnlyList<NativeVisibilitySample> samples)
+    {
+        if (reason != "membership-mismatch") return reason;
+        var player = Main.LocalPlayer;
+        bool changed = liveFrame.Changed(samples, player.buffType, player.buffTime,
+            out int slot, out int observed, out int live);
+        if (!changed || ++transitionCount <= 16)
+        {
+            string kind = changed ? "buff-list-changed" : "membership-mismatch";
+            int ticks = slot >= 0 && slot < player.buffTime.Length ? player.buffTime[slot] : -1;
+            log($"[SBM][HUD][COMPACT] {kind} slot={slot} observed={observed} live={live} calls={samples.Count} before={liveFrame.InitialType(slot)} ticks={ticks} observedKey={BuffKey(observed)} liveKey={BuffKey(live)}");
+        }
+        return changed ? "buff-list-changed" : reason;
+    }
+
+    // A missing translation or stale registry entry must never break recovery.
+    private static string BuffKey(int type)
+    {
+        if (type <= 0) return "-";
+        try { return BuffSnapshot.StableKey(type).Replace("\r", "").Replace("\n", ""); }
+        catch { return type.ToString(); }
+    }
+
+    private NativeDrawCount[] DrawCounts() => commands.GroupBy(c => c.Slot)
+        .Select(g => new NativeDrawCount(g.Key, g.Count(c => c.IsIcon), g.Count(c => !c.IsIcon))).ToArray();
     private int slot = -1, compactFrames, fallbackFrames, events;
     private int hoverFrames, blockedNativeHits, consumedLeft, consumedRight;
     private string lastState;
@@ -161,6 +191,8 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             {
                 if (!il.IsApplied) continue;
                 var manipulator = il.ManipulatorMethod;
+                if (equipmentMode && method == outer && manipulator.DeclaringType == typeof(EquipmentNavigation) &&
+                    manipulator.Name == nameof(EquipmentNavigation.PatchBuffLink)) continue;
                 bool qotIdentity = manipulator.DeclaringType?.FullName == "ImproveGame.Modules.InfiniteBuff.HideGlobalBuff";
                 var identity = HookIdentity(manipulator, false, qotIdentity ? "ImproveGame" : "HighFPSSupport");
                 bool reviewedOuter = method == outer && NativeCompactPolicy.QoTOuter(identity, equipmentMode);
@@ -461,7 +493,11 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 // a managed group. Preserve its native draw and reject the
                 // candidate if this type is outside the admitted policy.
                 if (buffering && rejection != null) frameTypeRejection ??= rejection;
-                PassthroughSlot = passthroughTypes.Contains(type) || (buffering && rejection != null) ||
+                bool expired = buffering && NativeFirstEnabled &&
+                    NativeBuffFrame.Expired(Main.LocalPlayer.buffType, Main.LocalPlayer.buffTime, value, type);
+                if (expired && ++nativeExpiryCount <= 16)
+                    log($"[SBM][HUD][COMPACT] native-expired slot={value} type={type} key={BuffKey(type)} ticks={Main.LocalPlayer.buffTime[value]}");
+                PassthroughSlot = expired || passthroughTypes.Contains(type) || (buffering && rejection != null) ||
                     (NativeFirstEnabled && deferredNativeSlots.TryGetValue(value, out int deferredType) && deferredType == type);
             }
             catch (Exception)
@@ -575,10 +611,10 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                 BuffSnapshot.CaptureLive(Main.LocalPlayer, config), config.Options,
                 out groups, out positions, out reason, EquipmentLayoutCompatibility, ExperimentalEquipmentLayout,
                 OwnershipEnabled, equipmentMode, Main.screenWidth, Main.screenHeight,
-                NativeCompactPolicy.ExtendedLayout(EffectiveMode)))
+                NativeCompactPolicy.ExtendedLayout(EffectiveMode),
+                NativeFirstEnabled ? Main.LocalPlayer.buffType : null, NativeFirstEnabled ? Main.LocalPlayer.buffTime : null))
             {
-                var counts = commands.GroupBy(c => c.Slot)
-                    .Select(g => new NativeDrawCount(g.Key, g.Count(c => c.IsIcon), g.Count(c => !c.IsIcon))).ToArray();
+                var counts = DrawCounts();
                 bool hasPassthrough = samples.Any(s => s.Passthrough);
                 reason = NativeCompactPolicy.Reject(valid, hover && !OwnershipEnabled && !hasPassthrough, samples, counts, groups.Length);
                 // A native hover or uncertain custom hitbox belongs to the
@@ -604,9 +640,15 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             }
             if (reason == null && SentryRoster.Visible(config))
                 AddSentries(config, samples, ref groups, ref positions, ref hovered, ref anchor);
-            if (NativeCompactPolicy.RetryNativeTransition(NativeFirstEnabled, hover,
-                samples.Any(s => s.Passthrough), reason))
-                reason = "native-first-membership-transition";
+            if (reason == "membership-mismatch")
+            {
+                // A list change must never mask a bad callback or partial capture.
+                reason = NativeCompactPolicy.ValidateCommands(samples, DrawCounts(), out _) ??
+                    VerifyTransition(reason, samples);
+                if (NativeCompactPolicy.RetryNativeTransition(NativeFirstEnabled, hover,
+                    samples.Any(s => s.Passthrough), reason))
+                    reason = "native-first-membership-transition";
+            }
         }
         catch (Exception ex)
         {
@@ -815,7 +857,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
             anchor = i == 0 ? cell : Rectangle.Union(anchor, cell);
             if (cell.Contains(mouse)) hovered = i;
         }
-        if (TextureAssets.MagicPixel.Value.IsDisposed || FontAssets.MouseText.Value == null)
+        if (TextureAssets.MagicPixel.Value.IsDisposed || FontAssets.MouseText.Value == null || FontAssets.ItemStack.Value == null)
             return "invalid-assets";
         return null;
     }
@@ -842,13 +884,8 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
                     {
                         if (equipmentMode && !command.IsIcon)
                         {
-                            var size = command.Font.MeasureString(command.Text);
-                            float fit = Math.Min(command.Scale, Math.Min((NativeGroupRenderer.IconSize - 2) / Math.Max(1f, size.X),
-                                (NativeCompactPolicy.EquipmentCounterHeight - 2) / Math.Max(1f, size.Y)));
-                            if (fit > 0f)
-                                command.Batch.DrawString(command.Font, command.Text,
-                                    new Vector2(bounds.Center.X - size.X * fit / 2f, bounds.Bottom + 1),
-                                    command.Color, 0f, Vector2.Zero, fit, SpriteEffects.None, command.Depth);
+                            NativeGroupRenderer.DrawCaption(command.Batch, command.Text, bounds, command.Color,
+                                NativeCompactPolicy.EquipmentStep, NativeCompactPolicy.EquipmentStep, command.Depth);
                         }
                         else command.Draw(delta, roundIcon: true, iconOpacity: individualOpacity);
                     }
@@ -967,7 +1004,7 @@ internal sealed class NativeCompactDrawBuffer : IDisposable
         hook = null;
         bool ok = CleanupPolicy.Attempt(() => CloseManagement("dispose"), log, "management close");
         ok &= CleanupPolicy.Attempt(() => owned?.Dispose(), log, "compact IL hook detach");
-        log($"[SBM][HUD][COMPACT] totals scope={(equipmentMode ? "equipment" : "regular")} compactFrames={compactFrames} fallbackFrames={fallbackFrames} hoverFrames={hoverFrames} blockedNativeHits={blockedNativeHits} consumedLeft={consumedLeft} consumedRight={consumedRight}");
+        log($"[SBM][HUD][COMPACT] totals scope={(equipmentMode ? "equipment" : "regular")} compactFrames={compactFrames} fallbackFrames={fallbackFrames} transitions={transitionCount} nativeExpired={nativeExpiryCount} hoverFrames={hoverFrames} blockedNativeHits={blockedNativeHits} consumedLeft={consumedLeft} consumedRight={consumedRight}");
         if (!ok) throw new IncompleteCleanupException("Native compact cleanup incomplete");
     }
 }

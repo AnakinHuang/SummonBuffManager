@@ -179,15 +179,15 @@ internal sealed class NativeGroupRenderState : UIState
         string explanation = RulePresentation.Explanation(group.Mark, problems, L);
         var removal = RemovalPreviewPresentation.Current(player);
         double groupFreed = 0d;
-        bool removalHeading = RemovalPreviewPresentation.ShowGroupHeading(config, removal, textOnly) &&
+        bool minionPreview = RemovalPreviewPresentation.ShowGroupPreview(config, removal);
+        bool removalHeading = minionPreview &&
             RemovalPreviewPresentation.TryGroupSlots(group, removal, out groupFreed);
         if (removalHeading)
             explanation = explanation.TrimEnd() + (string.IsNullOrEmpty(explanation) ? "" : "\n") +
                 RemovalPreviewPresentation.Body(removal, groupFreed, group: true);
         var sentryRemoval = ModContent.GetInstance<Minions.SentryPrioritySystem>().Current(player);
-        if (summon && sentryRemoval != null &&
-            ((config.ShowSentryGroupRemovalBadges && sentryRemoval.FullCapacity) || (!textOnly && config.ShowSentryRemovalBadges)) &&
-            RemovalPreviewPresentation.TryGroupSlots(group, sentryRemoval, out double sentryFreed))
+        bool sentryPreview = summon && RemovalPreviewPresentation.ShowGroupPreview(config, sentryRemoval, sentry: true);
+        if (sentryPreview && RemovalPreviewPresentation.TryGroupSlots(group, sentryRemoval, out double sentryFreed))
         {
             removalHeading = true;
             explanation = explanation.TrimEnd() + (string.IsNullOrEmpty(explanation) ? "" : "\n") +
@@ -249,7 +249,9 @@ internal sealed class NativeGroupRenderState : UIState
                     NativeGroupRenderer.DrawIcon(batch, entry.Type, cell, memberOpacity);
                     if (config.ShowInnerRuleBadges)
                         NativeGroupRenderer.DrawMarks(batch, cell, RulePresentation.NormalizeMark(entry.Mark, entry.Problems), Math.Min(1f, memberOpacity * 1.2f));
-                    if (RemovalPreviewPresentation.ShowMember(config, entry, removal))
+                    if (entry.SentryBody
+                        ? sentryPreview && config.ShowSentryRemovalBadges && sentryRemoval.TryFreed(entry.Type, out _)
+                        : minionPreview && RemovalPreviewPresentation.ShowMember(config, entry, removal))
                         RemovalPreviewPresentation.Draw(batch, cell, memberOpacity);
                     bool counter = summon && (entry.SentryBody || entry.Kind == BuffKind.Summon);
                     if (counter)
@@ -257,7 +259,7 @@ internal sealed class NativeGroupRenderState : UIState
                         string count = entry.SentryBody ? SentryRoster.Counter(player, entry.Type) :
                             SummonRosterCounts.Label(player, entry.Type, summonCounts);
                         NativeGroupRenderer.DrawSummonCounter(batch, count, cell, Color.White,
-                            0.90f, GroupTooltipLayout.Step, GroupManagementLayout.RowHeight, 0.45f);
+                            GroupTooltipLayout.Step, GroupManagementLayout.RowHeight);
                     }
                     NativeGroupRenderer.DrawDuration(batch, entry, cell, counter, GroupTooltipLayout.Step, rowStep);
                 }

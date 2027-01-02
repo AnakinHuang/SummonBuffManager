@@ -1089,6 +1089,8 @@ Buffs: {
 }
 
 StatusBuff: {
+	Recovering: 正在自动恢复
+	RetryHint: "[c/AAAAAA:当前显示原生 Buff 栏。右键重试本页分组，不更改设置。]"
 	HudGrouping: HUD 整理
 	SaveFailed: 无法保存 HUD 设置，请在模组配置中调整。
 }

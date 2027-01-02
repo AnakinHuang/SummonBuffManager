@@ -1110,6 +1110,8 @@ Buffs: {
 }
 
 StatusBuff: {
+	Recovering: Retrying automatically
+	RetryHint: "[c/AAAAAA:The native Buff bar is visible. Right-click to retry grouping here without changing your settings.]"
 	HudGrouping: HUD grouping
 	SaveFailed: Could not save the HUD setting. Please use Mod Configuration.
 }

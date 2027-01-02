@@ -81,16 +81,22 @@ internal static class NativeHudLayoutPlanner
         return true;
     }
 
-    // The native mouse font includes blank line spacing. Fit the visible
-    // digits instead. Allow one pixel for the outline and another at
-    // each side for bearings. Long ratios compress horizontally first.
-    internal static (float X, float Y) RatioScale(int pitch, int strip, float width, int inkHeight)
+    // Main.DrawBuffIcon uses FontAssets.ItemStack at 0.8. Fit the ink,
+    // not the font's empty line spacing. Never squash glyphs on one axis.
+    internal const float NativeLabelScale = 0.8f;
+    internal static float CaptionScale(int pitch, int strip, float width, int inkHeight)
     {
-        if (pitch <= 4 || strip <= 2 || !float.IsFinite(width) || width <= 0 || inkHeight <= 0)
-            return default;
-        float y = Math.Min(1f, (strip - 2f) / inkHeight);
-        float x = Math.Min(y, (pitch - 4f) / width);
-        return (x, Math.Min(y, x * 1.4f));
+        if (pitch <= 2 || strip <= 2 || !float.IsFinite(width) || width <= 0 || inkHeight <= 0)
+            return 0f;
+        return Math.Min(NativeLabelScale, Math.Min((pitch - 2f) / width, (strip - 1f) / inkHeight));
+    }
+
+    internal static float CaptionOffset(int strip, int top, int bottom, float scale)
+    {
+        // Keep the native baseline (icon bottom) whenever it fits.
+        float low = -top * scale;
+        float high = strip - bottom * scale;
+        return Math.Clamp(0f, low, Math.Max(low, high));
     }
 
     // The centered slot ratio and its one-pixel outline remain within

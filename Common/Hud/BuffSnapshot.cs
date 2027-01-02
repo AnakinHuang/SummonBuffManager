@@ -454,7 +454,7 @@ internal static class BuffSnapshot
     private static string RegisteredOwner(int id) =>
         !Valid(id) ? null : id < BuffID.Count ? "Terraria" : RegisteredModBuff(id)?.Mod.Name;
 
-    private static string StableKey(int id)
+    internal static string StableKey(int id)
     {
         if (!Valid(id)) return "Unknown/" + id;
         return id < BuffID.Count ? "Terraria/" + BuffID.Search.GetName(id) :

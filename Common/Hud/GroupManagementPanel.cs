@@ -486,7 +486,7 @@ internal sealed class GroupManagementPanel
                     if (summon)
                         NativeGroupRenderer.DrawSummonCounter(batch, member.SentryBody
                             ? SentryRoster.Counter(Main.LocalPlayer, member.Type) : SummonRosterCounts.Label(Main.LocalPlayer, member.Type, counts),
-                            cell, Color.White, 1f, GroupManagementLayout.Pitch, GroupManagementLayout.RowHeight - 3, 0.45f);
+                            cell, Color.White, GroupManagementLayout.Pitch, GroupManagementLayout.RowHeight - 3);
                     NativeGroupRenderer.DrawDuration(batch, member, cell, summon, GroupManagementLayout.Pitch, row.Height - 3);
                 }
             }

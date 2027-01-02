@@ -15,6 +15,7 @@ internal sealed class SummonManagerStatusSystem : ModSystem
     private int buffType;
     private bool registered, attempted, wasEnabled, togglePending;
     private ulong lastAdd;
+    private NativeHudScope requestedScope;
 
     public override void PostSetupContent()
     {
@@ -41,6 +42,8 @@ internal sealed class SummonManagerStatusSystem : ModSystem
             !OwnStatusPolicy.LiveSlot(p.buffType, p.buffTime, buffType, slot)) return;
         // Native draw and committed compact input use the same callback.
         // Coalesce requests until the next game update, outside drawing.
+        if (togglePending) return;
+        requestedScope = ModContent.GetInstance<BuffHudPreviewSystem>().StatusRetryScope;
         togglePending = true;
     }
 
@@ -52,6 +55,14 @@ internal sealed class SummonManagerStatusSystem : ModSystem
             !OwnStatusPolicy.LiveSlot(player.buffType, player.buffTime, buffType, player.FindBuffIndex(buffType))) return;
         try
         {
+            var hud = ModContent.GetInstance<BuffHudPreviewSystem>();
+            var click = OwnStatusPolicy.HudClick(requestedScope, hud.StatusRetryScope);
+            if (click == HudClickAction.Ignore) return;
+            if (click == HudClickAction.Retry)
+            {
+                hud.RequestScopeCheck(requestedScope);
+                return;
+            }
             var pending = (BuffHudConfig)ConfigManager.GeneratePopulatedClone(config);
             pending.Enabled = !config.Enabled;
             var result = config.SaveChanges(pending, silent: true, broadcast: false);
@@ -108,6 +119,7 @@ internal sealed class SummonManagerStatusSystem : ModSystem
     private void ResetWorld()
     {
         attempted = wasEnabled = togglePending = false;
+        requestedScope = NativeHudScope.None;
         lastAdd = 0;
     }
 

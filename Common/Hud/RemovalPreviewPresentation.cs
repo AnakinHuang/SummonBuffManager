@@ -31,21 +31,24 @@ internal static class RemovalPreviewPresentation
 
     internal static bool ShowOuter(BuffHudConfig config, BuffGroup group, RemovalPreviewSnapshot snapshot)
     {
-        if (group.IsSummon && config.ShowSentryGroupRemovalBadges &&
-            ModContent.GetInstance<SentryPrioritySystem>().Current(Main.LocalPlayer) is { FullCapacity: true } sentry &&
-            TryGroupSlots(group, sentry, out _)) return true;
+        if (group.IsSummon && config.ShowSentryGroupRemovalBadges)
+        {
+            var sentry = ModContent.GetInstance<SentryPrioritySystem>().Current(Main.LocalPlayer);
+            if (ShowGroupPreview(config, sentry, sentry: true) && TryGroupSlots(group, sentry, out _)) return true;
+        }
         if (snapshot == null || group.Key.Kind == GroupKind.Status) return false;
         if (group.Key.Kind == GroupKind.Individual)
             return group.Children.Length == 1 && ShowMember(config, group.Children[0], snapshot);
-        if (!config.ShowGroupRemovalBadges || !snapshot.FullCapacity) return false;
+        if (!ShowGroupPreview(config, snapshot)) return false;
         foreach (var member in group.Children)
             if (!member.StatusBuff && snapshot.TryFreed(member.Type, out _)) return true;
         return false;
     }
 
-    internal static bool ShowGroupHeading(BuffHudConfig config, RemovalPreviewSnapshot snapshot, bool textOnly) =>
-        snapshot != null && ((config.ShowGroupRemovalBadges && snapshot.FullCapacity) ||
-            (!textOnly && config.ShowSummonRemovalBadges));
+    // The hypothetical one-slot preview belongs to individual summons.
+    // A group uses its own capacity and policy on every rendering surface.
+    internal static bool ShowGroupPreview(BuffHudConfig config, RemovalPreviewSnapshot snapshot, bool sentry = false) =>
+        snapshot is { FullCapacity: true } && (sentry ? config.ShowSentryGroupRemovalBadges : config.ShowGroupRemovalBadges);
 
     // Tooltip only; distinct native Buff identity avoids duplicate slot totals.
     internal static bool TryGroupSlots(BuffGroup group, RemovalPreviewSnapshot snapshot, out double total)

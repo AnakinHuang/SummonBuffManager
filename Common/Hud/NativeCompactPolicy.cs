@@ -342,14 +342,15 @@ internal static class NativeCompactPolicy
             ? NativeHudScope.Equipment : NativeHudScope.None;
     }
 
-    // Only an observed coordinate collision may be retried after a completed
-    // rollback. Never retry a rejected callback, asset, hook or GPU exception.
+    // Only verified transient conditions may retry after complete native replay.
+    // Bare membership, callback, asset, hook and GPU failures remain hard stops.
     internal static bool LayoutRejectionCanRetry(string reason) =>
         reason is "ambiguous-native-coordinate" or "unreviewed-equipment-grid" or
             "equipment-cell-out-of-bounds" or "equipment-counter-out-of-bounds" or "overlapping-compact-cells";
     internal static bool RetryCollision(string reason, bool layoutCompatibility = false) =>
         reason == "ambiguous-native-coordinate" || reason == "context-changed" || reason == "no-sample" ||
         reason == "native-first-slot-retry" || reason == "native-first-membership-transition" ||
+        reason == "buff-list-changed" ||
         (layoutCompatibility && LayoutRejectionCanRetry(reason));
     internal static bool RetryPassive(string reason, bool layoutCompatibility = false) =>
         RetryCollision(reason, layoutCompatibility) || reason == "master-disabled" || reason == "no-sample" || reason == "context-changed";
@@ -408,11 +409,22 @@ internal static class NativeCompactPolicy
     {
         if (!valid) return "invalid-frame";
         if (hover) return "native-hover";
+        string failure = ValidateCommands(samples, counts, out int visible);
+        if (failure != null) return failure;
+        // A complete frame need not reduce the count. One visible buff or
+        // verified all-hidden buffs are normal transient states, not failures.
+        if (groups < 0 || groups > visible || (groups == 0 && visible > 0)) return "invalid-group-count";
+        return null;
+    }
+
+    internal static string ValidateCommands(IReadOnlyList<NativeVisibilitySample> samples,
+        IReadOnlyList<NativeDrawCount> counts, out int visible)
+    {
+        visible = 0;
         var slots = new Dictionary<int, NativeDrawCount>();
         foreach (var count in counts)
             if (count.Slot < 0 || !slots.TryAdd(count.Slot, count)) return "command-membership";
         var seen = new HashSet<int>();
-        int visible = 0;
         foreach (var sample in samples)
         {
             if (!seen.Add(sample.Native.Slot)) return "command-membership";
@@ -437,9 +449,6 @@ internal static class NativeCompactPolicy
         }
         foreach (var slot in slots.Keys)
             if (!seen.Contains(slot)) return "command-membership";
-        // A complete frame need not reduce the count. One visible buff or
-        // verified all-hidden buffs are normal transient states, not failures.
-        if (groups < 0 || groups > visible || (groups == 0 && visible > 0)) return "invalid-group-count";
         return null;
     }
 }

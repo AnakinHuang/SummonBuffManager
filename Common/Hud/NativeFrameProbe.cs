@@ -57,7 +57,7 @@ internal sealed class NativeFrameProbe : IDisposable
     }
     private bool NeedsPreflight => (equipmentMode || automaticMode) && !equipmentReady &&
         compact?.OwnershipEnabled != true;
-    internal string CompactReason => NeedsPreflight ? lastEquipmentPreflight ?? "preflight" : compact?.LastReason ?? "preflight";
+    internal string CompactReason => NeedsPreflight ? lastEquipmentPreflight ?? "preflight" : compact?.LastReason ?? lastEquipmentPreflight ?? "preflight";
     internal bool CompactCommitted => !NeedsPreflight && compact?.LastReason == "compact" && !Finished;
     internal bool PublicCommitted => CompactCommitted && Eligible() && compact.RecentCommit;
     internal bool PublicPanelVisible(bool status) => PublicCommitted && compact.PanelVisible(status);
@@ -235,6 +235,7 @@ internal sealed class NativeFrameProbe : IDisposable
                 if (compact.LastReason == "no-active-buffs") consecutiveRecovery = 0;
                 return false;
             }
+            if (automaticMode) compact.ObserveBuffList();
             samples.Clear(); visibility.Clear(); details.Clear();
             invalid = hidden = adjusted = nativeHover = false;
             missingPost = duplicatePost = 0;
@@ -266,6 +267,7 @@ internal sealed class NativeFrameProbe : IDisposable
                         compact.OwnershipEnabled, equipmentMode, Main.screenWidth, Main.screenHeight,
                         NativeCompactPolicy.ExtendedLayout(compact.EffectiveMode)))
                         reason = !equipmentMode || NativeCompactPolicy.EquipmentLayoutAccepted(visibility, compact.EquipmentLayoutCompatibility, compact.ExperimentalEquipmentLayout) ? null : "unreviewed-equipment-grid";
+                    if (automaticMode) reason = compact.VerifyTransition(reason, visibility);
                     equipmentReady = reason == null;
                     string state = reason ?? "ready";
                     if (state != lastEquipmentPreflight)

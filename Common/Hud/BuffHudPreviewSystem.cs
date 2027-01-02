@@ -549,6 +549,38 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         lastRejectionNotice = null;
     }
 
+    private static NativeHudScope CurrentScope() => NativeCompactPolicy.AutomaticScope(true, true,
+        Main.playerInventory, Main.EquipPage,
+        Main.ingameOptionsWindow || Main.inFancyUI || Main.mapFullscreen || PlayerInput.UsingGamepad,
+        Main.LocalPlayer.chest);
+
+    // An explicit click can release only this view's automatic rejection.
+    // Installation still goes through UpdateNativeIntegration and all gates.
+    internal NativeHudScope StatusRetryScope
+    {
+        get
+        {
+            if (!HasPlayer() || !autoRequested || autoSuppressed || teardownFailed ||
+                frameProbe != null || probe != null || ui.CurrentState != null || closePending ||
+                !ModContent.GetInstance<BuffHudConfig>().Enabled) return NativeHudScope.None;
+            var scope = CurrentScope();
+            return autoRejected.ContainsKey(scope) ? scope : NativeHudScope.None;
+        }
+    }
+
+    internal bool StatusRecovering => autoOwned && frameProbe != null && !frameProbe.Finished &&
+        NativeCompactPolicy.RetryCollision(frameProbe.CompactReason, frameProbe.IsEquipmentCompact);
+
+    internal bool StatusGrouped => frameProbe?.PublicCommitted == true;
+
+    internal void RequestScopeCheck(NativeHudScope requested)
+    {
+        if (requested == NativeHudScope.None || requested != StatusRetryScope) return;
+        autoRejected.Remove(requested);
+        lastRejectionNotice = null;
+        Mod.Logger.Info($"[SBM][HUD][COMPACT] status retry scope={requested} config=unchanged");
+    }
+
     private void UpdateNativeIntegration()
     {
         if (ui == null || !HasPlayer()) return;
@@ -614,9 +646,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
             PublishNativeStatus("Suspended", NativeHudScope.None, "preview-open");
             return;
         }
-        var scope = NativeCompactPolicy.AutomaticScope(true, true, Main.playerInventory, Main.EquipPage,
-            Main.ingameOptionsWindow || Main.inFancyUI || Main.mapFullscreen || PlayerInput.UsingGamepad,
-            Main.LocalPlayer.chest);
+        var scope = CurrentScope();
         if (scope == NativeHudScope.None)
         {
             // No hook churn while a context is temporarily blocked. The
@@ -647,7 +677,7 @@ internal sealed class BuffHudPreviewSystem : ModSystem
         string current = frameProbe.CompactReason;
         PublishNativeStatus(frameProbe.CompactCommitted ? "Active" :
             current == "no-sample" || current == "no-active-buffs" || current == "master-disabled" || current == "context-changed" ? "Suspended" :
-            NativeCompactPolicy.RetryCollision(current, scope == NativeHudScope.Equipment) ? "Rejected" : "Armed",
+            NativeCompactPolicy.RetryCollision(current, scope == NativeHudScope.Equipment) ? "Suspended" : "Armed",
             scope, current);
     }
 

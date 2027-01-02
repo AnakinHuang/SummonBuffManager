@@ -68,11 +68,11 @@ internal static class NativeGroupRenderer
     }
 
     internal static void DrawSummonCounter(SpriteBatch batch, string raw, Rectangle cell, Color color,
-        float maximumScale, int stepX, int stepY, float shadowOpacity = 0.8f)
+        int stepX, int stepY)
     {
         string text = SummonCountPolicy.DisplayLabel(raw);
         if (text.Length == 0) return;
-        DrawSmallCounter(batch, text, cell, color, maximumScale, stepX, stepY, shadowOpacity);
+        DrawCaption(batch, text, cell, color, stepX, stepY);
     }
 
     internal static void DrawDuration(SpriteBatch batch, BuffEntry entry, Rectangle cell,
@@ -87,58 +87,31 @@ internal static class NativeGroupRenderer
             cell.Y += offset;
             height -= offset;
         }
-        DrawSmallCounter(batch, text, cell, Color.White, 0.8f, pitch, height, 0.65f);
+        DrawCaption(batch, text, cell, Color.White, pitch, height);
     }
 
-    // Both captions fit their own strip below the unchanged icon hitbox.
-    internal static void DrawSmallCounter(SpriteBatch batch, string text, Rectangle cell, Color color,
-        float maximumScale, int stepX, int stepY, float shadowOpacity = 0.8f)
+    // The native resource-pack font already supplies its own edge. Keep spaces
+    // in the advance width, but skip their empty glyphs when measuring ink.
+    internal static void DrawCaption(SpriteBatch batch, string text, Rectangle cell, Color color,
+        int pitch, int stepY, float depth = 0f)
     {
-        var font = FontAssets.MouseText.Value;
-        Vector2 measured = font.MeasureString(text);
-        float size = Math.Min(maximumScale, Math.Min((stepX - 2) / Math.Max(1f, measured.X),
-            (stepY - cell.Height - 2) / Math.Max(1f, measured.Y)));
-        if (size <= 0f) return;
-        var position = new Vector2(MathF.Round(cell.Center.X - measured.X * size / 2f), cell.Bottom + 1);
-        batch.DrawString(font, text, position + Vector2.One, Color.Black * shadowOpacity,
-            0f, Vector2.Zero, size, SpriteEffects.None, 0f);
-        batch.DrawString(font, text, position, color, 0f, Vector2.Zero, size, SpriteEffects.None, 0f);
-    }
-
-    // Only the outer HUD ratio uses the narrow strip under a collection.
-    // Roster members and timers keep their own independent layout.
-    private static void DrawSlotRatio(SpriteBatch batch, string text, Rectangle cell, Color color,
-        int stepX, int stepY)
-    {
-        var font = FontAssets.MouseText.Value;
+        if (string.IsNullOrEmpty(text)) return;
+        var font = FontAssets.ItemStack.Value;
+        float width = font.MeasureString(text).X;
         int top = int.MaxValue, bottom = int.MinValue;
-        // Use the same baseline across both icons and changing slot counts.
-        foreach (char ch in "0123456789/.,")
+        foreach (char ch in text)
         {
-            if (!font.SpriteCharacters.TryGetValue(ch, out var glyph)) continue;
+            if (char.IsWhiteSpace(ch) || !font.SpriteCharacters.TryGetValue(ch, out var glyph)) continue;
             top = Math.Min(top, glyph.Padding.Y);
             bottom = Math.Max(bottom, glyph.Padding.Y + glyph.Glyph.Height);
         }
-        if (bottom <= top)
-        {
-            DrawSmallCounter(batch, text, cell, color, 0.8f, stepX, stepY);
-            return;
-        }
-        float width = font.MeasureString(text).X;
+        if (bottom <= top) { top = 0; bottom = font.LineSpacing; }
         int strip = stepY - cell.Height;
-        var (sx, sy) = NativeHudLayoutPlanner.RatioScale(stepX, strip, width, bottom - top);
-        if (sx <= 0f || sy <= 0f) return;
-        var scale = new Vector2(sx, sy);
-        var position = new Vector2(MathF.Round(cell.Center.X - width * sx / 2f),
-            cell.Bottom + MathF.Round((strip - (bottom - top) * sy) / 2f) - top * sy);
-        Color edge = Color.Black * 0.85f;
-        void Paint(Vector2 at, Color tint) =>
-            batch.DrawString(font, text, at, tint, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
-        Paint(position - Vector2.UnitX, edge);
-        Paint(position + Vector2.UnitX, edge);
-        Paint(position - Vector2.UnitY, edge);
-        Paint(position + Vector2.UnitY, edge);
-        Paint(position, color);
+        float scale = NativeHudLayoutPlanner.CaptionScale(pitch, strip, width, bottom - top);
+        if (scale <= 0f) return;
+        var position = new Vector2(MathF.Round(cell.Center.X - width * scale / 2f),
+            cell.Bottom + NativeHudLayoutPlanner.CaptionOffset(strip, top, bottom, scale));
+        batch.DrawString(font, text, position, color, 0f, Vector2.Zero, scale, SpriteEffects.None, depth);
     }
 
     private static Rectangle Inset(Rectangle r, int pixels) =>
@@ -165,21 +138,22 @@ internal static class NativeGroupRenderer
             Color count = !colorCounters ? Color.White : (mark & RuleMark.Rejected) != 0 || group.IsDebuff ? new Color(255, 150, 150) :
                 (mark & RuleMark.Corrected) != 0 ? SummonBuffManager.Accent : Color.White;
             string countText = group.Children.Length.ToString();
-            var font = FontAssets.MouseText.Value;
+            var font = group.IsSummon ? FontAssets.ItemStack.Value : FontAssets.MouseText.Value;
             var measured = font.MeasureString(countText);
-            float countScale = Math.Min(.85f, Math.Min((bounds.Width - 6) / Math.Max(1f, measured.X),
+            float countScale = Math.Min(group.IsSummon ? NativeHudLayoutPlanner.NativeLabelScale : .85f, Math.Min((bounds.Width - 6) / Math.Max(1f, measured.X),
                 (bounds.Height - 6) / Math.Max(1f, measured.Y)));
             if (countScale > 0f)
             {
                 var position = new Vector2(bounds.X + 3, bounds.Y + 3);
-                batch.DrawString(font, countText, position + Vector2.One, Color.Black * .8f,
-                    0f, Vector2.Zero, countScale, SpriteEffects.None, 0f);
+                if (!group.IsSummon)
+                    batch.DrawString(font, countText, position + Vector2.One, Color.Black * .8f,
+                        0f, Vector2.Zero, countScale, SpriteEffects.None, 0f);
                 batch.DrawString(font, countText, position, count,
                     0f, Vector2.Zero, countScale, SpriteEffects.None, 0f);
             }
             if (group.IsSummon && !string.IsNullOrEmpty(summonSlots))
             {
-                DrawSlotRatio(batch, summonSlots, bounds, count, stepX, stepY);
+                DrawCaption(batch, summonSlots, bounds, count, stepX, stepY);
             }
         }
         if (showBadges)

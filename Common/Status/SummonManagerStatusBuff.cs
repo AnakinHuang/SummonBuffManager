@@ -25,9 +25,17 @@ public sealed class SummonManagerStatusBuff : ModBuff
         var culture = CultureInfo.CurrentCulture;
         string Line(string label, string value, string color = "F0A66E") =>
             "[c/E3C989:" + label + ":] [c/" + color + ":" + value + "]";
+        var manager = ModContent.GetInstance<BuffHudPreviewSystem>();
+        bool retry = manager.StatusRetryScope != NativeHudScope.None;
+        bool grouped = enabled && manager.StatusGrouped;
+        string state = !enabled ? BuffStatistics.L("StatisticsDisabled") :
+            retry ? Language.GetTextValue("Mods.SummonBuffManager.Hud.NativeStateRejected") :
+            grouped ? BuffStatistics.L("StatisticsEnabled") :
+            manager.StatusRecovering ? Language.GetTextValue("Mods.SummonBuffManager.StatusBuff.Recovering") :
+            Language.GetTextValue("Mods.SummonBuffManager.Hud.NativeStateSuspended");
+        if (retry) tip = Language.GetTextValue("Mods.SummonBuffManager.StatusBuff.RetryHint");
         string hud = Line(Language.GetTextValue("Mods.SummonBuffManager.StatusBuff.HudGrouping"),
-            BuffStatistics.L(enabled ? "StatisticsEnabled" : "StatisticsDisabled"),
-            enabled ? "F0A66E" : "AAAAAA");
+            state, grouped ? "F0A66E" : retry ? "FFAD7F" : "AAAAAA");
         string buffs = Line(BuffStatistics.L("StatisticsCapacity"),
             BuffStatistics.ActiveBuffSlots(player).ToString(culture) + " / " + Player.MaxBuffs.ToString(culture));
         bool slotsKnown = float.IsFinite(player.slotsMinions) && player.slotsMinions >= 0 && player.maxMinions >= 0;
