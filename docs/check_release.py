@@ -105,7 +105,7 @@ for path in root.rglob("*.cs"):
     if path.relative_to(root).as_posix() == "Common/Status/SummonManagerStatusSystem.cs":
         raw = path.read_bytes()
         require(hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
-                == "99742637abb3b35f971bdf6d8bb58875b68f32da", "Reviewed own status Buff lifecycle source")
+                == "312e02c5329f76a51e8ff4c630be3fe49cfe3439", "Reviewed own status Buff lifecycle source")
         for statement, count in (("p.DelBuff(own);", 1),
                                  ("p.AddBuff(buffType, OwnStatusPolicy.Duration, quiet: true);", 2)):
             require(s.count(statement) == count, "Exact own status Buff operation: " + statement)
@@ -271,9 +271,9 @@ require("closePending" in hud_preview and "CloseNow()" in hud_preview and "HasPl
 require("opacity * 1.2f" in renderer and "summonSlots" in renderer, "Proportional badges and summon slot counter")
 
 require("public CompanionGroupingMode CompanionGrouping = CompanionGroupingMode.Combined;" in hud_config and all(f"BuffKind.{name} => Companion(entry.Kind)" in grouping for name in ("Pet", "LightPet", "Mount")) and "if (!o.Companions) return individual;" in grouping and "if (!o.SplitCompanions) return Group(GroupKind.Companions);" in grouping and "kind == BuffKind.Mount ? individual : Group(GroupKind.Pets)" in grouping and "bool SplitPets" not in grouping and 'JsonProperty("SplitPets",' in hud_config, "Three companion modes and legacy full-split migration")
-require("public bool ColorCountersByRule = true;" in hud_config and "config.ColorCountersByRule" in render_state and "!colorCounters ? Color.White" in renderer and "DrawSlotRatio(batch, summonSlots, bounds, count" in renderer, "Shared optional counter colors")
+require("public bool ColorCountersByRule = true;" in hud_config and "config.ColorCountersByRule" in render_state and "!colorCounters ? Color.White" in renderer and "DrawCaption(batch, summonSlots, bounds, count" in renderer, "Shared optional counter colors")
 require("SummonCountPolicy.SlotRatio(" in read("Common/Hud/SentryRoster.cs") and
-        "NativeHudLayoutPlanner.RatioScale(" in renderer and "glyph.Padding.Y" in renderer and
+        "NativeHudLayoutPlanner.CaptionScale(" in renderer and "glyph.Padding.Y" in renderer and
         "Unexpected HUD slot ratio cases: {passed}/12" in read("docs/native_hud_layout_tests.cs.txt"),
         "Single readable outer slot ratio, independent of the two tooltip lines")
 sentry_update = sentries.partition("public override void PostUpdatePlayers()")[2]
@@ -366,13 +366,22 @@ require("observed.Slots, capacity, !complete" in roster_counts and "SummonCountP
 group_icons = read("Common/Hud/GroupIcons.cs")
 require(all(token in group_icons for token in ("ItemID.LargeDiamond", "ItemID.LargeSapphire", "ItemID.LargeTopaz", "ItemID.LargeEmerald", "ItemID.LargeAmber", "ItemID.LargeAmethyst", "ItemID.LargeRuby", "UI/Bestiary/Icon_Tags_Shadow", "UI/Bestiary/Icon_Locked", "ModContent.RequestIfExists", "Buff(group.CustomIcon)", "Mod.PlaceholderModIcon")), "Native preset icon mapping and configured custom override")
 require("GroupIcons.TryResolve" in renderer and "GroupIcons.TryResolve" in compact and "GroupIcons.TryResolve" in hud_state and "GroupIcons.Load" in hud_preview and 'CleanupPolicy.Attempt(GroupIcons.Clear, CleanupWarning, "group icons");' in hud_preview, "Shared icon selection and precommit asset validation")
-require("position + Vector2.One" in renderer and "DrawSummonCounter(batch, count, cell, Color.White" in render_state and "0.90f, GroupTooltipLayout.Step, GroupManagementLayout.RowHeight, 0.45f" in render_state, "Thin bounded summon counters only")
+require("DrawSummonCounter(batch, count, cell, Color.White" in render_state and
+        "DrawCaption(batch, text, cell, color, stepX, stepY)" in renderer and
+        "DrawCaption(batch, text, cell, Color.White, pitch, height)" in renderer and
+        "DrawCaption(batch, summonSlots, bounds, count, stepX, stepY)" in renderer and
+        "NativeGroupRenderer.DrawCaption(command.Batch, command.Text, bounds, command.Color," in compact,
+        "Native counters, HUD ratios, both member grids and equipment timers share one renderer")
 require("GroupIcons.Draw" in renderer and "GroupIcons.Draw" in group_icons and "GroupIconElement(resolved, group.Key.Kind != GroupKind.Individual)" in hud_state and "new Color(23, 34, 56) * opacity" in group_icons and "RoundedIconGeometry.NextBand" in group_icons, "Shared rounded group backing and independent individual alpha")
 require("unknown = Native(\"UI/Bestiary/Icon_Locked\", warn);" in group_icons and 'Native("Buff_Icon"' not in group_icons, "Bestiary Unknown last-resort fallback; explicit native icon wins")
-require("RatioScale(stepX, strip, width, bottom - top)" in renderer and
-        all("Paint(position " + sign + " Vector2.Unit" + axis + ", edge);" in renderer
-            for sign in ("-", "+") for axis in ("X", "Y")) and
-        "Color.Black * shadowOpacity" in renderer, "Bounded outlined occupancy and lighter member shadow")
+caption = renderer.split("internal static void DrawCaption(", 1)[1].split("private static Rectangle Inset", 1)[0]
+require("FontAssets.ItemStack.Value" in caption and "FontAssets.MouseText" not in caption and
+        "group.IsSummon ? FontAssets.ItemStack.Value" in renderer and
+        "char.IsWhiteSpace(ch)" in caption and "CaptionScale(pitch, strip, width, bottom - top)" in caption and
+        "CaptionOffset(strip, top, bottom, scale)" in caption and caption.count("batch.DrawString(") == 1 and
+        "const float NativeLabelScale = 0.8f" in shadow and
+        "else command.Draw(delta, roundIcon: true, iconOpacity: individualOpacity)" in compact,
+        "Native ItemStack size with uniform overflow fit and unchanged vanilla timer replay")
 require(all(token in compact for token in ("EquipmentHash", "IL_Main_DrawInventory", "EquipmentLayoutAccepted(samples, EquipmentLayoutCompatibility, ExperimentalEquipmentLayout)", "EquipmentCellFits", "EquipmentCounterHeight", "unreviewed-equipment-transform", "unreviewed-equipment-duration", "iconOpacity: individualOpacity")) and "NeedsPreflight" in frame and "equipmentPreflightEvents++ < 32" in frame and "StartFrameProbe(true, true)" in read("Common/Hud/BuffHudPreviewCommand.cs"), "Independent equipment transaction and passive preflight")
 require(all(token in hud_config for token in ("public int GroupOpacity = 75;", "public int TooltipOpacity = 75;", "public int IndividualOpacity = 100;")) and "config.TooltipOpacity" in render_state and "config.IndividualOpacity" in render_state and "config.IndividualOpacity" in group_icons and "GroupTooltipLayout.TopPadding" in render_state and "VerticalPadding" in tooltip_layout, "Three alpha controls and optical top inset")
 require(all(token in compact for token in ("NativeCompactPolicy.ReviewedEquipmentHook(identity)", "mod.Code == assembly", "method.Module.ModuleVersionId", "method.MetadataToken", "SHA256.HashData(bytes)", "if (!NativeCompactPolicy.TryExtensionScope(mode, catalogPath, rejected == null))", "kind=detour reviewed=", "kind=il reviewed=")) and all(token in compact_policy for token in ("On_Main_DrawInventory", "PatchDrawInventory", "h.AssemblyMatches", "chest >= -5")) and "equipmentMode && method == outer" in compact and "IsEquipmentCompact && !NativeCompactPolicy.EquipmentStorageClear(Main.LocalPlayer.chest)" in frame and "SessionContextBlock() == null" in frame, "Owner and method equipment allowlist, full diagnostics and storage isolation")
@@ -436,7 +445,7 @@ for collection_rel, collection_blob in {
 require(not (root / "assets/collection").exists() and not (root / "screenshots").exists(), "Collection/screenshot paths under docs")
 # Pin the gallery index, archive and both languages to the reviewed crops.
 require(hashlib.sha256((root / "docs/screenshots/manifest.json").read_bytes()).hexdigest() ==
-        "da85e376800e1807a70e86c1379e7210295682044e339f0e7e92511db9853b9b", "Reviewed screenshot manifest")
+        "82abe977042079078d69ee08b0b33908fd136e81bb81d4de23fe28cd95089d3d", "Reviewed screenshot manifest")
 workshop_text = read("description_workshop.txt")
 workshop_path = root / "description_workshop.txt"
 workshop_bytes = max(workshop_path.stat().st_size if workshop_path.is_file() else 0,
@@ -684,6 +693,14 @@ require(all(t in own_status for t in ("StatusBuffRegistry.RegisterNativeAction",
         "PreferredIndex = 4" in own_policy and "free > 0 && due" in own_policy and
         all(t not in own_status for t in ("PauseNativeIntegration(", "RetryNativeIntegration(", "StopFrameProbe(", "LiveModConfig", "config.Enabled =")),
         "Own status lifetime and single native config transaction, no recovery bypass")
+require(all(t in hud_preview for t in ("requested != StatusRetryScope", "autoRejected.Remove(requested)",
+        "autoSuppressed || teardownFailed", "StatusGrouped", "StatusRecovering")) and
+        "HudClickAction.Retry" in own_status and "HudClickAction.Ignore" in own_status and
+        own_status.index("hud.RequestScopeCheck(requestedScope)") < own_status.index("ConfigManager.GeneratePopulatedClone(config)") and
+        "liveFrame.Changed(" in compact and "NativeCompactPolicy.ValidateCommands(samples, DrawCounts()" in compact and
+        "NativeBuffFrame.Expired(" in visibility and "NativeBuffFrame.Expired(" in compact and
+        "buff-list-changed" in compact_policy and "compact.VerifyTransition(reason, visibility)" in frame,
+        "Scoped user retry bypasses settings only, verified transitions keep hard stops")
 require(all(t in own_buff for t in ("Main.buffNoSave[Type] = true", "Main.buffNoTimeDisplay[Type] = true",
         "RequestToggle(buffIndex)", "return false;", "ModifyBuffText")) and
         "PreDraw(" not in own_buff and "PostDraw(" not in own_buff,
@@ -736,7 +753,11 @@ require("RemovalPreviewPlan.cs" in read("docs/test_minion_policy.py") and "Unexp
 for lang in ("en-US", "zh-Hans"):
     loc = read(f"Localization/Config/{lang}_Mods.SummonBuffManager.hjson")
     require(all(token in loc for token in ("RuleBadges:", "RemovalBadges:", "RuleBadgeMode:", "RemovalBadgeMode:", "RemovalPreviewHeading:", "RemovalPreviewBody:", "RemovalPreviewGroupBody:", "RemovalPreviewMode:", "RemovalPreviewFreed:", "RemovalPreviewReference:")), f"{lang}: removal badge localization")
-require("ResolveDeficit(player.maxMinions, total, cost, out bool reference)" in system and "Math.Max(cost, deficit)" in removal_plan and "FullCapacity" in removal_plan and "!config.ShowGroupRemovalBadges || !snapshot.FullCapacity" in removal_ui and "ShowGroupHeading(config, removal, textOnly)" in render_state, "Persistent hypothetical member target and full-only aggregate badge")
+require("ResolveDeficit(player.maxMinions, total, cost, out bool reference)" in system and "Math.Max(cost, deficit)" in removal_plan and "FullCapacity" in removal_plan and "snapshot is { FullCapacity: true } && (sentry ? config.ShowSentryGroupRemovalBadges : config.ShowGroupRemovalBadges)" in removal_ui
+        and "ShowGroupPreview(config, snapshot)" in removal_ui and "ShowGroupPreview(config, sentry, sentry: true)" in removal_ui
+        and "ShowGroupPreview(config, removal)" in render_state and "ShowGroupPreview(config, sentryRemoval, sentry: true)" in render_state
+        and "!textOnly && config.ShowSummonRemovalBadges" not in render_state and "!textOnly && config.ShowSentryRemovalBadges" not in render_state,
+        "Individual references preserved, compact, pixel and list groups require full capacity in their own pool")
 # Forecast must sample the completed world tick, not the reset native slot counter.
 preview_pre, preview_post = system.split("public override void PostUpdateEverything()", 1)
 require("Apply(player, limit, staff: false)" in preview_pre.split("public override void PreUpdateProjectiles()", 1)[1] and "UpdateRemovalPreview(player)" not in preview_pre.split("public override void PreUpdateProjectiles()", 1)[1] and "try { UpdateRemovalPreview(player); }" in preview_post and "DescribeRemovalPreview(player)" in hud_preview and all(token in system for token in ("previewAttemptPreUsed", "previewAttemptPostUsed", "previewAttemptMeasured", "budget-mismatch", "no-deficit", "group-only-not-full", "insufficient-eligible-slots", "stamp-changed")), "Forecast uses completed native budget and explicit reason evidence")
@@ -912,7 +933,7 @@ for rel, expected_blob in {
 require(not any((root / "docs").glob("assets_*")) and not (root / "docs/assests").exists(), "Canonical docs/assets paths")
 from publication_contract import audit_publication
 publication_raw = (root / "docs/publication_contract.py").read_bytes()
-require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "cf77214e9fdd99f2ced71be2f9dfe2a50db388fb", "Canonical publication contract")
+require(hashlib.sha1(b"blob " + str(len(publication_raw)).encode() + b"\0" + publication_raw).hexdigest() == "424651be8849b4d791ae79d79eff9d94acad8989", "Canonical publication contract")
 errors.extend(audit_publication(root, "SummonBuffManager"))
 for error in errors:
     print("ERROR:", error)

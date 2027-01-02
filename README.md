@@ -9,7 +9,7 @@
 **你的召唤物，你的 Buff，由你掌控。**  
 *Keep what matters, see what matters.*
 
-![Source version](https://img.shields.io/badge/version-v5.2.1-F0A66E) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
+![Source version](https://img.shields.io/badge/version-v5.2.2-F0A66E) ![tModLoader](https://img.shields.io/badge/tModLoader-1.4.4-blue) [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 
 <img src="icon_workshop.png" width="360" alt="Summon & Buff Manager artwork">
 
@@ -22,6 +22,8 @@
 <a id="english"></a>
 
 ## 🌐 English
+
+**v5.2.2** keeps the equipment and inventory pages independent during recovery. When the status icon offers a retry, right-click once to retry the affected page. Timers and summon counts use the same native font. With full-slot warnings selected, spare minion slots keep the group warning hidden.
 
 ### 💡 Why I made this mod
 
@@ -63,7 +65,7 @@ Hover over a group to see what's active. Right-click to open or close its manage
 
 SBM checks Drop first, then unlisted minions, then Drop last. Exclusions take priority. If a minion appears twice, the first entry wins. Within a group, FILO dismisses newer minions first and FIFO dismisses older ones first. Smart modes compare a limited number of options to free as few extra slots as possible, then remove as few minions as possible. Spawn order breaks ties. Even a minion in Drop last may have to go.
 
-Right-click a supported Status Buff to open the mod's read-only panel. [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384)'s buff toggles its editor instead. Right-click SBM's own Status Buff to toggle and save the HUD setting. Each mod manages its own Status Buff. Bind SBM's stats shortcuts in Controls or use the commands below.
+Right-click a supported Status Buff to open the mod's read-only panel. [LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384)'s buff toggles its editor instead. Right-click SBM's own Status Buff to toggle and save the HUD setting. If it offers a retry, the click retries only that page. Each mod manages its own Status Buff. Bind SBM's stats shortcuts in Controls or use the commands below.
 
 | Command | Purpose |
 | --- | --- |
@@ -88,6 +90,8 @@ Right-click a supported Status Buff to open the mod's read-only panel. [LMC](htt
 <a id="simplified-chinese"></a>
 
 ## 🇨🇳 简体中文
+
+**v5.2.2** 的装备页和背包页可以分别恢复整理。状态图标提示重试时，右键一次重试当前页。倒计时与召唤数量统一使用原生字体。选择仅满栏预警时，仆从栏有空位就不会在合集上提示预计移除。
 
 **你的召唤物，你的 Buff，由你掌控。**  
 *保留重要的，看清重要的。*
@@ -132,7 +136,7 @@ Right-click a supported Status Buff to open the mod's read-only panel. [LMC](htt
 
 先看排除名单，再按「优先移除 -> 未列出 -> 最后移除」处理。同一种召唤物出现多次时，以第一次出现的位置为准。同一档里，FILO 先换掉新召的，FIFO 先换掉最早召的。智能模式会比较有限数量的方案，先尽量少浪费栏位，再尽量少移除召唤物。两项都相同时，再看召唤顺序。放进「最后移除」也可能被换掉。
 
-右键支持联动的状态 Buff 可以打开对应模组的只读面板。[LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) 的状态 Buff 仍然开关实时配置。右键 SBM 自己的状态 Buff 可以开关 HUD 整理，自动保存。状态 Buff 由各模组自行管理。想看 SBM 自己的统计，可以在控制设置里绑定切换和输出快捷键，也可以用下面的命令。
+右键支持联动的状态 Buff 可以打开对应模组的只读面板。[LMC](https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384) 的状态 Buff 仍然开关实时配置。右键 SBM 自己的状态 Buff 可以开关 HUD 整理，自动保存。提示重试时，这次点击只重试当前页。状态 Buff 由各模组自行管理。想看 SBM 自己的统计，可以在控制设置里绑定切换和输出快捷键，也可以用下面的命令。
 
 | 命令 | 用途 |
 | --- | --- |
@@ -162,7 +166,7 @@ Right-click a supported Status Buff to open the mod's read-only panel. [LMC](htt
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/v5/update/dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/v5/update/light.svg">
-    <img src="docs/screenshots/v5/update/light.svg" width="756" alt="HUGE UPDATE! / 重大更新！ v5.2.1">
+    <img src="docs/screenshots/v5/update/light.svg" width="756" alt="HUGE UPDATE! / 重大更新！ v5.2.2">
   </picture>
 </div>
 

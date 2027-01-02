@@ -1,5 +1,21 @@
 # 📋 Changelog
 
+## 5.2.2 - Steady Under Pressure
+
+- Grouping on the inventory and equipment pages can recover independently after a temporary drawing conflict. Missing controller navigation points no longer disable equipment grouping.
+- If the SBM Status Buff offers a retry, right-click once to retry that page. Your saved preference stays in place. Normal right-click still switches layouts.
+- The minion group now respects the full-slot warning setting on hover. A prediction for a single minion no longer makes the whole group flash when slots are free.
+- Buff timers and minion and sentry counts now use the same native font.
+
+### 🇨🇳 中文更新日志
+
+- 背包页和装备页分别处理绘制冲突，短暂冲突后可自行恢复。缺少手柄导航点时，装备页也能继续整理。
+- SBM 状态 Buff 提示重试时，右键一次即可重试当前页，保留原有设置。平时右键仍可切换布局。
+- 仆从合集的悬停提示遵循满栏预警设置。有空位时，单只仆从的移除预测不会让整组合集闪烁。
+- 限时 Buff 倒计时、仆从和哨兵数量统一使用原生字体。
+
+[🧩 Compatibility / 模组兼容](https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/compatibility.md) / [🎨 Artwork / 美术设计](https://github.com/AnakinHuang/SummonBuffManager/blob/main/docs/artwork.md) / [🎮 Project Zenith / 天顶计划](https://steamcommunity.com/sharedfiles/filedetails/?id=3860534726)
+
 ## 5.2.1 - Buffs Across Updates
 
 - SBM keeps recognizing supported local copies in the 119-entry HUD whitelist when their versions change. Workshop IDs take precedence over local aliases. Safe mode still respects your choice of layout.

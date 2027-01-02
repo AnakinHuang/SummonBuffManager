@@ -1,6 +1,6 @@
 # Releases / 发行记录
 
-[v5.2.1 Release Notes / 发行说明](../../RELEASE_NOTES.md)
+[v5.2.2 Release Notes / 发行说明](../../RELEASE_NOTES.md)
 
 | Version | Title | Notes |
 | --- | --- | --- |
@@ -18,10 +18,13 @@
 | v5.0.2 | Summon & Buff Manager v5.0.2 - Project Zenith on the Buff Bar | [Archived notes](v5.0.2.md) |
 | v5.1.0 | Summon & Buff Manager v5.1.0 - A Shared Buff Bar | [Archived notes](v5.1.0.md) |
 | v5.2.0 | Summon & Buff Manager v5.2.0 - Room for Sentries | [Archived notes](v5.2.0.md) |
-| v5.2.1 | Summon & Buff Manager v5.2.1 - Buffs Across Updates | [Current notes](../../RELEASE_NOTES.md) |
+| v5.2.1 | Summon & Buff Manager v5.2.1 - Buffs Across Updates | [Archived notes](v5.2.1.md) |
+| v5.2.2 | Summon & Buff Manager v5.2.2 - Steady Under Pressure | [Current notes](../../RELEASE_NOTES.md) |
 
 [Original v4.2.0 notes / v4.2.0 初版说明](https://github.com/AnakinHuang/SummonBuffManager/blob/72024bdcdccda364f5730fcc5b7c6d9d4417061e/RELEASE_NOTES.md)
 
 ## Repository About / 仓库简介
 
 Choose which minions go first. Group buffs, check timers and cancel removable effects from the HUD. / 自己选先换掉哪只召唤物。Buff 分组后照样能看倒计时、右键取消。
+
+[Workshop log through v5.2.1 / 截至 v5.2.1 的工坊日志](history_through_v5.2.1.txt)

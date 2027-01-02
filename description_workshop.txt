@@ -5,22 +5,22 @@
 Terraria / tModLoader 1.4.4 Stable / English / 简体中文
 
 [h2]💡 Why I Made This Mod[/h2]
-Ever summoned one more minion and lost your favorite? Pick which one goes first, then check your buffs without scanning half the screen.
+Choose which summon to replace and see your buffs at a glance.
 
 [h2]✨ Features[/h2]
 [list]
 [*][b]Check timers.[/b] Hover for remaining time. Right-click removable buffs to cancel them.
 [*][b]Choose who goes first.[/b] Pick FILO, Smart FILO, FIFO or Smart FIFO. Apply it to new summons, lost slots, both or neither. Set priorities or exclusions.
 [*][b]Plan sentry replacements.[/b] Set a separate order. Hover over the shared icon to see both slot counts, or split the collections.
-[*][b]Preview replacements.[/b] Check minion slot costs and estimated targets.
+[*][b]Preview replacements.[/b] Check minion costs. The group warning respects your full-slot setting.
 [*][b]Group buffs.[/b] Organize by source or type. Customize three collections with names, colors and icons.
-[*][b]Switch layouts.[/b] Right-click the SBM Status Buff to toggle grouping on either page.
+[*][b]Switch layouts.[/b] Right-click SBM to toggle grouping or retry a blocked page.
 [*][b]Buff Capacity[/b] sets a shared limit of 44-200 buffs and debuffs. The server default is 99. Reload after changing it.
 [*][b]View 25 stats[/b] or open other mods' Status Panels. [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384]LMC[/url] is optional.
 [/list]
 
 [h2]🎮 Getting Started[/h2]
-Right-click a group, search for a buff, then right-click its icon to cancel it if allowed. Turning off Show usage hints leaves timers visible. Check /sbmhud stats, /bsmstatus or /sbmhud trusted 10 for the last page. FILO is the default removal order.
+Right-click a group to search. Right-click a removable buff to cancel it. Timers stay visible without hints. Check /sbmhud stats, /bsmstatus or /sbmhud trusted 10 for the last page. FILO is the default removal order.
 
 The five Zenith icons follow armor grouping. Split Thorium armor and accessory buffs. Fargo's Prime Staff goes with summons and the King Slime medallion with accessories.
 
@@ -47,13 +47,13 @@ Safe never switches automatically. Default requires all HUD mods on the enabled 
 [*][b]哨兵独立设置移除顺序。[/b]放置前可预览替换目标。合并时悬停可查看两种栏位，拆分后各自显示。
 [*][b]看清栏位占用。[/b]小数也能显示，角标会预测可能被替换的召唤物。
 [*][b]整理 Buff。[/b]按来源或类型分组，也能自定义三个合集的名称、颜色、图标和成员。
-[*][b]切换布局。[/b]常规页和装备页默认自动整理。右键 SBM 状态 Buff 切回原生布局，悬停看栏位统计。
+[*][b]切换布局。[/b]右键 SBM 状态 Buff 切换整理。若提示重试，右键一次重试当前页。
 [*][b]Buff 栏容量[/b]由服务端设置。Buff 和 Debuff 合计 44-200 格，默认 99 格，修改后重载。
 [*][b]查看 25 项统计。[/b]还能打开其他模组的状态面板，可搭配 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850561384]LMC[/url]。
 [/list]
 
 [h2]🎮 使用方式[/h2]
-右键打开合集，搜到想取消的 Buff，再右键它的图标。关掉「显示使用提示」仍能看倒计时。用 /sbmhud stats 看统计，/bsmstatus 查容量，/sbmhud trusted 10 查末页。默认后召先移。
+右键合集可搜索，右键图标取消允许移除的 Buff。满栏预警遵循设置。用 /sbmhud stats 看统计，/bsmstatus 查容量，/sbmhud trusted 10 查末页。默认后召先移。
 
 天顶套的五个状态归盔甲组。瑟银的套装和饰品状态可以分开看。法狗的机械骷髅王法杖归召唤组，史莱姆王勋章归饰品组。
 

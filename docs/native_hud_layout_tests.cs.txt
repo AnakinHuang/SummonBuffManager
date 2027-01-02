@@ -621,30 +621,28 @@ Check("fractional minion slots keep priority", SummonCountPolicy.SlotRatio(Group
 Check("minion collection never borrows sentry slots", SummonCountPolicy.SlotRatio(GroupKind.Minions, 0, 90, 4, 37) == "0/90");
 Check("sentry collection stays independent", SummonCountPolicy.SlotRatio(GroupKind.Sentries, 66, 90, 4, 37) == "4/37");
 Check("no slot label on unrelated groups", SummonCountPolicy.SlotRatio(GroupKind.Status, 66, 90, 4, 37) == null);
-// Native Mouse_Text measurements at 100% UI. The 92 px pair formerly
-// shrank the whole line to 36/92, including its unused line spacing.
-var slotMinionScale = NativeHudLayoutPlanner.RatioScale(38, 18, 49, 18);
-var slotSentryScale = NativeHudLayoutPlanner.RatioScale(38, 18, 36, 18);
-Check("66/90 stays legible", slotMinionScale.X > 0.68f && slotMinionScale.Y > 0.87f);
-Check("4/37 uses full height", slotSentryScale.X > 0.87f && slotSentryScale.Y == slotMinionScale.Y);
+// Native Item_Stack font metrics at 100% UI, including the active round font pack.
+Check("71/89 stock uses native size", NativeHudLayoutPlanner.CaptionScale(38, 18, 38, 16) == 0.8f);
+Check("71/89 round pack fits without horizontal distortion",
+    NativeHudLayoutPlanner.CaptionScale(38, 18, 50, 19) == 0.72f);
 bool FitsOuterSlot(int pitch, int strip)
 {
-    foreach (int ink in new[] { 12, 16, 18, 24, 29 })
+    foreach (int ink in new[] { 12, 16, 18, 19, 24, 29 })
     foreach (int width in new[] { 18, 36, 49, 58, 59, 70, 92, 120 })
+    foreach (int offset in new[] { -2, 0, 2, 6 })
     {
-        var (sx, sy) = NativeHudLayoutPlanner.RatioScale(pitch, strip, width, ink);
-        float left = MathF.Round((pitch - width * sx) / 2f);
-        float top = MathF.Round((strip - ink * sy) / 2f);
-        if (sx <= 0 || sy <= 0 || sx > 1 || sy > 1 ||
-            left < 1 || left + width * sx + 1 > pitch + 0.001f ||
-            top < 1 || top + ink * sy + 1 > strip + 0.001f) return false;
+        float scale = NativeHudLayoutPlanner.CaptionScale(pitch, strip, width, ink);
+        float left = MathF.Round((pitch - width * scale) / 2f);
+        float baseline = NativeHudLayoutPlanner.CaptionOffset(strip, offset, ink + offset, scale);
+        if (scale <= 0 || scale > 0.8f || left < 1 || left + width * scale > pitch + 0.001f ||
+            baseline + offset * scale < -0.001f || baseline + (ink + offset) * scale > strip + 0.001f) return false;
     }
     return true;
 }
-Check("regular slot outline stays inside pitch", FitsOuterSlot(38, 18));
-Check("equipment slot outline stays inside pitch", FitsOuterSlot(46, 14));
-Check("invalid slot measurements do not draw", NativeHudLayoutPlanner.RatioScale(38, 18, float.NaN, 18) == default &&
-    NativeHudLayoutPlanner.RatioScale(38, 2, 49, 18) == default && NativeHudLayoutPlanner.RatioScale(38, 18, 49, 0) == default);
+Check("regular caption stays inside pitch", FitsOuterSlot(38, 18));
+Check("equipment caption stays inside pitch", FitsOuterSlot(46, 14));
+Check("invalid caption measurements do not draw", NativeHudLayoutPlanner.CaptionScale(38, 18, float.NaN, 18) == 0 &&
+    NativeHudLayoutPlanner.CaptionScale(38, 2, 49, 18) == 0 && NativeHudLayoutPlanner.CaptionScale(38, 18, 49, 0) == 0);
 if (passed != 12) throw new Exception($"Unexpected HUD slot ratio cases: {passed}/12.");
 Console.WriteLine($"HUD slot ratios: {passed}/12 PASS");
 
@@ -1371,3 +1369,139 @@ foreach (int pitch in new[] {38, 54, 72})
 }
 if (passed != 13) throw new Exception("Timer layout regression");
 Console.WriteLine($"Buff timers: {passed}/13 PASS");
+
+// Full-size native bar, including a residual icon, while a boss is changing buffs.
+passed = 0;
+{
+    var types = new int[200];
+    var times = new int[200];
+    var prior = new NativeBuffFrame();
+    for (int slot = 0; slot < 94; slot++) { types[slot] = 100 + slot; times[slot] = 2; }
+    var bar = Enumerable.Range(0, 94).Select(i =>
+        new NativeVisibilitySample(new(i, types[i], 32 + i % 11 * 38, 76 + i / 11 * 50), 1, 1, true, false, false)).ToArray();
+    var combatDraws = bar.Select(n => new NativeDrawCount(n.Native.Slot, 1, 0)).ToArray();
+    BuffGroup[] Live() => BuffGrouping.Build(Enumerable.Range(0, types.Length)
+        .Where(i => types[i] > 0 && times[i] > 0).Select(i => new BuffEntry(i, types[i], "Combat", BuffKind.Ordinary)), options);
+    bool Change(NativeVisibilitySample[] s) => prior.Changed(s, types, times, out _, out _, out _);
+    prior.Capture(types, times);
+    Check("94 active icons in 200 slots", !Change(bar) && Live().Sum(g => g.Children.Length) == 94);
+    times[86] = 1;
+    Check("normal timer change is not churn", !Change(bar));
+    times[86] = 0;
+    Check("expiration shown by native loop but omitted by active snapshot",
+        prior.Changed(bar, types, times, out var at, out var from, out var to) && at == 86 && from == 186 && to == 0);
+    Check("unverified expired draw cannot enter a group", !NativeVisibilityPlanner.TryPlan(true, bar, Live(), options,
+        out _, out _, out var staleWhy, nativeTypes:types, nativeTimes:times) && staleWhy == "membership-mismatch");
+    var ghost = bar.ToArray();
+    ghost[86] = ghost[86] with { Passthrough = true };
+    Check("zero time native reservation keeps other 93 members", NativeVisibilityPlanner.TryPlan(true, ghost, Live(), options,
+        out var active, out _, out _, nativeTypes:types, nativeTimes:times) &&
+        active.SelectMany(g=>g.Children).Count()==93 && active.SelectMany(g=>g.Children).All(e=>e.Slot!=86) &&
+        NativeHudLayoutPlanner.Reservations(ghost,false).Length == 1);
+    Check("no live proof fails closed", !NativeVisibilityPlanner.TryPlan(true, ghost, Live(), options, out _, out _, out _));
+    Check("never duplicate native-expired draw", NativeCompactPolicy.ValidateCommands(ghost, combatDraws, out _) == "passthrough-captured");
+    Check("native-only draw not captured", NativeCompactPolicy.ValidateCommands(ghost, combatDraws.Where(d=>d.Slot!=86).ToArray(), out _) == null);
+    Check("expired native with missing callback fails closed", !NativeVisibilityPlanner.TryPlan(true,
+        ghost.Select(z=>z.Native.Slot==86?z with {PostCount=0}:z).ToArray(), Live(), options, out _,out _,out var bad,
+        nativeTypes:types,nativeTimes:times) && bad=="callback-mismatch");
+    Check("no stale cancellation", NativeCompactPolicy.CancellationSlot(types, times, 186, true, false)==-1);
+    Check("expired is exact type and slot only", !NativeBuffFrame.Expired(types,times,86,111) &&
+        !NativeBuffFrame.Expired(types,times,85,185) && !NativeBuffFrame.Expired(types,times,200,300));
+    times[86]=1;
+    Check("revived slot participates on the next frame", !Change(bar) && Live().Sum(g=>g.Children.Length)==94);
+    types[86]=901;
+    Check("observed replacement is transient without hover", Change(bar) &&
+        NativeCompactPolicy.RetryCollision("buff-list-changed") && NativeCompactPolicy.RetryPassive("buff-list-changed"));
+    Check("unobserved prior slot stays a rejection", !Change(bar.Skip(1).ToArray()));
+    Check("duplicate stays a rejection", !Change(bar.Append(bar[2]).ToArray()));
+    Check("callback mismatch beats a concurrent shift", !Change(bar.Select(z=>z.Native.Slot==3?z with {PreCount=2}:z).ToArray()));
+    Check("missing draw beats slot change", NativeCompactPolicy.ValidateCommands(bar,combatDraws.Skip(1).ToArray(),out _)=="unexpected-native-draw");
+    Check("abnormal array sizes stay rejected", !prior.Changed(bar,types,new int[180],out _,out _,out _));
+    types[86]=186;types[94]=1111;times[94]=50;
+    Check("new member after native enumeration",Change(bar));
+    prior.Capture(types,times);
+    Check("stable omitted member is not churn",!Change(bar) && !NativeCompactPolicy.RetryCollision("membership-mismatch",true));
+    types[94]=times[94]=0;
+    Check("hard failure never releases via collision policy", new[]{"invalid-frame","callback-mismatch","unexpected-native-draw",
+        "invalid-assets","hook-unavailable","prepare-exception","submission-exception","passthrough-captured","native-scope-incomplete"}
+        .All(x=>!NativeCompactPolicy.RetryCollision(x,true)));
+    Check("manual retry is scoped", OwnStatusPolicy.HudClick(NativeHudScope.Regular,NativeHudScope.Regular)==HudClickAction.Retry &&
+        OwnStatusPolicy.HudClick(NativeHudScope.Equipment,NativeHudScope.Equipment)==HudClickAction.Retry);
+    Check("stale right-click never toggles settings", OwnStatusPolicy.HudClick(NativeHudScope.Regular,NativeHudScope.Equipment)==HudClickAction.Ignore &&
+        OwnStatusPolicy.HudClick(NativeHudScope.Regular,NativeHudScope.None)==HudClickAction.Ignore &&
+        OwnStatusPolicy.HudClick(NativeHudScope.None,NativeHudScope.Equipment)==HudClickAction.Ignore);
+    Check("normal right-click still toggles",OwnStatusPolicy.HudClick(NativeHudScope.None,NativeHudScope.None)==HudClickAction.Toggle);
+    int mutations=0, rejoined=0;
+    for(int tick=0;tick<6000;tick++)
+    {
+        prior.Capture(types,times);
+        int slot=(tick*43)%94;
+        if(tick%3==0) times[slot]=0;
+        if(tick%3==1) types[slot]+=300;
+        if(Change(bar))mutations++;
+        times[slot]=2;types[slot]=100+slot;
+        if(!Change(bar))rejoined++;
+    }
+    Check("6000 synthetic frames: 4000 changes and 6000 clean rechecks",mutations==4000 && rejoined==6000);
+    Check("no cooldown for two isolated rollbacks; repeated loss waits a second",
+        NativeCompactPolicy.OwnershipRetryDelay(true,1)==0 && NativeCompactPolicy.OwnershipRetryDelay(true,2)==0 &&
+        NativeCompactPolicy.OwnershipRetryDelay(true,3)==1000 && !NativeCompactPolicy.PassiveDue(999,1000) &&
+        NativeCompactPolicy.PassiveDue(1000,1000));
+}
+if(passed!=26)throw new Exception("Combat HUD recovery count: "+passed);
+Console.WriteLine($"Combat HUD recovery: {passed}/26 PASS");
+
+passed=0;
+{
+    Check("native size used for counts and 3 min with whitespace ignored",
+        NativeHudLayoutPlanner.CaptionScale(38,18,37,19)==0.8f &&
+        NativeHudLayoutPlanner.CaptionScale(38,18,23,14)==0.8f &&
+        NativeHudLayoutPlanner.CaptionOffset(18,0,19,0.8f)==0);
+    Check("long localized duration only shrinks as needed",
+        NativeHudLayoutPlanner.CaptionScale(38,18,48,19)==0.75f &&
+        NativeHudLayoutPlanner.CaptionScale(38,18,63,19)>0.56f);
+    Check("separate count and duration strips in both grids",
+        FitsOuterSlot(38,22) && FitsOuterSlot(40,19) && FitsOuterSlot(40,18));
+    Check("invalid pitch and nonfinite input",
+        NativeHudLayoutPlanner.CaptionScale(0,18,20,10)==0 &&
+        NativeHudLayoutPlanner.CaptionScale(38,18,float.PositiveInfinity,12)==0);
+    var list = new NativeBuffFrame();
+    var ids = new int[200];
+    var ticks = new int[200];
+    for (int i=0; i<109; i++) { ids[i]=i+20; ticks[i]=3600; }
+    NativeVisibilitySample[] Draw() => Enumerable.Range(0,109).Select(i=>
+        new NativeVisibilitySample(new(i,ids[i],32+i%11*38,76+i/11*50),1,1,true,false,false)).ToArray();
+    BuffGroup[] Groups() => BuffGrouping.Build(Enumerable.Range(0,109).Where(i=>ticks[i]>0)
+        .Select(i=>new BuffEntry(i,ids[i],"Rush",BuffKind.Ordinary)),options);
+    list.Capture(ids,ticks);
+    var samples109 = Draw();
+    Check("109 draws across 200 slots",NativeVisibilityPlanner.TryPlan(true,samples109,Groups(),options,
+        out _,out _,out _,nativeTypes:ids,nativeTimes:ticks));
+    int retained=0, changed=0, stable=0, missing=0;
+    for(int i=0;i<109;i++)
+    {
+        list.Capture(ids,ticks);
+        ticks[i]=0;
+        var raw=Draw();
+        raw[i]=raw[i] with {Passthrough=true};
+        if(NativeVisibilityPlanner.TryPlan(true,raw,Groups(),options,out var kept,out _,out _,
+            nativeTypes:ids,nativeTimes:ticks)&&kept.Sum(g=>g.Children.Length)==108&&
+            kept.All(g=>g.Children.All(q=>q.Slot!=i)))retained++;
+        ticks[i]=60;
+        ids[i]+=500;
+        if(list.Changed(samples109,ids,ticks,out int slot,out int priorType,out int nextType)&&
+            slot==i && priorType==list.InitialType(i)&&nextType==ids[i])changed++;
+        ids[i]-=500;
+        if(!list.Changed(Draw(),ids,ticks,out _,out _,out _)&&
+            NativeVisibilityPlanner.TryPlan(true,samples109,Groups(),options,out _,out _,out _,
+            nativeTypes:ids,nativeTimes:ticks)) stable++;
+        if(!list.Changed(samples109.Where(x=>x.Native.Slot!=i).ToArray(),ids,ticks,out var atSlot,out int seenType,out int actual)
+            && atSlot==i && seenType==0 && actual==ids[i])missing++;
+    }
+    Check("expired slot never consumes another icon",retained==109);
+    Check("mid-draw change identifies exact slot",changed==109);
+    Check("fresh frame after change revalidates all active icons",stable==109);
+    Check("stable omission reports the right slot without authorizing retries",missing==109);
+}
+if(passed!=9)throw new Exception("Rush regression count: "+passed);
+Console.WriteLine($"Rush and native captions: {passed}/9 PASS");

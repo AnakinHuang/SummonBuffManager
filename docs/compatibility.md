@@ -18,6 +18,8 @@
 
 ## 🌐 English
 
+A missing controller navigation point no longer interrupts the equipment page. Temporary layout conflicts can recover automatically. If the status icon offers a retry, right-click once on that page. Unsupported layouts keep the native bar.
+
 Keep your content mods up to date. The HUD uses Workshop IDs or registered local aliases. Buff grouping and summon counts follow the loaded types and slot data. If icons overlap, try Safe mode or disable the affected HUD option.
 
 ### Minions and sentries
@@ -75,6 +77,8 @@ I've tested the five QoL tools with [Fargo's Souls](https://steamcommunity.com/s
 <a id="chinese"></a>
 
 ## 🇨🇳 简体中文
+
+装备页会跳过不存在的手柄导航点。短暂的布局冲突可自动恢复，状态图标提示重试时，在当前页右键一次即可。尚不支持的布局保留原生 Buff 栏。
 
 内容模组可以正常更新。HUD 白名单优先使用工坊 ID，本地副本按已收录的内部名识别。Buff 分类和召唤物计数另看实际类型与占栏。遇到图标重叠时，可以先切到安全模式，或关闭受影响的 HUD 选项。
 
